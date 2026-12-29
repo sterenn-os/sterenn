@@ -66,9 +66,11 @@ When a rule does not fit, the rule changes here, for every app at once.
   apart from the everyday tiles. The page scrolls neither at the default
   size nor in the 693 px that a 1080p screen leaves the window: it has no
   room for a fourth line of tiles. Its header says the most urgent thing to
-  do, with its button and Later, which a tile has no room for. A new entry
-  of the menu goes in one of the groups (a test checks that each has its
-  tile).
+  do, with its button and Later, which a tile has no room for, and counts
+  the others, which their tiles say. That button and the line under it tell
+  a standard account that an administrator's password is needed, as on the
+  row of the menu. A new entry of the menu goes in one of the groups (a
+  test checks that each has its tile).
 - At the window's default size, no page scrolls. A scroll bar is fine only
   in rare cases, such as details the user opened on the page (Update's
   Technical details), every optional row shown at once or a child's list
@@ -148,7 +150,9 @@ Few sizes, so that the windows of the product line up:
   of tiles.
 - What is picked never looks like the keyboard focus: a picked tile or
   day has a tinted ground (`style::picked_ground`) and an accent border,
-  the focus is a ring around the button.
+  the focus is a ring around the button. A choice without a picture of its
+  own (the whole family, on the family board) is a disc without the accent
+  color (`style::plain_disc`), or it would look picked.
 - A tool in a page of tools is a 56 px row in COSMIC's list box
   (`tools_menu.rs`): a 32 px symbol, its name and its state on one line
   each, the tool's own action (Check now, Set up, Clean up…), then the
@@ -356,6 +360,9 @@ Few sizes, so that the windows of the product line up:
   tooltip. The tooltip comes from `sterenn_apps::tip`: libcosmic's own
   leaves what it is around out of the accessibility tree, the name with it.
   The tests read this tree. Screen readers do not get it from libcosmic yet.
+  A tooltip does not hide another control from someone who goes to it: it
+  shows beside its button (`tip::before`), or once the pointer has rested
+  there (`tip::A_MOMENT`).
 - A choice tells screen readers it is the current one
   (`style::chosen_name`, in `style::choices`, `style::picture_button` and
   `style::layout_cards`): COSMIC's buttons say nothing of it.
@@ -384,12 +391,14 @@ Few sizes, so that the windows of the product line up:
 - Escape closes a dialog first, then goes back. On a tour's page, where
   there is nothing to go back to, Escape is Later. Only what shows on top
   closes: under the dialog of something that did not work, another one
-  stays, with what was typed in it.
+  stays, with what was typed in it. A note being written on the family
+  board is kept until its window closes, unless Cancel gives it up.
 - Leaving while a program works: when leaving stops it, it does (Cancel).
   When it cannot be stopped, such as what a password just confirmed, Cancel
   is greyed, and Escape and Alt + Left do nothing until it ends: a matter of
   seconds. What ends once the person is on another page leaves them there,
-  and says when it did not work.
+  and says when it did not work. When the window is closed meanwhile, the
+  work goes on and a notification says how it ended (`after_close.rs`).
 - A wizard (the tour's steps, the parental code's steps, adding a child
   account) keeps Back to the left of Next at the bottom. Adding a child
   account has Cancel there on its first step, and its last step's main
@@ -419,6 +428,7 @@ Few sizes, so that the windows of the product line up:
 - A toast only says that something went well, with Undo or Open when
   there is one. It then stays 30 seconds, and Ctrl + Z does what Undo
   does (`toasts.rs`), since the keyboard cannot reach a toast's buttons.
+  No toast goes while the pointer is over it.
   In a text field, Ctrl + Z never undoes a setting. A search in the header
   bar goes in `space_key::text_field` for that.
   An error never goes in a toast: it is gone before it is read.
