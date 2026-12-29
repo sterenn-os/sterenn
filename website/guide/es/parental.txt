@@ -39,7 +39,7 @@ Cada día de la semana tiene su propio tiempo.
 3. Haz clic en un día, o en uno de los botones bajo los días: **Días de clase**, **Fin de semana** o **Todos los días**.
 4. Ajusta el tiempo con **−** y **+**, o escríbelo, por ejemplo `45` o `1:20`.
 
-!shot parental-child | La pestaña Tiempo de pantalla de Léa: 2 h los días de clase, 3 h el miércoles y el fin de semana, y luego Cuando se acaba el tiempo de pantalla. | La página de un niño: el tiempo de pantalla de cada día, y lo que pasa cuando se acaba.
+!shot parental-child | La pestaña Tiempo de Léa: 2 h los días de clase, 3 h el miércoles y el fin de semana, y luego Cuando se acaba el tiempo de pantalla. | La página de un niño: el tiempo de pantalla de cada día, y lo que pasa cuando se acaba.
 
 > note: **Conviene saberlo.** Solo cuenta el tiempo delante de la pantalla: cuando otra persona usa el ordenador, o cuando la pantalla está bloqueada, el tiempo se detiene. El niño recibe un aviso 10, 5 y 1 minuto antes del final.
 

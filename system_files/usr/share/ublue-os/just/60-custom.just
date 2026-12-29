@@ -1067,7 +1067,8 @@ report-bug mode="open":
     # The details (sterenn-system-info) hold no personal data. They go
     # into the "System details" field of the bug report form through its
     # URL (sterenn-report-bug, also run by "Report a problem" in
-    # Control Center): nothing is sent until the report is submitted.
+    # Control Center): GitHub receives them when the form opens, and
+    # nothing is published until the report is submitted.
     form="https://github.com/sterenn-os/sterenn/issues/new?template=bug_report.yml"
     info="$(/usr/libexec/sterenn-system-info)"
     case "{{ mode }}" in

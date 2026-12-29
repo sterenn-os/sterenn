@@ -664,7 +664,7 @@ msgid "More time"
 msgstr "Más tiempo"
 
 msgid "The child asks, and a parent approves with their password or the parental code."
-msgstr "El niño lo pide y un padre o una madre lo acepta con su contraseña o un código parental."
+msgstr "El niño lo pide y un padre o una madre lo acepta con su contraseña o el código parental."
 
 msgid "Screenshot: Your rules"
 msgstr "Captura de pantalla: Tus reglas"
@@ -940,7 +940,7 @@ msgid "A child’s Internet tab."
 msgstr "La pestaña Internet de un niño."
 
 msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
-msgstr "«Más tiempo»: el niño lo pide y un padre o una madre lo acepta con su contraseña o un código parental."
+msgstr "«Más tiempo»: el niño lo pide y un padre o una madre lo acepta con su contraseña o el código parental."
 
 msgid "Asking for more time."
 msgstr "La petición de más tiempo."

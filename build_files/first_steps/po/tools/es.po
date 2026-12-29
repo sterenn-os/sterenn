@@ -3103,7 +3103,7 @@ msgid "Your helper installs RustDesk"
 msgstr "Quien te ayuda instala RustDesk"
 
 msgid "Free: rustdesk.com. They sign in, with a Google account for example."
-msgstr "Gratis: rustdesk.com. Inicia sesión, por ejemplo con Google."
+msgstr "Gratis: rustdesk.com. Debe entrar, por ejemplo con Google."
 
 msgid "Read out the ID and the password"
 msgstr "Dicta el ID y la contraseña"

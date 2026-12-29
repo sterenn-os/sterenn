@@ -8,7 +8,7 @@
 - A translation keeps the places its text fills ({}, {name}), its numbers
   (the guide's too) and the keys' names, is not twice as long, one "you".
 - A text shown on one line in a narrow place fits there (ONE_LINE).
-- The website uses the apps' word for a thing. No text has a ";".
+- A thing keeps its name (NAMED), the website's too. No text has a ";".
 - The English texts have no British spelling.
 Run by tests/lint.sh."""
 
@@ -111,7 +111,7 @@ FILLED = re.compile(r"\{[a-z]*\}")
 # A number, its thousands apart or not ("6,000", "6 000"), a decimal, a time
 NUMBER = re.compile(r"\d+(?:[.,:\u202f\u00a0 ]\d{3}(?!\d))*(?:[.,:]\d+)?")
 # ... not in what is filled, an address or a code: nobody reads those as text
-NOT_SAID = re.compile(r"\{[^}]*\}|https?://\S+|`[^`]*`|\]\([^)]*\)")
+NOT_SAID = re.compile(r"\{#[\w-]*|\{[^}|]*\}|https?://\S+|`[^`]*`|\]\([^)]*\)")
 # Texts whose numbers a language writes in another way: (text, language)
 OTHER_NUMBERS = {
     # "one more", spelled out
@@ -341,7 +341,7 @@ def wording(where, lang, text, translation, long=LONG, familiar=False):
     if re.search(FORMAL.get(lang, "$^"), said) or (polite and familiar):
         yield f"{where}: a formal “you”, the other texts say the familiar one: {translation!r}"
     for name, own in NAMED.items():
-        if re.search(name, NOT_SAID.sub("", text), re.I) and not re.search(own[lang], translation, re.I):
+        if re.search(name, NOT_SAID.sub("", text), re.I) and not re.search(own[lang], NOT_SAID.sub("", translation), re.I):
             yield f"{where}: does not name the same thing as {text!r}: {translation!r}"
     if polite and re.search(FAMILIAR.get(lang, "$^"), said):
         yield f"{where}: two ways of saying “you”: {translation!r}"

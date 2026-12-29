@@ -686,7 +686,7 @@ msgstr "Remover um aplicativo mantém seus jogos e salvamentos. Fortnite: com o 
 
 # Under the list of games, on a computer with an NVIDIA card
 msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
-msgstr "A NVIDIA não dá suporte ao GeForce NOW com as próprias placas de vídeo neste tipo de área de trabalho: experimente antes de graça."
+msgstr "A NVIDIA não dá suporte ao GeForce NOW com as próprias placas de vídeo neste tipo de área de trabalho: teste primeiro de graça."
 
 msgid "School and science"
 msgstr "Escola e ciência"

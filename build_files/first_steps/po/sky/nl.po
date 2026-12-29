@@ -532,7 +532,7 @@ msgid "Mizar and Alcor"
 msgstr "Mizar en Alcor"
 
 msgid "A close pair in the Great Bear’s tail."
-msgstr "Sterrenpaar, staart van de Grote Beer."
+msgstr "Paar in de staart van de Grote Beer."
 
 msgid "An old eyesight test: next to Mizar, the middle star of the tail, can you see little Alcor?"
 msgstr "Een oude oogtest: zie je naast Mizar, de middelste ster van de staart, het kleine Alcor?"

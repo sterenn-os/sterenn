@@ -39,7 +39,7 @@ Ogni giorno della settimana ha il suo tempo.
 3. Fai clic su un giorno, o su uno dei pulsanti sotto i giorni: **Giorni di scuola**, **Fine settimana** o **Tutti i giorni**.
 4. Regola il tempo con **−** e **+**, o scrivilo, per esempio `45` o `1:20`.
 
-!shot parental-child | La scheda Tempo di utilizzo di Léa: 2 h nei giorni di scuola, 3 h il mercoledì e nel fine settimana, poi Quando il tempo di utilizzo è finito. | La pagina di un bambino: il tempo di utilizzo di ogni giorno, e cosa succede quando finisce.
+!shot parental-child | La scheda Tempo di Léa: 2 h nei giorni di scuola, 3 h il mercoledì e nel fine settimana, poi Quando il tempo di utilizzo è finito. | La pagina di un bambino: il tempo di utilizzo di ogni giorno, e cosa succede quando finisce.
 
 > note: **Buono a sapersi.** Conta solo il tempo di utilizzo: quando un'altra persona usa il computer, o quando lo schermo è bloccato, il tempo si ferma. Il bambino viene avvisato 10, 5 e 1 minuto prima della fine.
 

@@ -2746,7 +2746,7 @@ msgid "Keep it somewhere safe: it is needed to get your files back on another co
 msgstr "Da tenere al sicuro: serve per recuperare i tuoi file su un altro computer."
 
 msgid "Keep it safe: it gets your files back on another computer."
-msgstr "Da tenere al sicuro: recupera i tuoi file su un altro computer."
+msgstr "Da tenere al sicuro: ti ridà i file su un altro computer."
 
 msgid "Last copy today at {}."
 msgstr "Ultima copia oggi alle {}."
