@@ -2433,6 +2433,9 @@ msgstr "Desvincular…"
 msgid "Photos of the phone"
 msgstr "Fotos del móvil"
 
+msgid "The phone’s files could not be opened."
+msgstr "No se han podido abrir los archivos del teléfono."
+
 msgid "Its camera folder opens in Files: copy the ones you want."
 msgstr "Su carpeta de la cámara se abre en Archivos: copia las que quieras."
 

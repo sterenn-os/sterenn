@@ -36,6 +36,12 @@ TR = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*\)', re.S)
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"', re.S)
 # A counted text: tr_n("{} app", "{} apps", n), its two English texts
 TR_N = re.compile(r'\btr_n\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,', re.S)
+# Its start, for a text chosen inside: tr(if day == today { "a" } else { "b" }),
+# tr(match step { "disk" => "a", _ => "b" }). Then what is in it, and what is
+# only compared with ("disk")
+TR_START = re.compile(r"\btr\(")
+CODE_OR_STRING = re.compile(r'"(?:[^"\\]|\\.)*"|[()]', re.S)
+COMPARED = re.compile(r'[=!]=\s*"(?:[^"\\]|\\.)*"|"(?:[^"\\]|\\.)*"(?=\s*(?:=>|\|(?!\|)|if\b))', re.S)
 # A module declaration, with the file named by #[path = "..."] when it has one
 MOD = re.compile(
     r'^\s*(?:#\[path\s*=\s*"([^"]+)"\]\s*)?(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;', re.M
@@ -169,6 +175,23 @@ ONE_LINE = {
     "Every key on one page": QUICK,
     "Your windows stay open": QUICK,
 }
+
+
+def said(source):
+    """(position, text) of each text that the source gives to tr and tr_n"""
+    for match in [*TR.finditer(source), *TR_N.finditer(source)]:
+        for text in match.groups():
+            yield match.start(), text
+    for start in TR_START.finditer(source):
+        depth = 1
+        for piece in CODE_OR_STRING.finditer(source, start.end()):
+            depth += {"(": 1, ")": -1}.get(piece[0], 0)
+            if depth == 0:
+                break
+        inside = source[start.end():piece.start()].strip()
+        if not STRING.fullmatch(inside):
+            for text in STRING.findall(COMPARED.sub("", inside)):
+                yield start.start(), text
 
 
 def unescape(text):
@@ -390,13 +413,12 @@ for root, pot in PROGRAMS.items():
         source = file.read_text()
         # Not the unit tests (their module, not any line marked for tests)
         source = TEST_MODULE.split(source, maxsplit=1)[0]
-        for match in [*TR.finditer(source), *TR_N.finditer(source)]:
-            for text in match.groups():
-                text = rust_unescape(text)
-                if text not in known:
-                    line = source.count("\n", 0, match.start()) + 1
-                    print(f"{file.relative_to(CRATE)}:{line}: not in {pot}: {text!r}")
-                    errors += 1
+        for start, text in said(source):
+            text = rust_unescape(text)
+            if text not in known:
+                line = source.count("\n", 0, start) + 1
+                print(f"{file.relative_to(CRATE)}:{line}: not in {pot}: {text!r}")
+                errors += 1
 # The translated texts of the launchers and the password prompts, installed
 # or on the live ISO (Keywords stay as people type them: a search with '
 # finds them)
