@@ -427,12 +427,23 @@ fn a_change_outlives_the_accounts_read_before_it() {
     // Read since: what another parent changed shows
     read(&mut app, Instant::now(), &first);
     assert_eq!(ends(&app), [close, close]);
-    // Refused (no password): what is on the disk shows
+    // Refused (no password): what is on the disk shows, before it is read
     let _ = app.update(Message::LimitEnd(warn));
     saves(&mut app, "lea", &warned, None);
+    assert_eq!(app.account("lea").unwrap().rules, Rules::load("lea"));
     read(&mut app, before, &first);
     assert_eq!(ends(&app), [close, close]);
     assert!(!app.saving);
+    // Not saved while another change waits: "Try again" saves the last one
+    let _ = app.update(Message::LimitEnd(warn));
+    let _ = app.update(Message::LimitEnd(close));
+    let full = failure::Failure {
+        cause: failure::Cause::Other,
+        details: String::new(),
+    };
+    saves(&mut app, "lea", &warned, Some(Err(full)));
+    let card = app.card.as_ref().expect("a failure");
+    assert!(matches!(&card.job, Retry::Save(user, rules) if user == "lea" && **rules == first));
 }
 
 /// As the build of the image checks (`--check`)

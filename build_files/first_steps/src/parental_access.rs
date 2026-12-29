@@ -151,9 +151,16 @@ impl App {
             }
             return self.save_next();
         }
-        // Canceled or failed: show what is saved
-        self.changed.clear();
+        // Canceled or failed: show what is saved, at once (the next change is
+        // made to it). A failed save is tried again with the last rules
+        let mut changed = std::mem::take(&mut self.changed);
+        for account in &mut self.accounts {
+            if changed.contains_key(&account.user) {
+                account.rules = Rules::load(&account.user);
+            }
+        }
         if let Some(Err(failure)) = result {
+            let rules = changed.remove(&user).map_or(rules, |(last, _)| last);
             self.failed(
                 tr("Saving the settings"),
                 failure,
