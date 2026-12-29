@@ -10,7 +10,11 @@ const MOUNTS: &str = "\
 
 /// The program, which waits for nobody
 fn named_now() -> std::io::Result<()> {
-    run(1)
+    run(&Work::Names, 1)
+}
+
+fn without_now(option: &str) -> std::io::Result<()> {
+    run(&Work::Without(option.to_owned()), 1)
 }
 
 /// A computer with these versions on its disk, the one that starts by
@@ -433,7 +437,7 @@ fn what_libostree_wrote_meanwhile_is_named() {
             std::fs::remove_file(host.path(LOCK)).unwrap();
             drop(lock);
         });
-        speaking("en", || run(600)).unwrap();
+        speaking("en", || run(&Work::Names, 600)).unwrap();
     });
     let entry = |place| {
         let path = host.path(&format!("/boot/loader/entries/ostree-{place}.conf"));
@@ -461,7 +465,7 @@ fn nothing_is_written_while_another_program_changes_the_versions() {
     let versions = [("sterenn", "45.20261227.2")];
     let host = computer("names-held", &versions);
     let file = held(&host);
-    let error = speaking("en", || run(2)).unwrap_err();
+    let error = speaking("en", || run(&Work::Names, 2)).unwrap_err();
     assert_eq!(
         error.to_string(),
         "another program is changing the versions"
@@ -479,7 +483,7 @@ fn nothing_is_written_while_another_program_changes_the_versions() {
         std::fs::remove_file(path).unwrap();
         drop(file);
     });
-    speaking("en", || run(600)).unwrap();
+    speaking("en", || run(&Work::Names, 600)).unwrap();
     end.join().unwrap();
     assert_eq!(
         titles(&host, 1),
@@ -548,4 +552,91 @@ fn without_a_boot_menu_of_libostree() {
     let host = computer("names-empty", &[]);
     speaking("en", named_now).unwrap();
     assert!(host.calls().is_empty());
+}
+
+/// The entries' whole texts, the one that starts by itself first
+fn texts(host: &Host, count: usize) -> Vec<String> {
+    (1..=count)
+        .rev()
+        .map(|place| std::fs::read_to_string(host.path(&entry_path(place))).unwrap())
+        .collect()
+}
+
+/// The version that runs, as its own files say
+fn runs(host: &Host, version: &str) {
+    host.write(
+        "/usr/lib/os-release",
+        &format!("IMAGE_ID=\"sterenn\"\nIMAGE_VERSION=\"{version}\"\n"),
+    );
+}
+
+#[test]
+fn an_option_leaves_the_version_that_runs_alone() {
+    let versions = [("sterenn", "45.20261230"), ("sterenn", "45.20261227.2")];
+    // After an update, then once a person went back: the version that runs is
+    // not always the first one
+    for (at, (_, version)) in versions.iter().enumerate() {
+        let host = computer("without", &versions);
+        runs(&host, version);
+        let mut expected = texts(&host, 2);
+        expected[at] = expected[at].replace("rw quiet ostree=", "rw ostree=");
+        without_now("quiet").unwrap();
+        assert_eq!(texts(&host, 2), expected);
+        let entry = format!("/boot/loader/entries/ostree-{}.conf", 2 - at);
+        assert_eq!(
+            host.calls(),
+            [
+                "mount -o remount,bind,rw /sysroot".to_owned(),
+                "lock".to_owned(),
+                "mount -o remount,rw /boot".to_owned(),
+                "settle Ext4".to_owned(),
+                format!("exchange {entry}.new {entry}"),
+                "settle Ext4".to_owned(),
+            ]
+        );
+        assert!(!host.exists(LOCK));
+        // The last one of the line, then what is no option of its own
+        without_now("rhgb").unwrap();
+        expected[at] = expected[at].replace("/7 rhgb\n", "/7\n");
+        assert_eq!(texts(&host, 2), expected);
+        let before = host.calls().len();
+        for absent in ["quiet", "ostree", "r", ""] {
+            without_now(absent).unwrap();
+        }
+        assert_eq!(texts(&host, 2), expected);
+        assert_eq!(host.calls().len(), before);
+    }
+}
+
+#[test]
+fn no_option_leaves_when_the_version_that_runs_is_not_in_the_menu() {
+    let versions = [("sterenn", "45.20261230"), ("other", "45.20261227.2")];
+    let host = computer("without-other", &versions);
+    let before = texts(&host, 2);
+    // (its files say nothing, or it was erased from the menu)
+    for unknown in [None, Some("45.20261225"), Some("45.20261227.2")] {
+        if let Some(version) = unknown {
+            runs(&host, version);
+        }
+        let error = without_now("quiet").unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "it does not have the version that runs",
+            "{unknown:?}"
+        );
+        assert_eq!(texts(&host, 2), before);
+    }
+}
+
+#[test]
+fn what_the_program_is_asked() {
+    let asked = |words: &str| {
+        let words = words.split_whitespace().map(str::to_owned);
+        asked(words.collect::<Vec<_>>().into_iter())
+    };
+    assert!(matches!(asked(""), Some(Work::Names)));
+    assert!(matches!(asked("--without quiet"), Some(Work::Without(option)) if option == "quiet"));
+    for wrong in ["--without", "--with quiet", "--without quiet rhgb", "quiet"] {
+        assert!(asked(wrong).is_none(), "{wrong}");
+    }
 }

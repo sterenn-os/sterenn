@@ -31,20 +31,42 @@ const LOCK: &str = "/sysroot/ostree/lock";
 /// How many times the lock is asked for, every tenth of a second
 const TRIES: u32 = 50;
 
+/// What to write in the entries
+enum Work {
+    /// The versions' names
+    Names,
+    /// The version that runs, without this kernel option. `rpm-ostree kargs`
+    /// would write that version a second time, and the earlier one would leave
+    /// the disk.
+    Without(String),
+}
+
 fn main() -> ExitCode {
     i18n::init(&i18n::BOOT);
-    match run(TRIES) {
+    let Some(work) = asked(std::env::args().skip(1)) else {
+        eprintln!("Usage: sterenn-boot-names [--without <kernel option>]");
+        return ExitCode::from(2);
+    };
+    match run(&work, TRIES) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("The boot menu keeps its names: {error}");
+            eprintln!("The boot menu stays as it is: {error}");
             ExitCode::FAILURE
         }
     }
 }
 
-fn run(tries: u32) -> std::io::Result<()> {
+fn asked(mut arguments: impl Iterator<Item = String>) -> Option<Work> {
+    match (arguments.next(), arguments.next(), arguments.next()) {
+        (None, ..) => Some(Work::Names),
+        (Some(word), Some(option), None) if word == "--without" => Some(Work::Without(option)),
+        _ => None,
+    }
+}
+
+fn run(work: &Work, tries: u32) -> std::io::Result<()> {
     // Most times nothing changes: the disk is then left alone
-    if matches!(changes(), Ok(changes) if changes.is_empty()) {
+    if matches!(changes(work), Ok(changes) if changes.is_empty()) {
         return Ok(());
     }
     let kind = kind_of_boot()?;
@@ -54,29 +76,53 @@ fn run(tries: u32) -> std::io::Result<()> {
     // (refused while libostree writes there: it freezes /boot)
     make_writable("remount,rw", "/boot")?;
     // Read again: libostree may have written others before the lock
-    let changes = changes()?;
+    let changes = changes(work)?;
     write(&changes, kind)?;
     for change in &changes {
-        println!("Named {}", change.name);
+        println!("{}", change.done);
     }
     Ok(())
 }
 
-/// The entries to write again, those whose name is not the right one
-fn changes() -> std::io::Result<Vec<Change>> {
+/// The entries to write again
+fn changes(work: &Work) -> std::io::Result<Vec<Change>> {
     let entries = entries()?;
+    match work {
+        Work::Names => Ok(renamed(&entries)),
+        Work::Without(option) => without(&entries, option),
+    }
+}
+
+/// The entries whose name is not the right one
+fn renamed(entries: &[Entry]) -> Vec<Change> {
     let accents = host::file("/sys/firmware/efi").exists();
-    Ok(entries
+    entries
         .iter()
-        .zip(names(&entries))
+        .zip(names(entries))
         .filter_map(|(entry, name)| {
             let name = drawn(&name?, accents);
-            let text = with_title(&entry.text, &name)?;
-            Some(Change {
-                path: entry.path.clone(),
-                name,
-                text,
-            })
+            entry.with("title", &name, format!("Named {name}"))
+        })
+        .collect()
+}
+
+/// Each entry of the version that runs that has this kernel option. The other
+/// versions keep theirs: "Go back" finds them as they were.
+fn without(entries: &[Entry], option: &str) -> std::io::Result<Vec<Change>> {
+    let running = version_in("")?;
+    let ours: Vec<&Entry> = entries
+        .iter()
+        .filter(|entry| running.is_some() && entry.version == running)
+        .collect();
+    if ours.is_empty() {
+        return Err(Error::other("it does not have the version that runs"));
+    }
+    Ok(ours
+        .into_iter()
+        .filter_map(|entry| {
+            let options = field(&entry.text, "options")?;
+            let kept: Vec<&str> = options.split(' ').filter(|one| *one != option).collect();
+            entry.with("options", &kept.join(" "), format!("Without {option}"))
         })
         .collect())
 }
@@ -147,6 +193,28 @@ struct Entry {
     version: Option<String>,
 }
 
+impl Entry {
+    /// This entry to write again with another value on a line, None when it
+    /// has that one already, or no such line
+    fn with(&self, key: &str, value: &str, done: String) -> Option<Change> {
+        if field(&self.text, key)? == value {
+            return None;
+        }
+        let lines = self.text.split_inclusive('\n');
+        let text = lines
+            .map(|line| match field(line, key) {
+                Some(_) => format!("{key} {value}\n"),
+                None => line.to_owned(),
+            })
+            .collect();
+        Some(Change {
+            path: self.path.clone(),
+            text,
+            done,
+        })
+    }
+}
+
 /// The entries, the one that starts by itself first
 fn entries() -> std::io::Result<Vec<Entry>> {
     let mut found = Vec::new();
@@ -166,7 +234,7 @@ fn entries() -> std::io::Result<Vec<Entry>> {
         let (Some(place), Some(folder)) = (place, folder) else {
             continue;
         };
-        let version = version_in(folder)?;
+        let version = version_in(&format!("/sysroot{folder}"))?;
         found.push(Entry {
             path,
             text,
@@ -178,11 +246,11 @@ fn entries() -> std::io::Result<Vec<Entry>> {
     Ok(found)
 }
 
-/// The version of Sterenn OS in a folder of the disk, as the kernel's
-/// ostree= option names it. An error when it cannot be read: a version of
-/// ours taken for another system's would give the others the wrong names.
+/// The version of Sterenn OS whose files are in a folder, "" for the one that
+/// runs. An error when it cannot be read: a version of ours taken for another
+/// system's would give the others the wrong names.
 fn version_in(folder: &str) -> std::io::Result<Option<String>> {
-    let file = host::file(&format!("/sysroot{folder}/usr/lib/os-release"));
+    let file = host::file(&format!("{folder}/usr/lib/os-release"));
     let text = match std::fs::read(&file) {
         Ok(text) => String::from_utf8_lossy(&text).into_owned(),
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
@@ -200,23 +268,6 @@ fn field<'a>(text: &'a str, key: &str) -> Option<&'a str> {
     text.lines()
         .find_map(|line| line.strip_prefix(key)?.strip_prefix([' ', '\t']))
         .map(str::trim)
-}
-
-/// The entry's text with another title, None when it has that one already,
-/// or none at all
-fn with_title(text: &str, name: &str) -> Option<String> {
-    let now = field(text, "title")?;
-    if now == name {
-        return None;
-    }
-    Some(
-        text.split_inclusive('\n')
-            .map(|line| match field(line, "title") {
-                Some(_) => format!("title {name}\n"),
-                None => line.to_owned(),
-            })
-            .collect(),
-    )
 }
 
 /// The name of each entry, None for one that keeps its own: another
@@ -276,8 +327,9 @@ fn drawn(name: &str, accents: bool) -> String {
 /// An entry to write again
 struct Change {
     path: PathBuf,
-    name: String,
     text: String,
+    /// What the journal says once it is written
+    done: String,
 }
 
 impl Change {

@@ -7,7 +7,8 @@
 
 # https://github.com/projectbluefin/common (Apache-2.0, as in LICENSE).
 # Also from there, though it no longer has them: ujust's apps.just (commit
-# b7df009), user-setup.hooks.d/12-gnupg.sh and 20-framework.sh.
+# b7df009), user-setup.hooks.d/12-gnupg.sh and 20-framework.sh. From
+# ublue-os/bluefin (Apache-2.0): privileged-setup.hooks.d/10-tailscale.sh.
 e389eb189e5a etc/containers/policy.json
 b4c0de23b2a0 etc/containers/registries.d/quay.io-toolbx-images.yaml
 fcd907f2e40e etc/containers/registries.d/ublue-os.yaml
@@ -90,12 +91,10 @@ c4c776291cb1 usr/share/ublue-os/just/shared.just
 d93f2eaedc5e usr/share/ublue-os/just/system.just
 ab2cd7d8d243 usr/share/ublue-os/just/ujust-flags
 e80c1b9992b8 usr/share/ublue-os/just/update.just
-69c6f2d4901e usr/share/ublue-os/oem/ASUS/packages.Brewfile
 a47b72c0f26e usr/share/ublue-os/oem/Framework/51-framework-desktop.conf
 bad3f897e898 usr/share/ublue-os/oem/Framework/packages.Brewfile
 c90c1398b8f6 usr/share/ublue-os/system-setup.hooks.d/10-framework.sh
 c4952221f766 usr/share/ublue-os/system-setup.hooks.d/11-asus.sh
-d706569a849f usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh
 c1a50cb8cc4e usr/share/wireplumber/wireplumber.conf.d/52-kingcome-disable-ir.conf
 2ad15d760d7f usr/share/zsh/site-functions/_ujust
 
