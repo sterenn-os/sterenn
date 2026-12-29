@@ -488,6 +488,7 @@ fn a_new_backup_that_fails_leaves_the_copies_there() {
     assert_eq!(renew(1000), 1);
     assert!(old() && on_the_drive() == 1);
     std::fs::remove_file(host.path("/restic/init.sh")).unwrap();
+    std::fs::write(at.join(NEW), "a file of someone").unwrap();
     // The id cannot be written
     let id = host.path(REPOSITORY);
     std::fs::remove_file(&id).unwrap();
@@ -495,8 +496,12 @@ fn a_new_backup_that_fails_leaves_the_copies_there() {
     assert_eq!(renew(1000), 1);
     assert!(old() && on_the_drive() == 1);
     std::fs::remove_dir_all(&id).unwrap();
-    // The computer went off while the new one was made
+    assert!(!at.join(NEW).exists());
+    // The computer went off while the new one was made, a link has the name
+    // for the old one
     std::fs::create_dir_all(at.join(NEW).join("keys")).unwrap();
+    let aside = format!("{} - set aside 2026-12-17", backup_files::FOLDER);
+    std::os::unix::fs::symlink("nothing", at.join(aside)).unwrap();
     assert_eq!(renew(1000), 0);
     assert!(!old() && !at.join(NEW).exists());
     assert_eq!(std::fs::read_to_string(id).unwrap().trim(), ID);

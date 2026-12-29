@@ -304,10 +304,10 @@ pub(crate) fn renew(uid: u32) -> u8 {
     crate::start_copy()
 }
 
-/// A new folder of copies on the drive mounted at `at`, and its id once
-/// `keep` kept it. The copies there stay in their place until then, and are
-/// set aside (renamed: nothing is deleted, and `uid`, who asked, may delete
-/// them).
+/// A new folder of copies on the drive mounted at `at`, and its id. The
+/// copies there stay in their place until it is ready, then are set aside
+/// (renamed: nothing is deleted, and `uid`, who asked, may delete them).
+/// They are back when `keep` could not keep the new id.
 fn start_again(
     at: &Path,
     key: Option<&Path>,
@@ -317,10 +317,10 @@ fn start_again(
     let folder = at.join(backup_files::FOLDER);
     let apart = at.join(NEW);
     // (one cut short)
-    let _ = std::fs::remove_dir_all(&apart);
+    let _ = std::fs::remove_dir_all(&apart).or_else(|_| std::fs::remove_file(&apart));
     std::fs::create_dir(&apart).ok()?;
-    let made = init(&apart, key)
-        .filter(|id| keep(id) && replace(at, &apart.join(backup_files::FOLDER), &folder, uid));
+    let new = apart.join(backup_files::FOLDER);
+    let made = init(&apart, key).filter(|id| replace(at, &new, &folder, uid, || keep(id)));
     let _ = std::fs::remove_dir_all(&apart);
     if made.is_some() {
         read_me(at);
@@ -328,30 +328,34 @@ fn start_again(
     made
 }
 
-/// Puts the `new` folder of copies in its place, the one there set aside
-fn replace(at: &Path, new: &Path, folder: &Path, uid: u32) -> bool {
+/// Puts the `new` folder of copies in its place, the one there set aside,
+/// or back when that or `keep` failed
+fn replace(at: &Path, new: &Path, folder: &Path, uid: u32, keep: impl Fn() -> bool) -> bool {
+    let mut aside = None;
     // (a link in its place is set aside as it is)
-    if folder.symlink_metadata().is_err() {
-        return std::fs::rename(new, folder).is_ok();
-    }
-    let Some(aside) = name_aside(at) else {
-        return false;
-    };
-    if std::fs::rename(folder, &aside).is_err() {
-        return false;
-    }
-    if std::fs::rename(new, folder).is_err() {
-        if let Err(error) = std::fs::rename(&aside, folder) {
-            eprintln!("The copies stay in {}: {error}", aside.display());
+    if folder.symlink_metadata().is_ok() {
+        aside = name_aside(at).filter(|aside| std::fs::rename(folder, aside).is_ok());
+        if aside.is_none() {
+            return false;
         }
-        return false;
     }
-    // (on a Linux drive, root's files: theirs to delete now)
-    let _ = host::program("chown")
-        .args(["-R", "--no-dereference", &uid.to_string()])
-        .arg(&aside)
-        .status();
-    true
+    let done = std::fs::rename(new, folder).is_ok() && keep();
+    if !done {
+        let _ = std::fs::rename(folder, new);
+    }
+    let Some(aside) = aside else {
+        return done;
+    };
+    if done {
+        // (on a Linux drive, root's files: theirs to delete now)
+        let _ = host::program("chown")
+            .args(["-R", "--no-dereference", &uid.to_string()])
+            .arg(&aside)
+            .status();
+    } else if let Err(error) = std::fs::rename(&aside, folder) {
+        eprintln!("The copies stay in {}: {error}", aside.display());
+    }
+    done
 }
 
 /// A name for the folder of copies set aside today, that nothing has
@@ -366,7 +370,7 @@ fn name_aside(at: &Path) -> Option<PathBuf> {
             1 => at.join(format!("{} - set aside {day}", backup_files::FOLDER)),
             n => at.join(format!("{} - set aside {day} ({n})", backup_files::FOLDER)),
         })
-        .find(|aside| !aside.exists())
+        .find(|aside| aside.symlink_metadata().is_err())
 }
 
 /// A new folder of copies on the drive mounted at `at`, with the password

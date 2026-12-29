@@ -124,6 +124,9 @@ fn the_saves_of_every_launcher_are_copied_without_the_games() {
         "Jeux/setup.exe".to_owned(),
         "Jeux/Heroic/Hades/drive.pak".to_owned(),
         "Jeux/freeciv/data/a/b/c.pak".to_owned(),
+        // (too deep for a prefix, and one without its "users")
+        "Jeux/freeciv/data/a/drive_c/users/lea/save.dat".to_owned(),
+        "Jeux/tetris/drive_c/data.pak".to_owned(),
         format!("{BOTTLES}/runners/soda/bin/wine"),
     ];
     let mut wanted = vec!["Documents/letter.txt".to_owned()];
