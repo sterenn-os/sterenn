@@ -271,12 +271,12 @@ struct Applied {
 
 impl Applied {
     /// The sessions to lock for real: those on screen that say they are
-    /// locked. A child can make a session say so (its LockedHint) without
-    /// locking it: it gets the lock screen within a tick. For one that the
-    /// lock screen holds, locking again does nothing, so all of them come at
-    /// every tick. Each comes with whether it is new, to log it once.
-    /// While the lock screen does not run, none comes: the time counts (see
-    /// counts), and they are new again once it runs.
+    /// locked. A child can make its session say so (its LockedHint) without
+    /// locking it, and again right after unlocking it: all of them come at
+    /// every tick, as locking one that the lock screen holds does nothing.
+    /// Each comes with whether it is new, to log it once. While the lock
+    /// screen does not run, none comes: the time counts (see counts), and
+    /// they are new again once it runs.
     fn sessions_to_lock(&mut self, sessions: &[Session], locker: bool) -> Vec<(String, bool)> {
         let mut ids = Vec::new();
         for session in sessions.iter().filter(|s| s.shown && s.locked) {
@@ -386,8 +386,8 @@ fn run() {
 }
 
 /// The other children do not read a child's screen time, history, rules nor
-/// the time given: files written before (open to the accounts outside the
-/// children's group) are written again, or given the parents' group
+/// the time given. At the service's start, a file of another group than the
+/// parents', or open to every account, gets the right group and rights
 fn protect_usage() {
     use std::os::unix::fs::MetadataExt;
     let Some(group) = gid(ADMINS) else {

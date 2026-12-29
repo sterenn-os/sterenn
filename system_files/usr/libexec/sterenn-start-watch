@@ -24,8 +24,9 @@ BOOTC=/usr/libexec/sterenn-bootc
 FAILED=2
 STEADY=15
 FIRST_MINUTE=60
-# How many times it looks at the screen, every 5 seconds. After that, someone
-# works in a text console. (not a time: the computer can sleep meanwhile)
+# How many times it looks at the screen, every 5 seconds, before it gives up:
+# someone may be working in a text console. (not a time: the computer can
+# sleep meanwhile)
 ENOUGH=360
 
 # Writes a file, whole or not at all, on the disk before the next step

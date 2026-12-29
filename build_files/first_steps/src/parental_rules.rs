@@ -19,16 +19,17 @@ pub use crate::parental_usage::{Day, Usage, day_number};
 /// /var, shared by the versions installed: going back to the previous one
 /// keeps them.
 pub const CONFIG_DIR: &str = "/var/lib/sterenn/parental-rules";
-/// What the service keeps of each child:
+/// What the service keeps of each child. The parents read all of it, the
+/// child only its `.json`, `.extra`, `.blocked` and `.requests`.
 /// - `<user>.json`: the time used today, written every few seconds, and the
-///   six days before. The other children cannot read it.
-/// - `<user>.history/<YYYY-MM>.json`: the days of a month (parental_days.rs).
+///   six days before.
 /// - `<user>.extra`: the time given by a parent, a line each: "<unix time>
-///   <minutes> [bedtime|late] <date>". Read by the same accounts as the time
-///   used.
+///   <minutes> [bedtime|late] <date>".
+/// - `<user>.blocked` and `<user>.requests`: see parental_requests.rs.
+/// - `<user>.history/<YYYY-MM>.json`: the days of a month (parental_days.rs).
 /// - `<user>.refused`: the sites refused lately with "Only allowed sites".
 /// - `<user>.missions`: the explorer's missions done (missions_progress.rs).
-///   Only the parents read these last two.
+/// - `<user>.own-flatpaks`: the apps it installed itself (parental_apps.rs).
 pub const STATE_DIR: &str = "/var/lib/sterenn/parental-controls";
 /// Days kept in the time used file, today included (the days before are
 /// in the history, parental_days.rs)
