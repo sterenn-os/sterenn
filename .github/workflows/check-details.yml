@@ -12,11 +12,6 @@ name: Check the details
 on:
   schedule:
     - cron: '53 3 * * 5'
-  push:
-    branches:
-      - claude/project-thread-jh6m6x
-    paths:
-      - '.github/workflows/check-details.yml'
   pull_request:
     branches:
       - main

@@ -10,11 +10,6 @@ on:
   schedule:
     - cron: '43 0 * * 6'  # Saturdays at 00:43 UTC
   workflow_dispatch:
-  push:  # TEMPORARY
-    branches:
-      - claude/project-thread-jh6m6x
-    paths:
-      - '.github/workflows/check-next-fedora.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

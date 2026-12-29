@@ -11,12 +11,6 @@ name: Check COSMIC patches ahead
 on:
   schedule:
     - cron: '23 5 * * 3'  # Wednesdays at 05:23 UTC
-  # TEMPORARY
-  push:
-    branches:
-      - claude/project-thread-jh6m6x
-    paths:
-      - '.github/workflows/check-cosmic-patches.yml'
   pull_request:
     branches:
       - main
