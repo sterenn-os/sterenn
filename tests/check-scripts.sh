@@ -1318,5 +1318,50 @@ run "${try_patches}" "${T}/report"
 [[ "${status}" == 1 && ! -s "${T}/report" ]] && ok || fail "try-cosmic-patches.sh, no code: ${output}"
 rm "${STUBS}/git" "${STUBS}/sleep"
 
+# --- check-app-sources.sh: what Flathub no longer describes ---
+sources=(env -C "${T}/sources" "${PWD}/tests/check-app-sources.sh" "${T}/image")
+mkdir -p "${T}/sources" "${T}/image/usr/share/flatpak/preinstall.d" "${T}/image/usr/share/ublue-os/just"
+printf '[Flatpak Preinstall org.example.First]\nIsRuntime=false\n' > "${T}/image/usr/share/flatpak/preinstall.d/a.preinstall"
+echo 'flatpak install org.example.Theme' > "${T}/image/usr/share/ublue-os/just/60-custom.just"
+python3 -I tests/system/apps_offered.py --flathub > "${T}/apps"
+echo org.example.First >> "${T}/apps"
+cp tests/app-permissions.txt "${T}/reached"
+stub flatpak 'case "$*" in
+    *"${UNREAD:-none}"*) exit 1 ;;
+    *--show-metadata*) app="${*: -1}" app="${app#app/}"
+        echo "[Context]"
+        sed -n "s|^${app%%/*} \(.*\) # .*|\1|p" "${T}/reached" ;;
+    remote-ls*--app*) cat "${T}/apps" ;;
+    remote-ls*) cat "${T}/apps"; echo org.example.Theme ;;
+    *app/*) echo "    Runtime: org.example.Platform/x86_64/1" ;;&
+    *"${ENDED:-none}"*) echo "End-of-life: no more fixes" ;;
+esac'
+stub brew
+stub sleep
+run "${sources[@]}"
+[[ "${status}" == 0 && "${output}" != *::* ]] && ok || fail "check-app-sources.sh: ${output}"
+# (an app of the tour, the runtime of them all)
+for what in org.example.First com.usebruno.Bruno org.example.Platform; do
+    run UNREAD="${what}" "${sources[@]}"
+    [[ "${status}" == 1 && "${output}" == *"::error::Flathub does not describe "*"${what}"* ]] && ok \
+        || fail "check-app-sources.sh, ${what} not read: ${output}"
+    run ENDED="${what}" "${sources[@]}"
+    [[ "${status}" == 0 && "${output}" == *"::warning::"*"${what}"*" is end-of-life"* ]] && ok \
+        || fail "check-app-sources.sh, ${what} at its end: ${output}"
+done
+run UNREAD=org.gnome.Loupe "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"Flathub does not say what org.gnome.Loupe reaches"* ]] && ok \
+    || fail "check-app-sources.sh, rights not read: ${output}"
+echo "org.gnome.Loupe devices=all # new" >> "${T}/reached"
+run "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"app-permissions.txt lacks: org.gnome.Loupe devices=all"* ]] && ok \
+    || fail "check-app-sources.sh, a new right: ${output}"
+sed -i '/ # new$/d' "${T}/reached"
+sed -i /com.usebruno.Bruno/d "${T}/apps"
+run "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"Flathub has no com.usebruno.Bruno"* ]] && ok \
+    || fail "check-app-sources.sh, an app gone: ${output}"
+rm "${STUBS}/flatpak" "${STUBS}/brew" "${STUBS}/sleep"
+
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))
