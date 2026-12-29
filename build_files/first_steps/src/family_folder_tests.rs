@@ -551,11 +551,11 @@ fn a_removed_account_s_home_is_closed() {
         owners.cloned().collect::<Vec<_>>()
     };
     // There, or known to the system in another way
-    close_homes(&gone(&[lea.clone(), paul.clone()]), |_| false);
-    close_homes(&gone(from_ref(&paul)), |_| true);
+    close_homes(&gone(&[lea.clone(), paul.clone()]), &[], |_| false);
+    close_homes(&gone(from_ref(&paul)), &[], |_| true);
     open_homes(&[lea, paul.clone()]);
     assert_eq!((modes(), changes()), ([0o750; 3], vec![]));
-    close_homes(&gone(from_ref(&paul)), |_| false);
+    close_homes(&gone(from_ref(&paul)), from_ref(&paul), |_| false);
     assert_eq!(modes(), [CLOSED, 0o750, 0o750]);
     let closed = format!("lchown 0:{} /var/home/lea", me.uid());
     assert_eq!(changes(), from_ref(&closed));
@@ -569,7 +569,11 @@ fn a_removed_account_s_home_is_closed() {
     // Another account has her uid: closed all the same
     let max = person("max", me.uid());
     fs::create_dir_all(host.path("/var/home/max")).unwrap();
-    close_homes(&gone(&[max]), |_| true);
+    let all = [max, person("lea", 1003)];
+    // (unless usermod is giving her account another one)
+    close_homes(&gone(&all), &all, |_| true);
+    assert_eq!(changes().len(), 2);
+    close_homes(&gone(&all[..1]), &all[..1], |_| true);
     assert_eq!(changes().len(), 3);
     assert_ne!(mode(&host, "/var/home/max"), CLOSED);
 }
@@ -598,6 +602,25 @@ fn the_next_account_with_the_same_uid_finds_nothing() {
     host.write(&core, "");
     assert_eq!(command(Some("sync")), 0);
     assert!(host.exists(&core));
+}
+
+/// The accounts change while sync runs: once more, with the new ones
+#[test]
+fn an_account_removed_meanwhile_is_seen() {
+    let host = family_host("family-meanwhile");
+    assert_eq!(command(Some("sync")), 0);
+    let left = &PASSWD[..PASSWD.find("lea:").unwrap()];
+    host.write("/later", left);
+    // (Paul goes, then Léa as the group's members are set)
+    host.write("/passwd", &PASSWD.replace("paul:", "paulo:"));
+    host.program(
+        "gpasswd",
+        r#"mv "$ROOT/later" "$ROOT/passwd" 2>/dev/null
+        echo "sterenn-family:x:977:$2" > "$ROOT/group""#,
+    );
+    assert_eq!(command(Some("sync")), 0);
+    let board = |user: &str| host.exists(&format!("{}/{user}", family_board::BOXES));
+    assert!(board("marie") && board("paul") && !board("lea"));
 }
 
 /// useradd makes the home folder of an account after the account: it is

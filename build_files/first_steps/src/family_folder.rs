@@ -97,11 +97,22 @@ fn command(name: Option<&str>) -> u8 {
 /// account or a child's rules change (the sterenn-family-folder path units).
 /// A change reaches a session at its next login.
 fn sync() -> io::Result<()> {
+    // Again when the accounts changed meanwhile (see share)
+    for _ in 0..3 {
+        let passwd = getent(&["passwd"])?;
+        follow(&passwd)?;
+        if getent(&["passwd"])? == passwd {
+            break;
+        }
+    }
+    Ok(())
+}
+
+/// Everything that follows the accounts: the folder, what removed ones
+/// leave, and the family board's boxes, every person's
+fn follow(passwd: &str) -> io::Result<()> {
     share()?;
-    // The family board's boxes: every person's, and whose board a parent
-    // turned off ("Family board" in Parental controls)
-    let passwd = getent(&["passwd"])?;
-    let people = family_board::people(&passwd);
+    let people = family_board::people(passwd);
     if people.is_empty() {
         // (a computer not set up yet, or a damaged list: no one was removed)
         return Ok(());
@@ -111,7 +122,7 @@ fn sync() -> io::Result<()> {
     let now = unix_time();
     let seen = now.map_or_else(|| before.clone(), |now| before.with(&people, now));
     let gone = before.gone(&people, &seen);
-    let known = known_uids(&passwd, &seen);
+    let known = known_uids(passwd, &seen);
     // (an account of a directory may be in no list: asked for by its uid)
     let exists = |uid: u32| {
         known.contains(&uid)
@@ -119,18 +130,19 @@ fn sync() -> io::Result<()> {
     };
     // (before they are noted: a uid given again is told from there)
     open_homes(&people);
-    close_homes(&gone, exists);
+    close_homes(&gone, &people, exists);
     if now.is_some_and(|now| note_accounts(&before, &seen, &people, now)) {
         // (the rules that came back say whether their child may write there)
         share()?;
     }
+    // (whose board a parent turned off, in Parental controls)
     let off = people
         .iter()
         .filter(|person| Rules::load(&person.user).is_some_and(|rules| !rules.board))
         .map(|person| person.user.clone())
         .collect();
     forget_gone(&gone, exists);
-    if let Err(error) = backup_files::forget_left_out(|user| is_gone(user, &passwd, &seen)) {
+    if let Err(error) = backup_files::forget_left_out(|user| is_gone(user, passwd, &seen)) {
         eprintln!("The family backup's set-up could not be written: {error}");
     }
     family_board::sync(
@@ -176,7 +188,12 @@ fn forget_gone(gone: &[Gone], exists: impl Fn(u32) -> bool) {
 /// The home folder of a removed account stays, as Settings leaves it, and
 /// becomes root's alone. Its group is then the account's uid, which tells
 /// whose it was (see open_homes)
-fn close_homes(gone: &[Gone], exists: impl Fn(u32) -> bool) {
+fn close_homes(gone: &[Gone], people: &[Person], exists: impl Fn(u32) -> bool) {
+    let number = |folder: &Path| fs::metadata(folder).map(|of| (of.dev(), of.ino())).ok();
+    let homes: Vec<_> = people
+        .iter()
+        .map(|person| number(&host::file(&person.home)))
+        .collect();
     for entry in fs::read_dir(host::file(HOMES))
         .into_iter()
         .flatten()
@@ -190,7 +207,9 @@ fn close_homes(gone: &[Gone], exists: impl Fn(u32) -> bool) {
         let theirs = |gone: &Gone| {
             gone.uid == found.uid() && gone.lived_in(&path) && (gone.taken || !exists(gone.uid))
         };
-        if !found.is_dir() || !gone.iter().any(theirs) {
+        // (an account that usermod is giving another uid still lives there)
+        let lived_in = homes.contains(&Some((found.dev(), found.ino())));
+        if !found.is_dir() || lived_in || !gone.iter().any(theirs) {
             continue;
         }
         let closed = fs::set_permissions(&path, Permissions::from_mode(CLOSED))
