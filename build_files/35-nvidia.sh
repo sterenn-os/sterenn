@@ -64,8 +64,6 @@ IMAGE_NAME=base AKMODNV_PATH="${AKMODNV_PATH}" MULTILIB=0 \
 rm -f /etc/yum.repos.d/_copr*:ublue-os:staging.repo /etc/dnf/vendors.d/*_copr*:ublue-os:staging.conf
 dnf5 config-manager unsetopt copr:copr.fedorainfracloud.org:ublue-os:staging.enabled
 
-# Vulkan: only the NVIDIA driver, not nouveau's
-rm -f /usr/share/vulkan/icd.d/nouveau_icd.*.json
 # Some CUDA/NVML tools look for the unversioned library
 ln -sf libnvidia-ml.so.1 /usr/lib64/libnvidia-ml.so
 
@@ -77,6 +75,17 @@ mkdir -p /usr/lib/bootc/kargs.d
 cat > /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1", "initcall_blacklist=simpledrm_platform_driver_init"]
 EOF
+
+# A card that NVIDIA's driver does not take (older than those it supports, or
+# its key not allowed yet with Secure Boot on) would leave the screen without
+# a driver: nouveau takes it. By its name, which the settings above let
+# through, once NVIDIA's own (loaded before udev starts) had its turn. From
+# the initramfs, for the passphrase of an encrypted disk to show.
+cat > /usr/lib/udev/rules.d/85-sterenn-nouveau.rules <<'EOF'
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x03*", RUN+="/usr/bin/sh -c '[ -e %S%p/driver ] || exec modprobe nouveau'"
+EOF
+echo 'install_items+=" /usr/lib/udev/rules.d/85-sterenn-nouveau.rules "' \
+    > /usr/lib/dracut/dracut.conf.d/90-sterenn-nouveau.conf
 
 # Flatpak NVIDIA GL extensions matching the driver, installed at boot
 systemctl enable sterenn-nvidia-flatpak-gl.service

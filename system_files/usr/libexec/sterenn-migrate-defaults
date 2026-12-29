@@ -177,11 +177,13 @@ replace_icon_themes() {
 move_favorites() {
     local file="${XDG_CONFIG_HOME:-${HOME}/.config}/cosmic/com.system76.CosmicAppList/v1/favorites"
     local state_dir="${XDG_STATE_HOME:-${HOME}/.local/state}/sterenn"
-    local entry app place line i
+    local moved="${state_dir}/moved-favorites" entry app place line i
+    # (a pipe there would keep the login screen waiting)
+    [[ -f "${moved}" ]] || rm -rf "${moved}"
     for entry in "${MOVED_FAVORITES[@]}"; do
         app="${entry% *}"
         place="${entry##* }"
-        grep -qxF "${entry}" "${state_dir}/moved-favorites" 2>/dev/null && continue
+        grep -qxF "${entry}" "${moved}" 2>/dev/null && continue
         if [[ -f "${file}" && ! -L "${file}" ]]; then
             local lines=() apps=() others=() valid=true found=false
             mapfile -t lines <"${file}"
@@ -206,6 +208,7 @@ move_favorites() {
             done
             if [[ "${valid}" == true && "${found}" == true ]]; then
                 apps=("${others[@]:0:place}" "${app}" "${others[@]:place}")
+                rm -rf "${file}.tmp"
                 {
                     echo "["
                     printf '    "%s",\n' "${apps[@]}"
@@ -216,7 +219,7 @@ move_favorites() {
             fi
         fi
         mkdir -p "${state_dir}"
-        echo "${entry}" >>"${state_dir}/moved-favorites"
+        echo "${entry}" >>"${moved}"
     done
 }
 
@@ -255,7 +258,8 @@ migrate_user() {
     # Hash of the account's value, empty when the account has none of its own
     user_hash() {
         if [[ "$1" == gsettings/* ]]; then
-            command -v dconf >/dev/null || return 0
+            [[ -f "${XDG_CONFIG_HOME:-${HOME}/.config}/dconf/user" ]] \
+                && command -v dconf >/dev/null || return 0
             local value
             value="$(dconf read "$(dconf_path "$1")" 2>/dev/null || true)"
             [[ -z "${value}" ]] || printf '%s' "${value}" | value_hash
@@ -316,6 +320,7 @@ migrate_user() {
     fi
 
     mkdir -p "${state_dir}"
+    rm -rf "${state}.tmp"
     {
         echo "manifest ${manifest_hash}"
         cat "${MANIFEST}"
@@ -358,12 +363,13 @@ EOF
     ;;
 "")
     # Every account (regular UIDs, home under /home), each with its own rights,
-    # before anyone logs in
+    # before anyone logs in. 30 seconds at most, far more than a slow disk
+    # takes: the login screen waits
     while IFS=: read -r name _ uid _ _ home _; do
         if ((uid >= 1000 && uid < 60000)) && [[ "${home}" == /home/* || "${home}" == /var/home/* ]] \
             && [[ -d "${home}" ]]; then
             echo "Account ${name}:"
-            runuser -u "${name}" -- env -i HOME="${home}" USER="${name}" LOGNAME="${name}" \
+            timeout 30 runuser -u "${name}" -- env -i HOME="${home}" USER="${name}" LOGNAME="${name}" \
                 PATH=/usr/bin:/usr/sbin "$0" --user ||
                 echo "Account ${name}: could not apply the new defaults"
         fi

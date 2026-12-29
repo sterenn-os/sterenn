@@ -145,7 +145,7 @@ ujust toggle-updates
 ## The NVIDIA driver does not load {#nvidia | NVIDIA}
 On a computer with Secure Boot, the NVIDIA driver loads only once allowed. Open **Control Center**, then **NVIDIA driver** in **Your computer**: the page shows what to do, step by step. See [NVIDIA graphics cards](../devices/#nvidia).
 
-Installed the standard edition on a computer with an NVIDIA card? The same page offers the NVIDIA edition: click **Use it**.
+Installed the standard edition on a computer with an NVIDIA card (GTX 16xx, RTX 20xx and newer)? The same page offers the NVIDIA edition: click **Use it**.
 
 ## Get help from someone close {#remote-help | Help from someone close}
 Someone you trust can see your screen from afar and guide you, for the time of a phone call, with RustDesk, a free and open source app. Nothing runs outside of the help: the page starts RustDesk, and stops it.

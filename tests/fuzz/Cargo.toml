@@ -17,15 +17,20 @@ serde_json = "1"
 # With the stand-in for the system: a target that needs a computer with its
 # files makes one of its own
 sterenn-core = { path = "../../build_files/first_steps/core", features = ["stand-in"] }
-# What the programs whose sources two targets include use
+# What the programs whose sources the targets include use
+curl = { version = "0.4", default-features = false }
 curve25519-dalek = "5"
 ed25519-dalek = "3"
 hmac = "0.13"
+libc = "0.2"
 sha2 = "0.11"
 tokio = { version = "1", features = ["io-util", "macros", "rt", "sync", "time"] }
 
 [workspace]
 members = ["."]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
 
 [[bin]]
 name = "link_list"
@@ -79,6 +84,20 @@ bench = false
 [[bin]]
 name = "login_module"
 path = "fuzz_targets/login_module.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "video_answers"
+path = "fuzz_targets/video_answers.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "browser_messages"
+path = "fuzz_targets/browser_messages.rs"
 test = false
 doc = false
 bench = false

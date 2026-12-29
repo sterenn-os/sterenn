@@ -31,6 +31,7 @@ RUN dnf5 -y install --setopt=install_weak_deps=False \
         libcurl-devel \
         libxcrypt-devel \
         libxkbcommon-devel \
+        pam-devel \
         pkgconf-pkg-config \
         python3 \
         rust \

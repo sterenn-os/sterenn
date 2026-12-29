@@ -15,7 +15,7 @@ together, [architecture.md](architecture.md).
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below). Then compares the last build of each image we build from, and the kernel of `stable` and `testing` with Fedora's, against the days they may take, and keeps the "Upstreams that stopped moving" issue open while one is late ("An upstream that stopped") |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
-| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
+| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, and that the first-boot ones reach no more of the computer than `tests/app-permissions.txt` says, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies. Tests the keys and passwords of the patched login and lock screens on Fedora's code (`tests/greeter`, also on pull requests that change them) |
 | Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites. Then at `stable` from outside, its signatures, provenance and versions, and at what others say of the project (OpenSSF, the domain's mail records, internet.nl) against the last values (`tests/published-state.json`) |
@@ -594,11 +594,14 @@ step. The usual causes:
 | "Check the details": a word "is not in the dictionary" | A mistake, or a word that the dictionary lacks | Fix the text, or add the word to `tests/spelling` |
 | "Check the published site": a value of `tests/published-state.json` went down | A score or a record changed outside the repository | Set it right where it is published. Raise the value in the file once it is better |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
+| A virtual machine test: "SELinux refused what tests/selinux-refusals.txt does not explain" | A program of the image, or a new one of Fedora's, does what the policy does not let it | The log has the whole refusal: `scontext` is the program's domain, `path` or `name` the file. Correct the program or its label. When nothing is lost by the refusal, write its line with the reason |
+| "Check app sources": `tests/app-permissions.txt` lacks a line, or has one that Flathub no longer has | A first-boot app reaches more of the computer than before, or less | Look at what it does with it. Write the line with its reason, or remove the app from the first-boot list. Take out a line that is gone |
 | "Copied files" (weekly, in "Check app sources") | A project changed, or no longer has, a file that we copied from it (`build_files/copied-files.txt`) | Read its change (the log has the path), take what is useful into our file, then write the hash of the log in the list. The image does not wait for it: ours goes on working |
 | "Rust and npm advisories" (weekly, in "Check app sources"), or "Dependencies" in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
 | "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
 | "Development container" (weekly) | A package of `.devcontainer/Containerfile` left Fedora or changed its name, or a check needs a tool that the container lacks | Fix the package list there. The lint names a tool whose version differs from its workflow's |
 | Image build: "No NVIDIA modules yet for the kernel …" (a warning) | Fedora has a kernel that Universal Blue has not built NVIDIA's modules for yet: `sterenn-nvidia` takes the one before | Nothing for some days. After that, the "Upstreams that stopped moving" issue names it (see "An upstream that stopped" below) |
+| Image build: "NVIDIA's driver does not start at the card …" | A new version of NVIDIA's driver no longer supports its oldest cards, or takes older ones | Write the smallest `devid` without a `legacybranch` of `/usr/share/doc/nvidia-driver/supported-gpus.json` in `system_files/usr/share/sterenn/nvidia-oldest-card` and in the test of `edition.rs`. Change "GTX 16" wherever it is written: Tools, its translations, the guide, the website and `README.md`. People whose card left the list get the open driver at the next start: say so in the release note |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
@@ -754,11 +757,11 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 
 Unit tests run at least 90% of the lines of the code the root programs are
 built from (`build_files/first_steps/core`, `keys` and `pam`: the parental
-service, the family folder, the family backup, the torrent gate and the
-login checks, with the shared library), and 70% of the apps' other
-windowless code. The tests' own lines do not count. No module goes under
-50%, or under the share `tests/coverage.py` gives it: what starts programs
-or talks to the network is checked in a virtual machine instead. The
+service, the family folder, the family backup, the boot menu's names, the
+torrent gate and the login checks, with the shared library), and 70% of the
+apps' other windowless code. The tests' own lines do not count. No module goes
+under 50%, or under the share `tests/coverage.py` gives it: what starts
+programs or talks to the network is checked in a virtual machine instead. The
 whole code, windows included, stays above 80%. The share of each app is given
 too, without a floor.
 
@@ -788,7 +791,8 @@ its reason. The lint fails when a line of that file names no mutant any more.
 
 The code that reads what another person or computer wrote (a linked
 computer's messages, list and answers, the parental controls' files and
-filter log, the links given to Downloads) is fuzzed as well:
+filter log, the links given to Downloads, what browsers and the video tool
+tell it) is fuzzed as well:
 [tests/fuzz](../tests/fuzz/README.md) tells how to run a target and replay a
 failure.
 

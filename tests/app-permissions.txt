@@ -1,0 +1,29 @@
+# What the apps installed at the first start reach beyond their own folders,
+# as Flathub publishes it: every device, every service, the home folder, the
+# files of the system, the other drives and apps, programs outside of the
+# sandbox (not a folder like Documents or Downloads). After " # ", why the app
+# is kept with it. tests/check-app-sources.sh compares each week: a new line is
+# looked at, then written here, or the app goes.
+
+com.github.PintaProject.Pinta filesystems=/run/media # Opens and saves a picture on a USB drive
+com.github.tchx84.Flatseal filesystems=/var/lib/flatpak/app:ro # Lists the apps installed, to show what each may reach
+com.github.tchx84.Flatseal filesystems=xdg-data/flatpak/app:ro # The same, for the apps of one account
+com.github.tchx84.Flatseal filesystems=xdg-data/flatpak/overrides:create # Changes what an app may reach, which is its purpose
+com.ranfdev.DistroShelf org.freedesktop.Flatpak=talk # Starts distrobox, which is a program of the system
+it.mijorus.gearlever filesystems=/tmp # Opens an AppImage wherever it was downloaded
+it.mijorus.gearlever filesystems=host # Moves an AppImage to its folder and adds it to the apps
+it.mijorus.gearlever org.freedesktop.Flatpak=talk # Starts an AppImage, which has no sandbox
+org.gnome.Logs filesystems=/var/log/journal:ro # Shows the journal of the system, which is its purpose
+org.gnome.Loupe filesystems=host # Goes on to the other pictures of the folder, wherever it is
+org.gnome.Papers filesystems=/media:ro # Opens a document of its list again, on another disk
+org.gnome.Papers filesystems=/run/media:ro # The same, on a USB drive
+org.gnome.Papers filesystems=home:ro # The same, in the home folder. It only reads
+org.gnome.SimpleScan devices=all # Scanners plugged in by USB
+org.gnome.baobab filesystems=host # Measures the size of every folder
+org.gnome.baobab filesystems=~/.var/app # The same, for the folders of the apps
+org.mozilla.firefox devices=all # Webcams, game controllers and security keys, that a website asks for
+org.mozilla.firefox filesystems=/run/.heim_org.h5l.kcm-socket # Signs in to the sites of a school or a company that uses Kerberos
+org.mozilla.firefox filesystems=/run/udev:ro # Finds the game controllers
+org.mozilla.thunderbird devices=all # Security keys, to sign in to a mail account
+org.mozilla.thunderbird filesystems=/run/.heim_org.h5l.kcm-socket # Signs in to the mail server of a school or a company that uses Kerberos
+org.mozilla.thunderbird filesystems=~/.gnupg # Reads and signs mail with the keys that the account already has
