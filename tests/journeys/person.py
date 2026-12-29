@@ -76,7 +76,12 @@ class Person:
         self.screen.still()
         self.screen.type(password)
         self.screen.press("ret")
-        self.computer.expects(f"{name} has no session", f"pgrep -u {user} -x cosmic-panel", 120)
+        # (the panel of a session left open runs before the screen is theirs)
+        self.computer.expects(
+            f"{name} has no session",
+            f'pgrep -u {user} -x cosmic-panel && test "$(loginctl show-user {user} -p State --value)" = active',
+            120,
+        )
 
     def switches_user(self):
         self.screen.press("meta_l", "ctrl", "esc")

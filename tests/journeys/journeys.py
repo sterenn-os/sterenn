@@ -309,8 +309,13 @@ def back_to_the_parent(person):
 
 def limit_and_code(person):
     """What the parent sets next: the same screen time every day, typed in
-    the child's page, and a code that gives more of it."""
+    the child's page, and a code that gives more of it. The child's day
+    follows it at once, with the time already given."""
     screen, computer, t = person.screen, person.computer, person.t
+    rules = f"/var/lib/sterenn/parental-rules/{CHILD}.json"
+    allowed = day_of_the_child("allowed")
+    today = int(computer.does(f'jq ".limit.days[$(date +%u) - 1]" {rules}'))
+    given = int(computer.does(allowed)) - today * 60
     person.opens(f"{OURS}.ParentalControls")
     screen.see(CHILD_NAME)
     screen.click(t("Choose…"))
@@ -331,13 +336,13 @@ def limit_and_code(person):
     screen.press("ret")
     # (the system does not ask the same window for the password again)
     computer.expects("the days do not have the screen time typed",
-                     f"jq -e '.limit.days == [range(7) | 90]' /var/lib/sterenn/parental-rules/{CHILD}.json")
+                     f"jq -e '.limit.days == [range(7) | 90]' {rules}")
+    computer.expects("the child's day does not follow that time", f'test "$({allowed})" = {90 * 60 + given}')
     screen.shot("screen-time")
 
 
 def more_time_with_the_code(person):
-    """The child's day follows the new screen time, and the parent gives more
-    with the code."""
+    """More time on the child's account, given with the code this time."""
     person.switches_user()
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
     gets_more_time(person, person.t("A parent types their code."), PARENTAL_CODE, "more-time-code")
