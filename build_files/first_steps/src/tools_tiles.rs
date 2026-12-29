@@ -6,7 +6,8 @@
 // Settings. They open the menu's pages, with a way back to the tiles.
 
 use super::*;
-use overview::{Alert, ONE_LINE, plain_icon, said, symbol_of, warning};
+use crate::i18n::tr_n;
+use overview::{Alert, ONE_LINE, said, symbol_of, warning};
 use std::path::PathBuf;
 
 pub(super) const TEXTS: &[&str] = &[
@@ -16,6 +17,8 @@ pub(super) const TEXTS: &[&str] = &[
     WITH_SETTINGS,
     "For experienced users",
     SETTINGS_CAPTION,
+    "and {} other",
+    "and {} others",
 ];
 
 /// The groups of tiles after The essentials: each one's title and the menu's
@@ -49,9 +52,9 @@ pub(super) const TILE: f32 = 221.0;
 /// The space between two tiles (style::tile_grid)
 const GAP: f32 = 12.0;
 /// A tile's height: its symbol, its name, two lines under it
-const HEIGHT: f32 = 133.0;
+const HEIGHT: f32 = 127.0;
 /// The room around a tile's content: above and under it, on its sides
-pub(super) const PADDING: [u16; 2] = [12, 14];
+pub(super) const PADDING: [u16; 2] = [9, 14];
 /// libcosmic's border on both sides of the window's content
 const BORDERS: f32 = 14.0;
 
@@ -204,21 +207,30 @@ impl App {
     /// well
     fn tiles_header(&self, alerts: Option<&[Alert]>, trial: bool) -> Element<'_, Message> {
         let mut buttons: Option<Element<'_, Message>> = None;
+        let mut password = None;
         let said = match alerts {
             _ if trial => None,
             Some([first, rest @ ..]) => {
                 let mut said = first.title.trim_end_matches('.').to_owned();
-                if let Some(next) = rest.first() {
-                    said = format!("{said} · {}", overview::also(next).trim_end_matches('.'));
+                // (counted only: their tiles say them)
+                if !rest.is_empty() {
+                    said = format!("{said} · {}", and_more(rest.len()));
                 }
                 let later = overview::Message::Later(first.tool);
+                let act = widget::button::suggested(tr(first.button))
+                    .on_press(Message::Overview(first.action.clone()))
+                    .into();
+                // (the row's button in the menu's layout has it too)
+                let act = if matches!(first.action, overview::Message::Backups) {
+                    password = self.password_line();
+                    common::admin_only(act)
+                } else {
+                    act
+                };
                 buttons = Some(
                     widget::row::with_capacity(2)
                         .spacing(theme::spacing().space_xxs)
-                        .push(
-                            widget::button::suggested(tr(first.button))
-                                .on_press(Message::Overview(first.action.clone())),
-                        )
+                        .push(act)
                         .push(style::quiet_button(tr("Later")).on_press(Message::Overview(later)))
                         .into(),
                 );
@@ -231,7 +243,7 @@ impl App {
             }
             _ => Some(tools_menu::verdict(alerts.map(<[Alert]>::len))),
         };
-        let mut under: Vec<Element<'_, Message>> = said.into_iter().collect();
+        let mut under: Vec<Element<'_, Message>> = said.into_iter().chain(password).collect();
         // (narrow: the buttons under the words, or the title takes two lines)
         if self.tiles.per_line == 2 {
             let top = theme::spacing().space_xxs;
@@ -287,6 +299,14 @@ impl App {
     }
 }
 
+/// "and 2 others": the alerts after the one that the header names
+fn and_more(count: usize) -> String {
+    fill(
+        tr_n("and {} other", "and {} others", count as u64),
+        &count.to_string(),
+    )
+}
+
 /// A group of tiles under its title, and the next one `beside` it when both
 /// fit on a line, their tiles in line with those of the other groups
 fn group_view<'a>(
@@ -319,7 +339,7 @@ fn group_view<'a>(
 /// COSMIC Settings, the menu's last entry
 fn settings_tile<'a>() -> Element<'a, Message> {
     tile(
-        plain_icon(tools_menu::SETTINGS_ICON, 44),
+        style::plain_disc(tools_menu::SETTINGS_ICON, 44),
         tr("Settings"),
         tr(SETTINGS_CAPTION).to_owned(),
         false,

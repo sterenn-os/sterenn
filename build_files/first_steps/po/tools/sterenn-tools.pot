@@ -1493,6 +1493,11 @@ msgstr ""
 msgid "Later"
 msgstr ""
 
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Also: {}"
 msgstr ""
 

@@ -1482,6 +1482,11 @@ msgstr "Versie van {}"
 msgid "Later"
 msgstr "Later"
 
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] "en nog {}"
+msgstr[1] "en nog {}"
+
 msgid "Also: {}"
 msgstr "Ook: {}"
 

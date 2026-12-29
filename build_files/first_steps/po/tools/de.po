@@ -1491,6 +1491,11 @@ msgstr "Version vom {}"
 msgid "Later"
 msgstr "Später"
 
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] "und {} weiterer Punkt"
+msgstr[1] "und {} weitere Punkte"
+
 msgid "Also: {}"
 msgstr "Außerdem: {}"
 

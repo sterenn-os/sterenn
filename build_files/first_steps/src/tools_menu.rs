@@ -12,7 +12,7 @@
 use super::*;
 use crate::i18n::tr_n;
 use cosmic::widget::nav_bar;
-use overview::{Alert, ONE_LINE, plain_icon, said, spinner, symbol_of, warning};
+use overview::{Alert, ONE_LINE, said, spinner, symbol_of, warning};
 
 /// The width of every page, the menu's own pages and the tools'
 pub(super) const PAGE_WIDTH: f32 = 640.0;
@@ -262,7 +262,7 @@ impl App {
                 .filter(|(_, _, _, page)| *page != "bluetooth" || self.more.has_bluetooth())
                 .map(|(icon, title, caption, page)| {
                     page_row(
-                        plain_icon(icon, 32),
+                        crate::style::plain_disc(icon, 32),
                         tr(title),
                         dim_caption(tr(caption)).ellipsize(ONE_LINE).into(),
                         tr(caption),
@@ -291,7 +291,7 @@ impl App {
         widget::row::with_capacity(3)
             .spacing(space_s)
             .align_y(Alignment::Center)
-            .push(plain_icon("tag-symbolic", 32))
+            .push(crate::style::plain_disc("tag-symbolic", 32))
             .push(
                 widget::column::with_capacity(2)
                     .push(common::row_title(self.more.computer_name()).ellipsize(ONE_LINE))

@@ -296,7 +296,41 @@ fn tiles(wrong: &mut Vec<String>) {
             wrong.append(&mut found);
         }
     }
-    app.tiles.fit(SIZE.0);
+    // What the header says of each alert, others counted beside it: on one
+    // line but in a narrow window
+    let mut app = opened_on(None);
+    let _ = app.update(Message::Tiles(true));
+    let mut says = |app: &mut App, what: &str| {
+        assert!(
+            app.alerts_of(|_| true).is_some_and(|all| all.len() > 1),
+            "{what}"
+        );
+        for size in [(1000.0, 693.0), (520.0, 1400.0)] {
+            app.tiles.fit(size.0);
+            let mut found = Vec::new();
+            fits_check::look_first(&mut found, app, size, &format!("tiles, {what}, {size:?}"));
+            let header = |line: &str| size.0 == 1000.0 && line.contains(" · ");
+            found.retain(|line| !line.contains(" takes 2 lines ") || header(line));
+            wrong.append(&mut found);
+        }
+    };
+    let clean = Message::Maintenance(maintenance::Message::State(housekeeping(0)));
+    let removed = Message::Maintenance(maintenance::Message::State(housekeeping(12)));
+    let _ = app.update(removed);
+    for (what, facts) in overview::states::facts() {
+        let _ = app.update(Message::Overview(overview::Message::Facts(Box::new(facts))));
+        if app.alerts_of(|_| true).is_some_and(|all| all.len() > 1) {
+            says(&mut app, &what);
+        }
+    }
+    let _ = app.update(clean);
+    for (what, status) in update_statuses() {
+        let _ = app.update(updated(&status));
+        if app.alerts_of(|_| true).is_some_and(|all| all.len() > 1) {
+            says(&mut app, what);
+        }
+    }
+    let mut app = new();
     for section in SECTIONS {
         if section == Section::Essentials || !tools_account::section_offered(section) {
             continue;
