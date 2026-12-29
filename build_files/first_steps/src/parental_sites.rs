@@ -519,14 +519,17 @@ const NEAR_SECONDS: u32 = 5;
 /// them on their own as it starts (our Downloads, uBlock Origin)
 const ADD_ONS: &[&str] = &["sterenn-os.org", "cdn.jsdelivr.net"];
 
-/// The same: the address bar asks one of them for suggestions as the address
-/// of another site is typed
+/// The same: the address bar asks a search engine for suggestions as the
+/// address of another site is typed, and connects to its page ahead
 const SUGGESTIONS: &[&str] = &[
     "www.google.com",
-    "ac.duckduckgo.com",
     "www.bing.com",
+    "ac.duckduckgo.com",
+    "duckduckgo.com",
     "api.qwant.com",
+    "www.qwant.com",
     "ac.ecosia.org",
+    "www.ecosia.org",
     "www.startpage.com",
 ];
 
