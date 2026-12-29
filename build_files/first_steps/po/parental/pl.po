@@ -476,6 +476,9 @@ msgstr "Brak jeszcze stron."
 msgid "Remove from the list"
 msgstr "Usuń z listy"
 
+msgid "{} removed from the list."
+msgstr "Usunięto {} z listy."
+
 msgid "Remove {}"
 msgstr "Usuń {}"
 
@@ -1345,6 +1348,9 @@ msgstr "Wpisano na ekranie dziecka"
 
 msgid "From a parent’s account"
 msgstr "Z konta rodzica"
+
+msgid "From a linked computer"
+msgstr "Z połączonego komputera"
 
 # Under a parent's password, typed in a child's session (parental_password_view.rs)
 msgid "On a child’s account, the parental code is safer."

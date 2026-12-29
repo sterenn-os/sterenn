@@ -365,9 +365,10 @@ impl App {
     /// "Allow all" or "Block all": the applications the search finds, with a
     /// toast to undo it
     pub(super) fn allow_all(&mut self, on: bool) -> Task<Message> {
-        let Some(mut rules) = self.shown_rules() else {
+        let (Some(user), Some(mut rules)) = (self.shown_user(), self.shown_rules()) else {
             return Task::none();
         };
+        let user = user.to_owned();
         let before = rules.allowed_apps.clone();
         let ids: Vec<String> = self
             .found_apps()
@@ -402,20 +403,38 @@ impl App {
         let toast = self
             .toasts
             .with_undo(widget::toaster::Toast::new(text), move |id| {
-                Message::Undo(id, before.clone())
+                Message::Undo(id, user.clone(), Before::Apps(before.clone()))
             });
         let toast = self.toasts.push(toast).map(cosmic::Action::App);
         Task::batch([toast, self.update(Message::Rules(rules))])
     }
 
-    /// A toast's Undo: the allowed applications as they were
-    pub(super) fn undo(&mut self, id: widget::ToastId, allowed: BTreeSet<String>) -> Task<Message> {
+    /// A toast's Undo, whatever page shows by then
+    pub(super) fn undo(
+        &mut self,
+        id: widget::ToastId,
+        user: String,
+        before: Before,
+    ) -> Task<Message> {
         self.toasts.remove(id);
-        let Some(mut rules) = self.shown_rules() else {
+        let rules = self
+            .account(&user)
+            .and_then(|account| account.rules.clone());
+        let Some(mut rules) = rules else {
             return Task::none();
         };
-        rules.allowed_apps = allowed;
-        self.grouped = Some(rules.allowed_apps.clone());
-        self.update(Message::Rules(rules))
+        match before {
+            Before::Apps(allowed) => rules.allowed_apps = allowed,
+            Before::Site(list, site) => {
+                let sites = list_mut(&mut rules, list);
+                if is_full(sites) {
+                    return Task::none();
+                }
+                sites.insert(site);
+            }
+        }
+        let change = self.change(user, rules);
+        self.group_apps();
+        change
     }
 }

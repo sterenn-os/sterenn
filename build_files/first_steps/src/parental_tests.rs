@@ -416,11 +416,11 @@ fn a_change_outlives_the_accounts_read_before_it() {
     assert_eq!(ends(&app), [close, warn]);
     app.page = Page::Child("lea".to_owned());
     let _ = app.update(Message::LimitEnd(warn));
-    saves(&mut app, "tom", &warned, Some(Ok(())));
+    saves(&mut app, "tom", &warned, Some(Ok(Vec::new())));
     assert!(app.saving, "Lea's rules are saved next");
     read(&mut app, before, &first);
     assert_eq!(ends(&app), [warn, warn]);
-    saves(&mut app, "lea", &warned, Some(Ok(())));
+    saves(&mut app, "lea", &warned, Some(Ok(Vec::new())));
     assert!(!app.saving);
     read(&mut app, before, &first);
     assert_eq!(ends(&app), [warn, warn]);
@@ -450,7 +450,9 @@ fn a_change_outlives_the_accounts_read_before_it() {
     };
     saves(&mut app, "lea", &warned, Some(Err(full)));
     let card = app.card.as_ref().expect("a failure");
-    assert!(matches!(&card.job, Retry::Save(user, rules) if user == "lea" && **rules == first));
+    assert!(
+        matches!(&card.job, Retry::Save(user, change) if user == "lea" && change.rules == first)
+    );
 }
 
 /// As the build of the image checks (`--check`)

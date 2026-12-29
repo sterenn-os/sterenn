@@ -479,6 +479,9 @@ msgstr ""
 msgid "Remove from the list"
 msgstr ""
 
+msgid "{} removed from the list."
+msgstr ""
+
 msgid "Remove {}"
 msgstr ""
 
@@ -1341,6 +1344,9 @@ msgid "Typed on the child’s screen"
 msgstr ""
 
 msgid "From a parent’s account"
+msgstr ""
+
+msgid "From a linked computer"
 msgstr ""
 
 # Under a parent's password, typed in a child's session (parental_password_view.rs)

@@ -5073,6 +5073,7 @@ version = "0.1.0"
 name = "sterenn-parental-controls"
 version = "0.1.0"
 dependencies = [
+ "idna",
  "image",
  "libcosmic",
  "ron",

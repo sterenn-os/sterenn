@@ -156,7 +156,7 @@ pub(super) fn two_lines_warned<'a>(
 /// The sites a parent blocked, by name: "roblox.com, twitch.tv", then
 /// how many more past three
 fn blocked_caption(rules: &Rules) -> String {
-    let names: Vec<&str> = rules.blocked_sites.iter().map(String::as_str).collect();
+    let names: Vec<String> = rules.blocked_sites.iter().map(|s| readable(s)).collect();
     match names.len() {
         0 => tr("None. For a site you want blocked.").to_owned(),
         1..=3 => names.join(", "),

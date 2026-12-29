@@ -129,7 +129,7 @@ impl App {
     fn asked_item(&self, item: &Item) -> (String, Element<'_, Message>) {
         match item.kind {
             Kind::Site => (
-                item.name.clone(),
+                readable(&item.name),
                 style::symbol("globe-symbolic", 32).into(),
             ),
             Kind::App => {

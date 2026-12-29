@@ -45,14 +45,30 @@ fn load_since(since: Instant) -> Task<Message> {
     )
 }
 
+/// A child's rules changed in this window
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Change {
+    pub(super) rules: Rules,
+    /// The rules they were made from, as they were read: what another parent
+    /// or a linked computer changes meanwhile stays. None: there were none,
+    /// or they were damaged
+    from: Option<Rules>,
+    /// None until then
+    saved: Option<Instant>,
+}
+
 /// Saves a child's rules (pkexec asks for a parent's password)
-fn save(user: String, rules: Rules) -> Task<Message> {
-    let user_shown = user.clone();
-    let args = vec![HELPER.to_owned(), "set".to_owned(), user];
-    let json = rules.to_json();
-    Task::perform(failure::run("pkexec", args, Some(json)), move |result| {
-        cosmic::Action::App(Message::Saved(user_shown.clone(), rules.clone(), result))
-    })
+fn save(user: String, change: &Change) -> Task<Message> {
+    let args = vec![HELPER.to_owned(), "set".to_owned(), user.clone()];
+    let mut lines = change.rules.to_json() + "\n";
+    if let Some(from) = &change.from {
+        lines = lines + &from.to_json() + "\n";
+    }
+    let rules = change.rules.clone();
+    Task::perform(
+        failure::output("pkexec", args, Some(lines), true),
+        move |result| cosmic::Action::App(Message::Saved(user.clone(), rules.clone(), result)),
+    )
 }
 
 /// The files, from the helper (pkexec asks for a parent's password unless
@@ -114,10 +130,27 @@ impl App {
     /// A child's new rules, shown at once and saved one change at a time (the
     /// password is asked once, then remembered for a few minutes)
     pub(super) fn change(&mut self, user: String, rules: Rules) -> Task<Message> {
-        if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
-            account.rules = Some(rules.clone());
+        // Never over rules that could not be read: they would be lost
+        if Rules::unreadable(&user) {
+            return load();
         }
-        self.changed.insert(user, (rules, None));
+        let from = match self.changed.get(&user) {
+            Some(waiting) if waiting.saved.is_none() => waiting.from.clone(),
+            _ => self
+                .account(&user)
+                .filter(|account| !account.damaged)
+                .and_then(|account| account.rules.clone()),
+        };
+        let saved = None;
+        self.save_change(user, Change { rules, from, saved })
+    }
+
+    /// The same, from the rules this change was made from
+    pub(super) fn save_change(&mut self, user: String, change: Change) -> Task<Message> {
+        if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
+            account.rules = Some(change.rules.clone());
+        }
+        self.changed.insert(user, change);
         if self.saving {
             return Task::none();
         }
@@ -127,27 +160,37 @@ impl App {
     /// Saves the next rules changed, if any
     fn save_next(&mut self) -> Task<Message> {
         let mut changed = self.changed.iter();
-        let next = changed.find(|(_, (_, saved))| saved.is_none());
+        let next = changed.find(|(_, change)| change.saved.is_none());
         self.saving = next.is_some();
         match next {
-            Some((user, (rules, _))) => save(user.clone(), rules.clone()),
+            Some((user, change)) => save(user.clone(), change),
             None => Task::none(),
         }
     }
 
-    pub(super) fn saved(&mut self, user: String, rules: Rules, result: Outcome) -> Task<Message> {
+    pub(super) fn saved(
+        &mut self,
+        user: String,
+        rules: Rules,
+        result: Option<Result<Vec<u8>, failure::Failure>>,
+    ) -> Task<Message> {
         self.saving = false;
-        if matches!(result, Some(Ok(()))) {
+        if let Some(Ok(written)) = &result {
+            let written = String::from_utf8_lossy(written);
+            let written = Rules::from_json(&written).unwrap_or_else(|| rules.clone());
             // Read as saved from now on
-            parental_files::update(&parental_rules::config_path(&user), rules.to_json());
-            if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
+            parental_files::update(&parental_rules::config_path(&user), written.to_json());
+            let account = self.accounts.iter_mut().find(|a| a.user == user);
+            if let (Some(account), Some(change)) = (account, self.changed.get_mut(&user)) {
                 account.damaged = false;
-            }
-            // (changed again meanwhile: saved next)
-            if let Some((last, saved)) = self.changed.get_mut(&user)
-                && *last == rules
-            {
-                *saved = Some(Instant::now());
+                if change.rules == rules {
+                    account.rules = Some(written.clone());
+                    change.rules = written;
+                    change.saved = Some(Instant::now());
+                } else {
+                    // Changed again meanwhile: saved next
+                    change.from = Some(rules);
+                }
             }
             return self.save_next();
         }
@@ -155,19 +198,20 @@ impl App {
         // made to it). A failed save is tried again with the last rules
         let (saved, mut changed) = std::mem::take(&mut self.changed)
             .into_iter()
-            .partition(|(_, (_, saved))| saved.is_some());
+            .partition(|(_, change)| change.saved.is_some());
         self.changed = saved;
         for user in changed.keys() {
             if let Some(account) = self.accounts.iter_mut().find(|a| a.user == *user) {
                 account.rules = Rules::load(user);
             }
         }
-        if let Some(Err(failure)) = result {
-            let rules = changed.remove(&user).map_or(rules, |(last, _)| last);
+        if let Some(Err(failure)) = result
+            && let Some(change) = changed.remove(&user)
+        {
             self.failed(
                 tr("Saving the settings"),
                 failure,
-                Retry::Save(user, Box::new(rules)),
+                Retry::Save(user, Box::new(change)),
             );
         }
         load()
@@ -181,17 +225,17 @@ impl App {
         since: Instant,
     ) -> Vec<Account> {
         self.changed
-            .retain(|_, (_, saved)| saved.is_none_or(|saved| saved >= since));
+            .retain(|_, change| change.saved.is_none_or(|saved| saved >= since));
         for account in &mut accounts {
-            let Some((rules, saved)) = self.changed.get(&account.user) else {
+            let Some(change) = self.changed.get(&account.user) else {
                 continue;
             };
-            account.rules = Some(rules.clone());
-            if saved.is_some() {
+            account.rules = Some(change.rules.clone());
+            if change.saved.is_some() {
                 account.damaged = false;
                 parental_files::update(
                     &parental_rules::config_path(&account.user),
-                    rules.to_json(),
+                    change.rules.to_json(),
                 );
             }
         }

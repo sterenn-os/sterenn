@@ -15,6 +15,7 @@ doctest = false
 [dependencies]
 sterenn-apps-shared.workspace = true
 sterenn-core.workspace = true
+idna.workspace = true
 libcosmic.workspace = true
 ron.workspace = true
 roxmltree.workspace = true

@@ -49,7 +49,7 @@ fn unix_now() -> u64 {
 /// the child alone: the last word of its id), or the time ("30 min more")
 pub(super) fn label(item: &Item, apps: &[parental_apps::App]) -> String {
     match item.kind {
-        Kind::Site => item.name.clone(),
+        Kind::Site => readable(&item.name),
         Kind::App => apps.iter().find(|app| app.id == item.name).map_or_else(
             || parental_apps::short_name(&item.name),
             |app| app.name.clone(),

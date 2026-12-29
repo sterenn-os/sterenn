@@ -73,9 +73,27 @@ twice "sterenn-updates-helper rollback" "sterenn-updates-helper rollback"
 twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper allow bob site b.example"
 twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper allow lea app org.gnome.Chess"
 twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper set bob"
+# (a window that read the rules before: both changes stay, in either order)
+printf '%s\n' "${rules/60/90}" "${rules}" > "${T}/input"
+twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper set bob"
+jq -e '.sites.allowed == ["a.example"] and .limit.weekdays == 90' "${T}/rules/bob.json" >/dev/null \
+    && ok || fail "a site allowed while a window saves: $(cat "${T}/rules/bob.json")"
 twice "sterenn-parental-extend bob 15" "sterenn-parental-extend bob 45"
 twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 2222-BBBB=off"
 twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 1111-AAAA=off"
 twice "sterenn-login-pictures" "sterenn-login-pictures"
+
+# The same child added twice: one account, and the second parent is told
+stub useradd 'sleep "${SLOW:-0}"; echo "${@: -1}" >> "${T}/created"'
+printf 'secret\n%s\n' "${rules}" > "${T}/input"
+for (( round = 0; round < ${ROUNDS:-1}; round++ )); do
+    scene
+    rm -f "${T}/created" "${T}/rules/lea.json"
+    UID_lea="" DELAY="0.$(( round * 37 % 60 / 10 ))$(( round * 37 % 10 ))" \
+        both "sterenn-parental-helper add-child lea Lea" "sterenn-parental-helper add-child lea Lea"
+    { [[ "${status}" == 1 && "$(grep -c '^useradd ' "${LOG}")" == 1 && -s "${T}/rules/lea.json" ]] \
+        && says "Account lea created." && says "An account named lea exists already."; } \
+        && ok || fail "a child added twice (round ${round}): ${output}"
+done
 
 finish

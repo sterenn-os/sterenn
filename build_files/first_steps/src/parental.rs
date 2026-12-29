@@ -74,7 +74,7 @@ mod text_width;
 mod use_check;
 use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
-use parental_access::{AccessMessage, load};
+use parental_access::{AccessMessage, Change};
 use parental_accounts::{Account, accounts, user_from_name};
 use parental_agent::*;
 use parental_answer::AnswerMessage;
@@ -83,11 +83,11 @@ use parental_checkup::CheckupMessage;
 use parental_code_view::{Code, CodeMessage};
 use parental_fields::*;
 use parental_kids::*;
-use parental_message::{Message, Retry};
+use parental_message::{Before, Message, Retry};
 use parental_more_time::*;
 use parental_pages::*;
 use parental_rules::{LimitEnd, Now, Rules, Usage};
-use parental_site_lists::refused_sites;
+use parental_site_lists::{is_full, list_mut, readable, refused_sites};
 use parental_view::*;
 use style::Tabs;
 
@@ -187,10 +187,9 @@ struct App {
     /// The time they were read: their time used shows as of then, and
     /// drawing the window never reads the clock
     now: Option<Now>,
-    /// Rules are being saved. Those changed here: when they were saved, None
-    /// before (parental_access.rs)
+    /// Rules are being saved. Those changed here (parental_access.rs)
     saving: bool,
-    changed: BTreeMap<String, (Rules, Option<Instant>)>,
+    changed: BTreeMap<String, Change>,
     name: String,
     password: String,
     password_hidden: bool,
@@ -644,10 +643,6 @@ impl Application for App {
                 let Some(user) = self.shown_user().map(str::to_owned) else {
                     return Task::none();
                 };
-                // Never over rules that could not be read: they would be lost
-                if Rules::unreadable(&user) {
-                    return load();
-                }
                 return self.change(user, rules);
             }
             Message::Saved(user, rules, result) => return self.saved(user, rules, result),
@@ -729,7 +724,7 @@ impl Application for App {
                     CardAction::Retry(retry) => {
                         self.card = None;
                         match retry {
-                            Retry::Save(user, rules) => return self.change(user, *rules),
+                            Retry::Save(user, change) => return self.save_change(user, *change),
                             Retry::Create => return self.update(Message::Create),
                             Retry::Give => return self.update(Message::Give),
                             Retry::Code => return self.update(Message::Code(CodeMessage::Open)),
@@ -838,7 +833,7 @@ impl Application for App {
             Message::Allow(id, on) => return self.allow(id, on),
             Message::BlockTerminals => return self.block_terminals(),
             Message::AllowAll(on) => return self.allow_all(on),
-            Message::Undo(id, allowed) => return self.undo(id, allowed),
+            Message::Undo(id, user, before) => return self.undo(id, user, before),
             Message::Close => return self.more_time_close(),
             Message::Sent(sent) => {
                 self.sent = sent;
