@@ -113,11 +113,12 @@ fn sync() -> io::Result<()> {
 /// Everything that follows the accounts: the folder, what removed ones
 /// leave, and the family board's boxes, every person's
 fn follow(passwd: &str) -> io::Result<()> {
-    share()?;
+    // (a problem with the folder keeps nothing of a removed account open)
+    let mut shared = share();
     let people = family_board::people(passwd);
     if people.is_empty() {
         // (a computer not set up yet, or a damaged list: no one was removed)
-        return Ok(());
+        return shared;
     }
     let before = Accounts::load();
     wait_for_homes(&before, &people);
@@ -135,7 +136,7 @@ fn follow(passwd: &str) -> io::Result<()> {
     close_homes(&gone, exists);
     if now.is_some_and(|now| note_accounts(&before, &seen, &people, now)) {
         // (the rules that came back say whether their child may write there)
-        share()?;
+        shared = share();
     }
     // (whose board a parent turned off, in Parental controls)
     let off = people
@@ -147,13 +148,14 @@ fn follow(passwd: &str) -> io::Result<()> {
     if let Err(error) = backup_files::forget_left_out(|user| is_gone(user, passwd, &seen)) {
         eprintln!("The family backup's set-up could not be written: {error}");
     }
-    family_board::sync(
+    let boards = family_board::sync(
         &host::file(family_board::BOXES),
         &host::file(family_board::OFF),
         &people,
         &off,
         &seen,
-    )
+    );
+    shared.and(boards)
 }
 
 /// useradd makes an account's home folder after the account, and that folder

@@ -611,16 +611,54 @@ fn an_account_removed_meanwhile_is_seen() {
     assert_eq!(command(Some("sync")), 0);
     let left = &PASSWD[..PASSWD.find("lea:").unwrap()];
     host.write("/later", left);
-    // (Paul goes, then Léa as the group's members are set)
+    // (Paul goes, then Léa as the group's members are set: refused)
     host.write("/passwd", &PASSWD.replace("paul:", "paulo:"));
     host.program(
         "gpasswd",
-        r#"mv "$ROOT/later" "$ROOT/passwd" 2>/dev/null
+        r#"mv "$ROOT/later" "$ROOT/passwd" 2>/dev/null && exit 3
         echo "sterenn-family:x:977:$2" > "$ROOT/group""#,
     );
     assert_eq!(command(Some("sync")), 0);
     let board = |user: &str| host.exists(&format!("{}/{user}", family_board::BOXES));
     assert!(board("marie") && board("paul") && !board("lea"));
+}
+
+/// The Family folder cannot be shared: what a removed account leaves goes
+/// all the same, and sync tells the problem
+#[test]
+fn a_problem_with_the_folder_keeps_nothing_open() {
+    use sterenn_core::accounts_seen::start_version;
+    let core = format!("{CORES}/core.firefox.1002.5f1c2ab8.42.1796575212000000.zst");
+    let host = family_host("family-moved");
+    assert_eq!(command(Some("sync")), 0);
+    host.write(&core, "");
+    fs::remove_dir(host.path(FOLDER)).unwrap();
+    std::os::unix::fs::symlink("/mnt", host.path(FOLDER)).unwrap();
+    host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
+    assert_eq!(command(Some("sync")), 1);
+    assert!(!host.exists(&core));
+    // Max has Léa's uid in the other version. Once her rules are back, the
+    // group cannot be set
+    let host = family_host("family-refused");
+    host.program("systemctl", "exit 0");
+    start_version(&host, "", "new");
+    rules(&host, "lea", false, true);
+    assert_eq!(command(Some("sync")), 0);
+    start_version(&host, "new", "old");
+    host.write("/passwd", &PASSWD.replace("lea", "max"));
+    fs::create_dir(host.path("/var/home/max")).unwrap();
+    let now = unix_time().unwrap();
+    parental_aside::set_aside("lea", Some(1002), now).unwrap();
+    assert_eq!(command(Some("sync")), 0);
+    host.write(&core, "");
+    start_version(&host, "old", "new");
+    host.write("/passwd", PASSWD);
+    host.program(
+        "gpasswd",
+        r#"[ "$2" = lea,marie,paul ] && echo "sterenn-family:x:977:$2" > "$ROOT/group""#,
+    );
+    assert_eq!(command(Some("sync")), 1);
+    assert!(!host.exists(&core));
 }
 
 /// The accounts change each time they are read: three rounds and no more,
