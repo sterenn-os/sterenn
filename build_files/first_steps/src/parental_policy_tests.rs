@@ -357,7 +357,11 @@ fn scripts() {
         let args = ["perl", option, "/usr/bin/x"];
         assert_eq!(check("/usr/bin/perl", &args), code("perl"), "{option}");
     }
-    for module in ["-I/var/home/lea/lib", "-I=/usr/lib:/var/home/lea/lib"] {
+    for module in [
+        "-I/var/home/lea/lib",
+        "-I./lib",
+        "-I=/usr/lib:/var/home/lea/lib",
+    ] {
         let args = ["gjs", module, "/usr/share/x.js"];
         assert_eq!(check("/usr/bin/gjs", &args), downloaded("lib"));
     }
@@ -459,6 +463,8 @@ fn code_brought_into_a_program_of_the_system() {
     };
     let stop = Some(Stop::Downloaded("cosmic-files".to_owned()));
     assert_eq!(policy(&["files"]).check(&unknown, &of_proc), stop);
+    let here = loading(&["."]);
+    assert_eq!(policy(&["files"]).check(&here, &place), stop);
 
     // Time up with the applications for school kept: what the desktop loads
     // is judged as it was the rest of the day
@@ -467,6 +473,13 @@ fn code_brought_into_a_program_of_the_system() {
     assert_eq!(school(&policy(&["files"])), stop);
     assert_eq!(school(&policy(&["term"])), None);
     assert_eq!(school(&own), None);
+    // ... not what the child starts
+    for program in ["/usr/bin/make", "/usr/lib64/ld-linux-x86-64.so.2"] {
+        let started = process(Some(program), 0, session, &["x", "/var/home/lea/game"]);
+        let name = program.rsplit('/').next().unwrap().to_owned();
+        let stop = policy(&["files"]).for_school(&own).check(&started, &place);
+        assert_eq!(stop, Some(Stop::Code(name)));
+    }
 }
 
 #[test]

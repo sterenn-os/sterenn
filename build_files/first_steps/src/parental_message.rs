@@ -135,8 +135,8 @@ pub(super) enum Message {
 /// What a toast's Undo brings back
 #[derive(Clone, Debug)]
 pub(super) enum Before {
-    /// The allowed applications as they were
-    Apps(BTreeSet<String>),
+    /// Applications allowed at once (true), or blocked
+    Apps(BTreeSet<String>, bool),
     /// A site removed from a list
     Site(SiteList, String),
 }

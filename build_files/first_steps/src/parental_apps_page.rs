@@ -369,25 +369,16 @@ impl App {
             return Task::none();
         };
         let user = user.to_owned();
-        let before = rules.allowed_apps.clone();
-        let ids: Vec<String> = self
-            .found_apps()
-            .into_iter()
-            .map(|app| app.id.clone())
+        let ids = self.found_apps().into_iter().map(|app| app.id.clone());
+        let changed: BTreeSet<String> = ids
+            .filter(|id| rules.allowed_apps.contains(id) != on)
             .collect();
-        for id in ids {
-            if on {
-                rules.allowed_apps.insert(id);
-            } else {
-                rules.allowed_apps.remove(&id);
-            }
-        }
-        let changed = before.symmetric_difference(&rules.allowed_apps).count();
-        if changed == 0 {
+        if changed.is_empty() {
             return Task::none();
         }
+        tick(&mut rules.allowed_apps, &changed, on);
         self.grouped = Some(rules.allowed_apps.clone());
-        let text = match (on, changed) {
+        let text = match (on, changed.len()) {
             (true, 1) => tr("One app allowed").to_owned(),
             (false, 1) => tr("One app blocked").to_owned(),
             (true, n) => fill(
@@ -400,7 +391,7 @@ impl App {
             ),
         };
         // (the only way back to the ticks before)
-        self.change_with_undo(user, rules, text, Before::Apps(before))
+        self.change_with_undo(user, rules, text, Before::Apps(changed, on))
     }
 
     /// A child's new rules, with a toast to undo them
@@ -425,7 +416,7 @@ impl App {
         let now = self.account(user)?.rules.as_ref()?;
         let mut rules = now.clone();
         match before {
-            Before::Apps(allowed) => rules.allowed_apps = allowed.clone(),
+            Before::Apps(apps, on) => tick(&mut rules.allowed_apps, apps, !on),
             Before::Site(list, site) => {
                 let sites = list_mut(&mut rules, *list);
                 if !is_full(sites) {
@@ -459,9 +450,18 @@ impl App {
             return Task::none();
         };
         let change = self.change(user, rules);
-        if matches!(before, Before::Apps(_)) {
+        if matches!(before, Before::Apps(..)) {
             self.group_apps();
         }
         change
+    }
+}
+
+/// Allows these applications too, or none of them
+fn tick(allowed: &mut BTreeSet<String>, apps: &BTreeSet<String>, on: bool) {
+    if on {
+        allowed.extend(apps.iter().cloned());
+    } else {
+        allowed.retain(|app| !apps.contains(app));
     }
 }

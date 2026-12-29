@@ -51,8 +51,8 @@ fn libraries_of_any_program() {
     let files = |variables: &[&str]| lea.loads("cosmic-files", variables);
     assert!(files(&[]).is_empty());
     assert_eq!(
-        files(&["LD_PRELOAD=libgamemode.so.0:/home/lea/a.so /usr/$LIB/b.so"]),
-        ["/home/lea/a.so", "/usr/lib64/b.so"]
+        files(&["LD_PRELOAD=libgamemode.so.0:/home/lea/a.so /usr/$LIB/b.so /usr/${LIB}/c.so"]),
+        ["/home/lea/a.so", "/usr/lib64/b.so", "/usr/lib64/c.so"]
     );
     // What only the loader can tell is taken for the child's
     for (variable, value) in [
@@ -74,6 +74,7 @@ fn libraries_of_any_program() {
         ("QT_PLUGIN_PATH=/home/lea/a;b", &["/home/lea/a", "b"]),
         ("GST_PLUGIN_PATH_1_0=:/home/lea/none", &["/home/lea/none"]),
         ("VK_DRIVER_FILES=x.json", &["x.json"]),
+        ("GTK_MODULES=/home/lea/a,b", &["/home/lea/a"]),
         ("GBM_BACKEND=../../../home/lea/x", &["../../../home/lea/x"]),
     ] {
         assert_eq!(files(&[value]), parts, "{value}");
@@ -89,8 +90,13 @@ fn libraries_of_any_program() {
     // after others, so it counts with libraries in it
     let folders = ["LD_LIBRARY_PATH=/usr/lib/games:"];
     assert_eq!(files(&folders), ["/usr/lib/games"]);
-    std::fs::create_dir(lea.host.path("/home/lea/glibc-hwcaps")).unwrap();
-    assert_eq!(files(&folders), ["/usr/lib/games", "."]);
+    lea.host.write("/home/lea/Our.song.mp3", "");
+    assert_eq!(files(&folders), ["/usr/lib/games"]);
+    for library in ["libgame.so", "libgame.so.1", "glibc-hwcaps"] {
+        let library = lea.host.write(&format!("/home/lea/{library}"), "");
+        assert_eq!(files(&folders), ["/usr/lib/games", "."]);
+        std::fs::remove_file(library).unwrap();
+    }
     // A variable without a value says nothing
     assert!(files(&["LD_LIBRARY_PATH=", "LD_PRELOAD="]).is_empty());
     // More variables than a session has

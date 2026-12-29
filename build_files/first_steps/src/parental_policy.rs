@@ -4,8 +4,8 @@
 // system's, the programs that load a file of the child's (parental_loads.rs)
 // and those of containers. For the other children, only the apps installed
 // for them alone, until a parent allows them. A process is read from /proc.
-// For an interpreter (a shell, Python...), what counts is the
-// file its command line runs.
+// For an interpreter (a shell, Python...), what counts is the file its
+// command line runs.
 
 use super::*;
 use std::path::Component;
@@ -31,6 +31,8 @@ pub struct Policy {
     /// A terminal is allowed: the child types commands that nothing here
     /// judges, so its variables and its editor are its own business
     terminal: bool,
+    /// What the programs load is not looked at
+    loads_anything: bool,
 }
 
 /// Why a process of a child is stopped
@@ -105,11 +107,11 @@ impl Policy {
         }
     }
 
-    /// The same while only the applications for school are kept: what ran
-    /// under the rules of the rest of the day (`usual`) with code of the child
-    /// does not stop. The desktop itself may have loaded some.
+    /// The same while only the applications for school are kept: the desktop
+    /// opened under the rules of the rest of the day (`usual`). Where those let
+    /// programs load the child's files, it may have, and does not stop.
     pub fn for_school(mut self, usual: &Policy) -> Policy {
-        self.terminal |= usual.only_flatpaks || usual.terminal;
+        self.loads_anything = usual.only_flatpaks || usual.terminal;
         self
     }
 
@@ -166,12 +168,14 @@ impl Policy {
         }
         let theirs = |file: &&str| matches!(place(file), Place::Theirs | Place::Input);
         let loaded = |file: &str| Some(Stop::Downloaded(file_name(Path::new(file))));
-        if !self.terminal
+        if !(self.terminal || self.loads_anything)
             && let Some(file) = process.loads.iter().map(String::as_str).find(theirs)
         {
-            // (what parental_loads.rs cannot tell is a file of /proc)
-            let unknown = file.starts_with("/proc/");
-            return loaded(if unknown { exe.to_str()? } else { file });
+            // (what parental_loads.rs cannot tell is a file of /proc, and the
+            // current folder has no name: the program's own)
+            let named = Some(Path::new(file)).filter(|file| !file.starts_with("/proc"));
+            let name = named.and_then(Path::file_name);
+            return Some(Stop::Downloaded(file_name(name.map_or(exe, Path::new))));
         }
         // What an interpreter runs
         let kind = interpreter(exe)?;
@@ -231,7 +235,7 @@ fn option_files<'a>(args: &'a [String], script: &str) -> impl Iterator<Item = &'
     options
         // (a property of Java that names no code: its temporary folder)
         .filter(|word| !word.starts_with("-D") || word.contains("path"))
-        .flat_map(|word| word.split([':', ';', '=', ',']))
+        .flat_map(|word| word.split([':', '=']))
         .filter_map(|part| {
             let slash = part.find('/')?;
             // (-I/a, -I./a)

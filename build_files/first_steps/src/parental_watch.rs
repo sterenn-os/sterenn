@@ -248,11 +248,12 @@ enum How {
 /// How a program that may not run is stopped. An application that was open
 /// when the time ran out (`school`: only the applications for school are
 /// left) is asked to quit first: it was allowed until then, and may hold
-/// homework that is not saved. So is a browser open when its rules came.
+/// homework that is not saved. So is what runs code (an editor), and a
+/// browser open when its rules came.
 /// Anything else should not run at all, as what starts once the time is up.
 fn how(stop: &parental_apps::Stop, school: bool, at_start: bool, asked: Option<Duration>) -> How {
     let was_allowed = match stop {
-        parental_apps::Stop::App(_) => school,
+        parental_apps::Stop::App(_) | parental_apps::Stop::Code(_) => school,
         parental_apps::Stop::Browser(_) => true,
         _ => false,
     };

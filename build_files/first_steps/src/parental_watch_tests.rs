@@ -36,13 +36,18 @@ fn checks_only_the_children_it_should() {
 
 #[test]
 fn an_app_open_when_the_time_ran_out_is_asked_to_quit_first() {
-    let app = Stop::App("Minecraft".to_owned());
-    assert_eq!(how(&app, true, false, None), How::Quit);
-    assert_eq!(
-        how(&app, true, false, Some(Duration::from_secs(4))),
-        How::Wait
-    );
-    assert_eq!(how(&app, true, false, Some(QUIT_WITHIN)), How::Kill);
+    // (an editor too, which runs any code)
+    for app in [
+        Stop::App("Minecraft".to_owned()),
+        Stop::Code("vim".to_owned()),
+    ] {
+        assert_eq!(how(&app, true, false, None), How::Quit);
+        assert_eq!(
+            how(&app, true, false, Some(Duration::from_secs(4))),
+            How::Wait
+        );
+        assert_eq!(how(&app, true, false, Some(QUIT_WITHIN)), How::Kill);
+    }
 }
 
 #[test]
@@ -97,14 +102,13 @@ fn what_should_not_run_at_all_is_stopped_at_once() {
     assert_eq!(how(&app, false, false, None), How::Kill);
     // Started once the time is up
     assert_eq!(how(&app, true, true, None), How::Kill);
-    // A downloaded program or a script, even while only the applications
-    // for school are left
+    let vim = Stop::Code("vim".to_owned());
+    assert_eq!(how(&vim, false, false, None), How::Kill);
+    assert_eq!(how(&vim, true, true, None), How::Kill);
+    // A downloaded program, even while only the applications for school are
+    // left
     assert_eq!(
         how(&Stop::Downloaded("game".to_owned()), true, false, None),
-        How::Kill
-    );
-    assert_eq!(
-        how(&Stop::Code("cheat.sh".to_owned()), true, false, None),
         How::Kill
     );
 }

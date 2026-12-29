@@ -224,7 +224,10 @@ fn holds_libraries(process: &Process) -> bool {
         Ok(files) => files.flatten().enumerate().any(|(count, file)| {
             let name = file.file_name();
             let name = name.to_string_lossy();
-            name.contains(".so") || name == "glibc-hwcaps" || count > MOST_FILES
+            name.ends_with(".so")
+                || name.contains(".so.")
+                || name == "glibc-hwcaps"
+                || count > MOST_FILES
         }),
         Err(error) => error.kind() == std::io::ErrorKind::PermissionDenied,
     }

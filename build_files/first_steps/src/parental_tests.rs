@@ -575,10 +575,21 @@ fn undo_puts_back_what_was_removed() {
     }
     // The applications as they were already: no password for nothing
     app.saving = false;
-    let before = Before::Apps(BTreeSet::new());
+    let apps = |ids: &[&str]| ids.iter().map(|id| (*id).to_owned()).collect();
+    let before = Before::Apps(apps(&["org.example.App"]), true);
     let id = widget::ToastId::default();
     let _ = app.update(Message::Undo(id, "tom".to_owned(), before));
     assert!(!app.saving);
+    // "Block all" undone: what another parent allowed since stays
+    for account in &mut app.accounts {
+        let rules = account.rules.as_mut().expect("rules");
+        rules.allowed_apps = apps(&["org.example.Since"]);
+    }
+    let before = Before::Apps(apps(&["org.example.App"]), false);
+    let _ = app.update(Message::Undo(id, "tom".to_owned(), before));
+    let allowed = &app.changed["tom"].rules.allowed_apps;
+    assert_eq!(*allowed, apps(&["org.example.App", "org.example.Since"]));
+    app.saving = false;
     // A site is not one of them: their list keeps its groups
     app.accounts = with(1..3);
     app.page = Page::Apps("tom".to_owned());
