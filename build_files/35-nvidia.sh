@@ -64,6 +64,12 @@ IMAGE_NAME=base AKMODNV_PATH="${AKMODNV_PATH}" MULTILIB=0 \
 rm -f /etc/yum.repos.d/_copr*:ublue-os:staging.repo /etc/dnf/vendors.d/*_copr*:ublue-os:staging.conf
 dnf5 config-manager unsetopt copr:copr.fedorainfracloud.org:ublue-os:staging.enabled
 
+# Three of these packages lack their license: the modules, the firmware (under
+# the driver's) and the settings, whose SELinux module comes from dgx-selinux
+install -Dpm 0644 -t /usr/share/licenses/kmod-nvidia /ctx/build_files/nvidia/open-gpu-kernel-modules/COPYING
+install -Dpm 0644 -t /usr/share/licenses/nvidia-kmod-common /usr/share/licenses/nvidia-driver/LICENSE
+install -Dpm 0644 -t /usr/share/licenses/ublue-os-nvidia-addons /ctx/build_files/nvidia/dgx-selinux/LICENSE
+
 # Some CUDA/NVML tools look for the unversioned library
 ln -sf libnvidia-ml.so.1 /usr/lib64/libnvidia-ml.so
 

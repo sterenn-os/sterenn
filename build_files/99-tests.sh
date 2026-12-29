@@ -872,8 +872,11 @@ grep -q "GNU LESSER GENERAL PUBLIC LICENSE" "${licenses}/sterenn-7zip/COPYING.LI
 # or one built with it, or we add it
 declare -A licensed=()
 while read -r package source; do
+    # (some don't say which of their files are licenses)
     licensed["${source}"]+="$({ rpm -q --licensefiles "${package}"
-        find "${licenses}/${package}" -type f; } 2>/dev/null | grep -m 1 '^/' || true)"
+        rpm -ql "${package}" | grep "^${licenses}/"
+        find "${licenses}/${package}"; } 2>/dev/null | tr '\n' '\0' \
+        | find -L -files0-from - -maxdepth 0 -type f -size +0 -print -quit 2>/dev/null || true)"
 done < <(rpm -qa --qf '%{NAME} %{SOURCERPM} %{VENDOR}\n' | awk '$3 != "Fedora" && $1 != "gpg-pubkey" { print $1, $2 }')
 (( ${#licensed[@]} > 0 ))
 for source in "${!licensed[@]}"; do
