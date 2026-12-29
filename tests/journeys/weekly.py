@@ -57,17 +57,21 @@ def blocked_site(person):
     # (what its filter is asked is erased as soon as it is read)
     computer.does("systemd-run --quiet --unit=asked sh -c 'exec tail -q -F /run/sterenn/parental-dns/*.log > /run/asked 2>&1'")
     person.goes_to(BLOCKED_SITE)
+    # (letters told from what is around them: beside the browser's dark page,
+    # those of the notification are lost)
+    screen.on_black = True
     try:
         screen.see(t("The site {} is not allowed", BLOCKED_SITE), within=60)
+        screen.shot("site-refused")
+        screen.click(t("Ask a parent"))
     except Missing:
         # Another one that it was told of in its place?
         print(computer.run("grep -F 'query[A]' /run/asked | cut -c 8-90;"
                            f" cat /var/lib/sterenn/parental-*/{CHILD}.refused /var/lib/sterenn/parental-*/{CHILD}.blocked")[1], flush=True)
         raise
     finally:
+        screen.on_black = False
         computer.run("systemctl stop asked.service")
-    screen.shot("site-refused")
-    screen.click(t("Ask a parent"))
     screen.see(t("Request sent"))
     screen.shot("site-asked")
     person.closes_everything()

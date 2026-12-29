@@ -348,6 +348,11 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
     let mut notify = host::program(notice::PROGRAM);
     let mut window = sterenn_apps::this_app(host::program("/proc/self/exe"));
     let mut installed = host::program("/usr/libexec/sterenn-parental-controls");
+    // COSMIC draws no button: a click anywhere on the notification counts as
+    // one on the first, whose words are its last line, as a link
+    let body = button.as_ref().map_or(shown.body.clone(), |button| {
+        format!("{}\n<a>{}</a>", shown.body, button.label)
+    });
     std::thread::spawn(move || {
         use std::io::{BufRead, Write};
         let action = button
@@ -373,7 +378,7 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
             args.extend(["--replace-id", replace]);
         }
         notify.args(&args).stdout(std::process::Stdio::piped());
-        let mut child = match notice::start(&mut notify, &shown.title, &shown.body) {
+        let mut child = match notice::start(&mut notify, &shown.title, &body) {
             Ok(child) => child,
             Err(error) => {
                 eprintln!("{}: {error}", notice::PROGRAM);
@@ -511,7 +516,7 @@ mod tests {
         let host = host::Host::new("agent-notify");
         host.program("sterenn-notify", "cat > \"$ROOT/words\"; echo 7; echo open");
         host.program("exe", "");
-        notify_in(&TOLD, "Time is up", "Ask for more time");
+        notify_in(&TOLD, "Time is up", "Ask a parent");
         let calls = calls_soon(&host, 2);
         assert_eq!(
             calls[0],
@@ -521,7 +526,7 @@ mod tests {
         );
         assert_eq!(
             std::fs::read_to_string(host.path("/words")).unwrap(),
-            "Time is up\nAsk for more time"
+            "Time is up\nAsk a parent\n<a>Ask for more time</a>"
         );
         assert_eq!(calls[1], "exe --more-time");
         // The next one replaces it. The installed program when this one
