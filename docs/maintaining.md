@@ -356,6 +356,8 @@ changes to COSMIC no longer fitting the new code:
     decoded once, display settings the screens
     already have are not applied again, and Enter pressed before the new
     account's login asks for the password answers it when it does.
+  - With several screens, Enter and Backspace work whichever one has the
+    keyboard. COSMIC only passes the letters on to the password field.
   - The keyboard layout button only shows with a layout to name (an account
     that keeps the system's keyboard has none).
   - The empty password field says "Password" in the screen's language. PAM
