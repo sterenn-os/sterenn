@@ -8,6 +8,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import struct
@@ -15,7 +16,8 @@ import subprocess
 import sys
 import tempfile
 
-SCRIPT = os.path.join(os.path.dirname(os.path.realpath(__file__)), "../build_files/verify-base/verify-base.py")
+FOLDER = os.path.join(os.path.dirname(os.path.realpath(__file__)), "../build_files/verify-base")
+SCRIPT = FOLDER + "/verify-base.py"
 # The image belongs to root, whoever runs this: the checks see the files made
 # here as root's
 AS_ROOT = """import os, runpy, sys
@@ -52,9 +54,9 @@ def store(tags):
 
 
 def package(files, sign):
-    """A package's header in the database: its signed region, then rpm's own."""
+    """A package with these files."""
     folders = sorted({os.path.dirname(path) + "/" for path, *_ in files})
-    index, data = store([
+    return header(sign, [
         (1000, 8, ["hello"]), (1001, 8, ["1"]), (1002, 8, ["1.fc45"]),
         (1030, 3, [mode for _, mode, *_ in files]),
         (1035, 8, [hashlib.sha256(content).hexdigest() if content is not None else "" for *_, content, _ in files]),
@@ -64,6 +66,11 @@ def package(files, sign):
         (1116, 4, [folders.index(os.path.dirname(path) + "/") for path, *_ in files]),
         (1117, 8, [os.path.basename(path) for path, *_ in files]), (1118, 8, folders),
         (5011, 4, [8])])
+
+
+def header(sign, tags):
+    """A package's header in the database: its signed region, then rpm's own."""
+    index, data = store(tags)
     count = len(index) // 16 + 1
     region = struct.pack(">IIII", 63, 7, len(data), 16) + index
     data += struct.pack(">IIiI", 63, 7, -16 * count, 16)
@@ -82,15 +89,22 @@ def write(root, path, content, mode=0o644):
     os.chmod(path, mode)
 
 
-def database(root, header):
+def database(root, *headers):
     path = root + "/usr/lib/sysimage/rpm/rpmdb.sqlite"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
         os.remove(path)
     with sqlite3.connect(path) as connection:
         connection.execute("CREATE TABLE Packages (hnum INTEGER PRIMARY KEY, blob BLOB)")
-        connection.execute("INSERT INTO Packages (blob) VALUES (?)", (header,))
+        connection.executemany("INSERT INTO Packages (blob) VALUES (?)", [(one,) for one in headers])
     connection.close()
+
+
+def link(root, path, target):
+    if os.path.lexists(root + path):
+        os.remove(root + path)
+    os.makedirs(os.path.dirname(root + path), exist_ok=True)
+    os.symlink(target, root + path)
 
 
 def main():
@@ -109,40 +123,64 @@ def main():
         def signer(name):
             return lambda content: run(*keys[name], "--detach-sign", input=content)
 
+        def key(name):
+            """A key that dnf accepts, as rpm keeps it."""
+            return header(lambda content: b"", [
+                (266, 8, [base64.b64encode(run(*keys[name], "--export")).decode()]), (1000, 8, ["gpg-pubkey"])])
+
         files = [("/usr/bin/hello", 0o100755, PROGRAM, ""), ("/usr/bin/hi", 0o120777, None, "hello"),
-                 ("/etc/hello.conf", 0o100644, SETTINGS, ""), ("/etc/ghost", 0o100644, None, "")]
+                 ("/etc/hello.conf", 0o100644, SETTINGS, ""), ("/etc/ghost", 0o100644, None, ""),
+                 ("/usr/lib/systemd/system/hello.service", 0o100644, SETTINGS, ""), ("/run/hello", 0o40755, None, "")]
         good = f"{work}/image"
         write(good, "/usr/bin/hello", PROGRAM, 0o755)
-        os.symlink("hello", good + "/usr/bin/hi")
-        os.symlink("usr/bin", good + "/bin")
+        link(good, "/usr/bin/hi", "hello")
+        link(good, "/usr/bin/pick", "/etc/alternatives/pick")
+        link(good, "/bin", "usr/bin")
         write(good, "/etc/hello.conf", SETTINGS)
+        write(good, "/usr/lib/systemd/system/hello.service", SETTINGS)
+        write(good, "/usr/lib/modules/7/modules.dep", b"made by the build")
+        write(good, "/usr/share/index/a/b/index", b"made by the build")
+        link(good, "/usr/share/index/current", "a/b/index")
         write(good, "/etc/ghost", b"made by the build")
         write(good, "/usr/lib/cache", b"made by the build")
         write(good, "/usr/lib/folders.conf", b"# Folders\nd /var/lib/hello 0755 root root - -\n")
-        os.symlink("../run/hello", good + "/etc/started")
+        link(good, "/etc/started", "../run/hello")
         for table in ("passwd", "group"):
             write(good, f"/etc/{table}", b"root:x:0:0::/:\n")
             write(good, f"/usr/lib/{table}", b"")
         database(good, package(files, signer("good")))
-        with open(f"{work}/list", "w", encoding="utf-8") as file:
-            for table in ("etc/passwd", "etc/group", "usr/lib/passwd", "usr/lib/group"):
-                file.write(f"written /{table}\n")
-            file.write("# Of the image\nwritten /usr/lib/ca*\nwritten /usr/lib/sysimage/*\nfolders /usr/lib/folders.conf\n"
-                       f"file {hashlib.sha256(b'made by the build').hexdigest()} /etc/ghost # read\n"
-                       "link /etc/started ../run/hello\n")
+        lines = f"""
+config Cmd ["/sbin/init"]
+written /etc/passwd # the accounts
+written /etc/group
+written /usr/lib/passwd
+written /usr/lib/group
+# Of the image
+written /usr/lib/ca*
+written /usr/lib/sysimage/**
+written /usr/lib/modules/*/modules.*
+written /usr/share/index/**
+folders /usr/lib/folders.conf
+file {hashlib.sha256(b"made by the build").hexdigest()} /etc/ghost # read
+link /etc/started ../run/hello
+link /bin usr/bin
+links /usr/bin/([^/]+) /etc/alternatives/\\1
+missing /run/**
+"""
 
         command = {"Cmd": ["/sbin/init"], "Labels": {"ostree.bootable": "true"}}
 
         def configured(config, **more):
             return json.dumps({"architecture": "amd64", "os": "linux", "config": config, **more})
 
-        def check(name, expected, change=None, config=configured(command)):
+        def check(name, expected, change=None, config=configured(command), listed=lines):
             nonlocal failed
             root = f"{work}/changed"
             shutil.copytree(good, root, symlinks=True)
             if change:
                 change(root)
             write(work, "/config", config.encode())
+            write(work, "/list", listed.encode())
             result = subprocess.run([sys.executable, "-I", "-c", AS_ROOT, SCRIPT, root, f"{work}/good.asc",
                                      f"{work}/list", f"{work}/config"], capture_output=True, text=True, check=False)
             problems = [line for line in result.stdout.splitlines() if line.startswith("::error::")]
@@ -153,10 +191,6 @@ def main():
                 print(result.stdout + result.stderr)
                 failed = 1
             shutil.rmtree(root)
-
-        def relink(root, target):
-            os.remove(root + "/usr/bin/hi")
-            os.symlink(target, root + "/usr/bin/hi")
 
         check("the image as it was made", None)
         check("a program with something added", "/usr/bin/hello",
@@ -169,7 +203,25 @@ def main():
         check("a program that became setuid", "rights", lambda root: os.chmod(root + "/usr/bin/hello", 0o4755))
         check("a program that all can write", "rights", lambda root: os.chmod(root + "/usr/bin/hello", 0o757))
         check("a generated file that became setuid", "rights", lambda root: os.chmod(root + "/usr/lib/cache", 0o4755))
-        check("a link to nowhere", "link /usr/bin/hi", lambda root: relink(root, "/run/evil"))
+        check("a link that leads elsewhere", "link /usr/bin/hi", lambda root: link(root, "/usr/bin/hi", "/run/evil"))
+        check("the same, to a file of the image", "link /usr/bin/hi",
+              lambda root: link(root, "/usr/bin/hi", "../../etc/hello.conf"))
+        check("a link of the list for a package's file", "link /usr/bin/hello",
+              lambda root: link(root, "/usr/bin/hello", "/etc/alternatives/hello"))
+        check("a link of the list with another name", "link /usr/bin/pick",
+              lambda root: link(root, "/usr/bin/pick", "/etc/alternatives/other"))
+        check("a generated link to nowhere", "link /usr/share/index/current",
+              lambda root: link(root, "/usr/share/index/current", "/run/evil"))
+
+        def folder(root):
+            os.remove(root + "/etc/hello.conf")
+            os.mkdir(root + "/etc/hello.conf")
+
+        check("a folder in place of a file", "a folder in place", folder)
+        check("the key of Fedora's packages", None,
+              lambda root: database(root, package(files, signer("good")), key("good")))
+        check("the key of other packages", "another package key",
+              lambda root: database(root, package(files, signer("good")), key("other")))
         check("a setting for folders that writes a file", "/usr/lib/folders.conf",
               lambda root: write(root, "/usr/lib/folders.conf", b"f /etc/evil 0644 root root - evil\n"))
         check("a pipe", "neither", lambda root: os.mkfifo(root + "/etc/pipe"))
@@ -179,16 +231,36 @@ def main():
               lambda root: database(root, package(files, lambda content: b"")))
         check("a package changed after its signature", "without Fedora's signature",
               lambda root: database(root, package(files, signer("good")).replace(b"1.fc45", b"2.fc45")))
-        check("a command for the builds made from the image", "unknown configuration: OnBuild",
+        check("a command for the builds made from the image", "config OnBuild",
               config=configured({**command, "OnBuild": ["RUN evil"]}))
-        check("the same, spelled otherwise", "unknown configuration: onbuild",
+        check("the same, spelled otherwise", "config onbuild",
               config=configured({**command, "onbuild": ["RUN evil"]}))
-        check("an environment", "unknown configuration: Env", config=configured({**command, "Env": ["PATH=/evil"]}))
-        check("another command", "another command", config=configured({"Cmd": ["/evil"]}))
+        check("an environment", "config Env", config=configured({**command, "Env": ["PATH=/evil"]}))
+        check("another command", "config Cmd", config=configured({"Cmd": ["/evil"]}))
         check("a second configuration", "unknown configuration: Config",
               config=configured(command, Config={"OnBuild": ["RUN evil"]}))
         check("two configurations of the same name", "a name given twice",
               config='{"config": {"OnBuild": ["RUN evil"]}, ' + configured(command)[1:])
+
+        # The lists of Fedora's two images, next to the one of the small image
+        for name in ("base", "helpers"):
+            with open(f"{FOLDER}/verify-{name}.txt", encoding="utf-8") as file:
+                listed = file.read()
+            command = {option: json.loads(value) for option, value in re.findall(r"^config (\S+) (.+)$", listed, re.M)}
+            listed += "\n".join(line for line in lines.splitlines() if not line.startswith("config "))
+            real = {"config": configured(command), "listed": listed}
+            check(f"{name}: the image as it was made", None, **real)
+            check(f"{name}: a kernel module that no package has", "/usr/lib/modules/7/updates/modules.ko",
+                  lambda root: write(root, "/usr/lib/modules/7/updates/modules.ko", b"evil"), **real)
+            check(f"{name}: a link in place of a setting", "link /etc/hello.conf",
+                  lambda root: link(root, "/etc/hello.conf", "passwd"), **real)
+            check(f"{name}: a unit turned on by a link", "link /usr/lib/systemd/system/multi-user.target.wants/hello.service",
+                  lambda root: link(root, "/usr/lib/systemd/system/multi-user.target.wants/hello.service",
+                                    "../hello.service"), **real)
+            check(f"{name}: a setting taken away", "missing /etc/hello.conf",
+                  lambda root: os.remove(root + "/etc/hello.conf"), **real)
+            check(f"{name}: an environment", "config Env",
+                  config=configured({**command, "Env": ["PATH=/evil"]}), listed=listed)
     return failed
 
 

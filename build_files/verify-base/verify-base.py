@@ -1,19 +1,18 @@
 #!/usr/bin/python3 -I
-"""Checks Fedora's bootable image before the build starts from it.
+"""Checks an image of Fedora's before a build starts from it.
 
-Fedora does not sign that image, but signs each of its packages. So, with
-nothing of the image running:
+Fedora signs its packages, not its images. So, with nothing of it running:
 - each package in its database carries a signature of Fedora's key,
-- each file of these packages is the one the package has (content, link,
+- each file of these packages is there, as the package has it (content, link,
   rights that count, owner, capabilities),
-- each other file is in verify-base.txt, with its content when it matters,
-- its configuration has nothing that a build runs or takes (ONBUILD, ENV).
+- what else it has or lacks is in its list, with the content when it matters,
+- so is its configuration, which a build runs or takes (ONBUILD, ENV).
 
 verify-base.py ROOT KEY LIST CONFIG (as root: some files are root's alone)
 """
 import base64
 import concurrent.futures
-import fnmatch
+import glob
 import hashlib
 import json
 import os
@@ -30,7 +29,7 @@ MAGIC = bytes.fromhex("8eade80100000000")
 
 # rpm's tags (rpmtag.h)
 IMMUTABLE = 63
-RSAHEADER, OPENPGP = 268, 278
+PUBKEYS, RSAHEADER, OPENPGP = 266, 268, 278
 NAME, VERSION, RELEASE = 1000, 1001, 1002
 MODES, DIGESTS, LINKS, FLAGS, USERS, GROUPS = 1030, 1035, 1036, 1037, 1039, 1040
 DIRINDEXES, BASENAMES, DIRNAMES = 1116, 1117, 1118
@@ -141,16 +140,18 @@ def sha256(path):
 def ids(name):
     """The numbers of the image's accounts or groups."""
     table = {}
-    for folder in ("usr/lib", "etc"):
-        with open(os.path.join(ROOT, folder, name), encoding="utf-8") as file:
+    for path in (os.path.join(ROOT, folder, name) for folder in ("usr/lib", "etc")):
+        if not os.path.exists(path):  # (/usr/lib has them in a bootable image)
+            continue
+        with open(path, encoding="utf-8") as file:
             for line in file:
                 fields = line.split(":")
                 table[fields[0].encode()] = int(fields[2])
     return table
 
 
-def configuration():
-    """What an image's configuration has and that Fedora's has no use for."""
+def configuration(expected):
+    """What an image's configuration has and that its list does not."""
     def once(pairs):
         names = [name for name, _ in pairs]
         if len(names) != len(set(names)):
@@ -165,41 +166,52 @@ def configuration():
             return
     inside = config.pop("config", {})
     inside.pop("Labels", None)
-    if inside.pop("Cmd", None) != ["/sbin/init"]:
-        yield "another command than /sbin/init in its configuration"
-    known = {"architecture", "created", "history", "os", "rootfs"}
-    yield from (f"unknown configuration: {name}" for name in [*inside, *(config.keys() - known)])
+    for name in sorted(inside.keys() | expected.keys()):
+        if inside.get(name) != expected.get(name):
+            yield f"unknown configuration: config {name} {json.dumps(inside.get(name), separators=(',', ':'))}"
+    known = {"architecture", "author", "created", "history", "os", "rootfs"}
+    yield from (f"unknown configuration: {name}" for name in config.keys() - known)
 
 
 def main():
-    problems, paths = list(configuration()), []
+    known = read_list()
+    problems, paths = list(configuration(known["config"])), [""]
     database = sqlite3.connect(f"file:{ROOT}/usr/lib/sysimage/rpm/rpmdb.sqlite?mode=ro&immutable=1", uri=True)
-    packages = [signed_part(blob) for (blob,) in database.execute("SELECT blob FROM Packages")]
+    entries = [signed_part(blob) for (blob,) in database.execute("SELECT blob FROM Packages")]
+    # (the keys that dnf accepts are there too, as packages without files)
+    keys = [tags for _, tags, _ in entries if tags[NAME][0] == b"gpg-pubkey"]
+    packages = [entry for entry in entries if entry[1][NAME][0] != b"gpg-pubkey"]
     with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecutor() as pool:
         keyring = os.path.join(folder, "keyring.gpg")
         subprocess.run(["gpg", "--homedir", folder, "--quiet", "--yes", "--dearmor", "-o", keyring, KEY], check=True)
+        with open(keyring, "rb") as file:
+            fedora = file.read()
+        problems += ["another package key than Fedora's" for tags in keys
+                     if [base64.b64decode(key) for key in tags.get(PUBKEYS, [])] != [fedora]]
         good = list(pool.map(lambda one: is_signed(one[0], one[2], keyring, folder), packages))
     for (_, tags, _), one in zip(packages, good):
         if not one:
             problems.append(f"package without Fedora's signature: {tags[NAME][0].decode()}")
 
     # What the packages say of each path (several may have the same one). A
-    # path that a package names without giving the file is none of its files.
+    # path that a package names without giving the file is none of its files,
+    # but where a link leads is said there too.
     users, groups = ids("passwd"), ids("group")
-    owned = {}
+    owned, links = {}, set()
     for _, tags, _ in packages:
         if any(tags.get(DIGESTS, [])) and tags.get(ALGORITHM, (0,))[0] != SHA256:
             problems.append(f"package with other checksums than SHA-256: {tags[NAME][0].decode()}")
         for number, base in enumerate(tags.get(BASENAMES, [])):
+            path = place((tags[DIRNAMES][tags[DIRINDEXES][number]] + base).decode())
+            if stat.S_ISLNK(tags[MODES][number]):
+                links.add((path, tags[LINKS][number].decode()))
             if tags[FLAGS][number] & GHOST:
                 continue
-            path = (tags[DIRNAMES][tags[DIRINDEXES][number]] + base).decode()
-            owned.setdefault(place(path), []).append((
-                tags[MODES][number], tags[DIGESTS][number].decode(), tags[LINKS][number].decode(),
+            owned.setdefault(path, []).append((
+                tags[MODES][number], tags[DIGESTS][number].decode(),
                 users.get(tags[USERS][number]), groups.get(tags[GROUPS][number]),
                 bool(CAPS in tags and tags[CAPS][number])))
 
-    known = read_list()
     for folder, folders, files in os.walk(ROOT):
         here = os.path.relpath(folder, ROOT) if folder != ROOT else ""
         if here == "sysroot/ostree":  # (02-desktop-base.sh takes it out)
@@ -207,21 +219,28 @@ def main():
             continue
         paths += [os.path.join(here, name) for name in folders + files]
     with concurrent.futures.ThreadPoolExecutor() as pool:
-        problems += [found for found in pool.map(lambda path: problem(path, owned, known), paths) if found]
+        problems += [found for found in pool.map(lambda path: problem(path, owned, links, known), paths) if found]
+    problems += [f"file of a package that is not there: missing /{path}" for path in owned.keys() - set(paths)
+                 if not listed("/" + path, known["missing"])]
+    image = os.path.basename(LIST)
     for found in sorted(problems):
-        print(f"::error::Base image: {found}")
-    print(f"Base image: {len(packages)} packages, {len(paths)} files, {len(problems)} problems")
+        print(f"::error::{image}: {found}")
+    print(f"{image}: {len(packages)} packages, {len(paths)} files, {len(problems)} problems")
     return 1 if problems else 0
 
 
 def read_list():
-    """verify-base.txt: its lines by their first word."""
-    known = {"written": [], "folders": set(), "file": set(), "link": set()}
+    """The image's list: its lines by their first word."""
+    known = {"config": {}, "written": [], "missing": [], "links": [], "folders": set(), "file": set(), "link": set()}
     with open(LIST, encoding="utf-8") as file:
         for line in file:
             kind, *rest = line.split("#")[0].split() or [""]
-            if kind == "written":
-                known[kind].append(rest[0])
+            if kind == "config":
+                known[kind][rest[0]] = json.loads(" ".join(rest[1:]))
+            elif kind in ("written", "missing"):
+                known[kind].append(re.compile(glob.translate(rest[0], recursive=True, include_hidden=True)))
+            elif kind == "links":
+                known[kind].append(re.compile(" ".join(rest)))
             elif kind == "folders":
                 known[kind].add(rest[0])
             elif kind:
@@ -229,30 +248,35 @@ def read_list():
     return known
 
 
-def problem(path, owned, known):
+def listed(name, patterns):
+    return any(pattern.fullmatch(name) for pattern in patterns)
+
+
+def problem(path, owned, links, known):
     """What is wrong with a file of the image, if anything."""
     info = os.lstat(os.path.join(ROOT, path))
     kind = stat.S_IFMT(info.st_mode)
     claims = [claim for claim in owned.get(path, []) if stat.S_IFMT(claim[0]) == kind]
     if stat.S_ISLNK(kind):
-        # A link leads where its package says, or to a file of the image, which
-        # is checked too
         target = os.readlink(os.path.join(ROOT, path))
-        if target in {claim[2] for claim in claims} or ("/" + path, target) in known["link"]:
+        if (path, target) in links or ("/" + path, target) in known["link"]:
             return None
-        if resolve(path) and os.path.exists(os.path.join(ROOT, resolve(path))):
+        # (a pattern is for the links that no package has: it lets none take
+        # the place of a package's file)
+        if path not in owned and (listed(f"/{path} {target}", known["links"]) or (
+                listed("/" + path, known["written"]) and os.path.exists(os.path.join(ROOT, resolve(path))))):
             return None
         return f"unknown link: link /{path} {target}"
     found = rights(path, info)
     given = {(mode & SPECIAL, user, group if mode & GROUP else 0, capabilities)
-             for mode, _, _, user, group, capabilities in claims}
+             for mode, _, user, group, capabilities in claims}
     if found not in given | {(0, 0, 0, False)}:
         return f"rights that its package does not give: /{path} {found}"
     if stat.S_ISDIR(kind):
-        return None
+        return None if claims or path not in owned else f"a folder in place of a package's file: /{path}"
     if not stat.S_ISREG(kind):
         return f"neither a file, a folder nor a link: /{path}"
-    if any(fnmatch.fnmatchcase("/" + path, pattern) for pattern in known["written"]):
+    if listed("/" + path, known["written"]):
         return None
     if "/" + path in known["folders"]:
         with open(os.path.join(ROOT, path), encoding="utf-8") as file:

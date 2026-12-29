@@ -1,0 +1,71 @@
+# What Fedora's container image, in which Containerfile.helpers compiles, has
+# next to the files of its packages: the same lines as verify-base.txt, which
+# explains them.
+
+config Cmd ["/bin/bash"]
+config Env ["PATH=/usr/local/bin:/usr/bin","container=oci"]
+config WorkingDir "/"
+
+# Caches, and the lists of packages, whose signatures are checked
+written /etc/ld.so.cache
+written /var/cache/ldconfig/aux-cache
+written /var/log/dnf5.log
+written /usr/lib64/gconv/gconv-modules.cache
+written /usr/lib/sysimage/libdnf5/*
+written /usr/lib/sysimage/rpm/rpmdb.sqlite
+written /usr/lib/sysimage/rpm/rpmdb.sqlite-shm
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /usr/lib/sysimage/rpm/rpmdb.sqlite-wal
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /usr/lib/sysimage/rpm/.keyring.lock
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /usr/lib/sysimage/rpm/.rpm.lock
+link /var/lib/rpm ../../usr/lib/sysimage/rpm
+written /etc/pki/ca-trust/extracted/**
+written /etc/pki/tls/certs/*.0
+link /etc/pki/ca-trust/source/ca-bundle.legacy.crt /usr/share/pki/ca-trust-legacy/ca-bundle.legacy.default.crt
+written /var/lib/alternatives/*
+link /etc/alternatives/libnssckbi.so.x86_64 /usr/lib64/pkcs11/p11-kit-trust.so
+link /usr/lib64/libnssckbi.so /etc/alternatives/libnssckbi.so.x86_64
+# The accounts of a container, which is gone after the build, and their
+# sign-in, which nothing there asks for
+written /etc/passwd*
+written /etc/group*
+written /etc/shadow*
+written /etc/gshadow*
+written /etc/authselect/*
+written /var/lib/authselect/checksum
+links /etc/pam\.d/([^/ ]+) /etc/authselect/\1
+link /etc/nsswitch.conf /etc/authselect/nsswitch.conf
+link /etc/dconf/db/distro.d/20-authselect /etc/authselect/dconf-db
+link /etc/dconf/db/distro.d/locks/20-authselect /etc/authselect/dconf-locks
+# What Fedora's tool that makes the image writes: its own settings, and those
+# of dnf (no manuals) and rpm (English alone)
+written /.profile
+file 925151c8e1f2b1dd097877f3b53c9a8e236fe5b391ca091e2da3164305b30faf /etc/dnf/dnf.conf
+file 3c0d2ce4380bd42efb8f35e94828dd5489e82bf8abc34da32f1e97652a796f68 /etc/rpm/macros.image-language-conf
+file e1c5a4471ba17bef3e88994261e34e81221f6e75ce35fb88656a209582b84390 /etc/fstab
+file 3faaffb44876ad3e48f509770b142310ff65c8141ec22ce0a7d54db36c488e39 /etc/fstab.script
+file c1ca04bb8dd6c5c0d18952ae25d91f19bf660965747ab9737caf2cc7517f0cd7 /etc/locale.conf
+file eb0b8cca2931c66961a090aefc2fa8a15f064957937f8b3f1041c9d8f71d6be2 /etc/securetty
+file ecae097fb02a733ac98c03d7527fd923d5c9607c6a02feb5f0d388375f3e70dc /etc/crypto-policies/config
+file ecae097fb02a733ac98c03d7527fd923d5c9607c6a02feb5f0d388375f3e70dc /etc/crypto-policies/state/current
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /etc/machine-id
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /etc/.pwd.lock
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /etc/.updated
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /var/.updated
+link /etc/localtime /usr/share/zoneinfo/Etc/UTC
+link /usr/lib/debug/usr/sbin bin
+# The settings of root's shells, from the package rootfiles
+file 2584c4ba8b0d2a52d94023f420b7e356a1b1a3f2291ad5eba06683d58c48570d /root/.bash_logout
+file 53fb514aefa7b5280314277abffc9b008910c0689304c267be0d38ba16dd5319 /root/.bash_profile
+file 23f7c8cefd73f1bf9054f16e1048290c27866a69809d2c341f8be358e9dd9f64 /root/.bashrc
+file 4e9418cde048f912e4aadb76ba55045b5d9af0e0565f7091bfc752154451eca9 /root/.cshrc
+file 1bb91935e2cee1d5d2ab7e8d92125acbfac12d9bf3f1c7922aa4ce77ae7ea131 /root/.tcshrc
+
+# It has no manuals, and nothing runs in it yet
+missing /usr/share/doc/**
+missing /usr/share/info/**
+missing /usr/share/man/**
+missing /usr/lib64/dnf5/plugins/README
+missing /etc/dnf/dnf5-aliases.d
+missing /etc/dnf/dnf5-aliases.d/README
+missing /etc/selinux/tmp
+missing /run/**

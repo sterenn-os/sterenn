@@ -84,12 +84,14 @@ How they are obtained:
 - Container images are pulled by tag for Fedora's, so that each build has
   their latest updates, and by digest for the others (`Containerfile`,
   `Containerfile.helpers`, `Justfile`).
-- Fedora signs its packages, not its bootable image. Before anything of that
+- Fedora signs its packages, not its images. Before anything of the bootable
   image runs, `just verify-base` checks each file in it against the packages
-  that Fedora's key signed, and that its configuration holds nothing for a
-  build to run. The files that no package has are in
-  `build_files/verify-base/verify-base.txt`, with their content when they run
-  or hold settings.
+  that Fedora's key signed, that none was taken away, and that its
+  configuration holds nothing for a build to run. The files and links that no
+  package has are in `build_files/verify-base/verify-base.txt`, with their
+  content when they run or hold settings. `just build-helpers` does the same
+  with the container image in which our programs are compiled
+  (`verify-helpers.txt`).
 - Crates follow each `Cargo.lock` (`--locked`), npm packages each
   `package-lock.json` (`npm ci`), and GitHub Actions are pinned by commit.
 - dnf installs Fedora's packages during the build.

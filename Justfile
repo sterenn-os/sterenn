@@ -123,6 +123,12 @@ build-helpers $dest *stages:
     stages="{{ stages }}"
     [[ -n "${stages}" ]] || stages="$(just helper-stages)"
     base_tag="$(just fedora-version)"
+    # Fedora's image is checked first, and its digest goes with the release
+    # (the theme's stage has an image of its own, pinned by digest)
+    if [[ "${stages}" != theme && "${VERIFY_BASE:-}" != false ]]; then
+        fedora="$(just verify-base helpers)"
+        base_tag="${fedora#*:}"
+    fi
     for stage in ${stages}; do
         rm -rf "${dest:?}/${stage}"
         mkdir -p "${dest}/${stage}"
@@ -321,8 +327,8 @@ fedora-version:
 # Checks the signatures of the images the build takes files from, so that a
 # registry or account compromise upstream cannot slip into Sterenn OS: brew is
 # signed with the Universal Blue key (.github/keys/ublue-os.pub, ublue-os/main
-# cosign.pub), the rechunker by its own workflows. Fedora does not sign the
-# base image, only the packages in it: see `just verify-base`. The NVIDIA
+# cosign.pub), the rechunker by its own workflows. Fedora does not sign its
+# images, only the packages in them: see `just verify-base`. The NVIDIA
 # modules (35-nvidia.sh) are verified by skopeo during the build (policy.json
 # requires the Universal Blue signature for ghcr.io/ublue-os).
 [doc("Check the signatures of the images the build takes files from")]
@@ -354,30 +360,36 @@ verify-sources:
         --certificate-identity-regexp '^https://github\.com/coreos/chunkah/\.github/workflows/' "{{ chunkah_image }}"
     echo "Signature OK: {{ chunkah_image }}"
 
-# Checks the base image, which is followed by tag, before anything in it runs:
-# all its files against the packages that Fedora signed, and its configuration
-# (build_files/verify-base).
-# Its digest is printed (stdout) for `just build` (BASE_IMAGE_REF), so that the
-# build uses that very image. Run as root: some of its files are root's alone.
-[doc("Check the base image's files against the packages that Fedora signed")]
+# Checks an image of Fedora's, which is followed by tag, before anything in it
+# runs: all its files against the packages that Fedora signed, and its
+# configuration (build_files/verify-base). "base" is the one that Sterenn OS is
+# made from, "helpers" the one that Containerfile.helpers compiles in.
+# Its digest is printed (stdout) for the build, so that it uses that very image.
+[doc("Check Fedora's images against the packages that Fedora signed")]
 [group('Utility')]
-verify-base:
+verify-base $which="base":
     #!/usr/bin/env bash
     set -euo pipefail
 
-    base="$(sed -n 's/^ARG BASE_IMAGE="\(.*\)"$/\1/p' Containerfile | grep .)"
-    digest="$(skopeo inspect --retry-times 3 --format '{{{{ .Digest }}' "docker://${base}")"
-    base_ref="${base}@${digest}"
-    .github/scripts/retry.sh podman pull -q "${base_ref}" >&2
-    root="$(podman image mount "${base_ref}")"
+    # Some files are root's alone: without root, podman gives its own
+    (( EUID == 0 )) || exec podman unshare just verify-base "${which}"
+    case "${which}" in
+        base) image="$(sed -n 's/^ARG BASE_IMAGE="\(.*\)"$/\1/p' Containerfile | grep .)" ;;
+        helpers) image="registry.fedoraproject.org/fedora:$(just fedora-version)" ;;
+        *) echo "verify-base: base or helpers, not ${which}" >&2; exit 2 ;;
+    esac
+    digest="$(skopeo inspect --retry-times 3 --format '{{{{ .Digest }}' "docker://${image}")"
+    image_ref="${image}@${digest}"
+    .github/scripts/retry.sh podman pull -q "${image_ref}" >&2
+    root="$(podman image mount "${image_ref}")"
     config="$(mktemp)"
-    trap 'podman image unmount "${base_ref}" >/dev/null; rm -f "${config}"' EXIT
-    skopeo inspect --config --raw "containers-storage:${base_ref}" > "${config}"
+    trap 'podman image unmount "${image_ref}" >/dev/null; rm -f "${config}"' EXIT
+    skopeo inspect --config --raw "containers-storage:${image_ref}" > "${config}"
     dir=build_files/verify-base
-    "${dir}/verify-base.py" "${root}" "${dir}/fedora-$(just fedora-version).asc" "${dir}/verify-base.txt" \
+    "${dir}/verify-base.py" "${root}" "${dir}/fedora-$(just fedora-version).asc" "${dir}/verify-${which}.txt" \
         "${config}" >&2
-    echo "Contents OK: ${base_ref}" >&2
-    echo "${base_ref}"
+    echo "Contents OK: ${image_ref}" >&2
+    echo "${image_ref}"
 
 # Version of the next published image: <Fedora>.<YYYYMMDD> (UTC), then .1,
 # .2... for the later builds of the same day. A version is taken if any of
