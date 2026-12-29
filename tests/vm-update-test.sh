@@ -203,6 +203,51 @@ next_update_downloads() {
         || { echo "::error::A version is still staged before going back"; errors=1; }
 }
 
+# The units that failed since the start
+failed_units() { vm 'systemctl --failed --no-legend --plain' | awk '{print $1}' | sort; }
+
+# Runs a script in the virtual machine with the EFI system partition, which
+# nothing mounts on a running system, in /run/esp
+with_esp() {
+    {
+        cat <<'MOUNT'
+set -euo pipefail
+mkdir -p /run/esp
+mount "$(lsblk -nro PATH,PARTTYPE | awk '$2 == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" { print $1 }')" /run/esp
+trap 'umount /run/esp' EXIT
+MOUNT
+        cat
+    } | vm 'bash -s'
+}
+
+# Most updates bring the same GRUB and shim: one file of the boot partition,
+# which the start does not need, is made older with bootupd's note of it, so
+# that the update has something to write there
+boot_file_older() {
+    with_esp <<'OLDER'
+file=fedora/mmx64.efi
+state=/boot/bootupd-state.json
+test -s "/run/esp/EFI/${file}"
+echo older > "/run/esp/EFI/${file}"
+jq -e --arg file "${file}" --arg sum "sha512:$(sha512sum < "/run/esp/EFI/${file}" | cut -d ' ' -f 1)" \
+    '.installed.EFI.filetree.children[$file] |= (.size = 6 | .sha512 = $sum)' "${state}" > /run/bootupd-state.json
+unshare --mount sh -c "mount -o remount,rw /boot && cat /run/bootupd-state.json > ${state}"
+OLDER
+}
+
+# The boot partition holds the GRUB and the shim of the image, file by file
+boot_files_updated() {
+    with_esp <<'FILES'
+failed=0 files=0
+while IFS= read -r -d '' file; do
+    files=$((files + 1))
+    cmp "${file}" "/run/esp/EFI/${file#*/EFI/}" || failed=1
+done < <(find /usr/lib/efi -path '*/EFI/*' -type f -print0)
+echo "${files} files of the boot partition compared with the image's"
+((files > 0 && failed == 0))
+FILES
+}
+
 # 1. The old image, installed as from the ISO (which tracks the tag of FROM)
 vm_install "${FROM}" "${FROM}"
 sudo podman rmi -f "${FROM}" >/dev/null || true
@@ -211,6 +256,7 @@ vm_wait_ssh
 [[ "$(vm_booted_digest)" == "${from_digest}" ]] || fail "The installed system did not boot ${from_digest}"
 # Problems of the old image are already known: warnings only
 CHECK_LEVEL=warning vm_check_system before-update || true
+failed_before="$(failed_units)"
 
 # What is mounted on /boot: on an install where /boot is a directory of the
 # root filesystem, an automount of the EFI system partition stacked there
@@ -266,6 +312,7 @@ staged="$(vm_status | jq -r '.status.staged.image.imageDigest // empty')"
 # automounts (2 minutes) have expired: wait as long before rebooting
 [[ "${built}" == true ]] || sleep 180
 family_files family-before
+boot_file_older || fail "The boot partition could not be made older than the update's"
 vm_reboot
 
 # 4. Checks of the updated system
@@ -288,7 +335,7 @@ names_hold() { # after what
 names_hold "after the update"
 # The boot partition got the GRUB and the shim of the new image
 if ! vm 'systemctl is-active --quiet bootloader-update.service && bootupctl validate' \
-    || [[ -n "$(vm 'bootupctl status --print-if-available')" ]]; then
+    || [[ -n "$(vm 'bootupctl status --print-if-available')" ]] || ! boot_files_updated; then
     echo "::error::The boot partition was not updated with the system"
     vm 'bootupctl status; journalctl -b --no-pager -u bootloader-update.service' || true
     errors=1
@@ -359,6 +406,18 @@ stop_times -1 "restart" || errors=1
 [[ "$(vm_booted_digest)" == "${from_digest}" ]] \
     || { echo "::error::The rollback did not boot ${from_digest}"; errors=1; }
 CHECK_LEVEL=warning vm_check_system after-rollback || true
+# Only what failed before the update may fail, and the update of the boot
+# partition: bootupd before 0.4 cannot read what 0.4 notes in /boot. (to
+# remove once every version to go back to has 0.4)
+for unit in $(comm -13 <(echo "${failed_before}") <(failed_units)); do
+    if [[ "${unit}" == bootloader-update.service ]] \
+        && vm "journalctl -b --no-pager -o cat -u ${unit} | grep -q 'missing field .rpm_evr'"; then
+        log "${unit} of ${FROM} cannot read the note of a newer bootupd: expected"
+        continue
+    fi
+    echo "::error::${unit} fails after going back, and did not before the update"
+    errors=1
+done
 names_hold "after going back"
 vm "grep -qx kept ~${DEMO_USER}/update-test" \
     || { echo "::error::A file in the home folder was lost in the rollback"; errors=1; }
