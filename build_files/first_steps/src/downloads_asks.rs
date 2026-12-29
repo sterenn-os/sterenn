@@ -15,6 +15,28 @@ pub async fn ask_all(requests: Vec<Value>, most: Duration) -> Result<Value, Stri
     Ok(all)
 }
 
+/// The requests that add downloads, one after the other. The links that did
+/// not come, and why when it is not for want of room: the engine did not
+/// answer, and nothing more is asked of it
+pub async fn add_all(requests: Vec<Value>, most: Duration) -> (Vec<String>, Option<String>) {
+    let (mut left, mut failed) = (Vec::new(), None);
+    for request in requests {
+        let mut aside = request["links"].clone();
+        if aside.is_null() {
+            aside = json!([request["link"]]);
+        }
+        if failed.is_none() {
+            match ask_waiting(request, most).await {
+                Ok(mut answer) => aside = answer["left"].take(),
+                Err(error) => failed = Some(error),
+            }
+        }
+        let aside = aside.as_array().into_iter().flatten();
+        left.extend(aside.filter_map(Value::as_str).map(str::to_owned));
+    }
+    (left, failed)
+}
+
 /// A request for as many links as there are, a part of them at a time
 pub async fn ask_links(request: Value, most: Duration) -> Result<Value, String> {
     ask_all(parts(&request), most).await

@@ -293,6 +293,46 @@ fn every_link_pasted_comes() {
     });
 }
 
+/// The engine stops while the links are added: those it did not get are there
+/// again with "Try again"
+#[test]
+fn links_come_back_from_a_lost_engine() {
+    let test = "use_tests::add::links_come_back_from_a_lost_engine";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        engine_that_says(json!({}), |request, _| {
+            let links = request["links"].as_array().cloned().unwrap_or_default();
+            if request["do"] == "add" {
+                std::fs::remove_file(list::socket_path()).expect("its socket");
+                return json!({ "ok": true, "ids": links, "left": [links[0]] });
+            }
+            let files: Vec<Value> = links
+                .iter()
+                .map(|link| json!({ "link": link, "name": "a.jpg", "size": 1_000_000 }))
+                .collect();
+            json!({ "ok": true, "files": files })
+        });
+        let links: Vec<String> = (0..=list::MOST_LINKS)
+            .map(|at| format!("https://example.org/{at}.jpg"))
+            .collect();
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.is_answered(Message::Pasted(Some(links.join("\n"))));
+        lea.sees("Files: 51 · 51.0\u{a0}MB in all · 120\u{a0}GB free");
+        lea.clicks("Download");
+        lea.sees("“Add links” did not work");
+        lea.sees("The downloads could not be reached.");
+        lea.clicks("Try again");
+        lea.until(|lea| match &lea.window.app.dialog {
+            Some(Dialog::Add(adding)) => {
+                let last = [&*links[0], &*links[list::MOST_LINKS]].join("\n");
+                adding.links.text().trim() == last
+            }
+            _ => false,
+        });
+    });
+}
+
 /// The engine cannot be reached to look at a link: only what says so closes,
 /// the link typed stays
 #[test]

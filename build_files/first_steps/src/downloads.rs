@@ -212,6 +212,8 @@ pub enum Message {
     CloseDialog,
     /// The engine's answer to a request
     Answered(Result<Value, String>),
+    /// The links that did not come, and why when it is not for want of room
+    Added(Vec<String>, Option<String>),
     Trashed(u64, Result<(), String>),
     Undo(widget::ToastId, u64),
     /// Undo of Move to the trash: the file back, then its line
@@ -899,7 +901,10 @@ impl App {
             }
             Message::Send(on) => return App::ask(json!({ "do": "set", "send": on })),
             Message::CloseDialog => self.close_dialog(),
-            Message::Answered(Ok(answer)) => downloads_add::left_aside(self, &answer),
+            Message::Answered(Ok(_)) => {}
+            Message::Added(left, failed) => {
+                downloads_add::left_aside(self, &left, failed.as_deref());
+            }
             Message::Answered(Err(error)) => self.failed(&error),
             Message::Trashed(id, Ok(())) => {
                 let forget = App::ask(downloads_client::command("forget", id));

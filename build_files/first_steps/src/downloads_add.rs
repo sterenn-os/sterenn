@@ -587,27 +587,30 @@ fn add(
     asks.extend(videos.into_iter().map(|video| video.request));
     asks.extend(torrents);
     let asks = asks.into_iter().map(placed).collect();
-    Task::perform(asks::ask_all(asks, client::WAIT), |answer| {
-        cosmic::Action::App(Message::Answered(answer))
+    Task::perform(asks::add_all(asks, client::WAIT), |(left, failed)| {
+        cosmic::Action::App(Message::Added(left, failed))
     })
 }
 
-/// The links that the list had no room for: said, and there again with "Try
-/// again"
-pub fn left_aside(app: &mut App, answer: &Value) {
-    let left = answer["left"].as_array().into_iter().flatten();
-    let links: Vec<&str> = left.filter_map(Value::as_str).collect();
-    if links.is_empty() {
-        return;
-    }
-    let reason = fill(
-        tr_n(
-            "{} link left aside: too many downloads are waiting. Try again once some have arrived.",
-            "{} links left aside: too many downloads are waiting. Try again once some have arrived.",
-            links.len() as u64,
+/// The links that the list had no room for, or that the engine did not get
+/// (`failed`): said, and there again with "Try again"
+pub fn left_aside(app: &mut App, links: &[String], failed: Option<&str>) {
+    let reason = match failed {
+        Some(error) if links.is_empty() => return app.failed(error),
+        None if links.is_empty() => return,
+        Some(error) => {
+            eprintln!("Downloads: {error}");
+            tr("The downloads could not be reached.").to_owned()
+        }
+        None => fill(
+            tr_n(
+                "{} link left aside: too many downloads are waiting. Try again once some have arrived.",
+                "{} links left aside: too many downloads are waiting. Try again once some have arrived.",
+                links.len() as u64,
+            ),
+            &links.len().to_string(),
         ),
-        &links.len().to_string(),
-    );
+    };
     app.cards.push(Card::new(
         tr("Add links"),
         failure::known(reason),
