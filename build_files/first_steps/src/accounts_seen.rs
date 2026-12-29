@@ -81,12 +81,12 @@ impl Awaited {
     }
 }
 
-/// See Accounts::mark
-pub type Mark = (Option<i64>, String);
-
 /// The accounts seen, by name
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Accounts(BTreeMap<String, Seen>);
+
+/// See Accounts::mark
+pub type Mark = (Option<i64>, String);
 
 /// The version that runs, told by its /etc: a folder of its own, made with
 /// the version
