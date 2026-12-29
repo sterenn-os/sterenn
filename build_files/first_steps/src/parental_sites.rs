@@ -166,6 +166,12 @@ const BACKGROUND: &[&str] = &[
     "malware-filter.pages.dev",
     "ublockorigin.github.io",
     "ublockorigin.pages.dev",
+    // (those of each language)
+    "adtidy.org",
+    "adblockplus.org",
+    "easylist.to",
+    "hole.cert.pl",
+    "raw.githubusercontent.com",
     "googleapis.com",
     "gstatic.com",
     "gvt1.com",
@@ -517,7 +523,8 @@ const ADD_ONS: &[&str] = &["sterenn-os.org", "cdn.jsdelivr.net"];
 /// of another site is typed
 const SUGGESTIONS: &[&str] = &[
     "www.google.com",
-    "duckduckgo.com",
+    "ac.duckduckgo.com",
+    "www.bing.com",
     "api.qwant.com",
     "ac.ecosia.org",
     "www.startpage.com",
@@ -530,36 +537,8 @@ fn among(name: &str, sites: &[&str]) -> bool {
 /// The refused sites the child most likely tried to open, the first one
 /// first
 pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>) -> Vec<String> {
-    let allowed: Vec<u32> = queries
-        .iter()
-        .filter(|(_, name)| {
-            !among(name, ADD_ONS)
-                && !SUGGESTIONS.contains(&name.as_str())
-                && reachable.iter().any(|domain| under(name, domain))
-        })
-        .filter_map(|(when, _)| *when)
-        .collect();
-    let (mut sites, mut suggest) = (Vec::new(), Vec::new());
-    for (when, name) in queries {
-        let Some(site) = refused_site(name, reachable) else {
-            continue;
-        };
-        let near = when.is_none_or(|when| {
-            allowed
-                .iter()
-                .any(|other| other.abs_diff(when) <= NEAR_SECONDS)
-        });
-        let sites = if SUGGESTIONS.contains(&name.as_str()) {
-            &mut suggest
-        } else {
-            &mut sites
-        };
-        if !near && !sites.contains(&site) {
-            sites.push(site);
-        }
-    }
-    // (alone, the child searched for something)
-    if sites.is_empty() { suggest } else { sites }
+    let allowed = |name: &str| reachable.iter().any(|domain| under(name, domain));
+    opened(queries, allowed, |name| refused_site(name, reachable))
 }
 
 /// The blocked sites the child most likely tried to open, the first one
@@ -567,32 +546,45 @@ pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>
 /// names of a page that holds a part of it (a "Like" button, a video)
 pub fn asked_blocked(queries: &[(Option<u32>, String)], blocked: &BTreeSet<String>) -> Vec<String> {
     let is_blocked = |name: &str| blocked.iter().any(|domain| under(name, domain));
-    let others: Vec<u32> = queries
+    let other = |name: &str| !is_blocked(name) && !among(name, BACKGROUND);
+    let closed = |name: &str| site(name).filter(|name| is_blocked(name));
+    opened(queries, other, |name| closed(name).map(|name| base(&name)))
+}
+
+/// The sites that `closed` gives, without the parts of a page: a name is one
+/// when a name of `page` was asked for near it
+fn opened(
+    queries: &[(Option<u32>, String)],
+    page: impl Fn(&str) -> bool,
+    closed: impl Fn(&str) -> Option<String>,
+) -> Vec<String> {
+    let suggests = |name: &str| SUGGESTIONS.contains(&name);
+    let pages: Vec<u32> = queries
         .iter()
-        .filter(|(_, name)| {
-            !is_blocked(name)
-                && !among(name, BACKGROUND)
-                && !among(name, ADD_ONS)
-                && !SUGGESTIONS.contains(&name.as_str())
-        })
+        .filter(|(_, name)| page(name) && !among(name, ADD_ONS) && !suggests(name))
         .filter_map(|(when, _)| *when)
         .collect();
-    let mut sites: Vec<String> = Vec::new();
+    let (mut sites, mut searched) = (Vec::new(), Vec::new());
     for (when, name) in queries {
-        let Some(name) = site(name).filter(|name| is_blocked(name)) else {
-            continue;
-        };
         let near = when.is_none_or(|when| {
-            others
+            pages
                 .iter()
                 .any(|other| other.abs_diff(when) <= NEAR_SECONDS)
         });
-        let site = base(&name);
-        if !near && !sites.contains(&site) {
+        let Some(site) = closed(name).filter(|_| !near) else {
+            continue;
+        };
+        let sites = if suggests(name) {
+            &mut searched
+        } else {
+            &mut sites
+        };
+        if !sites.contains(&site) {
             sites.push(site);
         }
     }
-    sites
+    // (alone, the child searched for something)
+    if sites.is_empty() { searched } else { sites }
 }
 
 /// The site to show under "Recently blocked" for a name refused with "Only
@@ -849,6 +841,9 @@ mod tests {
             asked_blocked(&queries(log), &blocked),
             ["roblox.com", "tiktok.com", "twitch.tv"]
         );
+        // The search engine blocked too
+        let both = ["google.com", "twitch.tv"].map(str::to_owned).into();
+        assert_eq!(asked_blocked(&queries(log), &both), ["twitch.tv"]);
     }
 
     #[test]
@@ -986,9 +981,12 @@ mod tests {
             let reachable = BTreeSet::from([allowed.to_owned()]);
             asked_for(&names.collect::<Vec<_>>(), &reachable)
         };
-        let names = ["www.google.com", "www.roblox.com"];
-        assert_eq!(typed(&names, "vikidia.org"), ["roblox.com"]);
-        assert_eq!(typed(&names, "google.com"), ["roblox.com"]);
+        for engine in SUGGESTIONS {
+            let names = [engine, "www.roblox.com"];
+            assert_eq!(typed(&names, "vikidia.org"), ["roblox.com"]);
+            assert_eq!(typed(&names, &base(engine)), ["roblox.com"]);
+        }
+        let names = ["www.google.com", "filters.adtidy.org"];
         assert_eq!(typed(&names[..1], "vikidia.org"), ["google.com"]);
         let names = ["docs.google.com", "www.youtube.com"];
         assert!(typed(&names, "google.com").is_empty());
