@@ -376,6 +376,17 @@ rm -rf "${one_page}"
 # The files, links, `just` recipes and `ujust` commands that the documents
 # and the guide name exist
 python3 -I tests/check-doc-names.py
+# `just --list` shows one line of each recipe: its [doc], or a comment of one
+# line. Of a longer comment, it would show the end
+awk '
+    /^#/ { comment++; next }
+    /^\[/ { told = told || /^\[(doc\(|private\])/; next }
+    /^[a-z][a-z0-9_-]*( [^:]*)?:( |$)/ && !told && comment != 1 {
+        print FILENAME ":" FNR ": say in one line what the recipe does, in [doc(\"...\")] below a longer comment"
+        wrong = 1
+    }
+    { comment = 0; told = 0 }
+    END { exit wrong }' Justfile
 
 # Every picture, font and data file is ours or credited
 # (branding/assets.txt)
