@@ -7,7 +7,7 @@ use super::*;
 fn games_caches_and_machines_are_left_out() {
     let home = Path::new("/var/home/lea");
     let out = excluded(home);
-    let left_out = |path: &str| out.iter().any(|pattern| matches(pattern, Path::new(path)));
+    let left_out = |path: &str| out.iter().any(|pattern| matches(pattern, path));
     assert!(left_out("/var/home/lea/.cache"));
     assert!(left_out("/var/home/lea/.var/app/org.mozilla.firefox/cache"));
     assert!(left_out("/var/home/lea/vm/windows.qcow2"));
