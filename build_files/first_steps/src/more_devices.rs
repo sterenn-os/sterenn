@@ -117,18 +117,24 @@ pub(super) fn driver_installed() -> bool {
     host::file("/var/lib/flatpak/app").join(OTD).is_dir()
 }
 
-/// An ASUS laptop, by its maker and its kind of case: Some(whether ROG
-/// Control Center is installed)
+/// The first letters of the boards ROG Control Center knows: TUF and ROG
+/// laptops, and the ROG Ally (aura_support.ron of asusctl)
+const ROG_BOARDS: [&str; 4] = ["FA", "FX", "G", "RC7"];
+
+/// Some(whether ROG Control Center is installed), on an ASUS laptop that it
+/// knows by its maker, its kind of case and its board, or once installed
 pub(super) fn asus() -> Option<bool> {
     let dmi = |name: &str| {
         std::fs::read_to_string(host::file("/sys/class/dmi/id").join(name)).unwrap_or_default()
     };
-    let vendor = dmi("sys_vendor");
+    let known = |board: &str| ROG_BOARDS.iter().any(|start| board.starts_with(start));
     let laptop = matches!(
         dmi("chassis_type").trim(),
         "8" | "9" | "10" | "11" | "14" | "30" | "31" | "32"
     );
-    (laptop && vendor.starts_with("ASUS")).then(|| Path::new(ROG).exists())
+    let installed = host::file(ROG).exists();
+    (installed || laptop && dmi("sys_vendor").starts_with("ASUS") && known(&dmi("board_name")))
+        .then_some(installed)
 }
 
 impl Page {
@@ -319,6 +325,7 @@ pub const TEXTS: &[&str] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sterenn_apps::host::Host;
 
     #[test]
     fn pen_names() {
@@ -331,6 +338,37 @@ mod tests {
             pen_name("HUION Huion Tablet_H640P"),
             "HUION Huion Tablet_H640P"
         );
+    }
+
+    /// ROG Control Center's row: the laptops it knows, not every ASUS
+    #[test]
+    fn rog_control_center_on_the_models_it_knows() {
+        let offered = |vendor: &str, chassis: &str, board: &str| {
+            let host = Host::new("asus");
+            for (name, value) in [
+                ("sys_vendor", vendor),
+                ("chassis_type", chassis),
+                ("board_name", board),
+            ] {
+                host.write(&format!("/sys/class/dmi/id/{name}"), &format!("{value}\n"));
+            }
+            asus().is_some()
+        };
+        let asus = "ASUSTeK COMPUTER INC.";
+        for board in ["GA401IV", "G513QM", "FX505DT", "FA507RM", "RC71L"] {
+            assert!(offered(asus, "10", board), "{board}");
+        }
+        // VivoBook, ZenBook, Chromebook, and a board that says nothing
+        for board in ["X515EA", "UX425EA", "F512DA", "C433TA", ""] {
+            assert!(!offered(asus, "10", board), "{board}");
+        }
+        // A desktop computer's board, and another maker's laptop
+        assert!(!offered(asus, "3", "G10DK"));
+        assert!(!offered("LENOVO", "10", "GA401IV"));
+        // Already installed: its row stays, to open it
+        let host = Host::new("asus-installed");
+        host.write(ROG, "");
+        assert_eq!(super::asus(), Some(true));
     }
 
     /// A pen marked as a tablet is known (its pad is not one more). A

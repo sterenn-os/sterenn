@@ -61,7 +61,7 @@ Other devices see the computer under its name, on the network and in Bluetooth: 
 
 Spaces and accents become what a network accepts: *Léa's laptop* becomes `Leas-laptop`.
 
-**What's inside**, on **Your computer**, shows what the computer is made of. On an ASUS laptop, it also offers **ROG Control Center**, which sets the fans, the keyboard lighting and the performance: click **Install** next to the model and type an administrator's password, then click **Open**.
+**What's inside**, on **Your computer**, shows what the computer is made of. On a ROG or TUF laptop from ASUS, it also offers **ROG Control Center**, which sets the fans, the keyboard lighting and the performance: click **Install** next to the model and type an administrator's password, then click **Open**.
 
 ## NVIDIA graphics cards {#nvidia | NVIDIA}
 With an NVIDIA card (GTX 16xx, RTX 20xx and newer), games and graphics apps run better with NVIDIA's own driver, which comes with the NVIDIA edition of Sterenn OS. For an older card, the open driver is the right one: there is nothing to do.

@@ -213,7 +213,7 @@ into memory: it is refused when it would leave less than 1 GB free
 | | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed) | `more_devices.rs` |
 | | In Settings: Displays, Sound, Bluetooth (with an adapter), Mouse and keyboard | Open COSMIC Settings' pages (`tools_menu.rs`) |
 | Your computer | Its name, above the rows, and Rename… | `tools_menu.rs`, `more_name.rs` |
-| | What's inside, ROG Control Center on an ASUS laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
+| | What's inside, ROG Control Center on a ROG or TUF laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
 | | Spare the battery (only with a battery), NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is offered) | `more.rs` |
 | | Other disks (only with another disk) | `more_disks.rs`, `disks.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
