@@ -39,7 +39,7 @@ pub const TEXTS: &[&str] = &[
     "Its format cannot hold the copies. To use it, format it in Disks: this erases what it holds.",
     "Opened at every startup by Other disks: choose another drive.",
     "Who is backed up?",
-    "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash.",
+    "Documents, photos, settings and game saves of each account. Not the games, the rest of the Games folder, virtual machines or the trash.",
     "Family folder",
     "Done",
     "Cancel",
@@ -668,7 +668,7 @@ impl Page {
                 .any(|person| !who.left_out.contains(&person.login));
         let dialog: Element<'a, WhoMessage> = widget::dialog()
             .title(tr("Who is backed up?"))
-            .body(tr("The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."))
+            .body(tr("Documents, photos, settings and game saves of each account. Not the games, the rest of the Games folder, virtual machines or the trash."))
             .control(list)
             .primary_action(
                 widget::button::suggested(tr("Done")).on_press_maybe(anyone.then_some(WhoMessage::Done)),

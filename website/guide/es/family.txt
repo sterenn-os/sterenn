@@ -22,6 +22,16 @@ Al final del recorrido de primeros pasos, un padre o una madre ve **¿Quién usa
 
 Después, la persona puede cambiar su contraseña en el mismo lugar, y su imagen en el [Centro de control](../look/#picture).
 
+## Eliminar una cuenta {#remove-account}
+Un padre o una madre elimina una cuenta en el mismo lugar: **Configuración**, luego **Sistema y Cuentas** y luego **Usuarios**. Copia antes lo que la persona quiera conservar: sus archivos se quedan en el ordenador, pero las demás cuentas no pueden abrirlos. Las notas que le dejaron en el tablón de la familia desaparecen con la cuenta y, si es un niño, también las reglas, el tiempo de pantalla y el historial. Lo que puso en la carpeta Familia se queda allí, para todos.
+
+Lo que queda, solo para los administradores:
+
+- Los archivos de la persona, que ocupan tanto espacio como antes.
+- Sus copias en el disco de copias, hasta que se borre el disco: consulta [Recuperar un archivo](../files/#restore).
+- Su nombre, durante 180 días, porque la versión anterior del sistema puede tener todavía la cuenta. El registro del sistema también lo nombra, hasta que líneas más recientes ocupen su lugar.
+- Su contraseña, cifrada, hasta el próximo cambio de una cuenta o de una contraseña. La versión anterior del sistema la conserva hasta que una actualización la sustituya.
+
 ## Cambiar o restablecer una contraseña {#password | Contraseñas}
 - **Tu propia contraseña**: abre **Configuración**, luego **Sistema y Cuentas** y luego **Usuarios**. Haz clic en tu nombre y luego en **Cambiar la contraseña**.
 - **Alguien ha olvidado la suya**, un niño o un adulto: un padre abre la misma página con su cuenta de administrador, hace clic en el nombre de la persona y luego en **Cambiar la contraseña**, y escribe una nueva.

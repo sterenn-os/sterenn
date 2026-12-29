@@ -159,25 +159,99 @@ fn cut_events() {
     assert_eq!(parse_events(&two), [(7, IN_CREATE, &b"a.txt"[..])]);
 }
 
+/// Léa's account is gone, Paul's is there
 #[test]
-fn a_gone_account_s_torrents_go() {
-    let root = std::env::temp_dir().join(format!("sterenn-torrents-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
-    for name in ["1001/files", "1002/files", "config"] {
-        fs::create_dir_all(root.join(name)).unwrap();
+fn a_gone_account_s_torrents_and_crashes_go() {
+    let host = Host::new("family-left");
+    let gone = [
+        format!("{TORRENTS}/1002/files/film.mkv"),
+        format!("{CORES}/core.firefox.1002.5f1c2ab8.4242.1796575212000000.zst"),
+        format!("{CORES}/core.Isolated\\x20Web.1002.5f1c2ab8.77.1796575212000000"),
+    ];
+    let kept = [
+        format!("{TORRENTS}/1001/files/film.mkv"),
+        // (not an account's folder)
+        format!("{TORRENTS}/config/1002"),
+        format!("{CORES}/core.firefox.1001.5f1c2ab8.1002.1796575212000000.zst"),
+        // (the system's)
+        format!("{CORES}/core.sshd.0.5f1c2ab8.1002.1796575212000000.zst"),
+        format!("{CORES}/core.sterenn-download.989.5f1c2ab8.9.1796575212000000.zst"),
+        format!("{CORES}/1002"),
+    ];
+    for file in gone.iter().chain(&kept) {
+        host.write(file, "");
     }
-    fs::write(root.join("1003"), "").unwrap();
-    forget_torrents(
-        &root,
-        "lea:x:1001:1001::/var/home/lea:/bin/bash\n",
-        &Accounts::default(),
+    let left = |uid| uid == 1002;
+    forget(&host::file(TORRENTS), left, torrents_of);
+    forget(&host::file(CORES), left, |name, _| core_of(name));
+    assert!(!host.exists(&format!("{TORRENTS}/1002")));
+    assert_eq!(gone.iter().find(|file| host.exists(file)), None);
+    assert_eq!(kept.iter().find(|file| !host.exists(file)), None);
+}
+
+/// Léa's account is gone, Paul's is there: her journal goes, in use or
+/// archived. Not Paul's, nor the system's
+#[test]
+fn a_gone_account_s_journal_goes() {
+    let host = Host::new("family-journals");
+    host.write("/etc/machine-id", "3f9a1c\n");
+    let folder = host.path("/var/log/journal/3f9a1c");
+    // (journald archives the ones in use, and starts them again empty)
+    host.program(
+        "journalctl",
+        r#"case "$1" in
+            --rotate)
+                echo rotate >> "$ROOT/rotated"
+                [ ! -e "$ROOT/no-journald" ] || exit 1
+                cd "$ROOT/var/log/journal/3f9a1c"
+                for name in system user-1001 user-1002; do
+                    mv $name.journal $name@now.journal
+                    : > $name.journal
+                done ;;
+            *) for file; do :; done; cat "$file" ;;
+        esac"#,
     );
-    assert!(root.join("1001/files").is_dir());
-    assert!(!root.join("1002").exists());
-    // (what is not an account's folder stays)
-    assert!(root.join("config").is_dir());
-    assert!(root.join("1003").is_file());
-    fs::remove_dir_all(&root).unwrap();
+    let journals = [
+        "system.journal",
+        "system@1.journal",
+        "user-1001.journal",
+        "user-1001@1.journal",
+        "user-1002.journal",
+        "user-1002@1.journal",
+        "user-1002@2.journal~",
+        // (not a person's)
+        "user-900@1.journal",
+        "user-1002@old",
+    ];
+    for name in journals {
+        host.write(&format!("/var/log/journal/3f9a1c/{name}"), "a line\n");
+    }
+    let left = |uid| uid == 1002;
+    let there = || {
+        let mut names: Vec<String> = fs::read_dir(&folder)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    };
+    // journald does not answer: the one that it may have open stays
+    host.write("/no-journald", "");
+    forget_journals(left);
+    let mut stay = journals.to_vec();
+    stay.retain(|name| !name.starts_with("user-1002@") || name.ends_with("@old"));
+    stay.sort_unstable();
+    assert_eq!(there(), stay);
+    fs::remove_file(host.path("/no-journald")).unwrap();
+    forget_journals(left);
+    stay.extend(["system@now.journal", "user-1001@now.journal"]);
+    stay.sort_unstable();
+    assert_eq!(there(), stay);
+    assert_eq!(fs::read(folder.join("user-1002.journal")).unwrap(), b"");
+    // Nothing of hers is left: journald is asked nothing more
+    forget_journals(left);
+    let rotated = fs::read_to_string(host.path("/rotated")).unwrap();
+    assert_eq!(rotated.lines().count(), 2);
 }
 
 #[test]
@@ -334,7 +408,9 @@ esac"#,
         r#"[ "$1" = -M ] && echo "sterenn-family:x:977:$2" > "$ROOT/group""#,
     );
     host.program("restorecon", "exit 0");
-    fs::create_dir_all(host.path("/var/home")).unwrap();
+    for user in ["marie", "paul", "lea"] {
+        fs::create_dir_all(host.path(&format!("/var/home/{user}"))).unwrap();
+    }
     host
 }
 
@@ -405,16 +481,24 @@ fn a_child_of_another_version_keeps_everything() {
     start_version(&host, "", "new");
     rules(&host, "lea", false, true);
     fs::create_dir_all(host.path(torrents)).unwrap();
+    let journal = "/var/log/journal/3f9a1c/user-1002@1.journal";
+    host.write("/etc/machine-id", "3f9a1c\n");
+    host.write(journal, "");
+    let left_out = r#"{"disk":"1b2c-3d4e","left_out":["lea"]}"#;
+    host.write(backup_files::CONFIG, left_out);
+    let in_the_backup = || backup_files::Config::load().unwrap().includes("lea");
     assert_eq!(command(Some("sync")), 0);
     let kept = fs::read(host.path(rules_file)).unwrap();
     let everyone = fs::read_to_string(host.path("/passwd")).unwrap();
     // The parental controls' service sets her rules aside there
     start_version(&host, "new", "old");
+    host.write("/etc/machine-id", "3f9a1c\n");
     host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
     let now = unix_time().unwrap();
     parental_aside::set_aside("lea", Accounts::load().uid("lea"), now).unwrap();
     assert_eq!(command(Some("sync")), 0);
     assert!(!host.exists(rules_file) && host.exists(torrents));
+    assert!(host.exists(journal) && !in_the_backup());
     assert!(!host.calls().iter().any(|call| call.contains("start")));
     // Back
     start_version(&host, "old", "new");
@@ -427,10 +511,242 @@ fn a_child_of_another_version_keeps_everything() {
     assert_eq!(group, "sterenn-family:x:977:marie,paul\n");
     let start = "systemctl --no-block start sterenn-parental-controls.service";
     assert!(host.calls().contains(&start.to_owned()));
-    // Her account removed there: her torrents go
+    assert!(host.exists(journal) && !in_the_backup());
+    // Her account removed there: her torrents and her journal go, and the
+    // next one of her name is in the backup
     host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
     assert_eq!(command(Some("sync")), 0);
-    assert!(!host.exists(torrents));
+    assert!(!host.exists(torrents) && !host.exists(journal) && in_the_backup());
+}
+
+/// Settings leaves the home folder of an account that it removes: root's
+/// alone then. Her own again once she is there again
+#[test]
+fn a_removed_account_s_home_is_closed() {
+    use std::slice::from_ref;
+    let host = Host::new("family-homes");
+    host.program("getent", "exit 2");
+    let folders = ["/var/home/lea", "/var/home/paul", "/var/home/Family"];
+    for folder in folders {
+        fs::create_dir_all(host.path(folder)).unwrap();
+        fs::set_permissions(host.path(folder), Permissions::from_mode(0o750)).unwrap();
+    }
+    std::os::unix::fs::symlink("lea", host.path("/var/home/zoe")).unwrap();
+    std::os::unix::fs::symlink("var/home", host.path("/home")).unwrap();
+    // (the tests' files are all of one account)
+    let me = fs::metadata(&host.root).unwrap();
+    let person = |user: &str, uid: u32| Person {
+        user: user.to_owned(),
+        uid,
+        gid: 100,
+        home: format!("/home/{user}"),
+    };
+    let (lea, paul) = (person("lea", me.uid()), person("paul", 1001));
+    let before = Accounts::default().with(&[lea.clone(), paul.clone()], 0);
+    let gone = |people: &[Person]| before.gone(people, &before.with(people, 60));
+    let modes = || folders.map(|folder| mode(&host, folder));
+    let changes = || {
+        let calls = host.calls();
+        let owners = calls.iter().filter(|call| call.starts_with("lchown"));
+        owners.cloned().collect::<Vec<_>>()
+    };
+    // There, or known to the system in another way
+    close_homes(&gone(&[lea.clone(), paul.clone()]), |_| false);
+    close_homes(&gone(from_ref(&paul)), |_| true);
+    open_homes(&[lea, paul.clone()]);
+    assert_eq!((modes(), changes()), ([0o750; 3], vec![]));
+    close_homes(&gone(from_ref(&paul)), |_| false);
+    assert_eq!(modes(), [CLOSED, 0o750, 0o750]);
+    let closed = format!("lchown 0:{} /var/home/lea", me.uid());
+    assert_eq!(changes(), from_ref(&closed));
+    // Not to the next account of her name, with another uid
+    open_homes(&[person("lea", me.gid() + 1), paul.clone()]);
+    assert_eq!(changes(), from_ref(&closed));
+    // (the group of the tests' files is the uid she had)
+    open_homes(&[person("lea", me.gid()), paul]);
+    let open = format!("lchown {}:100 /home/lea", me.gid());
+    assert_eq!(changes(), [closed, open]);
+    // Another account has her uid: closed all the same
+    let max = person("max", me.uid());
+    fs::create_dir_all(host.path("/var/home/max")).unwrap();
+    let all = [max, person("lea", 1003)];
+    // (unless usermod is giving her account another one)
+    close_homes(&gone(&all), |_| true);
+    assert_eq!(changes().len(), 2);
+    close_homes(&gone(&all[..1]), |_| true);
+    assert_eq!(changes().len(), 3);
+    assert_ne!(mode(&host, "/var/home/max"), CLOSED);
+}
+
+/// Léa is an account of another version, and Max gets her uid in this one:
+/// he finds nothing of hers, then keeps what is his
+#[test]
+fn the_next_account_with_the_same_uid_finds_nothing() {
+    use sterenn_core::accounts_seen::start_version;
+    let host = family_host("family-same-uid");
+    let core = format!("{CORES}/core.firefox.1002.5f1c2ab8.42.1796575212000000.zst");
+    start_version(&host, "", "new");
+    let paul_s = core.replace(".1002.", ".1001.");
+    host.write(&core, "");
+    host.write(&paul_s, "");
+    assert_eq!(command(Some("sync")), 0);
+    start_version(&host, "new", "old");
+    let max = PASSWD.replace("lea", "max");
+    host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
+    assert_eq!(command(Some("sync")), 0);
+    assert!(host.exists(&core));
+    fs::create_dir_all(host.path("/var/home/max")).unwrap();
+    host.write("/passwd", &max);
+    assert_eq!(command(Some("sync")), 0);
+    assert!(!host.exists(&core) && host.exists(&paul_s));
+    host.write(&core, "");
+    assert_eq!(command(Some("sync")), 0);
+    assert!(host.exists(&core));
+}
+
+/// The accounts change while sync runs: once more, with the new ones
+#[test]
+fn an_account_removed_meanwhile_is_seen() {
+    let host = family_host("family-meanwhile");
+    assert_eq!(command(Some("sync")), 0);
+    let left = &PASSWD[..PASSWD.find("lea:").unwrap()];
+    host.write("/later", left);
+    // (Paul goes, then Léa as the group's members are set: refused)
+    host.write("/passwd", &PASSWD.replace("paul:", "paulo:"));
+    host.program(
+        "gpasswd",
+        r#"mv "$ROOT/later" "$ROOT/passwd" 2>/dev/null && exit 3
+        echo "sterenn-family:x:977:$2" > "$ROOT/group""#,
+    );
+    assert_eq!(command(Some("sync")), 0);
+    let board = |user: &str| host.exists(&format!("{}/{user}", family_board::BOXES));
+    assert!(board("marie") && board("paul") && !board("lea"));
+}
+
+/// The Family folder cannot be shared: what a removed account leaves goes
+/// all the same, and sync tells the problem
+#[test]
+fn a_problem_with_the_folder_keeps_nothing_open() {
+    use sterenn_core::accounts_seen::start_version;
+    let core = format!("{CORES}/core.firefox.1002.5f1c2ab8.42.1796575212000000.zst");
+    let host = family_host("family-moved");
+    assert_eq!(command(Some("sync")), 0);
+    host.write(&core, "");
+    fs::remove_dir(host.path(FOLDER)).unwrap();
+    std::os::unix::fs::symlink("/mnt", host.path(FOLDER)).unwrap();
+    host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
+    assert_eq!(command(Some("sync")), 1);
+    assert!(!host.exists(&core));
+    // Max has Léa's uid in the other version. Once her rules are back, the
+    // group cannot be set
+    let host = family_host("family-refused");
+    host.program("systemctl", "exit 0");
+    start_version(&host, "", "new");
+    rules(&host, "lea", false, true);
+    assert_eq!(command(Some("sync")), 0);
+    start_version(&host, "new", "old");
+    host.write("/passwd", &PASSWD.replace("lea", "max"));
+    fs::create_dir(host.path("/var/home/max")).unwrap();
+    let now = unix_time().unwrap();
+    parental_aside::set_aside("lea", Some(1002), now).unwrap();
+    assert_eq!(command(Some("sync")), 0);
+    host.write(&core, "");
+    start_version(&host, "old", "new");
+    host.write("/passwd", PASSWD);
+    host.program(
+        "gpasswd",
+        r#"[ "$2" = lea,marie,paul ] && echo "sterenn-family:x:977:$2" > "$ROOT/group""#,
+    );
+    assert_eq!(command(Some("sync")), 1);
+    assert!(!host.exists(&core));
+}
+
+/// The homes are out of reach, on a disk that is not there, when Max gets
+/// the uid of Léa, removed: what she left goes once they are back. Paul's
+/// rules, set aside, do not wait for them
+#[test]
+fn homes_out_of_reach_are_still_told() {
+    let host = family_host("family-homes-away");
+    host.program("systemctl", "exit 0");
+    rules(&host, "paul", true, true);
+    assert_eq!(command(Some("sync")), 0);
+    parental_aside::set_aside("paul", Some(1001), unix_time().unwrap()).unwrap();
+    let core = format!("{CORES}/core.firefox.1002.5f1c2ab8.42.1796575212000000.zst");
+    host.write(&core, "");
+    let noted = Accounts::load();
+    fs::rename(host.path(HOMES), host.path("/away")).unwrap();
+    assert_eq!(command(Some("sync")), 1);
+    assert!(host.exists("/var/lib/sterenn/parental-rules/paul.json"));
+    let max = PASSWD.replace("lea", "max");
+    host.write("/passwd", &max);
+    assert_eq!(command(Some("sync")), 1);
+    assert_eq!(Accounts::load(), noted);
+    // (or only the folder that the disk is mounted on)
+    fs::create_dir(host.path(HOMES)).unwrap();
+    assert_eq!(command(Some("sync")), 0);
+    assert_eq!(Accounts::load(), noted);
+    fs::remove_dir_all(host.path(HOMES)).unwrap();
+    fs::rename(host.path("/away"), host.path(HOMES)).unwrap();
+    fs::create_dir(host.path("/var/home/max")).unwrap();
+    let gone = noted.gone(&family_board::people(&max), &noted);
+    let home = host.path("/var/home/lea");
+    assert!(gone.iter().any(|gone| gone.taken && gone.lived_in(&home)));
+    assert_eq!(command(Some("sync")), 0);
+    assert!(!host.exists(&core));
+}
+
+/// The accounts change each time they are read: three rounds and no more,
+/// the login screen waits
+#[test]
+fn sync_follows_the_accounts_three_times() {
+    let host = family_host("family-restless");
+    host.write("/group", "sterenn-family:x:977:marie,paul,lea\n");
+    host.program(
+        "getent",
+        r#"[ "$1" = passwd ] || exec cat "$ROOT/group"
+        [ -z "$2" ] || exit 2
+        echo >> "$ROOT/reads"
+        cat "$ROOT/passwd"
+        echo "gone:x:$(wc -l < "$ROOT/reads"):1::/:/usr/sbin/nologin""#,
+    );
+    assert_eq!(command(Some("sync")), 0);
+    let locks = host.calls().iter().filter(|c| *c == "lckpwdf").count();
+    assert_eq!(locks, 3);
+}
+
+/// useradd makes the home folder of an account after the account: it is
+/// waited for, and noted
+#[test]
+fn a_new_account_is_noted_with_its_home() {
+    let host = family_host("family-late-home");
+    let home = host.path("/var/home/lea");
+    fs::remove_dir(&home).unwrap();
+    let late = std::thread::spawn({
+        let home = home.clone();
+        move || {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            fs::create_dir(home).unwrap();
+        }
+    });
+    assert_eq!(command(Some("sync")), 0);
+    late.join().unwrap();
+    let people = family_board::people(&PASSWD[..PASSWD.find("lea:").unwrap()]);
+    let noted = Accounts::load();
+    let gone = noted.gone(&people, &noted);
+    assert!(gone.iter().any(|gone| gone.lived_in(&home)));
+}
+
+/// An account list read empty, damaged for example, is no account removed
+#[test]
+fn an_empty_list_removes_nothing() {
+    let host = family_host("family-no-one");
+    let core = format!("{CORES}/core.firefox.1002.5f1c2ab8.42.1796575212000000.zst");
+    host.write(&core, "");
+    assert_eq!(command(Some("sync")), 0);
+    let seen = Accounts::load();
+    host.write("/passwd", "root:x:0:0:root:/root:/bin/bash\n");
+    assert_eq!(command(Some("sync")), 0);
+    assert!(host.exists(&core) && Accounts::load() == seen);
 }
 
 /// Something else keeps changing the group: five tries, then on
@@ -496,6 +812,13 @@ fn sync_says_what_it_cannot_do() {
     // Something else where the folder goes
     let host = family_host("family-not-a-folder");
     host.write("/var/home/Family", "");
+    assert_eq!(command(Some("sync")), 1);
+    // (also before the first account is made)
+    host.write("/passwd", "");
+    assert_eq!(command(Some("sync")), 1);
+    // Something else where the family board's boxes go
+    let host = family_host("family-no-board");
+    host.write(family_board::BOXES, "");
     assert_eq!(command(Some("sync")), 1);
     assert_eq!(command(Some("help")), 2);
     assert_eq!(command(None), 2);
