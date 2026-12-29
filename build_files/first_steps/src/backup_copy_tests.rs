@@ -32,18 +32,36 @@ fn games_caches_and_machines_are_left_out() {
 
 #[test]
 fn downloads_keep_all_but_disks_images_and_installers() {
-    let home = Path::new("/var/home/lea");
-    let out = excluded_any_case(home);
-    let left_out = |path: &str| {
-        let lower = PathBuf::from(path.to_lowercase());
-        out.iter()
-            .any(|pattern| matches(&pattern.to_lowercase(), &lower))
-    };
-    assert!(left_out("/var/home/lea/Downloads/Fedora.ISO"));
-    assert!(left_out("/var/home/lea/Downloads/old/setup.exe"));
-    assert!(!left_out("/var/home/lea/Downloads/invoice.pdf"));
-    assert!(!left_out("/var/home/lea/Documents/disk.iso"));
-    assert_eq!(out[0], "/var/home/lea/Downloads/**/*.iso");
+    let kept = ["Downloads/invoice.pdf", "Documents/disk.iso"];
+    let left_out = ["Downloads/Fedora.ISO", "Downloads/old/setup.exe"];
+    let home = home_with("downloads", &[&kept[..], &left_out[..]].concat());
+    assert_eq!(measure(&home), 2);
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+/// restic gets the Downloads folder as it is called
+#[test]
+fn the_downloads_folder_is_no_pattern() {
+    let host = copy_host("downloads-name");
+    let dirs = "XDG_DOWNLOAD_DIR=\"$HOME/Got [all]\"\n";
+    host.write("/var/home/marie/.config/user-dirs.dirs", dirs);
+    assert_eq!(run(), 0);
+    let calls = restic_calls(&host, "backup").join("\n");
+    assert!(calls.contains(r"marie/Got \[all\]/**/*.iso"));
+}
+
+/// Neither the folders that programs mark as their cache are counted, nor
+/// are they copied. The mark is not opened: a pipe would keep root waiting
+#[test]
+fn a_marked_cache_is_left_out() {
+    let files = [
+        "project/a",
+        "project/target/CACHEDIR.TAG",
+        "project/target/b",
+    ];
+    let home = home_with("caches", &files);
+    assert_eq!(measure(&home), 1);
+    std::fs::remove_dir_all(&home).unwrap();
 }
 
 #[test]
@@ -97,6 +115,9 @@ fn the_saves_of_every_launcher_are_copied_without_the_games() {
         "Jeux/Braid [GOG]".to_owned(),
         "Jeux/celeste/pfx".to_owned(),
         format!("{BOTTLES}/bottles/Old games"),
+        // (a prefix in another one)
+        "Jeux/Heroic/Prefixes/default/Hades".to_owned(),
+        "Jeux".to_owned(),
     ];
     let mut files = vec![
         "Documents/letter.txt".to_owned(),
@@ -122,6 +143,7 @@ fn the_saves_of_every_launcher_are_copied_without_the_games() {
     std::fs::write(home.join(".config/user-dirs.dirs"), dirs).unwrap();
     // Links are not followed: a folder of games that is one, a prefix
     std::os::unix::fs::symlink(home.join("Jeux/celeste"), home.join("Jeux/again")).unwrap();
+    std::os::unix::fs::symlink("../Jeux/Heroic", home.join("Games/Heroic")).unwrap();
     let users: BTreeSet<PathBuf> = prefixes
         .iter()
         .map(|prefix| home.join(prefix).join("drive_c/users"))
@@ -139,7 +161,12 @@ fn the_way_to_a_save_stays_open() {
     let home = home_with("way", &["Games/Braid [GOG]/drive_c/users/lea/save"]);
     let patterns: Vec<String> = games_excluded(&home)
         .iter()
-        .map(|pattern| pattern.replace(&*home.to_string_lossy(), "~"))
+        .map(|pattern| {
+            pattern
+                .to_str()
+                .unwrap()
+                .replace(home.to_str().unwrap(), "~")
+        })
         .collect();
     assert_eq!(
         patterns,
@@ -154,10 +181,25 @@ fn the_way_to_a_save_stays_open() {
         ]
     );
     std::fs::remove_dir_all(&home).unwrap();
-    assert_eq!(literal(Path::new(r"/a*b?c\d")), r"/a\*b\?c\\d");
-    use std::os::unix::ffi::OsStrExt;
+    assert_eq!(literal(Path::new(r"/a*b?c\d")), br"/a\*b\?c\\d");
     let not_text = std::ffi::OsStr::from_bytes(b"/caf\xe9/x");
-    assert_eq!(literal(Path::new(not_text)), "/caf*/x");
+    assert_eq!(literal(Path::new(not_text)), b"/caf\xe9/x");
+}
+
+/// More games than restic's command line can name: the first ones only
+#[test]
+fn the_saves_named_fit_on_a_command_line() {
+    let name = "g".repeat(200);
+    let files: Vec<String> = (0..400)
+        .map(|n| format!("Games/{name}{n}/drive_c/users/save"))
+        .collect();
+    let files: Vec<&str> = files.iter().map(String::as_str).collect();
+    let home = home_with("many", &files);
+    let found = saves(&home).len();
+    assert!((200..400).contains(&found), "{found}");
+    let patterns = games_excluded(&home);
+    assert!(patterns.iter().map(|pattern| pattern.len()).sum::<usize>() < 1024 * 1024);
+    std::fs::remove_dir_all(&home).unwrap();
 }
 
 /// The Family folder is copied whole, whatever its folders are called and
@@ -184,7 +226,11 @@ fn nothing_is_left_out_of_the_family_folder() {
         .iter()
         .partition(|call| call.contains(&format!("--tag {FAMILY} ")));
     assert!(family.len() == 1 && !family[0].contains("exclude"));
-    assert!(homes.iter().all(|call| call.contains("--exclude-caches")));
+    assert!(
+        homes
+            .iter()
+            .all(|call| call.contains("--exclude-if-present CACHEDIR.TAG"))
+    );
 }
 
 #[test]

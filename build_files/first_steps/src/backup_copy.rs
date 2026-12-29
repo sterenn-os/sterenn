@@ -6,7 +6,10 @@
 // month, a twelfth of the copies is read again: in a year, all of them.
 
 use std::collections::BTreeSet;
+use std::ffi::OsString;
 use std::io::{BufRead, BufReader, Read};
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Instant;
@@ -63,9 +66,9 @@ const LEFT_OUT: &[&str] = &[
 /// (saves): the one that Heroic, Lutris and umu use, and Bottles'. The
 /// account's own Games folder is added to them (games).
 const GAMES: &[&str] = &["Games", ".var/app/com.usebottles.bottles/data/bottles"];
-/// Heroic's Wine prefixes, in the folder of games: further down than the
-/// others (default/<game>/pfx)
-const HEROIC: &str = "Heroic/Prefixes";
+/// How long the paths of the saves found there may be together: restic gets
+/// each one several times on its command line, which holds 2 MB
+const SAVES_PATHS: usize = 64 * 1024;
 
 /// Steam's folders in a home: its games and its own program are left out,
 /// the saves and settings kept (userdata, and Proton's in compatdata)
@@ -127,18 +130,16 @@ pub(crate) fn excluded(top: &Path) -> Vec<String> {
     patterns
 }
 
-/// What it leaves out whatever the case (--iexclude): in the Downloads
-/// folder, at any depth
-pub(crate) fn excluded_any_case(top: &Path) -> Vec<String> {
-    if shared(top) {
-        return Vec::new();
-    }
-    let downloads = user_folder(top, "XDG_DOWNLOAD_DIR").unwrap_or_else(|| top.join("Downloads"));
-    DOWNLOADS_LEFT_OUT
-        .iter()
-        .map(|name| format!("{}/**/{name}", downloads.to_string_lossy()))
-        .collect()
+/// The Downloads folder, whose disks' images and installers are left out at
+/// any depth. None for the Family folder
+fn downloads(top: &Path) -> Option<PathBuf> {
+    let theirs = || user_folder(top, "XDG_DOWNLOAD_DIR").unwrap_or_else(|| top.join("Downloads"));
+    (!shared(top)).then(theirs)
 }
+
+/// The file that a program puts in a folder to mark it as its cache. Its
+/// name is enough: root does not open it (--exclude-caches would)
+const CACHE_MARK: &str = "CACHEDIR.TAG";
 
 /// Whether it is the Family folder, not a home
 fn shared(top: &Path) -> bool {
@@ -157,41 +158,65 @@ fn games(top: &Path) -> BTreeSet<PathBuf> {
         .collect()
 }
 
-/// A folder's filesystem. None when it is not there, or is a link to one
-fn filesystem(folder: &Path) -> Option<u64> {
-    use std::os::unix::fs::MetadataExt;
-    let metadata = std::fs::symlink_metadata(folder).ok()?;
-    metadata.is_dir().then(|| metadata.dev())
+/// Whether a folder is there, no link to one, on the filesystem `here` (a
+/// copy does not go to another one)
+fn there(folder: &Path, here: Option<u64>) -> bool {
+    std::fs::symlink_metadata(folder)
+        .is_ok_and(|metadata| metadata.is_dir() && Some(metadata.dev()) == here)
 }
 
 /// Where the Windows games in the folders of games of `top` keep their
 /// saves: `drive_c/users` in each Wine prefix
 fn saves(top: &Path) -> BTreeSet<PathBuf> {
     let mut found = BTreeSet::new();
-    let here = filesystem(top);
+    let mut room = SAVES_PATHS;
+    let here = std::fs::symlink_metadata(top).map(|top| top.dev()).ok();
     for folder in games(top) {
         // (Lutris: <game> or <game>/pfx, umu: umu/<game>, Bottles:
         // bottles/<bottle>. No further: a game can have thousands of folders)
-        look_for_saves(&folder, here, 2, &mut found);
-        look_for_saves(&folder.join(HEROIC), here, 3, &mut found);
+        look_for_saves(&folder, here, 2, &mut room, &mut found);
+        let heroic = folder.join("Heroic");
+        if there(&heroic, here) {
+            // (default/<game>/pfx)
+            look_for_saves(&heroic.join("Prefixes"), here, 3, &mut room, &mut found);
+        }
     }
     found
 }
 
-/// The ones in `folder` and `depth` folders down, on the filesystem `here`
-/// (a copy does not go to another one)
-fn look_for_saves(folder: &Path, here: Option<u64>, depth: u8, found: &mut BTreeSet<PathBuf>) {
-    let there = |path: &Path| here.is_some() && filesystem(path) == here;
-    if !there(folder) {
+/// The ones in `folder` and `depth` folders down, a prefix in another one
+/// included, while their paths fit in `room`
+fn look_for_saves(
+    folder: &Path,
+    here: Option<u64>,
+    depth: u8,
+    room: &mut usize,
+    found: &mut BTreeSet<PathBuf>,
+) {
+    if !there(folder, here) {
         return;
     }
     let drive = folder.join("drive_c");
     let users = drive.join("users");
-    if there(&drive) && there(&users) {
+    if there(&drive, here) && there(&users, here) && !found.contains(&users) {
+        let length = users.as_os_str().len();
+        if length > *room {
+            if *room > 0 {
+                eprintln!("Too many games: the saves of some are not in the copy");
+            }
+            // (said once)
+            *room = 0;
+            return;
+        }
+        *room -= length;
         found.insert(users);
-    } else if depth > 0 {
-        for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
-            look_for_saves(&entry.path(), here, depth - 1, found);
+    }
+    if depth == 0 {
+        return;
+    }
+    for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+        if entry.file_name() != "drive_c" {
+            look_for_saves(&entry.path(), here, depth - 1, room, found);
         }
     }
 }
@@ -200,7 +225,7 @@ fn look_for_saves(folder: &Path, here: Option<u64>, depth: u8, found: &mut BTree
 /// before the other patterns: the last one that matches wins, and "!" takes
 /// back. restic does not look into a folder left out, so each one on the way
 /// to a save is taken back, then what it holds left out.
-fn games_excluded(top: &Path) -> Vec<String> {
+fn games_excluded(top: &Path) -> Vec<OsString> {
     let games = games(top);
     let saves = saves(top);
     let on_the_way: BTreeSet<&Path> = saves
@@ -212,9 +237,9 @@ fn games_excluded(top: &Path) -> Vec<String> {
                 .any(|games| way.starts_with(games) && way != games)
         })
         .collect();
-    let all_of = |folder: &Path| format!("{}/*", literal(folder));
-    let back = |path: &Path| format!("!{}", literal(path));
-    let mut patterns: Vec<String> = games.iter().map(|folder| all_of(folder)).collect();
+    let all_of = |folder: &Path| pattern(&[&literal(folder), b"/*"]);
+    let back = |path: &Path| pattern(&[b"!", &literal(path)]);
+    let mut patterns: Vec<OsString> = games.iter().map(|folder| all_of(folder)).collect();
     // (from the top)
     patterns.extend(on_the_way.iter().flat_map(|way| [back(way), all_of(way)]));
     patterns.extend(saves.iter().map(|save| back(save)));
@@ -223,17 +248,19 @@ fn games_excluded(top: &Path) -> Vec<String> {
 
 /// A path as a pattern of restic's that matches it alone, whatever its
 /// folders are called ("Game [GOG]")
-fn literal(path: &Path) -> String {
-    let mut pattern = String::new();
-    for c in path.to_string_lossy().chars() {
-        match c {
-            '\\' | '*' | '?' | '[' | ']' => pattern.extend(['\\', c]),
-            // (not text: whatever it is)
-            char::REPLACEMENT_CHARACTER => pattern.push('*'),
-            _ => pattern.push(c),
+fn literal(path: &Path) -> Vec<u8> {
+    let mut literal = Vec::new();
+    for byte in path.as_os_str().as_bytes() {
+        if br"\*?[]".contains(byte) {
+            literal.push(b'\\');
         }
+        literal.push(*byte);
     }
-    pattern
+    literal
+}
+
+fn pattern(parts: &[&[u8]]) -> OsString {
+    OsString::from_vec(parts.concat())
 }
 
 /// One of the account's folders in its language (the Games folder made by
@@ -249,12 +276,8 @@ fn user_folder(home: &Path, key: &str) -> Option<PathBuf> {
 }
 
 /// Whether restic's pattern leaves `path` out (the patterns above: a path,
-/// a path with "*" folders, a file name with "*" in front, a folder then
-/// "**" then such a file name)
+/// a path with "*" folders, a file name with "*" in front)
 fn matches(pattern: &str, path: &Path) -> bool {
-    if let Some((folder, name)) = pattern.split_once("/**/") {
-        return path.starts_with(folder) && matches(name, path);
-    }
     if let Some(end) = pattern.strip_prefix('*') {
         return !pattern.contains('/')
             && path
@@ -277,12 +300,9 @@ fn matches(pattern: &str, path: &Path) -> bool {
 /// How many bytes a copy of `top` reads: its files, without what it leaves
 /// out, other filesystems or the links' targets
 pub(crate) fn measure(top: &Path) -> u64 {
-    use std::os::unix::fs::MetadataExt;
     let patterns = excluded(top);
-    let any_case: Vec<String> = excluded_any_case(top)
-        .iter()
-        .map(|pattern| pattern.to_lowercase())
-        .collect();
+    let lower = |path: &Path| PathBuf::from(path.to_string_lossy().to_lowercase());
+    let downloads = downloads(top).map(|folder| lower(&folder));
     let Ok(device) = std::fs::symlink_metadata(top).map(|metadata| metadata.dev()) else {
         return 0;
     };
@@ -291,15 +311,22 @@ pub(crate) fn measure(top: &Path) -> u64 {
     let mut bytes = 0;
     let mut folders = vec![top.to_path_buf()];
     while let Some(folder) = folders.pop() {
+        if !shared(top) && folder.join(CACHE_MARK).symlink_metadata().is_ok() {
+            continue;
+        }
         for entry in std::fs::read_dir(&folder).into_iter().flatten().flatten() {
             let path = entry.path();
             let Ok(metadata) = entry.metadata() else {
                 continue;
             };
-            let lower = PathBuf::from(path.to_string_lossy().to_lowercase());
-            if patterns.iter().any(|pattern| matches(pattern, &path))
-                || any_case.iter().any(|pattern| matches(pattern, &lower))
-            {
+            let installer = || {
+                let lower = lower(&path);
+                downloads
+                    .as_ref()
+                    .is_some_and(|folder| lower.starts_with(folder))
+                    && DOWNLOADS_LEFT_OUT.iter().any(|name| matches(name, &lower))
+            };
+            if patterns.iter().any(|pattern| matches(pattern, &path)) || installer() {
                 continue;
             }
             if metadata.is_dir() {
@@ -592,23 +619,30 @@ fn copy(
     // (a program marks its cache with a file: anyone could, in the Family
     // folder)
     if !shared(&part.folder) {
-        command.arg("--exclude-caches");
+        command.args(["--exclude-if-present", CACHE_MARK]);
     }
-    for pattern in games_excluded(&part.folder)
-        .iter()
-        .chain(&excluded(&part.folder))
-    {
-        command.args(["--exclude", pattern]);
+    for pattern in games_excluded(&part.folder) {
+        command.arg("--exclude").arg(pattern);
     }
-    for pattern in excluded_any_case(&part.folder) {
-        command.args(["--iexclude", &pattern]);
+    for pattern in excluded(&part.folder) {
+        command.args(["--exclude", &pattern]);
+    }
+    if let Some(downloads) = downloads(&part.folder) {
+        let folder = literal(&downloads);
+        for name in DOWNLOADS_LEFT_OUT {
+            let pattern = pattern(&[&folder, b"/**/", name.as_bytes()]);
+            command.arg("--iexclude").arg(pattern);
+        }
     }
     let mut child = command
         .arg(&part.folder)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|_| Problem::Failed)?;
+        .map_err(|error| {
+            eprintln!("restic did not start: {error}");
+            Problem::Failed
+        })?;
     let mut errors = String::new();
     let stderr = child.stderr.take();
     let reader = std::thread::spawn(move || {
