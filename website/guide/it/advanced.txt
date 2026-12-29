@@ -100,11 +100,11 @@ VS Code apre i container di sviluppo con Podman. In un terminale, usa `devcontai
 ujust switch-channel testing
 ```
 
-Ogni build ha la sua versione, come `F45.20261130`: Fedora 45, creata il 30 novembre 2026. La [pagina delle release](https://github.com/sterenn-os/sterenn/releases) elenca quelle settimanali. Per restare su una di esse, poi tornare agli aggiornamenti normali (sull'immagine NVIDIA, scrivi `sterenn-nvidia` invece di `sterenn`):
+Ogni build ha la sua versione, come `F45.20261220`: Fedora 45, creata il 20 dicembre 2026. La [pagina delle release](https://github.com/sterenn-os/sterenn/releases) elenca quelle settimanali. Per restare su una di esse, poi tornare agli aggiornamenti normali (sull'immagine NVIDIA, scrivi `sterenn-nvidia` invece di `sterenn`):
 
 ```
 # Restare su questa versione
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261220
 # Tornare agli aggiornamenti settimanali
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable
 ```

@@ -3,10 +3,11 @@
 part ("#updates") leads to one that exists, from the image's programs too
 ("?" of Tools and the apps, tours, guide launcher, terminal tips), in every
 language. A language menu's entry has its language's name and leads to the
-same page in it. In every language, a page has the same parts (id) and as
-many list items, links, commands, pictures and titles: a line missing in one
-shows there. Every picture has an alt text, empty when it says no more than
-the text beside it. One described on a page is described as in the guide.
+same page in it. In every language, a page has the same parts (id), the same
+commands, and as many paragraphs, notes, steps, list items, links, pictures
+and titles: a line missing in one shows there. Every picture has an alt text,
+empty when it says no more than the text beside it. One described on a page is
+described as in the guide.
 
 website/build.sh checks the images. Run by tests/lint.sh.
 """
@@ -33,8 +34,24 @@ ASSETS = re.compile(r"\.(css|js|svg|webp|png|jpe?g|gif|ico|woff2?|xml|txt|json)$
 # Where the programs of the image write addresses of the site
 PROGRAMS = ["build_files", "system_files"]
 # What a page holds the same number of in every language
-SAME = ("h1", "h2", "h3", "h4", "li", "tr", "pre", "code", "a", "img")
+SAME = ("h1", "h2", "h3", "h4", "p", "p note", "p note warn", "ol", "ul", "li", "details", "tr", "pre", "code", "a",
+        "img")
+# The names that the commands give as examples, by the English one
+EXAMPLES = {
+    "NAME": ("NAAM", "NAZWA", "NOM", "NOMBRE", "NOME"),
+    "home": ("casa", "dom", "maison", "thuis", "zuhause"),
+    "Leas-laptop": ("Laptop-Lucji", "Leas-Laptop", "Notebook-da-Lea", "Portable-de-Lea", "Portatil-de-Lea",
+                    "Portatile-di-Lea"),
+}
 PROGRAM_FILES = re.compile(r"\.(rs|sh|toml|txt|desktop|json|just|py|policy)$")
+
+
+def command(text):
+    """A command without its comments, its example names in English"""
+    text = re.sub(r"(?m)(^|\s)#.*", "", text)
+    for english, others in EXAMPLES.items():
+        text = re.sub(rf"\b({'|'.join(others)})\b", english, text)
+    return " ".join(text.split())
 
 
 class Page(HTMLParser):
@@ -44,8 +61,11 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids = set()
         self.links = []
-        # How many of each tag
+        # How many of each tag, alone and with its class
         self.tags = Counter()
+        # What each <code> holds
+        self.code = []
+        self.in_code = False
         # The lines of the pictures without an alt attribute
         self.no_alt = []
         # The guide's pictures: (name, alt text, line)
@@ -58,7 +78,14 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        self.tags[tag] += 1
+        # (the line that says in which language the pictures are is the
+        # translations' own)
+        if attrs.get("class") != "shots-lang":
+            self.tags[tag] += 1
+        self.tags[f"{tag} {attrs.get('class')}"] += 1
+        if tag == "code":
+            self.code.append("")
+            self.in_code = True
         if tag == "img" and "alt" not in attrs:
             self.no_alt.append(self.getpos()[0])
         if attrs.get("id"):
@@ -77,10 +104,14 @@ class Page(HTMLParser):
     def handle_data(self, data):
         if self.in_language:
             self.languages[-1][2] += data
+        if self.in_code:
+            self.code[-1] += data
 
     def handle_endtag(self, tag):
         if tag == "a":
             self.in_language = False
+        if tag == "code":
+            self.in_code = False
         if tag == "details":
             self.in_menu = False
 
@@ -163,6 +194,10 @@ def main():
         for tag in SAME:
             if page.tags[tag] != english.tags[tag]:
                 errors.append(f"{name}: {page.tags[tag]} <{tag}>, {english.tags[tag]} on the English page")
+        # (a sentence may give its commands in another order)
+        here, there = (Counter(map(command, one.code)) for one in (page, english))
+        errors += [f"{name}: the command “{text}” is not on the English page" for text in here - there]
+        errors += [f"{name}: no command “{text}”, which the English page has" for text in there - here]
         for part in sorted(english.ids - page.ids):
             errors.append(f"{name}: no part #{part}, which the English page has")
         for part in sorted(page.ids - english.ids):

@@ -94,16 +94,21 @@ cosign verify-blob --key cosign.pub \
   sterenn-live-amd64.iso.sha256
 sha256sum -c sterenn-live-amd64.iso.sha256
 ```
-Anche le immagini di sistema sono firmate, e i sistemi installati rifiutano gli aggiornamenti non firmati. Ogni immagine porta anche un elenco firmato dei suoi pacchetti (una SBOM SPDX). Questo elenco non è iscritto nel registro pubblico di Sigstore, e il suo comando dice di non cercarlo lì:
+Anche le immagini di sistema sono firmate, e i sistemi installati rifiutano gli aggiornamenti non firmati. Ogni immagine porta anche un elenco firmato dei suoi pacchetti (una SBOM SPDX). Questo elenco non è iscritto nel registro pubblico di Sigstore: il suo comando dice di non cercarlo lì, e lo salva in `sbom.json`. Se non compare alcun errore, la firma è valida:
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
-  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable > sbom.json
 ```
-GitHub conserva anche la provenienza di ogni ISO e di ogni immagine: il workflow, il commit e la build che l'hanno prodotta. Verificala con la [CLI di GitHub](https://cli.github.com), dopo l'accesso a un account GitHub (`gh auth login`):
+GitHub conserva anche la provenienza di ogni ISO e di ogni immagine: il workflow, il commit e la build che l'hanno prodotta. Verificala con la [CLI di GitHub](https://cli.github.com). Quella di una ISO è anche un file pubblicato con la sua [release](https://github.com/sterenn-os/sterenn/releases), e si verifica senza account:
 ```
+curl -LO https://github.com/sterenn-os/sterenn/releases/latest/download/sterenn-live-amd64.iso.intoto.jsonl
 gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
-  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
+  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml \
+  --bundle sterenn-live-amd64.iso.intoto.jsonl
+```
+Per un'immagine, accedi prima a un account GitHub (`gh auth login`):
+```
 gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-image.yml
 ```

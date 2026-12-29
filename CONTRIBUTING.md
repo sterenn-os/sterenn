@@ -291,9 +291,9 @@ its program's template and every `.po` file. The pull request lint fails if a
 The image build fails if a text of a template is in no `TEXTS` list, if an app
 text or a tip is missing in a language, and if a new version of Déjà Dup or
 Input Remapper brings texts that their translation and
-`build_files/app_translations` leave in English. The website build fails if a
-translated page lacks a section, a command, a screenshot or a language link of
-the English one.
+`build_files/app_translations` leave in English. The lint fails if a translated
+page of the website lacks a section, a paragraph, a list item, a link or a
+picture of the English one, or gives another command.
 
 Proposing new COSMIC defaults: see [docs/cosmic-defaults.md](docs/cosmic-defaults.md).
 Running the project (stable promotions, COSMIC and Fedora updates, CI
