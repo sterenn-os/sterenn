@@ -14,8 +14,9 @@ Type=oneshot
 TimeoutStartSec=5min
 ExecStart=/usr/libexec/sterenn-family-folder sync
 # Root, for the folder next to the homes and its group (/etc/group stays
-# writable) and the board's boxes in /var/lib/sterenn/board, but nothing
-# more. No RestrictSUIDSGID: the folder is setgid
+# writable), the board's boxes in /var/lib/sterenn/board and what removed
+# accounts leave in /var, but nothing more. No RestrictSUIDSGID: the folder
+# is setgid
 NoNewPrivileges=yes
 ProtectSystem=true
 PrivateTmp=yes

@@ -22,7 +22,7 @@ Een kopie van de bestanden van het hele gezin op een USB-schijf, vanzelf opnieuw
 
 Daarna hoef je niets meer te doen. Telkens als de schijf wordt aangesloten of de computer ermee opstart, zelfs als niemand is aangemeld, wordt de kopie opnieuw gemaakt, en één keer per dag zolang hij aangesloten blijft. Wordt de laatste kopie oud, dan zegt de regel **Je bestanden beschermen** op **Het belangrijkste** het je. Eén keer per maand wordt een deel van de kopieën opnieuw gelezen: zijn ze beschadigd, dan krijgt een ouder een bericht, en **Een nieuwe back-up beginnen** maakt ze opnieuw.
 
-Niet gekopieerd worden de games, de rest van de map Spellen, de prullenbak, virtuele machines en wat je opnieuw kunt downloaden, zoals de installatieprogramma's in Downloads. Je opgeslagen spellen worden wel gekopieerd, behalve die een game in zijn eigen map bewaart: kopieer die zelf naar Documenten.
+Niet gekopieerd worden de games, de rest van de map Spellen, de prullenbak, virtuele machines, wat op andere schijven staat en wat je opnieuw kunt downloaden, zoals de installatieprogramma's in Downloads. Je opgeslagen spellen worden wel gekopieerd, behalve wat een game in zijn eigen map bewaart: kopieer dat zelf naar Documenten.
 
 > note: **Goed om te weten.** Schrijf het wachtwoord op en bewaar het op een veilige plek. Deze computer onthoudt het, maar een andere computer heeft het nodig om de kopieën te lezen: **Wachtwoord van de back-up** toont het opnieuw.
 

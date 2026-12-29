@@ -81,6 +81,23 @@ impl Awaited {
     }
 }
 
+/// An account that is gone (see Accounts::gone)
+pub struct Gone<'a> {
+    pub user: &'a str,
+    pub uid: u32,
+    /// Its home folder (see folder_id)
+    home: Option<&'a str>,
+    /// Whether another account has its user id now
+    pub taken: bool,
+}
+
+impl Gone<'_> {
+    /// Whether a folder was its home
+    pub fn lived_in(&self, folder: &Path) -> bool {
+        self.home.is_some() && folder_id(folder).as_deref() == self.home
+    }
+}
+
 /// The accounts seen, by name
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Accounts(BTreeMap<String, Seen>);
@@ -307,6 +324,36 @@ impl Accounts {
             .is_some_and(|seen| seen.version == running())
     }
 
+    /// The accounts seen that `now`, the same once the accounts are
+    /// `people` (see with), neither has nor waits for
+    pub fn gone(&self, people: &[Person], now: &Accounts) -> Vec<Gone<'_>> {
+        self.0
+            .iter()
+            .filter_map(|(user, seen)| {
+                let theirs = people.iter().filter(|person| person.uid == seen.uid);
+                let taken = theirs.clone().count() > 0;
+                let gone = if taken {
+                    // (one with no home folder yet: maybe this one, which
+                    // usermod is renaming)
+                    let another = |person: &Person| {
+                        person.user != *user
+                            && seen.home.is_some()
+                            && home_id(person).is_some_and(|home| Some(home) != seen.home)
+                    };
+                    theirs.clone().all(another)
+                } else {
+                    !now.waiting().any(|(name, _)| name == user)
+                };
+                gone.then(|| Gone {
+                    user,
+                    uid: seen.uid,
+                    home: seen.home.as_deref(),
+                    taken,
+                })
+            })
+            .collect()
+    }
+
     /// The accounts of another version, waited for: names and user ids
     pub fn waiting(&self) -> impl Iterator<Item = (&str, u32)> {
         let version = running();
@@ -394,6 +441,46 @@ mod tests {
         assert!(removed.removed("lea") && removed.waiting().count() == 0);
         // Never seen: not known to be removed
         assert!(!removed.removed("tom") && removed.uid("tom").is_none());
+    }
+
+    /// Who is gone, with the folder that was their home, and whether
+    /// another account has their user id
+    #[test]
+    fn a_gone_account_is_neither_renamed_nor_waited_for() {
+        let host = Host::new("accounts-gone");
+        start_version(&host, "", "new");
+        for user in ["lea", "tom", "max"] {
+            std::fs::create_dir_all(host.path(&format!("/home/{user}"))).unwrap();
+        }
+        let all = people(&[("lea", 1001), ("tom", 1002)]);
+        let seen = Accounts::default().with(&all, NOW);
+        let gone = |seen: &Accounts, list: &[(&str, u32)]| {
+            let of = |gone: &Gone| (gone.user.to_owned(), gone.uid, gone.taken);
+            let list = people(list);
+            let now = seen.with(&list, NOW + 60);
+            seen.gone(&list, &now).iter().map(of).collect::<Vec<_>>()
+        };
+        let tom = |taken| vec![("tom".to_owned(), 1002, taken)];
+        assert_eq!(gone(&seen, &[("lea", 1001), ("tom", 1002)]), []);
+        assert_eq!(gone(&seen, &[("lea", 1001)]), tom(false));
+        assert_eq!(gone(&seen, &[("lea", 1001), ("max", 1002)]), tom(true));
+        let left = people(&[("lea", 1001)]);
+        let now = seen.with(&left, NOW + 60);
+        let removed = &seen.gone(&left, &now)[0];
+        assert!(removed.lived_in(&host.path("/home/tom")));
+        assert!(!removed.lived_in(&host.path("/home/max")));
+        // Renamed: before its folder moves, then after
+        let renamed = [("lea", 1001), ("alex", 1002)];
+        assert_eq!(gone(&seen, &renamed), []);
+        std::fs::rename(host.path("/home/tom"), host.path("/home/alex")).unwrap();
+        assert_eq!(gone(&seen, &renamed), []);
+        // Of another version: waited for half a year, unless its user id is
+        // given
+        start_version(&host, "new", "old");
+        assert_eq!(gone(&seen, &[("lea", 1001)]), []);
+        let waiting = seen.with(&left, NOW - WAIT);
+        assert_eq!(gone(&waiting, &[("lea", 1001)]), tom(false));
+        assert_eq!(gone(&seen, &[("lea", 1001), ("max", 1002)]), tom(true));
     }
 
     #[test]

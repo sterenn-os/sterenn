@@ -3,8 +3,8 @@
 // there: everyone but a child whose parent turned "Family folder" off in
 // Parental controls, who can only open them.
 //
-// sterenn-family-folder sync     as root: the folder, the group's members,
-//                                the family board's boxes (family_board.rs)
+// sterenn-family-folder sync     as root: the folder, the group's members, the
+//                                board's boxes, what removed accounts leave
 // sterenn-family-folder session  as each person, at login: the folder among
 //                                the file manager's places, the person's
 //                                files there kept writable by the group
@@ -21,7 +21,7 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use sterenn_core::accounts_seen::Accounts;
+use sterenn_core::accounts_seen::{Accounts, Gone};
 use sterenn_core::backup_files;
 use sterenn_core::family_board::{self, Person};
 use sterenn_core::host;
@@ -31,6 +31,8 @@ use sterenn_core::parental_rules::Rules;
 /// The folder, and the group of the accounts that may write in it
 const FOLDER: &str = "/var/home/Family";
 const GROUP: &str = "sterenn-family";
+/// Where every home folder is
+const HOMES: &str = "/var/home";
 /// Downloads' torrents, a folder per account's uid (sterenn-torrent@.service)
 const TORRENTS: &str = "/var/lib/sterenn-torrent";
 /// The journal: a folder per machine id, where each account may read the
@@ -39,6 +41,8 @@ const JOURNALS: &str = "/var/log/journal";
 /// The memory of programs that crashed, passwords included: each account may
 /// read the files of its uid
 const CORES: &str = "/var/lib/systemd/coredump";
+/// The rights of a removed account's home folder, root's then
+const CLOSED: u32 = 0o700;
 
 // (no libc crate here: Linux's values)
 const IN_CLOEXEC: i32 = 0o2_000_000;
@@ -98,7 +102,12 @@ fn sync() -> io::Result<()> {
     // turned off ("Family board" in Parental controls)
     let passwd = getent(&["passwd"])?;
     let people = family_board::people(&passwd);
-    let (seen, back) = note_accounts(&people);
+    if people.is_empty() {
+        // (a computer not set up yet, or a damaged list: no one was removed)
+        return Ok(());
+    }
+    let before = Accounts::load();
+    let (seen, back) = note_accounts(&before, &people);
     if back {
         // (the rules that came back say whether their child may write there)
         share()?;
@@ -108,13 +117,8 @@ fn sync() -> io::Result<()> {
         .filter(|person| Rules::load(&person.user).is_some_and(|rules| !rules.board))
         .map(|person| person.user.clone())
         .collect();
-    let uids = known_uids(&passwd, &seen);
-    forget(&host::file(TORRENTS), &uids, torrents_of);
-    forget(&host::file(CORES), &uids, |name, _| core_of(name));
-    forget_journals(&uids);
-    if let Err(error) = backup_files::forget_left_out(|user| gone(user, &passwd, &seen)) {
-        eprintln!("The family backup's set-up could not be written: {error}");
-    }
+    open_homes(&people);
+    forget_gone(&before.gone(&people, &seen), &passwd, &seen);
     family_board::sync(
         &host::file(family_board::BOXES),
         &host::file(family_board::OFF),
@@ -122,6 +126,76 @@ fn sync() -> io::Result<()> {
         &off,
         &seen,
     )
+}
+
+/// What removed accounts leave, `gone` among them: the next account given
+/// the same uid would find it
+fn forget_gone(gone: &[Gone], passwd: &str, seen: &Accounts) {
+    let known = known_uids(passwd, seen);
+    // A uid given again is that of a gone account until this is noted: what
+    // comes next is the new account's
+    let noted = Accounts::load();
+    let taken = |uid| {
+        gone.iter()
+            .any(|gone| gone.taken && gone.uid == uid && noted.uid(gone.user) != Some(uid))
+    };
+    // (an account of a directory may be in no list: asked for by its uid)
+    let listed =
+        |uid: u32| !getent(&["passwd", &uid.to_string()]).is_ok_and(|account| account.is_empty());
+    let left = |uid| taken(uid) || (!known.contains(&uid) && !listed(uid));
+    close_homes(gone, left);
+    forget(&host::file(TORRENTS), left, torrents_of);
+    forget(&host::file(CORES), left, |name, _| core_of(name));
+    forget_journals(left);
+    if let Err(error) = backup_files::forget_left_out(|user| is_gone(user, passwd, seen)) {
+        eprintln!("The family backup's set-up could not be written: {error}");
+    }
+}
+
+/// The home folder of a removed account stays, as Settings leaves it, and
+/// becomes root's alone
+fn close_homes(gone: &[Gone], left: impl Fn(u32) -> bool) {
+    for entry in fs::read_dir(host::file(HOMES))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        let path = entry.path();
+        // (a link's own)
+        let Ok(found) = entry.metadata() else {
+            continue;
+        };
+        let theirs = |gone: &&Gone| gone.uid == found.uid() && gone.lived_in(&path);
+        if !found.is_dir() || !gone.iter().find(theirs).is_some_and(|gone| left(gone.uid)) {
+            continue;
+        }
+        // (its group stays: see open_homes)
+        let closed = fs::set_permissions(&path, Permissions::from_mode(CLOSED))
+            .and_then(|()| host::lchown(&path, Some(0), None));
+        match closed {
+            Ok(()) => println!("{}: root's, its account is gone", path.display()),
+            Err(error) => eprintln!("{}: {error}", path.display()),
+        }
+    }
+}
+
+/// Gives a closed home folder back to the account it was made for, there
+/// again: in another version of the system, or made again
+fn open_homes(people: &[Person]) {
+    let Ok(root) = fs::metadata(host::file(HOMES)).map(|homes| homes.uid()) else {
+        return;
+    };
+    for person in people {
+        let path = host::file(&person.home);
+        let closed = fs::symlink_metadata(&path).is_ok_and(|home| {
+            home.is_dir()
+                && (home.uid(), home.gid()) == (root, person.gid)
+                && home.mode() & 0o7777 == CLOSED
+        });
+        if closed && let Err(error) = host::lchown(&path, Some(person.uid), None) {
+            eprintln!("{}: {error}", path.display());
+        }
+    }
 }
 
 /// Makes the folder and sets the group's members
@@ -151,13 +225,12 @@ fn share() -> io::Result<()> {
 /// Notes the accounts of the version that runs (accounts_seen.rs), and
 /// gives a child back the rules set aside while another version ran:
 /// whether one got them
-fn note_accounts(people: &[Person]) -> (Accounts, bool) {
-    let before = Accounts::load();
+fn note_accounts(before: &Accounts, people: &[Person]) -> (Accounts, bool) {
     let Some(now) = unix_time() else {
-        return (before, false);
+        return (before.clone(), false);
     };
     let seen = before.with(people, now);
-    if let Err(error) = seen.save(&before) {
+    if let Err(error) = seen.save(before) {
         eprintln!("The accounts could not be noted: {error}");
     }
     let uid = |user: &str| people.iter().find(|p| p.user == user).map(|p| p.uid);
@@ -200,23 +273,23 @@ fn known_uids(passwd: &str, seen: &Accounts) -> BTreeSet<u32> {
 }
 
 /// Whether no account has this name, in no version
-fn gone(user: &str, passwd: &str, seen: &Accounts) -> bool {
+fn is_gone(user: &str, passwd: &str, seen: &Accounts) -> bool {
     !passwd
         .lines()
         .any(|line| line.split(':').next() == Some(user))
         && !seen.waiting().any(|(waiting, _)| waiting == user)
 }
 
-/// Removes what `folder` holds for removed accounts, else the next account
-/// given the same uid would find it. `whose`: the uid that a file or a folder
-/// (true) of this name is for
-fn forget(folder: &Path, uids: &BTreeSet<u32>, whose: impl Fn(&str, bool) -> Option<u32>) {
+/// Removes what `folder` holds for the uids that are no one's any more
+/// (`left`). `whose`: the uid that a file or a folder (true) of this name is
+/// for
+fn forget(folder: &Path, left: impl Fn(u32) -> bool, whose: impl Fn(&str, bool) -> Option<u32>) {
     for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
         // (a link is no folder)
         let is_folder = entry.file_type().is_ok_and(|kind| kind.is_dir());
         let name = entry.file_name();
         let uid = name.to_str().and_then(|name| whose(name, is_folder));
-        if uid.is_none_or(|uid| uids.contains(&uid)) {
+        if !uid.is_some_and(&left) {
             continue;
         }
         let path = entry.path();
@@ -226,7 +299,7 @@ fn forget(folder: &Path, uids: &BTreeSet<u32>, whose: impl Fn(&str, bool) -> Opt
             fs::remove_file(&path)
         };
         match removed {
-            Ok(()) => println!("{}: removed, no account has this uid now", path.display()),
+            Ok(()) => println!("{}: removed, its account is gone", path.display()),
             Err(error) => eprintln!("{}: {error}", path.display()),
         }
     }
@@ -238,13 +311,12 @@ fn torrents_of(name: &str, is_folder: bool) -> Option<u32> {
 }
 
 /// The journal of a removed account goes. The system's own journal stays.
-fn forget_journals(uids: &BTreeSet<u32>) {
+fn forget_journals(left: impl Fn(u32) -> bool) {
     let machine = fs::read_to_string(host::file("/etc/machine-id")).unwrap_or_default();
     let folder = host::file(JOURNALS).join(machine.trim());
     // journald may have the current one open, and would write the next
     // account's lines in it: archived first, an empty one takes its place
-    let current =
-        |name: &str| journal_of(name).is_some_and(|(uid, old)| !old && !uids.contains(&uid));
+    let current = |name: &str| journal_of(name).is_some_and(|(uid, old)| !old && left(uid));
     let lines_left = fs::read_dir(&folder)
         .into_iter()
         .flatten()
@@ -256,7 +328,7 @@ fn forget_journals(uids: &BTreeSet<u32>) {
             eprintln!("The journal of a removed account stays: journalctl --rotate failed");
         }
     }
-    forget(&folder, uids, |name, _| {
+    forget(&folder, &left, |name, _| {
         journal_of(name).and_then(|(uid, old)| old.then_some(uid))
     });
 }

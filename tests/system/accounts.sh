@@ -27,23 +27,29 @@ rights_compare() {
     python3 -I "${SYSTEM}/rights.py" compare "${OUT}/$1"
 }
 
-# Usage: journal_goes: what the programs of a deleted account wrote in its
-#   journal, the next account does not read, with the same number. The others'
-#   and the system's stay
-journal_goes() {
+# Usage: account_goes: the files of a deleted account and what its programs
+#   wrote in its journal, the next account does not read, with the same number.
+#   The others' journals and the system's stay
+account_goes() {
     local uid read
     # Whether an account finds those words in the journals it may read
     reads() { vm "runuser -u $1 -- journalctl --quiet --no-pager --output=cat | grep -qxF '$2'"; }
     vm "useradd -m -c Zoe zoe" || fail "The account to delete could not be made"
     uid="$(vm 'id -u zoe')"
+    vm "runuser -u zoe -- sh -c 'echo secret > ~/letter.txt && chmod 644 ~/letter.txt'" \
+        || problem "an account could not write in its home folder"
     vm "runuser -u zoe -- logger 'a line of Zoe' && runuser -u sam -- logger 'a line of Sam' && journalctl --sync"
     reads zoe 'a line of Zoe' || problem "an account does not read its own journal"
-    # As the settings do
+    # As the settings do: the home folder stays (false)
     vm "busctl call org.freedesktop.Accounts /org/freedesktop/Accounts org.freedesktop.Accounts \
-            DeleteUser xb ${uid} true" || problem "the account could not be deleted"
+            DeleteUser xb ${uid} false" || problem "the account could not be deleted"
     wait_for 60 "! journalctl --quiet --no-pager --output=cat _UID=${uid} | grep -q ." \
         || problem "the journal of a deleted account is still there"
+    wait_for 60 "[ \"\$(stat -c %U:%a /var/home/zoe)\" = root:700 ]" \
+        || problem "the home folder of a deleted account is not root's alone"
     vm "useradd -m -u ${uid} -c Max max" || fail "The next account could not be made"
+    vm "test -s /var/home/zoe/letter.txt && ! runuser -u max -- cat /var/home/zoe/letter.txt" \
+        || problem "the next account reads the files of the deleted one, or they are gone"
     vm "runuser -u max -- logger 'a line of Max' && journalctl --sync"
     reads max 'a line of Max' || problem "the next account does not read its own journal"
     read="$(vm "runuser -u max -- journalctl --quiet --no-pager --output=cat | grep -c Zoe")" || true
@@ -84,6 +90,6 @@ PLANTS
     for plant in timedate1.set-time /etc/planted /var/lib/planted /home/demo "'video'"; do
         grep -qF -- "${plant}" <<< "${plants}" || problem "the test does not see a planted fault: ${plant}"
     done
-    log "The journal of a deleted account"
-    journal_goes
+    log "What a deleted account leaves"
+    account_goes
 }

@@ -23,10 +23,11 @@ No fim do tour de primeiros passos, um responsável vê **Quem usa este computad
 Depois, a pessoa pode mudar a senha no mesmo lugar, e a imagem na [Central de controle](../look/#picture).
 
 ## Remover uma conta {#remove-account}
-Um dos pais remove uma conta no mesmo lugar: **Configurações**, depois **Sistema e Contas** e depois **Usuários**. Os arquivos da pessoa vão embora com ela: copie antes o que ela quer guardar. Também vão embora os recados deixados para ela no mural da família e, no caso de uma criança, as regras, o tempo de tela e o histórico.
+Um dos pais remove uma conta no mesmo lugar: **Configurações**, depois **Sistema e Contas** e depois **Usuários**. Copie antes o que a pessoa quer guardar: os arquivos dela ficam no computador, mas as outras contas não podem abri-los. Os recados deixados para ela no mural da família somem com a conta e, no caso de uma criança, também as regras, o tempo de tela e o histórico. O que ela colocou na pasta Família fica lá, para todos.
 
 O que fica, só para os administradores:
 
+- Os arquivos da pessoa, que ocupam o mesmo espaço de antes.
 - As cópias dela no disco de backup, até o disco ser apagado: veja [Recuperar um arquivo](../files/#restore).
 - O nome dela, por 180 dias, porque a versão anterior do sistema ainda pode ter a conta. O registro do sistema também cita o nome, até que linhas mais novas ocupem o lugar.
 - A senha dela, criptografada, até a próxima mudança de uma conta ou de uma senha. A versão anterior do sistema a guarda até uma atualização substituí-la.

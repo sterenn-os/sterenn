@@ -23,10 +23,11 @@ Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?*
 La persona può poi cambiare la sua password nello stesso posto, e la sua immagine nel [Centro di controllo](../look/#picture).
 
 ## Eliminare un account {#remove-account}
-Un genitore elimina un account nello stesso posto: **Impostazioni**, poi **Sistema e account**, poi **Utenti**. I file della persona se ne vanno con l'account: copia prima ciò che vuole conservare. Se ne vanno anche i messaggi lasciati per lei sulla bacheca di famiglia e, per un figlio, le regole, il tempo di utilizzo e la cronologia.
+Un genitore elimina un account nello stesso posto: **Impostazioni**, poi **Sistema e account**, poi **Utenti**. Copia prima ciò che la persona vuole conservare: i suoi file restano sul computer, ma gli altri account non possono aprirli. I messaggi lasciati per lei sulla bacheca di famiglia se ne vanno con l'account e, per un figlio, anche le regole, il tempo di utilizzo e la cronologia. Ciò che ha messo nella cartella Famiglia resta lì, per tutti.
 
 Ciò che resta, solo per gli amministratori:
 
+- I file della persona, che occupano lo stesso spazio di prima.
 - Le sue copie sul disco di backup, finché il disco non viene cancellato: vedi [Recuperare un file](../files/#restore).
 - Il suo nome, per 180 giorni, perché la versione precedente del sistema può avere ancora l'account. Lo nomina anche il registro del sistema, finché righe più recenti non ne prendono il posto.
 - La sua password, cifrata, fino alla prossima modifica di un account o di una password. La versione precedente del sistema la conserva finché un aggiornamento non la sostituisce.

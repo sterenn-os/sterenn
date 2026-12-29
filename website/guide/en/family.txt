@@ -23,13 +23,14 @@ At the end of the first steps tour, a parent sees **Who uses this computer?**: t
 The person can then change their password in the same place, and their picture in [Control Center](../look/#picture).
 
 ## Remove an account {#remove-account}
-A parent removes an account in the same place: **Settings**, then **System & accounts**, then **Users**. The person's files go with it: first copy what they want to keep. So do the notes left for them on the family board and, for a child, the rules, the screen time and the history.
+A parent removes an account in the same place: **Settings**, then **System & accounts**, then **Users**. First copy what the person wants to keep: their files stay on the computer, but the other accounts cannot open them. The notes left for them on the family board go with the account and, for a child, the rules, the screen time and the history. What they put in the Family folder stays there, for everyone.
 
 What stays, for administrators alone:
 
+- The person's files, which take up as much space as before.
 - Its copies on the backup drive, until the drive is erased: see [Get a file back](../files/#restore).
 - Its name, for 180 days, as the previous version of the system may still have the account. The system's journal names it too, until newer lines take their place.
-- Its password, encrypted, until the next account or password changes. The previous version of the system keeps it until an update takes its place.
+- Its password, encrypted, until the next change of an account or a password. The previous version of the system keeps it until an update takes its place.
 
 ## Change or reset a password {#password | Passwords}
 - **Your own password**: open **Settings**, then **System & accounts**, then **Users**. Click your name, then **Change password**.

@@ -22,7 +22,7 @@ A copy of the whole family's files on a USB drive, made again by itself each tim
 
 Then there is nothing more to do. Each time the drive is plugged in or the computer starts with it, even with no one logged in, the copy is made again, and once a day while it stays plugged in. When the last copy gets old, the **Protect your files** line of **The essentials** tells you. Once a month, part of the copies is read again: if they are damaged, a parent is told, and **Start a new backup** makes them again.
 
-Not copied: the games, the rest of the Games folder, the trash, virtual machines, and what downloads again, such as the installers in Downloads. The saves of your games are copied, except those that a game keeps in its own folder: copy these to Documents yourself.
+Not copied: the games, the rest of the Games folder, the trash, virtual machines, what is on other disks, and what downloads again, such as the installers in Downloads. The saves of your games are copied, except those that a game keeps in its own folder: copy these to Documents yourself.
 
 > note: **Good to know.** Write the password down somewhere safe. This computer keeps it, but another computer needs it to read the copies: **Password of the backup** shows it again.
 

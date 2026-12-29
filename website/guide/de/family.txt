@@ -23,13 +23,14 @@ Am Ende der Tour „Erste Schritte“ sieht ein Elternteil **Wer nutzt diesen Co
 Die Person kann danach an derselben Stelle ihr Passwort ändern und ihr Bild im [Kontrollzentrum](../look/#picture).
 
 ## Ein Konto entfernen {#remove-account | Konto entfernen}
-Ein Elternteil entfernt ein Konto an derselben Stelle: **Einstellungen**, dann **System & Konten** und dann **Benutzer**. Die Dateien der Person werden mit gelöscht: Kopieren Sie zuerst, was sie behalten möchte. Auch die Nachrichten, die an der Familien-Pinnwand für sie hinterlassen wurden, verschwinden, und bei einem Kind die Regeln, die Bildschirmzeit und der Verlauf.
+Ein Elternteil entfernt ein Konto an derselben Stelle: **Einstellungen**, dann **System & Konten** und dann **Benutzer**. Kopieren Sie zuerst, was die Person behalten möchte: Die Dateien bleiben auf dem Computer, aber die anderen Konten können sie nicht öffnen. Die Nachrichten, die an der Familien-Pinnwand für sie hinterlassen wurden, verschwinden mit dem Konto, bei einem Kind auch die Regeln, die Bildschirmzeit und der Verlauf. Was die Person in den Ordner „Familie“ gelegt hat, bleibt dort, für alle.
 
 Das bleibt, nur für Administratoren:
 
-- Seine Kopien auf dem Backup-Laufwerk, bis das Laufwerk gelöscht wird: siehe [Eine Datei zurückholen](../files/#restore).
+- Die Dateien der Person, die so viel Platz belegen wie zuvor.
+- Seine Kopien auf dem Sicherungslaufwerk, bis das Laufwerk gelöscht wird: siehe [Eine Datei zurückholen](../files/#restore).
 - Sein Name, 180 Tage lang, weil die vorherige Version des Systems das Konto noch haben kann. Auch das Systemprotokoll nennt ihn, bis neuere Zeilen an seine Stelle treten.
-- Sein Passwort, verschlüsselt, bis sich das nächste Konto oder Passwort ändert. Die vorherige Version des Systems behält es, bis ein Update sie ersetzt.
+- Sein Passwort, verschlüsselt, bis zur nächsten Änderung eines Kontos oder Passworts. Die vorherige Version des Systems behält es, bis ein Update sie ersetzt.
 
 ## Ein Passwort ändern oder zurücksetzen {#password | Passwörter}
 - **Ihr eigenes Passwort**: Öffnen Sie die **Einstellungen**, dann **System & Konten** und dann **Benutzer**. Klicken Sie auf Ihren Namen, dann auf **Passwort ändern**.

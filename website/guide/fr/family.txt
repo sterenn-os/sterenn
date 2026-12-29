@@ -23,10 +23,11 @@ Donnez à chaque personne son propre compte, plutôt que d'en partager un. Ses f
 La personne peut ensuite changer son mot de passe au même endroit, et son image dans le [Centre de contrôle](../look/#picture).
 
 ## Supprimer un compte {#remove-account}
-Un parent supprime un compte au même endroit : **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**. Les fichiers de la personne partent avec lui : copiez d'abord ce qu'elle veut garder. Partent aussi les mots laissés pour elle sur le tableau de la famille et, pour un enfant, les règles, le temps d'écran et l'historique.
+Un parent supprime un compte au même endroit : **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**. Copiez d'abord ce que la personne veut garder : ses fichiers restent sur l'ordinateur, mais les autres comptes ne peuvent pas les ouvrir. Les mots laissés pour elle sur le tableau de la famille partent avec le compte et, pour un enfant, les règles, le temps d'écran et l'historique. Ce qu'elle a mis dans le dossier Famille y reste, pour tout le monde.
 
 Ce qui reste, pour les administrateurs seulement :
 
+- Les fichiers de la personne, qui prennent autant de place qu'avant.
 - Ses copies sur le disque de sauvegarde, jusqu'à ce que le disque soit effacé : voir [Récupérer un fichier](../files/#restore).
 - Son nom, pendant 180 jours, car la version précédente du système a peut-être encore ce compte. Le journal du système le nomme aussi, jusqu'à ce que des lignes plus récentes prennent la place.
 - Son mot de passe, chiffré, jusqu'au prochain changement de compte ou de mot de passe. La version précédente du système le garde jusqu'à ce qu'une mise à jour la remplace.

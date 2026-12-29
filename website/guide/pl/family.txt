@@ -23,10 +23,11 @@ Na końcu przewodnika Pierwsze kroki rodzic widzi okno **Kto używa tego kompute
 Potem ta osoba może w tym samym miejscu zmienić swoje hasło, a swój obrazek w [Centrum sterowania](../look/#picture).
 
 ## Usuń konto {#remove-account}
-Rodzic usuwa konto w tym samym miejscu: **Ustawienia**, potem **System i konta**, potem **Użytkownicy**. Razem z kontem znikają pliki tej osoby: najpierw skopiuj to, co chce zachować. Znikają też liściki zostawione dla niej na tablicy rodzinnej, a w przypadku dziecka zasady, czas ekranowy i historia.
+Rodzic usuwa konto w tym samym miejscu: **Ustawienia**, potem **System i konta**, potem **Użytkownicy**. Najpierw skopiuj to, co ta osoba chce zachować: jej pliki zostają na komputerze, ale inne konta nie mogą ich otworzyć. Razem z kontem znikają liściki zostawione dla niej na tablicy rodzinnej, a w przypadku dziecka także zasady, czas ekranowy i historia. To, co ta osoba umieściła w folderze Rodzina, zostaje tam dla wszystkich.
 
 Co zostaje, tylko dla administratorów:
 
+- Pliki tej osoby, które zajmują tyle miejsca co wcześniej.
 - Kopie na dysku kopii zapasowej, dopóki dysk nie zostanie wymazany: zobacz [Odzyskaj plik](../files/#restore).
 - Nazwa konta, przez 180 dni, bo poprzednia wersja systemu może jeszcze mieć to konto. Wymienia ją też dziennik systemu, dopóki nie zastąpią jej nowsze wiersze.
 - Zaszyfrowane hasło, do następnej zmiany konta lub hasła. Poprzednia wersja systemu zachowuje je, dopóki nie zastąpi jej aktualizacja.
