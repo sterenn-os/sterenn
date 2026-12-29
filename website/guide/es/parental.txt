@@ -25,7 +25,7 @@ Cada niño tiene su propia cuenta: sus archivos, su fondo y sus reglas.
 
 !shot parental-add-child-rules | Añadir una cuenta infantil, paso 2 de 2: el tiempo de pantalla los días de clase y el fin de semana, la hora de dormir, el filtro web, las aplicaciones validadas por un padre o una madre y las aplicaciones para niños. | Las reglas con las que empieza la cuenta.
 
-La cuenta aparece en la pantalla de inicio de sesión y se abre su página: allí se cambian después todas las reglas. Si no las tocas, son 2 h al día (3 h el sábado y el domingo), sin ordenador de 20:30 a 07:00 (21:30 el viernes y el sábado), sitios web inapropiados bloqueados y solo las aplicaciones habituales. **Aplicaciones para niños** ofrece aplicaciones libres para instalar y permitir con la cuenta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math y SuperTuxKart. Marca las que quieras: ninguna viene marcada de antemano.
+La cuenta aparece en la pantalla de inicio de sesión y se abre su página: allí se cambian después todas las reglas. Si no las tocas, son 2 h al día (3 h el sábado y el domingo), sin ordenador de 20:30 a 07:00 (21:30 el viernes y el sábado), sitios web inapropiados bloqueados y solo las aplicaciones habituales. **Aplicaciones para niños** ofrece aplicaciones libres para instalar y permitir con la cuenta: Scratch, GCompris, Tux Paint, Tux Typing y Tux Math. Marca las que quieras: ninguna viene marcada de antemano.
 
 > note: **¿Una cuenta que ya existe?** En **Otras cuentas**, haz clic en **Poner límites** junto a ella. Su página empieza con todas las reglas desactivadas: activa las que quieras, también el filtro web y **Aplicaciones validadas por un padre o una madre**. Una notificación se lo dice a esa persona. Para añadir también a los adultos de la casa, consulta [Una cuenta para cada persona](../family/#accounts).
 
@@ -61,7 +61,7 @@ La pestaña **Internet** fija lo que el niño puede abrir, en todos los navegado
 - **Otros sitios bloqueados** añade tus propios sitios, como las apuestas o los chats con una IA, que el filtro no cubre. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
 - **Excepciones al filtro** deja pasar un sitio que el filtro bloquea por error.
 - **Vídeos y torrents**, desactivado al principio: **Modificar…** deja que el niño guarde los vídeos de los sitios que puede abrir, y descargue torrents, con **Descargas**. El filtro web no puede comprobar los torrents, que vienen de los ordenadores de otras personas: siguen desactivados con **Solo sitios permitidos**.
-- **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista, que se ajusta en **Sitios permitidos** justo debajo. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Esta guía se abre siempre. Un mensaje avisa al niño cuando otro sitio no está en tu lista.
+- **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista, que se ajusta en **Sitios permitidos** justo debajo. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Esta guía se abre siempre, y las páginas de tu lista siguen cargando las fuentes y herramientas que comparten muchos sitios. Un mensaje avisa al niño cuando otro sitio no está en tu lista.
 
 !shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Bloquear las redes sociales, Bloquear las VPN de los navegadores, Otros sitios bloqueados, Excepciones al filtro, Vídeos y torrents y, para los más pequeños, Solo sitios permitidos. | La pestaña Internet de un niño.
 
@@ -76,13 +76,13 @@ Con **Aplicaciones validadas por un padre o una madre**, el niño solo usa las a
 
 !shot parental-apps | La pestaña Aplicaciones de Léa: las aplicaciones validadas por un padre o una madre, con Elegir…, luego, en La cuenta de Léa, Carpeta Familia, Vincular un móvil, Tablón de la familia y Misiones del explorador. | La pestaña Aplicaciones de un niño.
 
-Una aplicación instalada más tarde queda bloqueada hasta que la marques, e instalar una aplicación pide la contraseña de un padre o una madre. Los programas descargados (AppImage, archivos ejecutables) y los scripts no se ejecutan en la cuenta de un niño.
+Una aplicación instalada más tarde queda bloqueada hasta que la marques, e instalar una aplicación pide la contraseña de un padre o una madre. Los programas descargados (AppImage, archivos ejecutables) y los scripts no se ejecutan en la cuenta de un niño, ni tampoco un programa configurado para cargar código desde los archivos del niño.
 
 Junto a algunas aplicaciones, una edad como 15+ es la edad recomendada por la tienda de aplicaciones (Flathub), según lo que la aplicación declara mostrar: violencia, compras, chats con desconocidos… Describe su contenido, no lo que permite abrir: un navegador web no tiene edad y, sin embargo, abre cualquier sitio.
 
 !shot parental-apps-list | Las aplicaciones de Léa: Firefox, OpenTTD con 13+ y Thunderbird permitidas, luego las bloqueadas. | Las aplicaciones de un niño, con la edad recomendada por la tienda de aplicaciones.
 
-> warn: **Importante.** Una terminal puede ejecutar comandos que las reglas no comprueban. Cuando hay una permitida, la página te lo dice: haz clic en **Bloquearla** si el niño no la necesita.
+> warn: **Importante.** Una terminal puede ejecutar comandos que las reglas no comprueban. Cuando hay una permitida, la página te lo dice: haz clic en **Bloquearla** si el niño no la necesita. Si después su sesión se cierra nada más abrirse, uno de sus archivos carga código que las reglas detienen: vuelve a permitir la terminal hasta que se elimine ese archivo.
 
 La misma pestaña ajusta la **Carpeta Familia**: si está desactivada, el niño solo puede abrir los archivos que contiene. Consulta [La carpeta Familia](../family/#family-folder).
 
@@ -208,9 +208,10 @@ La cuenta pasa a ser una cuenta estándar, sin límite de tiempo, sin filtro y s
 Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el control parental de Sterenn OS, y lo que no.
 
 - El tiempo de pantalla, la hora de dormir y las aplicaciones permitidas funcionan sin internet: el ordenador los comprueba él mismo. Un niño no puede cambiar la hora ni la zona horaria sin la contraseña de un padre o una madre. Si el ordenador arranca con el reloj atrasado (pila agotada), el tiempo ya usado se mantiene, y no empieza un día nuevo hasta pasadas 12 horas.
-- El filtro rechaza las formas habituales de saltárselo: otros servidores DNS, el DNS cifrado hacia los resolutores públicos más conocidos y las VPN que añadiría un niño. Si el filtro no responde, solo se abren las excepciones al filtro.
+- El filtro rechaza las formas más comunes de saltárselo: otros servidores DNS, el DNS cifrado hacia los resolutores públicos más conocidos y las VPN que añadiría un niño. No detiene el DNS cifrado hacia un servidor poco conocido, ni un sitio abierto por su número (dirección IP) en lugar de su nombre: **Solo sitios permitidos** sí. Si el filtro no responde, solo se abren las excepciones al filtro.
 - Una aplicación que disfraza su tráfico de navegación web normal, como Tor Browser o una VPN en Opera, Vivaldi, Edge, LibreWolf o Waterfox, se salta el filtro. **Solo sitios permitidos** las detiene a todas. **Aplicaciones validadas por un padre o una madre** impide que se abran: no marques estos navegadores.
 - Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y una terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.
+- Un adolescente que programa todavía puede ejecutar código propio dentro de una aplicación permitida. El tiempo de pantalla, la hora de dormir y el filtro web se le aplican igualmente.
 - Una consola de texto ([[Ctrl]] + [[Alt]] + [[F3]]) sigue los mismos horarios, y solo se abre para un niño que puede usar una terminal.
 - Alguien con el ordenador en las manos puede arrancarlo desde una memoria USB, con otro sistema.
 - En los ajustes de arranque del ordenador (BIOS, UEFI) se puede cambiar la fecha: mientras el ordenador siga sin conexión, cada fecha posterior cuenta como un día nuevo. Cuando el ordenador vuelve a estar en línea y su reloj se corrige, la revisión familiar indica la fecha equivocada, con el tiempo usado con ella.

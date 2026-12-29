@@ -53,7 +53,6 @@ const APPS: &[(&str, &str)] = &[
     ("org.libreoffice.LibreOffice", "Write and calculate"),
     ("com.tux4kids.tuxtype", "Learn to type"),
     ("com.tux4kids.tuxmath", "Play with numbers"),
-    ("net.supertuxkart.SuperTuxKart", "Race with Tux"),
     ("org.kiwix.desktop", "Learn without internet"),
     ("org.stellarium.Stellarium", "Look at the stars"),
     ("com.github.PintaProject.Pinta", "Touch up pictures"),
@@ -212,7 +211,7 @@ fn apps_shown(installed: &[parental_apps::App], rules: &Rules) -> Vec<ChildApp> 
     APPS.iter()
         .filter_map(|(id, caption)| {
             let app = installed.iter().find(|app| app.id == *id)?;
-            (!rules.apps_enabled || rules.allowed_apps.contains(&app.id)).then(|| ChildApp {
+            rules.allows_app(&app.id).then(|| ChildApp {
                 id: app.id.clone(),
                 name: if app.id == FILES {
                     tr("Files").to_owned()

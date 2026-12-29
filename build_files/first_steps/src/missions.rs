@@ -498,11 +498,9 @@ impl Application for Missions {
             _ => Vec::new(),
         };
         let refused = |id: &str| {
-            rules.as_ref().is_some_and(|rules| {
-                rules.apps_enabled
-                    && !rules.allowed_apps.contains(id)
-                    && listed.iter().any(|app| app == id)
-            })
+            rules
+                .as_ref()
+                .is_some_and(|rules| !rules.allows_app(id) && listed.iter().any(|app| app == id))
         };
         // (COSMIC Files is the only application a mission needs)
         let blocked = constellation

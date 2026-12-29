@@ -293,7 +293,6 @@ sterenn
 sterennos
 Store
 stories
-SuperTuxKart
 Surfshark
 system
 Tab

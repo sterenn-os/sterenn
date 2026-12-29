@@ -25,7 +25,7 @@ pub(super) const HELPER_DOES: &str = r#"
             [ "${#password}" -ge 4 ] || exit 1
             echo "$3:x:1001:1001:$4:/home/$3:/bin/bash" >> "$ROOT/etc/passwd"
             cat > "$rules/$3.json" ;;
-        set) cat > "$rules/$3.json" ;;
+        set) read -r new && echo "$new" | tee "$rules/$3.json" ;;
     esac"#;
 
 /// Léa's child Tom has limits
@@ -208,6 +208,73 @@ fn a_child_is_added() {
     });
 }
 
+/// Another parent turned the web filter off while Tom's page is open here:
+/// the helper is told what the rules were made from, and what it wrote is
+/// what the next change is made from
+#[test]
+fn what_another_parent_changed_stays() {
+    let test = "use_tests::what_another_parent_changed_stays";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let writes = r#"[ "$2" != set ] || { cat > "$ROOT/new" && mv "$ROOT/new" "$ROOT/given"
+            head -n 1 "$ROOT/given" | sed 's/"web_filter":true/"web_filter":false/' \
+                | tee "$ROOT/var/lib/sterenn/parental-rules/tom.json"; }"#;
+        gives(host, "pkexec", writes);
+        let given = || {
+            let given = std::fs::read_to_string(host.path("/given")).unwrap_or_default();
+            given
+                .lines()
+                .filter_map(Rules::from_json)
+                .collect::<Vec<_>>()
+        };
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks("Only warn");
+        lea.until(|_| given().len() == 2);
+        let (new, before) = (&given()[0], &given()[1]);
+        assert!(new.warn_only && new.web_filter);
+        assert_eq!(*before, Rules::default());
+        lea.clicks("Close the session");
+        lea.until(|_| given().first().is_some_and(|new| !new.warn_only));
+        let (new, before) = (&given()[0], &given()[1]);
+        assert!(!new.web_filter);
+        assert!(before.warn_only && !before.web_filter);
+    });
+}
+
+/// The cross of a site removes it at once. Undo brings it back, to the same
+/// child and the same list, whatever page shows by then
+#[test]
+fn a_site_removed_comes_back() {
+    let test = "use_tests::a_site_removed_comes_back";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        gives(host, "pkexec", HELPER_DOES);
+        let ecole = "xn--cole-9oa.fr";
+        let rules = Rules {
+            blocked_sites: [ecole, "games.com"].map(str::to_owned).into(),
+            ..Rules::default()
+        };
+        host.write("/var/lib/sterenn/parental-rules/tom.json", &rules.to_json());
+        let blocked = || Rules::load("tom").expect("Tom's rules").blocked_sites;
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks_tab(1, 4, 5);
+        lea.sees("games.com, école.fr");
+        lea.clicks_in("Other blocked sites", "Change…");
+        lea.sees("Sites blocked for Tom");
+        assert!(lea.presses_named("Remove école.fr"));
+        lea.until(|_| !blocked().contains(ecole));
+        lea.presses(Named::Escape);
+        lea.presses(Named::Escape);
+        lea.sees("Add a child account");
+        lea.clicks_in_message();
+        lea.until(|_| blocked() == rules.blocked_sites);
+    });
+}
+
 /// "Block browser VPNs" shows with a filter that a VPN gets around, and says
 /// what turning it off means. The list of applications then warns about a
 /// browser whose VPN nothing blocks.
@@ -262,6 +329,20 @@ fn a_parent_allows_the_vpns_of_browsers() {
     });
 }
 
+/// The narrowest window has the whole width of a page: a child's five tabs
+/// have the room their names need (tests::tab_names_fit)
+#[test]
+fn the_tabs_keep_their_room() {
+    on_a_new_account("use_tests::the_tabs_keep_their_room", |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let mut lea = Person::<App>::opens(PARENT, parental_view::NARROW);
+        lea.clicks("Tom");
+        lea.sees("Limit screen time");
+        assert_eq!(lea.tabs_width(1), 640.0);
+    });
+}
+
 /// The "?" of the first page: the parents' part of the guide
 #[test]
 fn the_guide_opens_from_the_first_page() {
@@ -287,7 +368,32 @@ fn no_password_changes_nothing() {
         lea.clicks("Tom");
         lea.clicks("Only warn");
         lea.sees("Close the session, current choice");
-        assert!(!Rules::load("tom").expect("Tom's rules").warn_only);
+        // Neither does a toast say that something changed
+        let rules = Rules {
+            blocked_sites: ["games.com".to_owned()].into(),
+            ..Rules::default()
+        };
+        host.write("/var/lib/sterenn/parental-rules/tom.json", &rules.to_json());
+        gives(
+            host,
+            "pkexec",
+            "until [ -e $ROOT/dismissed ]; do sleep 0.1; done; exit 126",
+        );
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks_tab(1, 4, 5);
+        lea.clicks_in("Other blocked sites", "Change…");
+        assert!(lea.presses_named("Remove games.com"));
+        let toasts = |lea: &mut Person<App>| {
+            // (they are known once drawn)
+            lea.texts();
+            lea.window.app.toasts.undos().len()
+        };
+        lea.until(|lea| toasts(lea) == 1);
+        host.write("/dismissed", "");
+        lea.until(|lea| toasts(lea) == 0);
+        lea.sees("games.com");
+        assert_eq!(Rules::load("tom"), Some(rules));
     });
 }
 

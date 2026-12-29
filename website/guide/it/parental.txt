@@ -25,7 +25,7 @@ Ogni bambino ha il suo account: i suoi file, il suo sfondo e le sue regole.
 
 !shot parental-add-child-rules | Aggiungi un account per un bambino, passo 2 di 2: il tempo di utilizzo nei giorni di scuola e nel fine settimana, l'ora di andare a letto, il filtro web, le app approvate da un genitore e le app per bambini. | Le regole con cui parte l'account.
 
-L'account compare nella schermata di accesso e si apre la sua pagina: lì tutte le regole si cambiano anche dopo. Lasciate così, sono 2 h al giorno (3 h il sabato e la domenica), niente computer dalle 20:30 alle 07:00 (21:30 il venerdì e il sabato), siti non adatti bloccati e solo le app abituali. **App per bambini** propone app libere da installare e consentire con l'account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Spunta quelle che vuoi: nessuna è spuntata in anticipo.
+L'account compare nella schermata di accesso e si apre la sua pagina: lì tutte le regole si cambiano anche dopo. Lasciate così, sono 2 h al giorno (3 h il sabato e la domenica), niente computer dalle 20:30 alle 07:00 (21:30 il venerdì e il sabato), siti non adatti bloccati e solo le app abituali. **App per bambini** propone app libere da installare e consentire con l'account: Scratch, GCompris, Tux Paint, Tux Typing e Tux Math. Spunta quelle che vuoi: nessuna è spuntata in anticipo.
 
 > note: **Un account che esiste già?** In **Altri account**, fai clic su **Imposta dei limiti** accanto a esso. La sua pagina parte con tutte le regole disattivate: attiva quelle che vuoi, anche il filtro web e **App approvate da un genitore**. Una notifica lo dice a quella persona. Per aggiungere anche gli adulti di casa, vedi [Un account per ogni persona](../family/#accounts).
 
@@ -61,7 +61,7 @@ La scheda **Internet** stabilisce cosa può aprire il bambino, in ogni browser e
 - **Altri siti bloccati** aggiunge siti a tua scelta, come il gioco d'azzardo o le chat con un'IA, che il filtro non copre. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
 - **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore.
 - **Video e torrent**, disattivato all'inizio: **Modifica…** permette al bambino di salvare i video dei siti che può aprire, e di scaricare torrent, con **Download**. Il filtro web non può controllare i torrent, che arrivano dai computer di altre persone: restano disattivati con **Solo siti consentiti**.
-- **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Questa guida si apre sempre. Un messaggio avvisa il bambino quando un altro sito non è nel tuo elenco.
+- **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Questa guida si apre sempre, e le pagine del tuo elenco caricano ancora i caratteri e gli strumenti che molti siti condividono. Un messaggio avvisa il bambino quando un altro sito non è nel tuo elenco.
 
 !shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Blocca i social network, Blocca le VPN dei browser, Altri siti bloccati, Eccezioni al filtro, Video e torrent e, per i più piccoli, Solo siti consentiti. | La scheda Internet di un bambino.
 
@@ -76,13 +76,13 @@ Con **App approvate da un genitore**, il bambino usa solo le app che hai spuntat
 
 !shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi in L'account di Léa, Cartella Famiglia, Collegare un telefono, Bacheca di famiglia e Missioni dell’esploratore. | La scheda App di un bambino.
 
-Un'app installata più tardi resta bloccata finché non la spunti, e installare un'app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull'account di un bambino.
+Un'app installata più tardi resta bloccata finché non la spunti, e installare un'app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull'account di un bambino, e nemmeno un programma impostato per caricare codice dai file del bambino.
 
 Accanto ad alcune app, un'età come 15+ è l'età consigliata dal negozio di app (Flathub), in base a ciò che l'app dichiara di mostrare: violenza, acquisti, chat con sconosciuti… Descrive il suo contenuto, non ciò che permette di aprire: un browser web non ha un'età, eppure apre qualsiasi sito.
 
 !shot parental-apps-list | Le app di Léa: Firefox, OpenTTD con 13+ e Thunderbird consentite, poi quelle bloccate. | Le app di un bambino, con l'età consigliata dal negozio di app.
 
-> warn: **Importante.** Un terminale può eseguire comandi che le regole non controllano. Quando ne è consentito uno, la pagina te lo dice: fai clic su **Bloccalo** se al bambino non serve.
+> warn: **Importante.** Un terminale può eseguire comandi che le regole non controllano. Quando ne è consentito uno, la pagina te lo dice: fai clic su **Bloccalo** se al bambino non serve. Se poi la sua sessione si chiude appena si apre, uno dei suoi file carica codice che le regole fermano: consenti di nuovo il terminale finché quel file non viene eliminato.
 
 La stessa scheda regola la **Cartella Famiglia**: se è disattivata, il bambino può solo aprirne i file. Vedi [La cartella Famiglia](../family/#family-folder).
 
@@ -208,9 +208,10 @@ L'account diventa un account standard, senza limite di tempo, senza filtro e sen
 Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copre il controllo parentale di Sterenn OS, e cosa no.
 
 - Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un bambino non può cambiare l'ora né il fuso orario senza la password di un genitore. Se il computer si avvia con l'orologio indietro (batteria scarica), il tempo già usato resta conteggiato, e non inizia un nuovo giorno prima di 12 ore.
-- Il filtro rifiuta i soliti modi per aggirarlo: altri server DNS, il DNS cifrato verso i resolver pubblici più noti e le VPN che un bambino aggiungerebbe. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
+- Il filtro rifiuta i modi più comuni per aggirarlo: altri server DNS, il DNS cifrato verso i resolver pubblici più noti e le VPN che un bambino aggiungerebbe. Non ferma il DNS cifrato verso un server poco conosciuto, né un sito aperto con il suo numero (indirizzo IP) invece del suo nome: **Solo siti consentiti** sì. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
 - Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o una VPN in Opera, Vivaldi, Edge, LibreWolf o Waterfox, supera il filtro. **Solo siti consentiti** le ferma tutte. **App approvate da un genitore** impedisce loro di aprirsi: non selezionare questi browser.
 - Un'app consentita può aprire da sola altri programmi: Steam apre i suoi giochi, un terminale esegue i comandi digitati al suo interno. Consenti queste app solo se ciò che aprono è adatto a tuo figlio.
+- Un adolescente che programma può ancora eseguire codice suo dentro un'app consentita. Il tempo di utilizzo, l'ora di andare a letto e il filtro web valgono comunque.
 - Una console di testo ([[Ctrl]] + [[Alt]] + [[F3]]) segue gli stessi orari, e si apre solo per un bambino che può usare un terminale.
 - Chi ha il computer tra le mani può avviarlo da una chiavetta USB, con un altro sistema.
 - Nelle impostazioni di avvio del computer (BIOS, UEFI) si può cambiare la data: finché il computer resta offline, ogni data successiva conta come un nuovo giorno. Quando il computer torna online e il suo orologio viene corretto, il check-up della famiglia segnala la data sbagliata, con il tempo usato con quella data.

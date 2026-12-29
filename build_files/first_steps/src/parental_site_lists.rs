@@ -44,8 +44,47 @@ pub(super) fn list_mut(rules: &mut Rules, list: SiteList) -> &mut BTreeSet<Strin
     }
 }
 
+/// Endings of a name typed too fast, and of files: no site has them
+const NO_ENDINGS: [&str; 14] = [
+    "cmo", "comm", "con", "coom", "exe", "htm", "html", "jpg", "ocm", "ogr", "pdf", "php", "png",
+    "vom",
+];
+
+/// The site typed, as the web filter knows it: "École.fr" is
+/// "xn--cole-9oa.fr". None for what cannot be a site
+fn typed(text: &str) -> Option<String> {
+    // (pasted with its quotes or its comma)
+    let text = text.trim_matches(|c: char| !c.is_alphanumeric());
+    let site = parental_sites::site(&idna::domain_to_ascii(&parental_sites::name_in(text)).ok()?)?;
+    let (_, ending) = site.rsplit_once('.')?;
+    (!NO_ENDINGS.contains(&ending)).then_some(site)
+}
+
+/// A site as people write it. Only with the letters of our languages: those
+/// of other alphabets can look the same and be another site's
+pub(super) fn readable(site: &str) -> String {
+    let (name, read) = idna::domain_to_unicode(site);
+    // (the letters without a mark there are i and k once more)
+    let known = |c: char| c.is_ascii() || matches!(c, 'ß'..='ž') && !matches!(c, 'ı' | 'ĸ');
+    if read.is_ok() && name.chars().all(known) {
+        name
+    } else {
+        site.to_owned()
+    }
+}
+
+/// The end of a name too long for one line of a toast, whose buttons would
+/// have no room
+pub(super) fn in_a_toast(name: &str) -> String {
+    const MOST: usize = 45;
+    match name.chars().count().checked_sub(MOST) {
+        None | Some(0) => name.to_owned(),
+        Some(more) => format!("…{}", name.chars().skip(more).collect::<String>()),
+    }
+}
+
 /// The filter takes no more sites than that
-fn is_full(sites: &BTreeSet<String>) -> bool {
+pub(super) fn is_full(sites: &BTreeSet<String>) -> bool {
     sites.len() >= parental_sites::MAX_SITES
 }
 
@@ -63,7 +102,7 @@ impl App {
         let (Page::Sites(_, list), Some(mut rules)) = (&self.page, self.shown_rules()) else {
             return Task::none();
         };
-        let Some(site) = parental_sites::site(&self.site) else {
+        let Some(site) = typed(&self.site) else {
             self.site_invalid = !self.site.trim().is_empty();
             return Task::none();
         };
@@ -78,13 +117,18 @@ impl App {
         self.update(Message::Rules(rules))
     }
 
-    /// A site removed from the list shown
+    /// A site removed from the list shown, with a toast to undo it
     pub(super) fn remove_site(&mut self, site: String) -> Task<Message> {
-        let (Page::Sites(_, list), Some(mut rules)) = (&self.page, self.shown_rules()) else {
+        let (Page::Sites(user, list), Some(mut rules)) = (&self.page, self.shown_rules()) else {
             return Task::none();
         };
-        list_mut(&mut rules, *list).remove(&site);
-        self.update(Message::Rules(rules))
+        let (user, list) = (user.clone(), *list);
+        list_mut(&mut rules, list).remove(&site);
+        let text = fill(
+            tr("{} removed from the list."),
+            &in_a_toast(&readable(&site)),
+        );
+        self.change_with_undo(user, rules, text, Before::Site(list, site))
     }
 
     /// "Allow" next to a site refused lately
@@ -175,13 +219,13 @@ impl App {
         for site in sites {
             yours = yours.add(
                 settings::item_row(vec![
-                    text::body(site.clone())
+                    text::body(readable(site))
                         .wrapping(Wrapping::WordOrGlyph)
                         .width(Length::Fill)
                         .into(),
                     sterenn_apps::tip::above(
                         widget::button::icon(widget::icon::from_name("window-close-symbolic"))
-                            .name(fill(tr("Remove {}"), site))
+                            .name(fill(tr("Remove {}"), &readable(site)))
                             .on_press(Message::RemoveSite(site.clone())),
                         tr("Remove from the list"),
                     ),
@@ -202,7 +246,7 @@ impl App {
             for (site, when) in refused {
                 section = section.add(
                     settings::item_row(vec![
-                        text::body(site.clone())
+                        text::body(readable(site))
                             .wrapping(Wrapping::WordOrGlyph)
                             .width(Length::Fill)
                             .into(),
@@ -248,6 +292,36 @@ mod tests {
         );
         // Before yesterday: not "lately" any more
         assert_eq!(refused_when(today - 25 * 3600, today), None);
+    }
+
+    #[test]
+    fn a_site_is_read_as_it_is_typed() {
+        for (text, site, shown) in [
+            ("https://www.École.fr/cp", "xn--cole-9oa.fr", "école.fr"),
+            ("straße.de", "xn--strae-oqa.de", "straße.de"),
+            ("ŁÓDŹ.pl", "xn--d-uga0v4h.pl", "łódź.pl"),
+            ("vikidia.org", "vikidia.org", "vikidia.org"),
+            ("« “Vikidia.org”, »", "vikidia.org", "vikidia.org"),
+        ] {
+            assert_eq!(typed(text).as_deref(), Some(site));
+            assert_eq!(readable(site), shown);
+        }
+        // Letters that read "apple.com", "wikipedia.org" and "facebook.com"
+        for site in [
+            "xn--80ak6aa92e.com",
+            "xn--wkpedia-rfbb.org",
+            "xn--faceboo-jhb.com",
+        ] {
+            assert_eq!(readable(site), site);
+        }
+        assert_eq!(readable("xn--a.com"), "xn--a.com");
+        for text in ["gogle.con", "index.html", "roblox", "1.2.3.4", "a b.fr", ""] {
+            assert_eq!(typed(text), None, "{text}");
+        }
+        // In a toast, a long one leaves room for the buttons
+        assert_eq!(in_a_toast("łódź.pl"), "łódź.pl");
+        let long = in_a_toast(&format!("{}.łódź.pl", "a".repeat(60)));
+        assert_eq!(long, format!("…{}.łódź.pl", "a".repeat(37)));
     }
 
     #[test]

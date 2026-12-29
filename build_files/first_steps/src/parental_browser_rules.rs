@@ -12,6 +12,7 @@ use sterenn_core::i18n::tr;
 use sterenn_core::parental_browsers::{
     BROWSERS, CHILD_FILE, Family, POLICIES, child_file, rules_folder,
 };
+use sterenn_core::parental_sites::LOADED_ONLY;
 
 /// Firefox's settings for every account, which a child's start from, and
 /// the theme and the extension that they install
@@ -66,6 +67,8 @@ fn firefox_policies(mut policies: Value) -> Value {
     ours["IPProtectionAvailable"] = json!(false);
     ours["Proxy"] = json!({"Mode": "none", "Locked": true});
     ours["DNSOverHTTPS"] = json!({"Enabled": false, "Locked": true});
+    // (what a page takes from them is let in, no page of theirs opens)
+    ours["WebsiteFilter"] = json!({"Block": LOADED_ONLY.map(|site| format!("*://{site}/*"))});
     // (sites sought elsewhere than the filter says, and Firefox's console and
     // debugger, which could unlock the others. A page's tools stay)
     for (name, value) in [
@@ -98,6 +101,8 @@ fn chromium_policies(brave: bool) -> Value {
     let mut policies = json!({
         "ProxySettings": {"ProxyMode": "direct"},
         "DnsOverHttpsMode": "off",
+        // (what a page takes from them is let in)
+        "URLBlocklist": LOADED_ONLY,
         // (this page puts its own policies in place of these)
         "PolicyTestPageEnabled": false,
         "ExtensionSettings": {

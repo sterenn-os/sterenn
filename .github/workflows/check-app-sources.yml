@@ -2,10 +2,11 @@ name: Check app sources
 # Every week, checks that the apps and tools the image installs on request
 # (first-boot flatpaks, the install-* ujust recipes, the Brewfiles) still
 # exist on Flathub and Homebrew: those recipes download too much to run in the
-# boot test. What the first-boot flatpaks reach beyond their own folders must be
-# what tests/app-permissions.txt says. Sets the AI assistant up for real, with
-# a small model. Each other job says what it looks for. Runs on Mondays, the
-# day before the stable promotion. A failure opens a "CI failure" issue.
+# boot test. Checks the age of the apps for children. What the first-boot
+# flatpaks reach beyond their own folders must be what tests/app-permissions.txt
+# says. Sets the AI assistant up for real, with a small model. Each other job
+# says what it looks for. Runs on Mondays, the day before the stable promotion.
+# A failure opens a "CI failure" issue.
 # A pull request that changes the check of the apps runs that one alone: the
 # lint looks at its dependencies and its workflows. After a change to one of
 # the other checks, start this workflow by hand on the branch.
@@ -18,6 +19,9 @@ on:
       - main
     paths:
       - 'tests/check-app-sources.sh'
+      - 'tests/check-kids-apps.py'
+      - 'build_files/first_steps/src/parental_ages.rs'
+      - 'build_files/first_steps/src/parental_kids.rs'
       - 'tests/app-permissions.txt'
       - 'tests/check-ai-assistant.sh'
       - 'system_files/usr/libexec/sterenn-ai-assistant'
@@ -77,6 +81,12 @@ jobs:
           HOMEBREW_NO_ANALYTICS: '1'
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: ${{ github.workspace }}/tests/check-app-sources.sh "${RUNNER_TEMP}/image"
+
+      # Flathub's catalog of the apps, with the age each one declares
+      - name: Ages of the apps for children
+        run: |
+          .github/scripts/retry.sh flatpak update --user --appstream flathub
+          tests/check-kids-apps.py ~/.local/share/flatpak/appstream/flathub/x86_64/active/appstream.xml.gz
 
       - name: Set the AI assistant up
         env:

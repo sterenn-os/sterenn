@@ -268,7 +268,7 @@ fn notice() {
     }
     let user = host::env("USER").unwrap_or_default();
     let rules = sterenn_apps::parental_rules::Rules::load(&user);
-    if rules.is_some_and(|rules| rules.apps_enabled && !rules.allowed_apps.contains(APP_ID)) {
+    if rules.is_some_and(|rules| !rules.allows_app(APP_ID)) {
         return;
     }
     let (here, _) = place(&settings);

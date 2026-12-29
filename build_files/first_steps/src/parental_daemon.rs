@@ -42,6 +42,7 @@ use parental_who::{
     ADMINS, GROUP, account_exists, admins, children, gid, let_go, own_group, passwd, sync_group,
     uid,
 };
+use sterenn_core::accounts_seen::{Accounts, Mark};
 use sterenn_core::acl;
 use sterenn_core::host;
 use sterenn_core::i18n::{self, tr};
@@ -250,6 +251,10 @@ struct Applied {
     lock_checked: BTreeSet<String>,
     /// The accounts with rules that do not exist, and for how many ticks
     missing: BTreeMap<String, u32>,
+    /// The accounts with rules at the last tick and at the one before
+    /// (erase_late), and what tells each from another one (remade)
+    with_rules: [BTreeSet<String>; 2],
+    marks: BTreeMap<String, Mark>,
     /// The accounts past their screen time with only a warning (logged
     /// when it changes)
     over: BTreeSet<String>,
@@ -432,7 +437,10 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     // Those whose browsers have rules (parental_browsers.rs)
     let mut browsing = BTreeSet::new();
     let children = children();
-    for user in parental_rules::children() {
+    let with_rules = parental_rules::children();
+    applied.erase_late(&with_rules);
+    let seen = Accounts::load();
+    for user in with_rules {
         // Made an administrator since (COSMIC Settings): an adult is never
         // held by rules, which it could remove anyway
         if !children.contains(&user) {
@@ -448,6 +456,9 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             }
             continue;
         };
+        if applied.remade(&user, &seen) {
+            continue;
+        }
         no_videos.insert(uid);
         no_torrents.insert(uid);
         child_uids.insert(uid);
@@ -632,9 +643,7 @@ fn no_terminal(user: &str) -> Option<String> {
     let rules = Rules::load(user)?;
     let rules = parental_requests::with_grants_now(user, rules);
     let allowed = !rules.apps_enabled
-        || parental_apps::installed("")
-            .iter()
-            .any(|app| app.is_terminal() && rules.allowed_apps.contains(&app.id));
+        || parental_apps::terminal_allowed(&parental_apps::installed(""), &rules.allowed_apps);
     (!allowed).then(|| tr("No terminal is allowed on this account. Ask a parent.").to_owned())
 }
 

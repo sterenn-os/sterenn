@@ -1298,9 +1298,6 @@ msgstr ""
 msgid "Play with numbers"
 msgstr ""
 
-msgid "Race with Tux"
-msgstr ""
-
 msgid "Learn without internet"
 msgstr ""
 

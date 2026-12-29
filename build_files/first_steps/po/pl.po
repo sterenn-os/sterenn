@@ -1294,9 +1294,6 @@ msgstr "Naucz się pisać"
 msgid "Play with numbers"
 msgstr "Baw się liczbami"
 
-msgid "Race with Tux"
-msgstr "Ścigaj się z Tuxem"
-
 msgid "Learn without internet"
 msgstr "Ucz się bez internetu"
 

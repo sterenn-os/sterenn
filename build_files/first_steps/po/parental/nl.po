@@ -141,7 +141,7 @@ msgstr "Naam"
 msgid "Password"
 msgstr "Wachtwoord"
 
-msgid "The child logs in with this name and password."
+msgid "The child uses it to log in."
 msgstr "Hiermee meldt het kind zich aan."
 
 msgid "Create"
@@ -474,6 +474,9 @@ msgstr "Nog geen site."
 
 msgid "Remove from the list"
 msgstr "Uit de lijst verwijderen"
+
+msgid "{} removed from the list."
+msgstr "{} uit de lijst verwijderd."
 
 msgid "Remove {}"
 msgstr "{} verwijderen"
@@ -919,9 +922,6 @@ msgstr "Leren typen, als een spel"
 msgid "Arithmetic, as a game"
 msgstr "Rekenen, als een spel"
 
-msgid "Kart racing"
-msgstr "Kartraces"
-
 msgid "Installing the apps for children…"
 msgstr "De apps voor kinderen installeren…"
 
@@ -1339,6 +1339,9 @@ msgstr "Getypt op het scherm van het kind"
 
 msgid "From a parent’s account"
 msgstr "Vanaf het account van een ouder"
+
+msgid "From a linked computer"
+msgstr "Vanaf een gekoppelde computer"
 
 # Under a parent's password, typed in a child's session (parental_password_view.rs)
 msgid "On a child’s account, the parental code is safer."

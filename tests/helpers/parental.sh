@@ -19,7 +19,7 @@ refused sterenn-parental-helper install-apps
 refused sterenn-parental-helper install-apps org.evil.App
 refused sterenn-parental-helper install-apps edu.mit.Scratch "edu.mit.Scratch;id"
 refused sterenn-parental-helper install-apps edu.mit.Scratch --user
-refused sterenn-parental-helper install-apps "edu.mit.Scratch net.supertuxkart.SuperTuxKart"
+refused sterenn-parental-helper install-apps "edu.mit.Scratch com.tux4kids.tuxmath"
 refused sterenn-parental-helper set-code 1234
 refused sterenn-parental-helper remove-code now
 refused sterenn-parental-helper read bob
@@ -152,6 +152,76 @@ printf '%s\n' '{"limit":{"enabled":false,"weekdays":60,"weekend":60},"bedtime":{
 INPUT="${T}/input" run sterenn-parental-helper set bob
 { [[ "${status}" == 0 ]] && jq -e '.later == false and .phone == true and (has("Bad-Key") or has("note") or has("count") | not)' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "set bob with a newer version's values: ${output} $(cat "${T}/rules/bob.json" 2>/dev/null)"
+# More than 500 sites: refused, not cut
+cp "${T}/rules/bob.json" "${T}/bob.before"
+jq -c '.sites.blocked = [range(501) | "s\(.).example"]' "${T}/bob.before" > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 1 ]] && says "more than 500 sites" && cmp -s "${T}/rules/bob.json" "${T}/bob.before"; } \
+    && ok || fail "set bob with 501 sites: ${output}"
+# Rules changed since the window read them: what this parent changed, and all
+# that the other one did. Each change: jq filters for the rules on the disk
+# now, for the window's, and what must be true of those written and printed
+changed() { # <on the disk> <in the window> <what is written>
+    jq -c '.sites = {"allowed":["a.example","b.example"]} | .limit.enabled = true' "${T}/bob.before" > "${T}/base"
+    jq -c "$1" "${T}/base" > "${T}/rules/bob.json"
+    { jq -c "$2" "${T}/base"; cat "${T}/base"; } > "${T}/input"
+    INPUT="${T}/input" run sterenn-parental-helper set bob
+    { [[ "${status}" == 0 && "${output}" == "$(cat "${T}/rules/bob.json")" ]] \
+        && jq -e "$3" "${T}/rules/bob.json" >/dev/null; } \
+        && ok || fail "set bob ($2) after another change ($1): ${output}"
+}
+changed '.sites.allowed += ["c.example"]' '.videos = false' \
+    '.sites.allowed == ["a.example","b.example","c.example"] and .videos == false'
+changed '.sites.allowed += ["c.example"]' '.sites.allowed = ["b.example","d.example"]' \
+    '.sites.allowed == ["b.example","c.example","d.example"]'
+changed '.sites.allowed = ["b.example"]' '.sites.allowed = []' '.sites.allowed == []'
+changed '.sites.allowed += ["c.example"]' '.sites.allowed = []' '.sites.allowed == ["c.example"]'
+changed '.web_filter = false | .bedtime.enabled = true' '.phone = false' \
+    '.web_filter == false and .bedtime.enabled and .phone == false'
+changed '.limit.days = [10,60,60,60,60,60,60]' '.limit.days = [60,60,60,60,60,60,90]' \
+    '.limit.days == [10,60,60,60,60,60,90]'
+# (what happens once the time is up is one choice)
+changed '.limit.warn_only = true' '.school.enabled = true' '.school.enabled and (.limit.warn_only | not)'
+changed '.limit.warn_only = true' '.phone = false' '.limit.warn_only and .phone == false'
+# (the same one changed by both: the last parent's)
+changed '.bedtime.end = 400' '.bedtime.end = 440' '.bedtime.end == 440'
+changed '.later = true' '.phone = false' '.later == true and .phone == false'
+changed '"damaged"' '.phone = false' '.phone == false and .sites.allowed == ["a.example","b.example"]'
+rm -f "${T}/rules/bob.damaged"
+# (both full: one more than the filter takes)
+cp "${T}/bob.before" "${T}/rules/bob.json"
+{ jq -c '.sites.blocked = ["mine.example"]' "${T}/bob.before"; cat "${T}/bob.before"; } > "${T}/input"
+jq -c '.sites.blocked = [range(500) | "s\(.).example"]' "${T}/bob.before" > "${T}/rules/bob.json"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 1 ]] && says "more than 500 sites" && jq -e '.sites.blocked | length == 500' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "set bob, 501 sites together: ${output}"
+# (made a child by another parent meanwhile: with that parent's rules)
+cp "${T}/bob.before" "${T}/rules/bob.json"
+{ jq -c '.phone = false' "${T}/bob.before"; echo null; } > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 0 && "${output}" == "$(cat "${T}/rules/bob.json")" ]] \
+    && jq -e '.phone' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "set bob, a child since: ${output}"
+for found in none "" '"damaged"'; do
+    rm -f "${T}/rules/bob.json"
+    [[ "${found}" == none ]] || echo "${found}" > "${T}/rules/bob.json"
+    INPUT="${T}/input" run sterenn-parental-helper set bob
+    { [[ "${status}" == 0 ]] && jq -e '.phone == false' "${T}/rules/bob.json" >/dev/null; } \
+        && ok || fail "set bob, not a child yet, rules on the disk: ${found}: ${output}"
+done
+rm -f "${T}/rules/bob.damaged"
+# (no longer a child meanwhile: it does not become one again)
+rm "${T}/rules/bob.json"
+cat "${T}/bob.before" "${T}/bob.before" > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 1 && "${output}" == "bob has no rules." && ! -e "${T}/rules/bob.json" ]]; } \
+    && ok || fail "set bob, no longer a child: ${output}"
+cp "${T}/bob.before" "${T}/rules/bob.json"
+# (rules read before that are not rules: nothing changes)
+{ jq -c '.phone = false' "${T}/bob.before"; echo '{"limit":3}'; } > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 1 ]] && cmp -s "${T}/rules/bob.json" "${T}/bob.before"; } \
+    && ok || fail "set bob from bad rules: ${output}"
 # Only a warning once the time is up
 printf '%s\n' '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"warn_only":true},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":false}' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
@@ -240,6 +310,16 @@ INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/ro
 # No password before the rules are on the disk
 [[ "$(grep -oE '^(sync|chpasswd) ' "${LOG}" | uniq | xargs)" == "sync chpasswd" ]] \
     && ok || fail "add-child lea, in this order: $(tr '\n' ';' < "${LOG}")"
+# Nothing of an older account with this name, its new rules after that
+[[ "$(grep -oE '^(useradd|sterenn-parental-daemon forget lea|sync) ?' "${LOG}" | uniq | xargs)" \
+    == "useradd sterenn-parental-daemon forget lea sync" ]] \
+    && ok || fail "add-child lea, after an older one: $(tr '\n' ';' < "${LOG}")"
+# What an older one left cannot be erased: in the journal, and the account is made
+rm -rf "${T}/created" "${T}/rules/lea.json"
+FAILING=forget INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa
+{ [[ "${status}" == 0 && -e "${T}/rules/lea.json" ]] \
+    && logged "logger -t sterenn-parental-helper -p warning -- lea may have the time used of an older account"; } \
+    && ok || fail "add-child with a failing forget: ${output}"
 # Without a picture, or with one that cannot be copied: the account is made
 # all the same, and the login screen's copy comes later
 rm -rf "${T}/created" "${T}/rules/lea.json" "${T}/icons" "${T}/accounts/lea"
@@ -391,9 +471,9 @@ rm -rf "${T}/state" "${T}/secret" "${STUBS}/dd" "${T}/link"
 run sterenn-parental-helper install-apps org.tuxpaint.Tuxpaint
 { [[ "${status}" == 0 ]] && logged "flatpak install --system --noninteractive -y flathub org.tuxpaint.Tuxpaint"; } \
     && ok || fail "install-apps, one: ${output}"
-run sterenn-parental-helper install-apps edu.mit.Scratch net.supertuxkart.SuperTuxKart
+run sterenn-parental-helper install-apps edu.mit.Scratch com.tux4kids.tuxmath
 { [[ "${status}" == 0 ]] \
-    && logged "flatpak install --system --noninteractive -y flathub edu.mit.Scratch net.supertuxkart.SuperTuxKart"; } \
+    && logged "flatpak install --system --noninteractive -y flathub edu.mit.Scratch com.tux4kids.tuxmath"; } \
     && ok || fail "install-apps: ${output} ($(tr '\n' ';' < "${LOG}"))"
 # Only the apps that "Add a child account" offers (KIDS_APPS of
 # parental_kids.rs)
@@ -530,6 +610,29 @@ run sterenn-parental-helper allow bob site d.example
     && jq -e '.sites.allowed | index("d.example")' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "allow without a lock: ${output}"
 rmdir "${T}/rules.lock"
+# The same names as our programs (parental_names.txt)
+while read -r kind wanted name; do
+    [[ "${kind}" != "#" ]] || continue
+    cp "${T}/bob.before" "${T}/rules/bob.json"
+    case "${kind}" in
+        user) run sterenn-parental-helper set "${name}" ;;
+        code) echo "${name}" > "${T}/input"; INPUT="${T}/input" run sterenn-parental-helper set-code ;;
+        time) run sterenn-parental-helper answer bob time "${name}" today ;;
+        *) run sterenn-parental-helper allow bob "${kind}" "${name}" ;;
+    esac
+    taken=no
+    case "${kind}" in
+        user) [[ "${status}" == 2 ]] || taken=yes ;;
+        site | app) ! jq -e --arg name "${name}" --arg list "${kind}s" '.[$list].allowed | index($name)' \
+            "${T}/rules/bob.json" >/dev/null || taken=yes ;;
+        *) [[ "${status}" != 0 ]] || taken=yes ;;
+    esac
+    [[ "${taken}" == "${wanted}" ]] && ok || fail "${kind} ${name}: ${taken}, our programs say ${wanted}"
+    # (never told yes for what is not taken)
+    [[ "${taken}" == yes || "${status}" != 0 ]] && ok || fail "${kind} ${name}: said to be taken"
+done < build_files/first_steps/src/parental_names.txt
+rm -f "${T}/rules/code.hash"
+cp "${T}/bob.before" "${T}/rules/bob.json"
 # 500 sites at most: one more is refused, and none is lost
 jq '.sites.allowed = [range(500) | "s\(.).example"]' "${T}/bob.before" > "${T}/rules/bob.json"
 cp "${T}/rules/bob.json" "${T}/bob.full"
@@ -613,5 +716,31 @@ NAME_1000=marie PKEXEC_UID=1000 \
 run sterenn-parental-helper answer-remote-undo 1111222233334444
 { [[ "${status}" == 0 ]] && logged "sterenn-family-keys undo 1111222233334444"; } \
     && ok || fail "answer-remote-undo: ${output}"
+
+# KDE Connect's daemon, in a child's session: not when a parent turned linking
+# a phone off, nor with rules that cannot be read. Without Python, whose typed
+# in code is stopped for a child (parental_policy.rs)
+copy sterenn-phone-daemon -e "s|/var/lib/sterenn/parental-rules/\$(id -un)|${T}/rules/kid|" \
+    -e "s|/usr/bin/kdeconnectd|${STUBS}/kdeconnectd|"
+stub kdeconnectd
+stub python3 'exit 1'
+phone() { # rules ("": not a child) [option]: whether it starts
+    if [[ -n "$1" ]]; then echo "$1" > "${T}/rules/kid.json"; else rm -f "${T}/rules/kid.json"; fi
+    XDG_CONFIG_HOME="${T}/phones" run sterenn-phone-daemon ${2:+"$2"}
+    [[ "${status}" == 0 && -z "${output}" ]] && logged "kdeconnectd "
+}
+for rules in "" '{"phone":true}' '{}'; do
+    phone "${rules}" --activated && ok || fail "phone-daemon, rules '${rules}': ${output}"
+    ! phone "${rules}" && ok || fail "phone-daemon, rules '${rules}': started without a phone"
+done
+# (a child's own settings of jq change nothing)
+echo 'def _notequal(a; b): true;' > "${T}/.jq"
+for rules in '{"phone":false}' 'damaged'; do
+    ! HOME="${T}" phone "${rules}" --activated && ok || fail "phone-daemon, rules '${rules}': started"
+done
+mkdir -p "${T}/phones/kdeconnect"
+echo '[0123_abcd]' > "${T}/phones/kdeconnect/trusted_devices"
+phone '{}' && ok || fail "phone-daemon, a phone linked: ${output}"
+! phone '{"phone":false}' && ok || fail "phone-daemon, a phone linked, turned off since"
 
 finish
