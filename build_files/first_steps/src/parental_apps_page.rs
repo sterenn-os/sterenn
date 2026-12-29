@@ -286,11 +286,11 @@ impl App {
                 if let Some(age) = age {
                     row.push(pill_text(format!("{age}+"), false));
                 }
-                row.push(
-                    widget::checkbox(allowed)
-                        .on_toggle(move |on| Message::Allow(id.clone(), on))
-                        .into(),
-                );
+                // (in a row of its own: with a screen reader, the window closes
+                // when the age of another app takes the place of a box)
+                let tick =
+                    widget::checkbox(allowed).on_toggle(move |on| Message::Allow(id.clone(), on));
+                row.push(widget::row::with_capacity(1).push(tick).into());
                 section = section.add(style::switch_row(
                     settings::item_row(row).spacing(space_s),
                     app.name.clone(),
