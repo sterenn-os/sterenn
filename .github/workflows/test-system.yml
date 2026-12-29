@@ -198,8 +198,9 @@ jobs:
       # A printer, and a graphics card that QEMU can draw with
       - name: Prepare the hardware
         if: matrix.part == 'hardware'
-        run: .github/scripts/apt-install.sh --no-install-recommends cups-ipp-utils \
-          qemu-system-modules-opengl libegl1 libgl1-mesa-dri
+        run: >-
+          .github/scripts/apt-install.sh --no-install-recommends
+          cups-ipp-utils qemu-system-modules-opengl libegl1 libgl1-mesa-dri
 
       # (the installer's part starts from the published ISO)
       - name: Build the image
