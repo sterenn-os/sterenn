@@ -7,7 +7,7 @@
 #   xz: its live file system compressed with xz, which it has no option for:
 #       its manifest is edited before osbuild runs it
 #   titanoboa-new: titanoboa's version of 28 November 2026 (TITANOBOA_NEW),
-#       which takes the same live image, with xz too
+#       which takes the same live image, as it is
 # TITANOBOA: a checkout of titanoboa at the commit that the current ISO uses
 # BUILD_ARGS: more arguments for podman build
 set -euo pipefail
@@ -55,9 +55,7 @@ elif [[ "${kind}" == titanoboa-new ]]; then
     podman run --rm --privileged --security-opt label=disable --tmpfs /tmp --tmpfs /run \
         -v /var/lib/containers/storage:/host-storage --rootfs "${root}" \
         skopeo copy "containers-storage:[overlay@/host-storage+/run/host-storage]${image}" "containers-storage:${image}"
-    sed 's/-comp zstd -Xcompression-level 19/-comp xz -b 1M/' "${TITANOBOA_NEW:?}/build_iso.sh" > "${work}/build_iso.sh"
-    grep -q 'comp xz -b 1M' "${work}/build_iso.sh"
-    podman run --rm --privileged --security-opt label=disable -v "${work}/build_iso.sh:/src/build_iso.sh:ro" \
+    podman run --rm --privileged --security-opt label=disable -v "${TITANOBOA_NEW:?}/build_iso.sh:/src/build_iso.sh:ro" \
         -v "${root}:/rootfs:ro" -v "${out}:/output" quay.io/fedora/fedora:latest bash /src/build_iso.sh
 else
     image_builder "${builder}" manifest "${arguments[@]}" generic-iso > "${work}/manifest.json"
