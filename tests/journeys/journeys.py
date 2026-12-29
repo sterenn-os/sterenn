@@ -16,7 +16,7 @@ from pathlib import Path
 import weekly
 from computer import Computer, Words, Wrong, on_a_us_keyboard
 from person import (BACKUP_PASSWORD, CHILD, CHILD_NAME, CHILD_PASSWORD, LETTER, NOTE, OURS, PARENT, PARENT_NAME,
-                    PARENT_PASSWORD, SITE, Person, start)
+                    PARENT_PASSWORD, PARENTAL_CODE, SITE, Person, start)
 from screen import Missing, Screen, wait_still
 
 # COSMIC Store's first page, in each language ("Explorer" and "Explorar" are
@@ -243,23 +243,50 @@ def child_logs_in(person):
     screen.see(t("Family board|Already read"))
 
 
-def more_time(person):
-    """More time, asked for on the child's account and given by the parent."""
+def day_of_the_child(what):
+    """The command that gives the screen time "allowed" or "remaining" today,
+    in seconds."""
+    return f"/usr/libexec/sterenn-parental-daemon status | sed -n 's/^{CHILD}: .*{what} \\([0-9]*\\)s.*/\\1/p'"
+
+
+def closes_in(t, minutes):
+    """What the child reads about the end of the session."""
+    hours, minutes = divmod(minutes, 60)
+    if not minutes:
+        left = t("{h} h").replace("{h}", str(hours))
+    elif not hours:
+        left = t("{m} min").replace("{m}", str(minutes))
+    else:
+        left = t("{h} h {m} min").replace("{h}", str(hours)).replace("{m}", f"{minutes:02}")
+    return t("The session closes in {}.", left)
+
+
+def gets_more_time(person, asked, secret, name):
+    """Half an hour more, on the child's account: a parent types what the
+    window asks for."""
     screen, computer, t = person.screen, person.computer, person.t
-    allowed = f"/usr/libexec/sterenn-parental-daemon status | sed -n 's/^{CHILD}: .*allowed \\([0-9]*\\)s.*/\\1/p'"
+    allowed = day_of_the_child("allowed")
     before = int(computer.does(allowed))
     screen.press("meta_l", "alt", "spc")
     screen.click(t("Ask for more time…"))
     screen.see(t("More time for {}", CHILD_NAME))
-    screen.shot("more-time")
+    screen.shot(name)
+    # (minutes go by meanwhile)
+    left = int(computer.does(day_of_the_child("remaining"))) // 60
+    screen.see(*(closes_in(t, left + more) for more in (0, 1, 2, -1)))
     screen.click(t("Give {}", "30 min"))
     # (its field has the keyboard)
-    screen.see(start(t("A parent’s password")))
-    screen.type(PARENT_PASSWORD)
-    screen.shot("more-time-password")
+    screen.see(asked)
+    screen.type(secret)
+    screen.shot(f"{name}-asked")
     screen.click(t("Confirm"))
     computer.expects("the child did not get 30 min more", f'test "$({allowed})" = {before + 1800}', 60)
-    screen.shot("more-time-given")
+    screen.shot(f"{name}-given")
+
+
+def more_time(person):
+    """More time, asked for on the child's account and given by the parent."""
+    gets_more_time(person, start(person.t("A parent’s password")), PARENT_PASSWORD, "more-time")
 
 
 def back_to_the_parent(person):
@@ -275,13 +302,50 @@ def back_to_the_parent(person):
     screen.shot("child-page-again")
 
 
+def limit_and_code(person):
+    """What the parent sets next: the same screen time every day, typed in
+    the child's page, and a code that gives more of it."""
+    screen, computer, t = person.screen, person.computer, person.t
+    person.opens(f"{OURS}.ParentalControls")
+    screen.see(CHILD_NAME)
+    screen.click(t("Choose…"))
+    screen.see(t("Choose a parental code"))
+    # (its first field has the keyboard)
+    screen.type(PARENTAL_CODE)
+    screen.press("tab")
+    screen.type(PARENTAL_CODE)
+    screen.shot("parental-code")
+    screen.click(t("Save"))
+    person.gives_password(f"{OURS}.parental.manage", start(t("Chosen. It gives more time without your password.")))
+    screen.shot("parental-code-chosen")
+    screen.click(CHILD_NAME)
+    screen.click(t("All week"))
+    # (the field, as long as the days picked have different times)
+    screen.click(t("Varies"))
+    screen.type("1h30")
+    screen.press("ret")
+    # (the system does not ask the same window for the password again)
+    computer.expects("the days do not have the screen time typed",
+                     f"jq -e '.limit.days == [range(7) | 90]' /var/lib/sterenn/parental-rules/{CHILD}.json")
+    screen.shot("screen-time")
+
+
+def more_time_with_the_code(person):
+    """The child's day follows the new screen time, and the parent gives more
+    with the code."""
+    person.switches_user()
+    person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
+    gets_more_time(person, person.t("A parent types their code."), PARENTAL_CODE, "more-time-code")
+
+
 # In the order of the day, each with the ones it cannot do without
 # The journeys of each part, in order. A part can run alone, in a machine of
 # its own. All begin with the first login
 PARTS = {
     "apps": [control_center, quick_menu, downloads, other_apps, report_a_problem],
     "backup": [backup],
-    "family": [add_a_child, leave_a_note, child_logs_in, more_time, back_to_the_parent],
+    "family": [add_a_child, leave_a_note, child_logs_in, more_time, back_to_the_parent,
+               limit_and_code, more_time_with_the_code],
 }
 # What each one needs, besides the first login
 NEEDS = {
@@ -290,6 +354,8 @@ NEEDS = {
     child_logs_in: [add_a_child, leave_a_note],
     more_time: [add_a_child, leave_a_note, child_logs_in],
     back_to_the_parent: [add_a_child, leave_a_note, child_logs_in],
+    limit_and_code: [add_a_child],
+    more_time_with_the_code: [add_a_child, limit_and_code, leave_a_note, child_logs_in],
 }
 # The sites out of our hands that some look at
 SITES = {

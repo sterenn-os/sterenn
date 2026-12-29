@@ -10,6 +10,7 @@ from computer import Wrong
 PARENT, PARENT_NAME, PARENT_PASSWORD = "demo", "Alex", "sterennos"
 CHILD, CHILD_NAME, CHILD_PASSWORD = "tom", "Tom", "sterenntom"
 BACKUP_PASSWORD = "polaris"
+PARENTAL_CODE = "2846"
 OURS = "io.github.sterenn_os"
 SITE = "127.0.0.1:8000"
 NOTE = "dinner is at seven"
