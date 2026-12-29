@@ -12,6 +12,13 @@ name: Test the whole system
 on:
   schedule:
     - cron: '23 3 * * 4'
+  push:
+    branches:
+      - claude/project-thread-jh6m6x
+    paths:
+      - 'tests/system/**'
+      - 'tests/journeys/**'
+      - '.github/workflows/test-system.yml'
   pull_request:
     branches:
       - main
@@ -33,7 +40,7 @@ on:
         default: ''
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # No rights by default: each job declares the ones it needs
@@ -95,7 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           AS_OF: ${{ steps.week.outputs.as-of }}
-          ASKED: ${{ inputs.parts }}
+          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'evening' || '' }}  # TEMPORARY
         run: |
           set -euo pipefail
           given=("${ASKED}")
@@ -113,7 +120,7 @@ jobs:
   # cache lacks are built once, here, before them
   helpers:
     name: Helper stages
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
@@ -217,6 +224,22 @@ jobs:
           [[ -e "tests/system/${PART}.sh" ]] \
             || { echo "::notice::This version is older than ${PART}: not checked"; exit 0; }
           tests/vm-system-test.sh "${IMAGE}" "${PART}" "${RUNNER_TEMP}/system"
+
+      # TEMPORARY
+      - name: Pictures in the log
+        if: always()
+        run: |
+          python3 - "${RUNNER_TEMP}/system/screenshots" <<'E'
+          import base64, io, sys
+          from pathlib import Path
+          from PIL import Image
+          every = sorted(p for p in Path(sys.argv[1]).glob("*") if p.suffix in (".png", ".ppm"))
+          every.sort(key=lambda p: p.stat().st_mtime)
+          for path in every[-40:]:
+              out = io.BytesIO()
+              Image.open(path).convert("RGB").resize((960, 540)).save(out, "JPEG", quality=45)
+              print("PICTURE", path.name, base64.b64encode(out.getvalue()).decode())
+          E
 
       - name: Publish the results
         if: always() && steps.test.outcome != 'skipped'
