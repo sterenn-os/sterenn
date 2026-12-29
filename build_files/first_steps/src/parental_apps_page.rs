@@ -400,13 +400,51 @@ impl App {
             ),
         };
         // (the only way back to the ticks before)
-        let toast = self
-            .toasts
-            .with_undo(widget::toaster::Toast::new(text), move |id| {
-                Message::Undo(id, user.clone(), Before::Apps(before.clone()))
-            });
+        self.change_with_undo(user, rules, text, Before::Apps(before))
+    }
+
+    /// A child's new rules, with a toast to undo them
+    pub(super) fn change_with_undo(
+        &mut self,
+        user: String,
+        rules: Rules,
+        text: String,
+        before: Before,
+    ) -> Task<Message> {
+        let toast = widget::toaster::Toast::new(text);
+        let toast = self.toasts.with_undo(toast, move |id| {
+            Message::Undo(id, user.clone(), before.clone())
+        });
         let toast = self.toasts.push(toast).map(cosmic::Action::App);
         Task::batch([toast, self.update(Message::Rules(rules))])
+    }
+
+    /// The rules of a child with what a toast's Undo brings back. None when
+    /// nothing is to bring back: the password was refused
+    fn brought_back(&self, user: &str, before: &Before) -> Option<Rules> {
+        let now = self.account(user)?.rules.as_ref()?;
+        let mut rules = now.clone();
+        match before {
+            Before::Apps(allowed) => rules.allowed_apps = allowed.clone(),
+            Before::Site(list, site) => {
+                let sites = list_mut(&mut rules, *list);
+                if !is_full(sites) {
+                    sites.insert(site.clone());
+                }
+            }
+        }
+        (rules != *now).then_some(rules)
+    }
+
+    /// The toasts of changes that were not made, once their rules are back
+    pub(super) fn close_undone(&mut self) {
+        for message in self.toasts.undos() {
+            if let Message::Undo(id, user, before) = message
+                && self.brought_back(&user, &before).is_none()
+            {
+                self.toasts.remove(id);
+            }
+        }
     }
 
     /// A toast's Undo, whatever page shows by then
@@ -417,24 +455,13 @@ impl App {
         before: Before,
     ) -> Task<Message> {
         self.toasts.remove(id);
-        let rules = self
-            .account(&user)
-            .and_then(|account| account.rules.clone());
-        let Some(mut rules) = rules else {
+        let Some(rules) = self.brought_back(&user, &before) else {
             return Task::none();
         };
-        match before {
-            Before::Apps(allowed) => rules.allowed_apps = allowed,
-            Before::Site(list, site) => {
-                let sites = list_mut(&mut rules, list);
-                // (never removed: the password was refused)
-                if is_full(sites) || !sites.insert(site) {
-                    return Task::none();
-                }
-            }
-        }
         let change = self.change(user, rules);
-        self.group_apps();
+        if matches!(before, Before::Apps(_)) {
+            self.group_apps();
+        }
         change
     }
 }

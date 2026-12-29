@@ -33,7 +33,7 @@ pub const FAMILY_SERVERS: &[&str] = &[
 /// own user: its queries are not sent back to itself)
 pub const USUAL_SERVER: &str = "127.0.0.53";
 
-/// The most sites a list may hold (the helper keeps the first ones)
+/// The most sites a list may hold (the helper refuses more)
 pub const MAX_SITES: usize = 500;
 
 /// Whether a child's allowed sites have room for this one, or hold it

@@ -368,7 +368,32 @@ fn no_password_changes_nothing() {
         lea.clicks("Tom");
         lea.clicks("Only warn");
         lea.sees("Close the session, current choice");
-        assert!(!Rules::load("tom").expect("Tom's rules").warn_only);
+        // Neither does a toast say that something changed
+        let rules = Rules {
+            blocked_sites: ["games.com".to_owned()].into(),
+            ..Rules::default()
+        };
+        host.write("/var/lib/sterenn/parental-rules/tom.json", &rules.to_json());
+        gives(
+            host,
+            "pkexec",
+            "until [ -e $ROOT/dismissed ]; do sleep 0.1; done; exit 126",
+        );
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks_tab(1, 4, 5);
+        lea.clicks_in("Other blocked sites", "Change…");
+        assert!(lea.presses_named("Remove games.com"));
+        let toasts = |lea: &mut Person<App>| {
+            // (they are known once drawn)
+            lea.texts();
+            lea.window.app.toasts.undos().len()
+        };
+        lea.until(|lea| toasts(lea) == 1);
+        host.write("/dismissed", "");
+        lea.until(|lea| toasts(lea) == 0);
+        lea.sees("games.com");
+        assert_eq!(Rules::load("tom"), Some(rules));
     });
 }
 

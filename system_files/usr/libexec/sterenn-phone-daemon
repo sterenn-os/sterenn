@@ -15,7 +15,7 @@ set -euo pipefail
 # A child's rules (parental_rules.rs), readable by that child: rules that
 # cannot be read keep it off too
 rules="/var/lib/sterenn/parental-rules/$(id -un).json"
-if [[ -e "${rules}" ]] && ! jq -e '.phone != false' "${rules}" >/dev/null 2>&1; then
+if [[ -e "${rules}" ]] && ! HOME=/ jq -e '.phone != false' "${rules}" >/dev/null 2>&1; then
     exit 0
 fi
 

@@ -517,10 +517,17 @@ fn a_change_says_what_it_was_made_from() {
     changes(&mut app, "lea", |rules| rules.warn_only = true);
     changes(&mut app, "lea", |rules| rules.web_filter = false);
     assert_eq!(from(&app, "lea"), Some(first.clone()));
-    // Turned back while the first change is saved: from what that one saves
+    // Turned back while the first change is saved: from what that one
     changes(&mut app, "tom", |rules| rules.warn_only = false);
+    // sent, not from what it found there: another parent's site is not taken
+    // away
     let saved = |user: &str, rules| Message::Saved(user.to_owned(), rules, Some(Ok(Vec::new())));
-    let _ = app.update(saved("tom", warned.clone()));
+    let merged = Rules {
+        blocked_sites: ["other.example".to_owned()].into(),
+        ..warned.clone()
+    };
+    let merged = Some(Ok(merged.to_json().into_bytes()));
+    let _ = app.update(Message::Saved("tom".to_owned(), warned.clone(), merged));
     assert_eq!(from(&app, "tom"), Some(warned));
     assert!(app.changed["tom"].saved.is_none());
     // Damaged rules are no start: these take their place whole
@@ -566,6 +573,19 @@ fn undo_puts_back_what_was_removed() {
         ));
         assert_eq!(app.saving, saves);
     }
+    // The applications as they were already: no password for nothing
+    app.saving = false;
+    let before = Before::Apps(BTreeSet::new());
+    let id = widget::ToastId::default();
+    let _ = app.update(Message::Undo(id, "tom".to_owned(), before));
+    assert!(!app.saving);
+    // A site is not one of them: their list keeps its groups
+    app.accounts = with(1..3);
+    app.page = Page::Apps("tom".to_owned());
+    app.grouped = Some(["org.example.App".to_owned()].into());
+    let before = Before::Site(SiteList::Blocked, site(0));
+    let _ = app.update(Message::Undo(id, "tom".to_owned(), before));
+    assert!(app.saving && app.grouped.is_some_and(|apps| apps.len() == 1));
 }
 
 /// As the build of the image checks (`--check`)

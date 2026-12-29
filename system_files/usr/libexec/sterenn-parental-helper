@@ -268,10 +268,15 @@ read_rules() {
 }
 
 # Prints the rules a parent changed, from those they had read (each as one
-# line of JSON), over the ones on the disk: another parent, or a linked
-# computer, may have changed those meanwhile. After lock_rules.
+# line of JSON, null for none), over the ones on the disk: another parent, or
+# a linked computer, may have changed those meanwhile. After lock_rules.
 changed_rules() { # <user> <rules> <rules read before>
     local file="${CONFIG_DIR}/$1.json" read_before now
+    if [[ "$3" == null ]]; then
+        # (no rules then: a child since, with those of another parent)
+        read_rules "$(cat "${file}" 2>/dev/null)" 2>/dev/null || printf '%s\n' "$2"
+        return
+    fi
     [[ -f "${file}" ]] || { echo "$1 has no rules." >&2; return 1; }
     read_before="$(read_rules "$3")" || return 1
     # (a damaged file: nothing in it to keep)

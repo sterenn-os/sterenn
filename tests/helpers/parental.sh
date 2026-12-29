@@ -195,8 +195,24 @@ jq -c '.sites.blocked = [range(500) | "s\(.).example"]' "${T}/bob.before" > "${T
 INPUT="${T}/input" run sterenn-parental-helper set bob
 { [[ "${status}" == 1 ]] && says "more than 500 sites" && jq -e '.sites.blocked | length == 500' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "set bob, 501 sites together: ${output}"
+# (made a child by another parent meanwhile: with that parent's rules)
+cp "${T}/bob.before" "${T}/rules/bob.json"
+{ jq -c '.phone = false' "${T}/bob.before"; echo null; } > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 0 && "${output}" == "$(cat "${T}/rules/bob.json")" ]] \
+    && jq -e '.phone' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "set bob, a child since: ${output}"
+for found in none "" '"damaged"'; do
+    rm -f "${T}/rules/bob.json"
+    [[ "${found}" == none ]] || echo "${found}" > "${T}/rules/bob.json"
+    INPUT="${T}/input" run sterenn-parental-helper set bob
+    { [[ "${status}" == 0 ]] && jq -e '.phone == false' "${T}/rules/bob.json" >/dev/null; } \
+        && ok || fail "set bob, not a child yet, rules on the disk: ${found}: ${output}"
+done
+rm -f "${T}/rules/bob.damaged"
 # (no longer a child meanwhile: it does not become one again)
 rm "${T}/rules/bob.json"
+cat "${T}/bob.before" "${T}/bob.before" > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
 { [[ "${status}" == 1 && "${output}" == "bob has no rules." && ! -e "${T}/rules/bob.json" ]]; } \
     && ok || fail "set bob, no longer a child: ${output}"
@@ -706,8 +722,10 @@ for rules in "" '{"phone":true}' '{}'; do
     phone "${rules}" --activated && ok || fail "phone-daemon, rules '${rules}': ${output}"
     ! phone "${rules}" && ok || fail "phone-daemon, rules '${rules}': started without a phone"
 done
+# (a child's own settings of jq change nothing)
+echo 'def _notequal(a; b): true;' > "${T}/.jq"
 for rules in '{"phone":false}' 'damaged'; do
-    ! phone "${rules}" --activated && ok || fail "phone-daemon, rules '${rules}': started"
+    ! HOME="${T}" phone "${rules}" --activated && ok || fail "phone-daemon, rules '${rules}': started"
 done
 mkdir -p "${T}/phones/kdeconnect"
 echo '[0123_abcd]' > "${T}/phones/kdeconnect/trusted_devices"

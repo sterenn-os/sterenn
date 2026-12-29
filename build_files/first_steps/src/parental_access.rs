@@ -60,10 +60,11 @@ pub(super) struct Change {
 /// Saves a child's rules (pkexec asks for a parent's password)
 fn save(user: String, change: &Change) -> Task<Message> {
     let args = vec![HELPER.to_owned(), "set".to_owned(), user.clone()];
-    let mut lines = change.rules.to_json() + "\n";
-    if let Some(from) = &change.from {
-        lines = lines + &from.to_json() + "\n";
-    }
+    let from = change
+        .from
+        .as_ref()
+        .map_or("null".to_owned(), Rules::to_json);
+    let lines = change.rules.to_json() + "\n" + &from + "\n";
     let rules = change.rules.clone();
     Task::perform(
         failure::output("pkexec", args, Some(lines), true),
@@ -210,6 +211,7 @@ impl App {
                 account.rules = Rules::load(user);
             }
         }
+        self.close_undone();
         if let Some(Err(failure)) = result
             && let Some(change) = changed.remove(&user)
         {

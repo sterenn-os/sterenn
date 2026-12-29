@@ -53,6 +53,8 @@ const NO_ENDINGS: [&str; 14] = [
 /// The site typed, as the web filter knows it: "École.fr" is
 /// "xn--cole-9oa.fr". None for what cannot be a site
 fn typed(text: &str) -> Option<String> {
+    // (pasted with its quotes or its comma)
+    let text = text.trim_matches(|c: char| !c.is_alphanumeric());
     let site = parental_sites::site(&idna::domain_to_ascii(&parental_sites::name_in(text)).ok()?)?;
     let (_, ending) = site.rsplit_once('.')?;
     (!NO_ENDINGS.contains(&ending)).then_some(site)
@@ -68,6 +70,16 @@ pub(super) fn readable(site: &str) -> String {
         name
     } else {
         site.to_owned()
+    }
+}
+
+/// The end of a name too long for one line of a toast, whose buttons would
+/// have no room
+pub(super) fn in_a_toast(name: &str) -> String {
+    const MOST: usize = 45;
+    match name.chars().count().checked_sub(MOST) {
+        None | Some(0) => name.to_owned(),
+        Some(more) => format!("…{}", name.chars().skip(more).collect::<String>()),
     }
 }
 
@@ -112,14 +124,11 @@ impl App {
         };
         let (user, list) = (user.clone(), *list);
         list_mut(&mut rules, list).remove(&site);
-        let text = fill(tr("{} removed from the list."), &readable(&site));
-        let toast = self
-            .toasts
-            .with_undo(widget::toaster::Toast::new(text), move |id| {
-                Message::Undo(id, user.clone(), Before::Site(list, site.clone()))
-            });
-        let toast = self.toasts.push(toast).map(cosmic::Action::App);
-        Task::batch([toast, self.update(Message::Rules(rules))])
+        let text = fill(
+            tr("{} removed from the list."),
+            &in_a_toast(&readable(&site)),
+        );
+        self.change_with_undo(user, rules, text, Before::Site(list, site))
     }
 
     /// "Allow" next to a site refused lately
@@ -292,6 +301,7 @@ mod tests {
             ("straße.de", "xn--strae-oqa.de", "straße.de"),
             ("ŁÓDŹ.pl", "xn--d-uga0v4h.pl", "łódź.pl"),
             ("vikidia.org", "vikidia.org", "vikidia.org"),
+            ("« “Vikidia.org”, »", "vikidia.org", "vikidia.org"),
         ] {
             assert_eq!(typed(text).as_deref(), Some(site));
             assert_eq!(readable(site), shown);
@@ -308,6 +318,10 @@ mod tests {
         for text in ["gogle.con", "index.html", "roblox", "1.2.3.4", "a b.fr", ""] {
             assert_eq!(typed(text), None, "{text}");
         }
+        // In a toast, a long one leaves room for the buttons
+        assert_eq!(in_a_toast("łódź.pl"), "łódź.pl");
+        let long = in_a_toast(&format!("{}.łódź.pl", "a".repeat(60)));
+        assert_eq!(long, format!("…{}.łódź.pl", "a".repeat(37)));
     }
 
     #[test]
