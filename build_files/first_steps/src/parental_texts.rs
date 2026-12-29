@@ -93,7 +93,7 @@ pub(super) const TEXTS: &[&str] = &[
     "{m} min",
     "Name",
     "Password",
-    "The child logs in with this name and password.",
+    "The child uses it to log in.",
     "Create",
     "Cancel",
     "Saving the settings",

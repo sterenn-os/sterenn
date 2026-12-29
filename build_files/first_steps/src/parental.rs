@@ -159,7 +159,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let (size, narrowest) = match mode {
         Mode::MoreTime | Mode::Ask(_) => (SMALL, SMALL.0),
-        Mode::Parent { .. } => (SIZE, 640.0),
+        Mode::Parent { .. } => (SIZE, NARROW.0),
     };
     let settings = Settings::default()
         .size(cosmic::iced::Size::new(size.0, size.1))

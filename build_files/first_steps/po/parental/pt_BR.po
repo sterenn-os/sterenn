@@ -141,7 +141,7 @@ msgstr "Nome"
 msgid "Password"
 msgstr "Senha"
 
-msgid "The child logs in with this name and password."
+msgid "The child uses it to log in."
 msgstr "A criança entra com este nome e esta senha."
 
 msgid "Create"

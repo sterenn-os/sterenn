@@ -141,7 +141,7 @@ msgstr "Nom"
 msgid "Password"
 msgstr "Mot de passe"
 
-msgid "The child logs in with this name and password."
+msgid "The child uses it to log in."
 msgstr "Pour ouvrir la session de l’enfant."
 
 msgid "Create"
@@ -1367,7 +1367,7 @@ msgid "{}’s password unlocks them for a few minutes."
 msgstr "Le mot de passe de {} le déverrouille pour quelques minutes."
 
 msgid "A parent’s password unlocks them for a few minutes."
-msgstr "Le mot de passe d’un parent le déverrouille pour quelques minutes."
+msgstr "Le mot de passe d’un parent l’ouvre quelques minutes."
 
 msgid "Unlock…"
 msgstr "Déverrouiller…"

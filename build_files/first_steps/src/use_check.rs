@@ -826,11 +826,20 @@ where
     /// Clicks the `nth` of the `of` tabs in a row of tabs, the first row from
     /// the top being 1: their texts are not among the window's
     pub fn clicks_tab(&mut self, row: usize, nth: usize, of: usize) {
+        let tabs = self.tabs(row);
+        self.clicks_at(tab(&tabs, nth - 1, of).center());
+    }
+
+    /// How wide a row of tabs is
+    pub fn tabs_width(&mut self, row: usize) -> f32 {
+        self.tabs(row).width
+    }
+
+    fn tabs(&mut self, row: usize) -> Rectangle {
         let mut rows = self.look().menus;
         rows.retain(|menu| menu.width > menu.height);
         rows.sort_by(|a, b| a.y.total_cmp(&b.y));
-        let tabs = rows.get(row - 1).expect("a row of tabs");
-        self.clicks_at(tab(tabs, nth - 1, of).center());
+        *rows.get(row - 1).expect("a row of tabs")
     }
 
     /// Whether `control` is for typing, as the pointer says over it (a field

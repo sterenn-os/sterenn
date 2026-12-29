@@ -329,6 +329,20 @@ fn a_parent_allows_the_vpns_of_browsers() {
     });
 }
 
+/// The narrowest window has the whole width of a page: a child's five tabs
+/// have the room their names need (tests::tab_names_fit)
+#[test]
+fn the_tabs_keep_their_room() {
+    on_a_new_account("use_tests::the_tabs_keep_their_room", |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let mut lea = Person::<App>::opens(PARENT, parental_view::NARROW);
+        lea.clicks("Tom");
+        lea.sees("Limit screen time");
+        assert_eq!(lea.tabs_width(1), 640.0);
+    });
+}
+
 /// The "?" of the first page: the parents' part of the guide
 #[test]
 fn the_guide_opens_from_the_first_page() {

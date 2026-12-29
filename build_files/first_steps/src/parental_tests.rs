@@ -133,6 +133,18 @@ fn look(wrong: &mut Vec<String>, app: &App, size: (f32, f32), what: &str) {
     }
 }
 
+/// The same as narrow as the window gets
+fn look_narrow(wrong: &mut Vec<String>, app: &App, what: &str) {
+    look(wrong, app, SIZE, what);
+    look(wrong, app, NARROW, &format!("{what}, as narrow as it gets"));
+}
+
+/// The same, and in the room that a 1080p screen leaves the window
+fn look_smaller(wrong: &mut Vec<String>, app: &App, what: &str) {
+    look_narrow(wrong, app, what);
+    look(wrong, app, LOW, &format!("{what}, on a 1080p screen"));
+}
+
 fn account((user, admin): (&str, bool)) -> Account {
     Account {
         user: user.to_lowercase(),
@@ -253,8 +265,13 @@ fn everything_fits() {
         for tab in tabs {
             app.tabs.activate(tab);
             let what = format!("A child's page, {:?}", app.tabs.active_data::<Tab>());
-            look(&mut wrong, &app, SIZE, &what);
+            look_smaller(&mut wrong, &app, &what);
         }
+        // (the tab is still History)
+        let apps = ["org.mozilla.firefox", "org.kde.gcompris", "org.kde.krita"];
+        app.accounts[2].usage.today = day_of_use(&apps);
+        app.history.show_week();
+        look_smaller(&mut wrong, &app, "A child's page, a week in three apps");
         // The browsers' VPNs allowed, and a browser whose VPN cannot be
         // blocked in the list of apps
         app.accounts[2].rules.as_mut().expect("rules").browser_vpns = true;
@@ -321,12 +338,27 @@ fn everything_fits() {
     });
 }
 
+const LOW: (f32, f32) = (SIZE.0, 693.0);
+
 const SITE_LISTS: [SiteList; 4] = [
     SiteList::Blocked,
     SiteList::Exceptions,
     SiteList::Allowed,
     SiteList::School,
 ];
+
+/// An hour in each of `apps`, and one on the desktop
+fn day_of_use(apps: &[&str]) -> sterenn_core::parental_usage::Day {
+    let mut day = sterenn_core::parental_usage::Day {
+        date: "2026-12-17".to_owned(),
+        seconds: 3600 * (apps.len() as u64 + 1),
+        ..Default::default()
+    };
+    for app in apps {
+        day.add_app(app, 3600);
+    }
+    day
+}
 
 /// An application of the list, by its id and name alone
 fn browser(id: &str, name: &str) -> parental_apps::App {
@@ -347,11 +379,11 @@ fn add_a_child(wrong: &mut Vec<String>, mut app: App) {
     let _ = app.show_add();
     let pictures: Vec<PathBuf> = (0..22).map(|n| format!("{n}.png").into()).collect();
     app.faces = style::waiting_pictures(&pictures);
-    look(wrong, &app, SIZE, "Add a child, step 1");
+    look_smaller(wrong, &app, "Add a child, step 1");
     app.name = "Maximilian".to_owned();
     app.apps = Some(vec![browser("org.mozilla.firefox", "Firefox")]);
     app.add_rules = true;
-    look(wrong, &app, SIZE, "Add a child, step 2");
+    look_narrow(wrong, &app, "Add a child, step 2");
 }
 
 /// Every page below the first one shows the way back above its title

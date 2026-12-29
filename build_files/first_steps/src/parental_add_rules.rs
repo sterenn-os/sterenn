@@ -19,9 +19,8 @@ impl App {
             .spacing(space_s)
         };
         // The whole row flips its switch, as on a child's page
-        let switch = move |title: Element<'static, Message>,
+        let switch = move |words: Element<'static, Message>,
                            name: &'static str,
-                           caption: &'static str,
                            on: bool,
                            change: fn(&mut Rules, bool)| {
             let set = move |value: bool| {
@@ -30,16 +29,8 @@ impl App {
                 Message::Rules(rules)
             };
             style::switch_row(
-                settings::item_row(vec![
-                    widget::column::with_capacity(2)
-                        .spacing(2)
-                        .push(title)
-                        .push(style::dim_caption(caption).wrapping(Wrapping::Word))
-                        .width(Length::Fill)
-                        .into(),
-                    widget::toggler(on).on_toggle(set).into(),
-                ])
-                .spacing(space_s),
+                settings::item_row(vec![words, widget::toggler(on).on_toggle(set).into()])
+                    .spacing(space_s),
                 name,
                 Some(set(!on)),
             )
@@ -70,14 +61,12 @@ impl App {
                 Field::BedtimeStartWeekend,
             ));
         let web = switch(
-            widget::row::with_capacity(2)
-                .spacing(space_s)
-                .align_y(Alignment::Center)
-                .push(style::row_title(tr("Block unsuitable websites")))
-                .push(pill("Recommended", true))
-                .into(),
+            two_lines_marked(
+                tr("Block unsuitable websites"),
+                pill("Recommended", true),
+                tr("Adult content and malicious sites."),
+            ),
             tr("Block unsuitable websites"),
-            tr("Adult content and malicious sites."),
             rules.web_filter,
             |rules, on| rules.web_filter = on,
         );
@@ -85,9 +74,11 @@ impl App {
         // application, as Create always did then: nothing to choose
         let apps = (!self.usual_apps().is_empty()).then(|| {
             switch(
-                style::row_title(tr("Apps validated by a parent")).into(),
+                two_lines(
+                    tr("Apps validated by a parent"),
+                    tr("Only the usual apps to start with.").to_owned(),
+                ),
                 tr("Apps validated by a parent"),
-                tr("Only the usual apps to start with."),
                 rules.apps_enabled,
                 |rules, on| rules.apps_enabled = on,
             )
