@@ -244,14 +244,14 @@ impl Usage {
     /// Starts a new day when the date moved on. True when the days changed.
     ///
     /// The clock can be wrong at start (a flat clock battery, a date changed
-    /// in the firmware) until network time sets it. So an earlier date never
-    /// starts a day at zero. The day being counted goes on (for one day back,
-    /// see clock_went_back), until either
-    /// - network time or an administrator sets the clock (`clock_set`, asked
-    ///   only then): that day's time is today's, added to the week's for today,
+    /// in the firmware) until network time sets it. So an earlier date does
+    /// not start a day at once. The day being counted goes on (one day back
+    /// to a date the week does not have: see clock_went_back), until
+    /// - network time sets the clock, or an administrator sets it back
+    ///   (`clock_set`): that day's time is today's, added to the week's,
     /// - or, on a computer kept offline, the earlier date moves on, half a
-    ///   day at least after it first came (EARLIER_FOR). The day left is kept
-    ///   aside with its time, in case its date comes back.
+    ///   day at least after it first came (EARLIER_FOR): its day starts. The
+    ///   day left is kept aside with its time, in case its date comes back.
     pub fn roll(&mut self, now: &Now, clock_set: impl FnOnce() -> bool) -> bool {
         if self.today.date == now.date {
             // (right again: the next earlier date is another one, with its
