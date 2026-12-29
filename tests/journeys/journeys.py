@@ -15,8 +15,8 @@ from pathlib import Path
 
 import weekly
 from computer import Computer, Words, Wrong, on_a_us_keyboard
-from person import (BACKUP_PASSWORD, CHILD, CHILD_NAME, CHILD_PASSWORD, LETTER, NOTE, OURS, PARENT, PARENT_NAME,
-                    PARENT_PASSWORD, PARENTAL_CODE, SITE, Person, start)
+from person import (BACKUP_PASSWORD, CHILD, CHILD_NAME, CHILD_PASSWORD, LETTER, NEW_TAB, NOTE, OURS, PARENT,
+                    PARENT_NAME, PARENT_PASSWORD, PARENTAL_CODE, SITE, Person, start)
 from screen import Missing, Screen, wait_still
 
 # COSMIC Store's first page, in each language ("Explorer" and "Explorar" are
@@ -104,7 +104,8 @@ def downloads(person):
 
 def other_apps(person):
     """The apps that come with the system open, a Windows program leads to
-    COSMIC Store, and Firefox shows a page."""
+    COSMIC Store, and Firefox shows a page, then speaks the session's
+    language when it opens again."""
     screen, computer, t = person.screen, person.computer, person.t
     computer.does(f"cd /home/{PARENT} && printf MZ > inkscape.exe && chown {PARENT}: inkscape.exe")
     screen.press("meta_l", "e")
@@ -127,6 +128,10 @@ def other_apps(person):
     person.goes_to(f"{SITE}/index.html")
     screen.see("A page of the test", within=60)
     screen.shot("firefox")
+    person.closes_everything()
+    person.opens("org.mozilla.firefox")
+    screen.see(NEW_TAB[t.lang], within=90)
+    screen.shot("firefox-again")
 
 
 def report_a_problem(person):
