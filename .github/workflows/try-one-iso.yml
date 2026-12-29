@@ -1,0 +1,56 @@
+---
+# Trial, on this branch only: what one ISO with both images would weigh.
+# Files that the two images share are kept once in the live file system.
+name: Try one ISO for both images
+
+on:
+  push:
+    branches:
+      - claude/project-thread-q6xkby
+    paths:
+      - .github/workflows/try-one-iso.yml
+
+env:
+  IMAGE_TAG: dev-4d7d8e3
+
+permissions: {}
+
+jobs:
+  size:
+    name: Size (${{ matrix.images }}, ${{ matrix.compression }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        images: [sterenn, sterenn sterenn-nvidia]
+        # As titanoboa is used today, then as image-builder does it
+        compression: ["xz -b 1M", "zstd"]
+    steps:
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Compress the images together
+        env:
+          IMAGES: ${{ matrix.images }}
+          COMPRESSION: ${{ matrix.compression }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq squashfs-tools > /dev/null
+          mkdir both
+          for name in ${IMAGES}; do
+            image="ghcr.io/sterenn-os/${name}:${IMAGE_TAG}"
+            .github/scripts/retry.sh sudo podman pull --quiet "${image}"
+            mkdir "both/${name}"
+            sudo mount --bind "$(sudo podman image mount "${image}")" "both/${name}"
+          done
+          # shellcheck disable=SC2086 # the method and its block size
+          sudo mksquashfs both live.squashfs -all-root -noappend -no-progress -comp ${COMPRESSION}
+          stat -c "${IMAGES}, ${COMPRESSION}: %s bytes" live.squashfs | tee -a "${GITHUB_STEP_SUMMARY}"
