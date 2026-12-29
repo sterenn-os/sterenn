@@ -627,77 +627,6 @@ _lima action:
         *) echo "Usage: ujust install-lima or ujust remove-lima" >&2; exit 1 ;;
     esac
 
-# Install Kubernetes and cloud native tools
-[group('Apps')]
-install-cncf-tools: (_cncf-tools "install")
-
-# Remove the cloud native tools
-[group('Apps')]
-remove-cncf-tools: (_cncf-tools "remove")
-
-[private]
-_cncf-tools action:
-    #!/usr/bin/bash
-    set -euo pipefail
-    brewfile=/usr/share/ublue-os/homebrew/cncf.Brewfile
-    case "{{ action }}" in
-        install) exec ujust _setup-cncf-tools ;;
-        remove)
-            removed=0
-            if command -v brew >/dev/null; then
-                for formula in $(brew bundle list --file="${brewfile}" --formula); do
-                    if brew list --formula "${formula##*/}" >/dev/null 2>&1; then
-                        brew uninstall --formula "${formula##*/}" || true
-                        removed=1
-                    fi
-                done
-            fi
-            if [[ "${removed}" -eq 0 ]]; then echo "No cloud native tools are installed."; exit 0; fi
-            echo "Done. A tool that another Homebrew package needs is kept."
-            ;;
-        *) echo "Usage: ujust install-cncf-tools or ujust remove-cncf-tools" >&2; exit 1 ;;
-    esac
-
-# Install Goose, an AI assistant for the terminal
-[group('Apps')]
-install-ai-tools: (_ai-tools "install")
-
-# Remove Goose
-[group('Apps')]
-remove-ai-tools: (_ai-tools "remove")
-
-[private]
-_ai-tools action:
-    #!/usr/bin/bash
-    set -euo pipefail
-    brewfile=/usr/share/ublue-os/homebrew/ai-tools.Brewfile
-    case "{{ action }}" in
-        install) exec ujust _setup-ai-tools ;;
-        remove)
-            if ! command -v goose >/dev/null && [[ ! -f "${XDG_CONFIG_HOME:-${HOME}/.config}/goose/config.yaml" ]]; then
-                echo "Goose is not installed."
-                exit 0
-            fi
-            for formula in $(brew bundle list --file="${brewfile}" --formula); do
-                if brew list --formula "${formula##*/}" >/dev/null 2>&1; then
-                    brew uninstall --formula "${formula##*/}" || true
-                fi
-            done
-            for cask in $(brew bundle list --file="${brewfile}" --cask); do
-                if brew list --cask "${cask##*/}" >/dev/null 2>&1; then
-                    brew uninstall --cask "${cask##*/}" || true
-                fi
-            done
-            # The configuration this command wrote, unless you changed it
-            config="${XDG_CONFIG_HOME:-${HOME}/.config}/goose/config.yaml"
-            if [[ -f "${config}" ]] && cmp -s "${config}" /usr/share/ublue-os/goose/config.yaml; then
-                rm -f "${config}"
-            fi
-            echo "Done."
-            ;;
-        *) echo "Usage: ujust install-ai-tools or ujust remove-ai-tools" >&2; exit 1 ;;
-    esac
-
 # Install the ASUS laptop tools (asusctl, ROG Control Center), for every account
 [group('Apps')]
 install-asus: (_asus "install")
@@ -1111,9 +1040,6 @@ alias setup-lima := install-lima
 alias install-system-flatpaks := reset-default-apps
 
 [private]
-alias cncf := install-cncf-tools
-
-[private]
 alias bios := reboot-to-bios
 
 [private]
@@ -1133,12 +1059,6 @@ alias check-sb-key := check-secure-boot
 
 [private]
 alias powerwash := reset-system
-
-[private]
-alias install-flutter := create-flutter-project
-
-[private]
-alias flutter := create-flutter-project
 
 # Open a bug report with your system details filled in
 [group('System')]

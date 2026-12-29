@@ -503,30 +503,19 @@ done
 odd="$(tr ' ' '\n' <<<"${recipes}" \
     | grep -vE '^(install|remove|toggle|reset|export|switch|report|enroll|check|show|run|reboot|clean|update|create)(-|$)' || true)"
 if [[ -n "${odd}" ]]; then echo "ujust commands not named verb-object:" ${odd}; exit 1; fi
-for recipe in install-dev-tools install-vms install-lima reset-default-apps install-cncf-tools \
-              install-ai-tools install-asus install-jetbrains-toolbox install-opentabletdriver reboot-to-bios show-bios-info show-logs show-previous-logs run-benchmark \
-              check-secure-boot reset-system report-bug create-flutter-project; do
+for recipe in install-dev-tools install-vms install-lima reset-default-apps install-asus \
+              install-jetbrains-toolbox install-opentabletdriver reboot-to-bios show-bios-info \
+              show-logs show-previous-logs run-benchmark check-secure-boot reset-system report-bug; do
     tr ' ' '\n' <<<"${recipes}" | grep -qx -- "${recipe}"
 done
-for recipe in devmode toggle-devmode bug-report setup-vms setup-lima install-system-flatpaks cncf \
+for recipe in devmode toggle-devmode bug-report setup-vms setup-lima install-system-flatpaks \
               bios bios-info logs-this-boot logs-last-boot benchmark check-sb-key powerwash \
               jetbrains-toolbox toggle-user-motd device-info toggle-vms _setup-vms \
-              _setup-lima _setup-cncf-tools _setup-ai-tools _setup-jetbrains-toolbox \
-              flutter install-flutter; do
+              _setup-lima _setup-jetbrains-toolbox; do
     if tr ' ' '\n' <<<"${recipes}" | grep -qx -- "${recipe}"; then echo "ujust ${recipe} still listed"; exit 1; fi
     just --justfile /usr/share/ublue-os/just/00-entry.just --show "${recipe}" >/dev/null
 done
-# The Flutter wizard, listed as what it does: it starts in the folder
-# the command is typed in, and its container takes the Wayland socket of
-# the session that opens it (COSMIC's is not GNOME's wayland-0)
-flutter="$(grep -B3 -x 'create-flutter-project:' /usr/share/ublue-os/just/flutter.just)"
-grep -qx '\[no-cd\]' <<<"${flutter}"
-grep -q 'localEnv:WAYLAND_DISPLAY' /usr/share/ublue-os/just/flutter.just
-if grep -q 'wayland-0' /usr/share/ublue-os/just/flutter.just; then echo "flutter.just still names wayland-0"; exit 1; fi
 if grep -q '^export LC_' /etc/zsh/zprofile; then exit 1; fi
-# Kubernetes tools: Headlamp, not OpenLens (end-of-life on Flathub)
-grep -q '^flatpak "io.kinvolk.Headlamp"' /usr/share/ublue-os/homebrew/cncf.Brewfile
-if grep -q OpenLens /usr/share/ublue-os/homebrew/cncf.Brewfile; then exit 1; fi
 # Default applications: ours, and each one names an app the system has: a
 # launcher of the image, or a first-boot flatpak (whose launcher only exists
 # after the first boot)
