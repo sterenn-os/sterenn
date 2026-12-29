@@ -39,8 +39,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # One ISO that holds both images, with each builder
-        kind: [both, titanoboa-both]
+        # The ISO of today's builder, with the live start of this branch
+        kind: [titanoboa]
         image: [sterenn]
     steps:
       - name: Maximize build space
