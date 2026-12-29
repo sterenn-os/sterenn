@@ -501,7 +501,7 @@ for recipe in $(tr ' ' '\n' <<<"${recipes}" | grep '^install-'); do
         || { echo "ujust ${recipe} has no remove-${recipe#install-}"; exit 1; }
 done
 odd="$(tr ' ' '\n' <<<"${recipes}" \
-    | grep -vE '^(install|remove|toggle|reset|export|switch|report|enroll|check|show|run|reboot|clean|update|create)(-|$)' || true)"
+    | grep -vE '^(install|remove|toggle|reset|export|switch|report|enroll|check|show|run|reboot|clean|update)(-|$)' || true)"
 if [[ -n "${odd}" ]]; then echo "ujust commands not named verb-object:" ${odd}; exit 1; fi
 for recipe in install-dev-tools install-vms install-lima reset-default-apps install-asus \
               install-jetbrains-toolbox install-opentabletdriver reboot-to-bios show-bios-info \

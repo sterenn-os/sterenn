@@ -111,7 +111,8 @@ def main():
     before = set(windows.shown())
     start = time.monotonic()
     # Its words go to the journal, under its name
-    name = os.path.basename(command[-1 if command[0] == "flatpak" else 0])
+    words = [word for word in command if not word.startswith("-")]
+    name = os.path.basename(words[2 if command[0] == "flatpak" else 0])
     # pylint: disable-next=consider-using-with # it goes on
     program = subprocess.Popen(["systemd-cat", "-t", name, "--", *command], stdin=subprocess.DEVNULL,
                                start_new_session=True)

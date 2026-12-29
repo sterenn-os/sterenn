@@ -94,6 +94,12 @@ def blocked_site(person):
     screen.shot("site-opens")
 
 
+def closing(t):
+    """The two sentences of the warning: a word of one can be misread."""
+    closes, save = t("Your session closes at {}. Save your work.").split(". ")
+    return start(closes), save
+
+
 def end_of_screen_time(person):
     """The last minutes of the day's screen time: the child is warned, the
     session closes, and no other opens before tomorrow."""
@@ -104,7 +110,7 @@ def end_of_screen_time(person):
     computer.does(f"cat > /var/lib/sterenn/parental-controls/{CHILD}.json", f'{{"today":{today}}}')
     person.switches_user()
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
-    screen.see(start(t("Your session closes at {}. Save your work.")), t("{} left", "5 min"), within=90)
+    screen.see(*closing(t), within=90)
     screen.shot("time-warning")
     screen.see(t("{} left", "1 min"), within=300)
     screen.shot("time-last-warning")
@@ -119,7 +125,7 @@ def bedtime(person):
     child_has(person, bedtime={"enabled": True, "start_weekend": hours["start"], **hours})
     person.switches_user()
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
-    screen.see(start(t("Your session closes at {}. Save your work.")), t("{} left", "5 min"), within=90)
+    screen.see(*closing(t), within=90)
     screen.shot("bedtime-warning")
     screen.see(t("{} left", "1 min"), within=360)
     clock = f"{hours['end'] // 60:02}:{hours['end'] % 60:02}"
