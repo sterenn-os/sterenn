@@ -2874,8 +2874,8 @@ msgstr "Cópias dos últimos dias, semanas e meses."
 msgid "The copy is made again each time it is plugged in."
 msgstr "A cópia é refeita sempre que ele é conectado."
 
-msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
-msgstr "Os documentos, as fotos, as configurações e o progresso salvo dos jogos de cada conta. Não os jogos em si, a pasta Jogos nem a lixeira."
+msgid "Documents, photos, settings and game saves of each account. Not the games, the rest of the Games folder, virtual machines or the trash."
+msgstr "Documentos, fotos, configurações e progresso salvo dos jogos de cada conta. Não os jogos, o resto da pasta Jogos, as máquinas virtuais nem a lixeira."
 
 msgid "The drive is not plugged in."
 msgstr "O disco não está conectado."

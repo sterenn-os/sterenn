@@ -22,6 +22,8 @@ Une copie des fichiers de toute la famille sur un disque USB, refaite toute seul
 
 Ensuite, plus rien à faire. Chaque fois que le disque est branché ou que l'ordinateur démarre avec lui, même sans ouvrir de session, la copie se refait, et une fois par jour tant qu'il reste branché. Quand la dernière copie date un peu, la ligne **Protéger vos fichiers** de **L'essentiel** vous le dit. Une fois par mois, une partie des copies est relue : si elles sont abîmées, un parent est prévenu, et **Recommencer une sauvegarde** les refait.
 
+Ne sont pas copiés : les jeux, le reste du dossier Jeux, la corbeille, les machines virtuelles, et ce qui se télécharge de nouveau, comme les programmes d'installation dans Téléchargements. Vos parties enregistrées sont copiées, sauf celles qu'un jeu garde dans son propre dossier : copiez-les vous-même dans Documents.
+
 > note: **Bon à savoir.** Notez le mot de passe en lieu sûr. Cet ordinateur le garde, mais un autre ordinateur en a besoin pour lire les copies : **Mot de passe de la sauvegarde** l'affiche de nouveau.
 
 Pour copier aussi vos propres fichiers dans un dossier partagé sur votre réseau (NAS), Google Drive ou OneDrive, cliquez sur **Ouvrir** à côté de **Sur le réseau ou en ligne** : l'application **Sauvegardes** vous guide.

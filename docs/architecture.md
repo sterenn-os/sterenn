@@ -727,26 +727,30 @@ made under this computer's name (restic's host, fixed at set-up: its
 host name and the start of its machine id), so that a copy is found by
 whose it is, then by its date, and two computers can share a drive. Each
 computer's copies of each person are kept one a day for a week, then one
-a week for a month and one a month for a year. Caches, the trash, games
-and the tools that run them (Steam's saves and settings stay), the AI
-assistant's models, containers, virtual machines' disks, and disks'
-images and installers in Downloads are left out (`backup_copy.rs`). When
-the drive has little room left (less than a tenth of the family's files,
-never less than 5 GB), the copies too old go before the copy. Under 1 GB,
-no copy starts and the drive is said to be full. A copy only goes to the
-drive that holds the copies made at set-up, known by their id (restic's,
-kept in `repository`): a drive with the same filesystem id but without
-them, or with other copies, gets none until a parent starts a new backup
-on it (`renew`). The drive is mounted without following its links
-(`nosymfollow`), and the note next to the copies is never written over
-what is there. Once a month, after a copy, a twelfth of the copies is read again
-(`restic check --read-data-subset`): all of them in a year. Damage found
-twice in a row is kept until a parent starts a new backup (`renew`: the
-old folder set aside on the drive, nothing deleted). A parent's session
-tells these, copies that fail with the drive plugged in, and files that
-could not be read because of a failing disk (`unread` in `state.json`,
-`housekeeping_backup.rs`). A note in the site's languages sits
-next to the copies' folder, for whoever opens the drive.
+a week for a month and one a month for a year. Caches, the trash, games and
+the tools that run them, the AI assistant's models, containers, virtual
+machines' disks, and disks' images and installers in Downloads are left out
+of a home (`backup_copy.rs`). The games' saves are in the copy: Steam's,
+and `drive_c/users` of each Wine prefix in the folders of games, where
+Heroic, Lutris, umu and Bottles keep Windows' own folders. A game that
+writes its saves beside its program is not covered. The Family folder is
+copied whole. When the drive has little room left (less than a tenth of the
+family's files, never less than 5 GB), the copies too old go before the
+copy. Under 1 GB, no copy starts and the drive is said to be full. A copy
+only goes to the drive that holds the copies made at set-up, known by their
+id (restic's, kept in `repository`): a drive with the same filesystem id
+but without them, or with other copies, gets none until a parent starts a
+new backup on it (`renew`). Another drive chosen while a copy runs stops
+that copy, once the new drive is ready. The drive is mounted without
+following its links (`nosymfollow`), and the note next to the copies is
+never written over what is there. Once a month, after a copy, a twelfth of
+the copies is read again (`restic check --read-data-subset`): all of them
+in a year. Damage found twice in a row is kept until a parent starts a new
+backup (`renew`: the old folder set aside on the drive, nothing deleted). A
+parent's session tells these, copies that fail with the drive plugged in,
+and files that could not be read because of a failing disk (`unread` in
+`state.json`, `housekeeping_backup.rs`). A note in the site's languages
+sits next to the copies' folder, for whoever opens the drive.
 
 A copy that did not end is tried again by the timer a day after Stop or a
 full drive, three hours after another failure. Plugging the drive in and

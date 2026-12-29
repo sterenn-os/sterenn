@@ -10,7 +10,6 @@ fn games_caches_and_machines_are_left_out() {
     let left_out = |path: &str| out.iter().any(|pattern| matches(pattern, Path::new(path)));
     assert!(left_out("/var/home/lea/.cache"));
     assert!(left_out("/var/home/lea/.var/app/org.mozilla.firefox/cache"));
-    assert!(left_out("/var/home/lea/Games"));
     assert!(left_out("/var/home/lea/vm/windows.qcow2"));
     assert!(!left_out("/var/home/lea/Documents"));
     assert!(!left_out("/var/home/lea/.var/app/org.mozilla.firefox/data"));
@@ -70,17 +69,119 @@ fn a_try_that_did_not_end_waits_before_the_next() {
     assert_eq!(retry_after(Some(Problem::Full)), DAY);
 }
 
+/// Files of a home, each of one byte
+fn home_with(name: &str, files: &[&str]) -> PathBuf {
+    let home = std::env::temp_dir().join(format!("backup-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&home);
+    for file in files {
+        let path = home.join(file);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "1").unwrap();
+    }
+    home
+}
+
+/// Each launcher keeps its saves in its Wine prefixes, next to the games or
+/// among them: they are copied, and nothing else of the folders of games
 #[test]
-fn the_games_folder_in_its_language_is_left_out() {
-    let home = std::env::temp_dir().join(format!("backup-games-{}", std::process::id()));
+fn the_saves_of_every_launcher_are_copied_without_the_games() {
+    const BOTTLES: &str = ".var/app/com.usebottles.bottles/data/bottles";
+    let prefixes = [
+        "Games/umu/umu-default".to_owned(),
+        "Jeux/Heroic/Prefixes/shared".to_owned(),
+        "Jeux/Heroic/Prefixes/default/Hades/pfx".to_owned(),
+        "Jeux/the-witness".to_owned(),
+        "Jeux/Braid [GOG]".to_owned(),
+        "Jeux/celeste/pfx".to_owned(),
+        format!("{BOTTLES}/bottles/Old games"),
+    ];
+    let mut files = vec![
+        "Documents/letter.txt".to_owned(),
+        "Jeux/setup.exe".to_owned(),
+        "Jeux/Heroic/Hades/drive.pak".to_owned(),
+        "Jeux/freeciv/data/a/b/c.pak".to_owned(),
+        format!("{BOTTLES}/runners/soda/bin/wine"),
+    ];
+    let mut wanted = vec!["Documents/letter.txt".to_owned()];
+    for prefix in &prefixes {
+        let save = format!("{prefix}/drive_c/users/lea/AppData/save.dat");
+        files.push(save.clone());
+        wanted.push(save);
+        for left_out in ["windows/system32/a.dll", "Program Files/Game/data.pak"] {
+            files.push(format!("{prefix}/drive_c/{left_out}"));
+        }
+        files.push(format!("{prefix}/system.reg"));
+    }
+    let files: Vec<&str> = files.iter().map(String::as_str).collect();
+    let home = home_with("saves", &files);
     std::fs::create_dir_all(home.join(".config")).unwrap();
-    std::fs::write(
-        home.join(".config/user-dirs.dirs"),
-        "XDG_DOCUMENTS_DIR=\"$HOME/Documents\"\nXDG_GAMES_DIR=\"$HOME/Jeux\"\n",
-    )
-    .unwrap();
-    assert_eq!(user_folder(&home, "XDG_GAMES_DIR"), Some(home.join("Jeux")));
+    let dirs = "XDG_DOCUMENTS_DIR=\"$HOME/Documents\"\nXDG_GAMES_DIR=\"$HOME/Jeux\"\n";
+    std::fs::write(home.join(".config/user-dirs.dirs"), dirs).unwrap();
+    // Links are not followed: a folder of games that is one, a prefix
+    std::os::unix::fs::symlink(home.join("Jeux/celeste"), home.join("Jeux/again")).unwrap();
+    let users: BTreeSet<PathBuf> = prefixes
+        .iter()
+        .map(|prefix| home.join(prefix).join("drive_c/users"))
+        .collect();
+    assert_eq!(saves(&home), users);
+    let bytes = wanted.len() + dirs.len();
+    assert_eq!(measure(&home), u64::try_from(bytes).unwrap());
     std::fs::remove_dir_all(&home).unwrap();
+}
+
+/// restic does not look into a folder left out: every folder on the way to
+/// a save is taken back before what it holds goes
+#[test]
+fn the_way_to_a_save_stays_open() {
+    let home = home_with("way", &["Games/Braid [GOG]/drive_c/users/lea/save"]);
+    let patterns: Vec<String> = games_excluded(&home)
+        .iter()
+        .map(|pattern| pattern.replace(&*home.to_string_lossy(), "~"))
+        .collect();
+    assert_eq!(
+        patterns,
+        [
+            "~/.var/app/com.usebottles.bottles/data/bottles/*",
+            "~/Games/*",
+            r"!~/Games/Braid \[GOG\]",
+            r"~/Games/Braid \[GOG\]/*",
+            r"!~/Games/Braid \[GOG\]/drive_c",
+            r"~/Games/Braid \[GOG\]/drive_c/*",
+            r"!~/Games/Braid \[GOG\]/drive_c/users",
+        ]
+    );
+    std::fs::remove_dir_all(&home).unwrap();
+    assert_eq!(literal(Path::new(r"/a*b?c\d")), r"/a\*b\?c\\d");
+    use std::os::unix::ffi::OsStrExt;
+    let not_text = std::ffi::OsStr::from_bytes(b"/caf\xe9/x");
+    assert_eq!(literal(Path::new(not_text)), "/caf*/x");
+}
+
+/// The Family folder is copied whole, whatever its folders are called and
+/// whatever a child writes there
+#[test]
+fn nothing_is_left_out_of_the_family_folder() {
+    let host = copy_host("family-whole");
+    for file in [
+        "Games/final.mp4",
+        "Downloads/disk.iso",
+        "old.qcow2",
+        "Films/1.mp4",
+    ] {
+        host.write(&format!("/var/home/Family/{file}"), "1");
+    }
+    let dirs = "XDG_GAMES_DIR=\"$HOME/Films\"\n";
+    host.write("/var/home/Family/.config/user-dirs.dirs", dirs);
+    let folder = host::file(FAMILY_FOLDER);
+    // (photo.jpg: 7 bytes)
+    assert_eq!(measure(&folder), 4 + 7 + dirs.len() as u64);
+    assert_eq!(run(), 0);
+    let calls = restic_calls(&host, "backup");
+    let (family, homes): (Vec<&String>, Vec<&String>) = calls
+        .iter()
+        .partition(|call| call.contains(&format!("--tag {FAMILY} ")));
+    assert!(family.len() == 1 && !family[0].contains("exclude"));
+    assert!(homes.iter().all(|call| call.contains("--exclude-caches")));
 }
 
 #[test]
@@ -218,7 +319,7 @@ fn a_copy_takes_each_account_chosen_then_the_family_folder() {
             call.contains(&format!("--host marie-pc_3f9a1c --tag {tag} ")),
             "{call}"
         );
-        assert!(call.contains("--one-file-system --exclude-caches"));
+        assert!(call.contains("--one-file-system"));
     }
     assert!(backups[0].contains("--exclude") && backups[0].contains("--iexclude"));
     assert_eq!(restic_calls(&host, "unlock").len(), 1);

@@ -2369,21 +2369,48 @@ backup_set_up() {
 
 # The family backup (backup.rs, Protect your files in Control Center) on a
 # USB drive, as a parent sets it up: its service makes the first copy, a
-# file deleted since is found in the copy opened as Files opens it, the
-# system's own drive is refused, and a drive with the same filesystem id
-# that does not hold these copies (none, or another computer's) gets none.
-# Logs the service's confinement score. Before it ends, the drive goes and
-# the backup is no longer set up. Returns 1 when something is wrong.
+# file deleted since is found in the copy opened as Files opens it, with the
+# saves of the games and not the games, the system's own drive is refused,
+# and a drive with the same filesystem id that does not hold these copies
+# (none, or another computer's) gets none. Plugged in again, then a day
+# later, a copy starts by itself. Logs the service's confinement score.
+# Before it ends, the drive goes and the backup is no longer set up. Returns
+# 1 when something is wrong.
 backup_checks() {
-    local backup_failed=0 disk="" uuid uid id shown state i system output tried before password
+    local backup_failed=0 disk="" uuid uid id shown state system output saves tried before password last
     local backup=/usr/libexec/sterenn-backup dir=/var/lib/sterenn/backup
     problem() { echo "::error::Family backup: $*"; backup_failed=1; }
     state() { vm "cat ${dir}/state.json" 2>/dev/null || echo '{}'; }
     # The drive opened elsewhere, for what is on it: <command run in it>
     on_drive() { vm "mp=\$(mktemp -d) && mount /dev/${disk} \${mp} && (cd \${mp} && $1); r=\$?; umount \${mp}; exit \${r}"; }
+    # Whether their latest copy holds that line in a file: <whose> <file> <line>
+    backup_holds() {
+        local newest folder held=0
+        newest="$(vm "PKEXEC_UID=${uid} ${backup} dates $1" | awk 'NR == 1 { print $2 }')"
+        folder="$(vm "PKEXEC_UID=${uid} ${backup} open $1 ${newest:-none}")" \
+            && vm "grep -qx '$3' '${folder}/$2'" || held=1
+        vm "PKEXEC_UID=${uid} ${backup} close" || true
+        return "${held}"
+    }
     uid="$(vm "id -u ${DEMO_USER}")" || { problem "no test user"; return 1; }
     vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ~/Documents && echo backup-check > ~/Documents/backup-check.txt'" \
         || problem "could not write the test file"
+    # A save where each launcher keeps it, with a game beside, and a folder
+    # Games in the Family folder, which is copied whole
+    vm "runuser -u ${DEMO_USER} -- bash -s" <<'GAMES' || problem "could not write the games and their saves"
+set -e
+cd
+put() { mkdir -p "$(dirname "$1")" && echo backup-check > "$1"; }
+for prefix in Games/Heroic/Prefixes/default/backup-check/pfx Games/backup-check Games/umu/backup-check \
+    .var/app/com.usebottles.bottles/data/bottles/bottles/backup-check; do
+    put "${prefix}/drive_c/users/steamuser/Documents/backup-check.sav"
+    put "${prefix}/drive_c/game/backup-check.exe"
+done
+put .local/share/Steam/steamapps/compatdata/backup-check/pfx/drive_c/users/steamuser/Documents/backup-check.sav
+put .local/share/Steam/steamapps/common/backup-check/backup-check.exe
+put Games/Heroic/backup-check/backup-check.exe
+put /var/home/Family/Games/backup-check/backup-check.exe
+GAMES
     backup_set_up "${uid}" || return 1
     [[ "$(vm "stat -c %a ${dir}/repository" 2>/dev/null)" == 600 ]] \
         || problem "the copies' id is not kept, root's alone"
@@ -2400,6 +2427,10 @@ backup_checks() {
             || problem "the copy did not open: $(vm "cat /run/backup-open.log" 2>/dev/null)"
         vm "runuser -u ${DEMO_USER} -- grep -qx backup-check '${shown}/Documents/backup-check.txt'" \
             || problem "the deleted file is not in the opened copy (${shown})"
+        saves="$(vm "cd '${shown}' && find . -name backup-check.sav | wc -l")" || saves=0
+        [[ "${saves}" == 5 ]] || problem "the saves of ${saves} game launchers out of 5 are in the copy"
+        output="$(vm "cd '${shown}' && find . -name backup-check.exe")" || output="not looked at"
+        [[ -z "${output}" ]] || problem "games in the copy: ${output//$'\n'/, }"
         # Its folder is root's: they put no link there, others see nothing
         vm "! runuser -u ${DEMO_USER} -- ln -s /etc /run/sterenn-backup/open/${uid}/link 2>/dev/null \
                 && ! runuser -u nobody -- ls /run/sterenn-backup/open/${uid} >/dev/null 2>&1" \
@@ -2418,6 +2449,11 @@ backup_checks() {
         vm "! mountpoint -q /run/sterenn-backup/disk" || problem "the drive stays in use once the copy is closed"
         vm "systemctl stop sterenn-test-reader.service" 2>/dev/null || true
     fi
+    backup_holds family-folder Games/backup-check/backup-check.exe backup-check \
+        || problem "a folder Games of the Family folder is not in its copy"
+    vm "cd /home/${DEMO_USER} && find . /var/home/Family -name backup-check -type d -prune -exec rm -r {} + \
+        && find Games/{Heroic,umu} .local/share/Steam .var/app/com.usebottles.bottles /var/home/Family/Games -depth -type d -empty -delete" \
+        || problem "could not remove the games of the test"
 
     # The system's own drive offered instead: refused, the backup stays on
     # its drive

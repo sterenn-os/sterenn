@@ -22,6 +22,8 @@ Ein Backup der Dateien der ganzen Familie auf einem USB-Laufwerk, das sich bei j
 
 Danach ist nichts mehr zu tun. Bei jedem Anschließen des Laufwerks und bei jedem Start des Computers mit ihm, auch wenn niemand angemeldet ist, erneuert sich die Kopie, und einmal am Tag, solange es angeschlossen bleibt. Wenn die letzte Kopie alt wird, sagt es Ihnen die Zeile **Dateien schützen** auf **Das Wichtigste**. Einmal im Monat wird ein Teil der Kopien erneut gelesen: Sind sie beschädigt, erfährt es ein Elternteil, und **Neue Sicherung beginnen** macht sie neu.
 
+Nicht kopiert werden die Spiele, der Rest des Ordners „Spiele“, der Papierkorb, virtuelle Maschinen und alles, was sich wieder herunterladen lässt, etwa die Installationsprogramme in Downloads. Ihre Spielstände werden kopiert, außer denen, die ein Spiel in seinem eigenen Ordner ablegt: Kopieren Sie diese selbst nach Dokumente.
+
 > note: **Gut zu wissen.** Notieren Sie das Passwort an einem sicheren Ort. Dieser Computer behält es, aber ein anderer Computer braucht es, um die Kopien zu lesen: **Passwort der Sicherung** zeigt es wieder an.
 
 Um Ihre eigenen Dateien zusätzlich in einen freigegebenen Ordner im Netzwerk (NAS), auf Google Drive oder OneDrive zu kopieren, klicken Sie neben **Im Netzwerk oder online** auf **Öffnen**: Die App **Datensicherung** führt Sie.
