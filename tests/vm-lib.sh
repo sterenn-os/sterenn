@@ -1400,6 +1400,11 @@ vm_check_crashes() {
         echo "::error::${label}: a program of a person's session panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
         errors=1
     fi
+    # The login screen's own, and its compositor's: one thread that stops
+    # leaves the screen black
+    panics="$(vm "journalctl -b ${since} --no-pager -o short-precise _UID=\$(id -u cosmic-greeter) \
+        | grep -A2 'panicked at' | head -n 30" 2>/dev/null)" || panics=""
+    [[ -z "${panics}" ]] || warning "${label}: the login screen panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
     if (( ${#APP_PROBLEMS[@]} > 0 )); then
         echo "::error::${label}: apps that closed by themselves or showed no window: $(printf '%s; ' "${APP_PROBLEMS[@]}")"
         errors=1
