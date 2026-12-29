@@ -8,10 +8,10 @@ for changes and translations [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## The image
 
-Sterenn OS is a bootable container image: Fedora Atomic from the Universal
-Blue base, the COSMIC desktop from Fedora's packages, and what this
-repository adds. Two images are built from the same tree, `sterenn` and
-`sterenn-nvidia` (NVIDIA's own driver).
+Sterenn OS is a bootable container image: Fedora's own bootable image, the
+COSMIC desktop from Fedora's packages, and what this repository adds. Two
+images are built from the same tree, `sterenn` and `sterenn-nvidia`
+(NVIDIA's own driver).
 
 | Where | What |
 | --- | --- |
@@ -1076,7 +1076,7 @@ service, with SELinux and the unit's sandbox
 | `tests/vm-iso-install-test.sh` | Before a stable promotion, live ISO build | Installs from the ISO with the installer |
 | `tests/vm-system-test.sh`, `tests/system/` | Every Thursday on the published `testing` ("Test the whole system"), and on pull requests that change a part | One virtual machine for each part, `tests/system/<part>.sh`, with the lists it compares with beside it. Where it can, a part also makes a fault of the kind it looks for, and fails when it does not see it |
 | `tests/check-spelling.py`, `tests/check-programs.py` | Every Friday ("Check the details"), the first on pull requests that change a text too | The words of the apps, the site and the guide against hunspell's dictionaries and `tests/spelling`, and the protections of the programs that the image adds |
-| `tests/check-published-state.py`, `.github/scripts/check-stable.sh` | Every Wednesday ("Check the published site") | What others say of the project is not lower than `tests/published-state.json`, and `stable` is signed, attested and the same version everywhere |
+| `tests/check-published-state.py`, `.github/scripts/check-stable.sh` | Every Wednesday ("Check the published site") | What others say of the project is not lower than `tests/published-state.json`, the domain is renewed, and `stable` is signed, attested and the same version everywhere |
 
 ## Publishing
 

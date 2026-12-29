@@ -94,16 +94,22 @@ cosign verify-blob --key cosign.pub \
   sterenn-live-amd64.iso.sha256
 sha256sum -c sterenn-live-amd64.iso.sha256
 ```
-Las imágenes del sistema también están firmadas, y los sistemas instalados rechazan las actualizaciones sin firmar. Cada imagen lleva además una lista firmada de sus paquetes (un SBOM SPDX). Esa lista no está inscrita en el registro público de Sigstore, y su comando indica que no se busque allí:
+Las imágenes del sistema también están firmadas, y los sistemas instalados rechazan las actualizaciones sin firmar. Cada imagen lleva además una lista firmada de sus paquetes (un SBOM SPDX). Esa lista no está inscrita en el registro público de Sigstore: su comando indica que no se busque allí, y la guarda en `sbom.json`. Si no aparece ningún error, la firma es válida:
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
-  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable \
+  | jq '.payload | @base64d | fromjson | .predicate' > sbom.json
 ```
-GitHub guarda además la procedencia de cada ISO y de cada imagen: el workflow, el commit y la compilación que la produjeron. Compruébala con la [CLI de GitHub](https://cli.github.com), tras iniciar sesión con una cuenta de GitHub (`gh auth login`):
+GitHub guarda además la procedencia de cada ISO y de cada imagen: el workflow, el commit y la compilación que la produjeron. Compruébala con la [CLI de GitHub](https://cli.github.com). La de una ISO es también un archivo publicado con su [versión](https://github.com/sterenn-os/sterenn/releases), y se comprueba sin cuenta:
 ```
+curl -LO https://github.com/sterenn-os/sterenn/releases/latest/download/sterenn-live-amd64.iso.intoto.jsonl
 gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
-  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
+  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml \
+  --bundle sterenn-live-amd64.iso.intoto.jsonl
+```
+Para una imagen, inicia sesión antes con una cuenta de GitHub (`gh auth login`):
+```
 gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-image.yml
 ```
