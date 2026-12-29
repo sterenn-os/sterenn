@@ -28,6 +28,8 @@ pub struct Policy {
     /// Only the Flatpaks are checked (a child whose applications are not
     /// validated: the apps installed for it alone wait for a parent)
     only_flatpaks: bool,
+    /// What the programs load is not looked at (see [`Policy::with_loads_of`])
+    loads_anything: bool,
     /// A terminal is allowed: the child types commands that nothing here
     /// judges, so its variables and its editor are its own business
     terminal: bool,
@@ -106,6 +108,14 @@ impl Policy {
         }
     }
 
+    /// The same for a session that opened under other rules (`usual`): its
+    /// programs may load the child's files if those let them. The desktop
+    /// itself, which already did, would be stopped otherwise.
+    pub fn with_loads_of(mut self, usual: &Policy) -> Policy {
+        self.loads_anything = usual.only_flatpaks || usual.terminal;
+        self
+    }
+
     /// The same, and KDE Connect's programs stopped too, however they were
     /// started: a child who may not link a phone (Rules::phone)
     pub fn without_phone(mut self) -> Policy {
@@ -159,7 +169,7 @@ impl Policy {
         }
         let theirs = |file: &&str| matches!(place(file), Place::Theirs | Place::Input);
         let loaded = |file: &str| Some(Stop::Downloaded(file_name(Path::new(file))));
-        if !self.terminal
+        if !(self.terminal || self.loads_anything)
             && let Some(file) = process.loads.iter().map(String::as_str).find(theirs)
         {
             return loaded(file);
@@ -185,7 +195,10 @@ impl Policy {
         match (kind, script(exe, &process.args)) {
             (_, Script::File(file)) => match place(file) {
                 Place::Theirs => loaded(file),
-                Place::System => match option_files(&process.args, file).find(theirs) {
+                Place::System => match option_files(exe, &process.args, file)
+                    .iter()
+                    .find(|file| theirs(file))
+                {
                     Some(option) => loaded(option),
                     None if kind == Interpreter::Loader => self.through_loader(Path::new(file)),
                     None => None,
@@ -222,13 +235,31 @@ impl Policy {
     }
 }
 
-/// The files that an interpreter's options name, before its script
-fn option_files<'a>(args: &'a [String], script: &str) -> impl Iterator<Item = &'a str> {
-    args.iter()
-        .skip(1)
-        .take_while(move |word| *word != script)
-        .flat_map(|word| word.split([':', ';', '=', ',']))
-        .filter_map(|part| {
+/// The files that an interpreter's options name, before its script: every
+/// path, and what an option takes code from, whatever its name
+fn option_files<'a>(program: &Path, args: &'a [String], script: &str) -> Vec<&'a str> {
+    let kind = interpreter(program).unwrap_or(Interpreter::Code);
+    let loads = options(kind, base_name(program).unwrap_or_default()).loads;
+    let words = args.iter().skip(1).map(String::as_str);
+    let words: Vec<&str> = words.take_while(|word| *word != script).collect();
+    let mut found = Vec::new();
+    for (place, word) in words.iter().enumerate() {
+        let value = if loads.contains(word) {
+            words.get(place + 1).copied()
+        } else {
+            // (-Ilib, --include-path=lib)
+            let value = loads.iter().find_map(|option| word.strip_prefix(option));
+            value.map(|value| value.trim_start_matches('='))
+        };
+        if let Some(value) = value {
+            let parts = value.split([':', ';', ',', ' ']);
+            found.extend(parts.map(|part| if part.is_empty() { "." } else { part }));
+        }
+        // (a property of Java that names no code: its temporary folder)
+        if word.starts_with("-D") && !word.contains("path") {
+            continue;
+        }
+        found.extend(word.split([':', ';', '=', ',']).filter_map(|part| {
             let slash = part.find('/')?;
             // (-I/a, -I./a)
             let start = part[..slash].trim_end_matches('.').len();
@@ -237,7 +268,9 @@ fn option_files<'a>(args: &'a [String], script: &str) -> impl Iterator<Item = &'
             } else {
                 part
             })
-        })
+        }));
+    }
+    found
 }
 
 fn file_name(path: &Path) -> String {
@@ -420,6 +453,8 @@ struct Options {
     inline_letters: &'static [char],
     /// Followed by the file it runs
     file: &'static [&'static str],
+    /// Among those with a value, followed by files or folders of code
+    loads: &'static [&'static str],
 }
 
 fn options(kind: Interpreter, base: &str) -> Options {
@@ -428,6 +463,7 @@ fn options(kind: Interpreter, base: &str) -> Options {
         inline: &[],
         inline_letters: &[],
         file: &[],
+        loads: &[],
     };
     match (kind, base) {
         (Interpreter::Shell, _) => Options {
@@ -445,6 +481,7 @@ fn options(kind: Interpreter, base: &str) -> Options {
                 "--glibc-hwcaps-prepend",
                 "--glibc-hwcaps-mask",
             ],
+            loads: &["--library-path", "--audit", "--preload"],
             ..none
         },
         (_, "python") => Options {
@@ -459,6 +496,7 @@ fn options(kind: Interpreter, base: &str) -> Options {
         },
         (_, "ruby") => Options {
             with_value: &["-I", "-r", "-C"],
+            loads: &["-I"],
             inline_letters: &['e'],
             ..none
         },
@@ -472,6 +510,7 @@ fn options(kind: Interpreter, base: &str) -> Options {
                 "--conditions",
             ],
             inline: &["-e", "--eval", "-p", "--print"],
+            loads: &["-r", "--require", "--import", "--loader"],
             ..none
         },
         (_, "lua" | "luajit") => Options {
@@ -496,6 +535,7 @@ fn options(kind: Interpreter, base: &str) -> Options {
             ],
             inline: &["-m", "--module"],
             file: &["-jar"],
+            loads: &["-cp", "-classpath", "--class-path", "-p", "--module-path"],
             ..none
         },
         (_, "gjs") => Options {
@@ -507,10 +547,12 @@ fn options(kind: Interpreter, base: &str) -> Options {
             ],
             inline: &["-c", "--command"],
             file: &["-m", "--module"],
+            loads: &["-I", "--include-path"],
             ..none
         },
         (_, "guile") => Options {
             with_value: &["-L", "-C", "-x", "-l", "-e"],
+            loads: &["-L", "-C", "-l"],
             inline: &["-c"],
             file: &["-s"],
             ..none
@@ -730,8 +772,7 @@ pub fn processes(uid: u32) -> Vec<Process> {
 
 /// True for a program a child must not run: one in a place it can write to
 pub fn is_downloaded(program: &Path) -> bool {
-    let path = program.to_string_lossy();
-    WRITABLE_DIRS.iter().any(|dir| path.starts_with(dir))
+    WRITABLE_DIRS.iter().any(|dir| program.starts_with(dir))
 }
 
 /// The Flatpak app id of a process, from its control group

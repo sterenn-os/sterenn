@@ -25,11 +25,13 @@ fn checks_only_the_children_it_should() {
     let found = watched(users, &admins, &school, load);
     let names: Vec<_> = found
         .iter()
-        .map(|(user, _, s)| (user.as_str(), *s))
+        .map(|(user, _, usual)| (user.as_str(), usual.is_some()))
         .collect();
     assert_eq!(names, [("lea", false), ("tom", false), ("zoe", true)]);
     assert!(!found[1].1.apps_enabled);
     assert!(found[2].1.apps_enabled && found[2].1.only_allowed);
+    // (what applies the rest of the day comes with them)
+    assert_eq!(found[2].2, Some(rules(false)));
 }
 
 #[test]

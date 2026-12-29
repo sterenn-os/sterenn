@@ -97,12 +97,12 @@ impl Watching {
             self.admins = super::admins();
         }
         let known_ids = &mut self.ids.1;
-        let children: Vec<(String, Ids, Rules, bool)> =
+        let children: Vec<(String, Ids, Rules, Option<Rules>)> =
             watched(parental_rules::children(), &self.admins, &school, |user| {
                 Rules::load(user).map(|rules| parental_requests::with_grants_now(user, rules))
             })
             .into_iter()
-            .filter_map(|(user, rules, in_school)| {
+            .filter_map(|(user, rules, usual)| {
                 let known = match known_ids.get(&user) {
                     Some(known) => known.clone(),
                     None => {
@@ -111,7 +111,7 @@ impl Watching {
                         known
                     }
                 };
-                Some((user, known, rules, in_school))
+                Some((user, known, rules, usual))
             })
             .collect();
         if children.is_empty() {
@@ -148,13 +148,20 @@ impl Watching {
                 .filter_map(|(_, ids, rules, _)| rules.blocks_browser_vpns().then_some(ids.uid)),
         );
         watcher.ids = children.iter().map(|(_, ids, _, _)| ids.clone()).collect();
+        let policy = |rules: &Rules| {
+            if rules.apps_enabled {
+                parental_apps::Policy::new(list, &rules.allowed_apps)
+            } else {
+                parental_apps::Policy::own_only(system, &rules.allowed_apps)
+            }
+        };
         watcher.children = children
             .into_iter()
-            .map(|(user, ids, rules, in_school)| {
-                let policy = if rules.apps_enabled {
-                    parental_apps::Policy::new(list, &rules.allowed_apps)
-                } else {
-                    parental_apps::Policy::own_only(system, &rules.allowed_apps)
+            .map(|(user, ids, rules, usual)| {
+                let in_school = usual.is_some();
+                let policy = match &usual {
+                    Some(usual) => policy(&rules).with_loads_of(&policy(usual)),
+                    None => policy(&rules),
                 };
                 // (with the applications validated, KDE Connect is stopped
                 // however it starts, otherwise it only does not start,
@@ -176,22 +183,24 @@ impl Watching {
 
 /// The children whose applications are checked (all of them: the apps
 /// installed for a child alone wait for a parent), with the rules that
-/// apply now: never an administrator. The time up with the applications
-/// for school kept (true)
+/// apply now: never an administrator. Its time up with the applications for
+/// school kept, its rules of the rest of the day come too.
 fn watched(
     users: Vec<String>,
     admins: &BTreeSet<String>,
     school: &BTreeSet<String>,
     load: impl Fn(&str) -> Option<Rules>,
-) -> Vec<(String, Rules, bool)> {
+) -> Vec<(String, Rules, Option<Rules>)> {
     users
         .into_iter()
         .filter(|user| !admins.contains(user))
         .filter_map(|user| {
-            let in_school = school.contains(&user);
-            let rules =
-                load(&user).map(|rules| if in_school { rules.for_school() } else { rules })?;
-            Some((user, rules, in_school))
+            let rules = load(&user)?;
+            Some(if school.contains(&user) {
+                (user, rules.for_school(), Some(rules))
+            } else {
+                (user, rules, None)
+            })
         })
         .collect()
 }

@@ -76,6 +76,8 @@ fn libraries_of_any_program() {
     // The other folders count when they are there
     let plugins = ["GST_PLUGIN_PATH_1_0=:/home/lea/lib:/home/lea/none"];
     assert_eq!(files(&plugins), ["/home/lea/lib"]);
+    // A variable without a value says nothing
+    assert!(files(&["LD_LIBRARY_PATH=", "LD_PRELOAD="]).is_empty());
     // More variables than a session has
     let long = format!("A={}", "x".repeat(1024 * 1024));
     let hidden = files(&[&long, "LD_PRELOAD=/home/lea/a.so"]);
@@ -129,4 +131,33 @@ fn python_s_own_folder() {
     assert_eq!(python("", &["PYTHONUSERBASE=/home/lea/x"]), folders);
     let nothing = lea.loads_with("python3.15 /usr/bin/orca", "");
     assert_eq!(nothing, ["/proc/42/environ/HOME"]);
+}
+
+/// Python takes its modules from beside the name it is started under
+#[test]
+fn python_by_a_link_of_the_child() {
+    let lea = Lea::new("loads-link");
+    lea.host.write("/usr/bin/python3.15", "");
+    lea.host.write("/home/lea/bin/python3.15", "");
+    let python = |name: &str, variables: &[&str]| {
+        lea.host.write(
+            "/proc/42/environ",
+            &format!("HOME=/home/lea\0{}\0", variables.join("\0")),
+        );
+        loads(&Process {
+            pid: 42,
+            exe: Some("/usr/bin/python3.15".into()),
+            args: vec![name.to_owned(), "-I".to_owned(), "/usr/bin/x".to_owned()],
+            ..Process::default()
+        })
+    };
+    let link = "/home/lea/bin/python3.15";
+    assert_eq!(python(link, &[]), [link]);
+    assert_eq!(python("bin/python3.15", &[]), ["bin/python3.15"]);
+    assert!(python("/home/lea/none", &[]).is_empty());
+    let first = ["PATH=/home/lea/none:/home/lea/bin:/usr/bin"];
+    assert_eq!(python("python3.15", &first), [link]);
+    let last = ["PATH=/usr/bin:/home/lea/bin"];
+    assert_eq!(python("python3.15", &last), ["/usr/bin/python3.15"]);
+    assert!(python("python3.15", &[]).is_empty());
 }

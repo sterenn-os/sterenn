@@ -15,23 +15,40 @@ use std::path::Path;
 const FILES: &[&str] = &[
     "LD_PRELOAD",
     "LD_AUDIT",
+    "GDK_PIXBUF_MODULE_FILE",
+    "GTK_IM_MODULE_FILE",
     "GTK_MODULES",
+    "VK_ADD_DRIVER_FILES",
     "VK_DRIVER_FILES",
     "VK_ICD_FILENAMES",
+    "__EGL_VENDOR_LIBRARY_FILENAMES",
 ];
 /// ... and folders with libraries, or with what names some
 const FOLDERS: &[&str] = &[
+    "ALSA_PLUGIN_DIR",
+    "GBM_BACKENDS_PATH",
     "GCONV_PATH",
     "GI_TYPELIB_PATH",
     "GIO_EXTRA_MODULES",
+    "GIO_MODULE_DIR",
     "GST_PLUGIN_PATH",
+    "GST_PLUGIN_SYSTEM_PATH",
+    "GTK_EXE_PREFIX",
     "GTK_PATH",
     "LIBGL_DRIVERS_PATH",
+    "LIBVA_DRIVERS_PATH",
+    "PIPEWIRE_MODULE_DIR",
     "QML_IMPORT_PATH",
     "QML2_IMPORT_PATH",
     "QT_PLUGIN_PATH",
+    "QT_QPA_PLATFORM_PLUGIN_PATH",
+    "SPA_PLUGIN_DIR",
+    "VDPAU_DRIVER_PATH",
+    "VK_ADD_IMPLICIT_LAYER_PATH",
     "VK_ADD_LAYER_PATH",
+    "VK_IMPLICIT_LAYER_PATH",
     "VK_LAYER_PATH",
+    "__EGL_VENDOR_LIBRARY_DIRS",
 ];
 
 /// Those of an interpreter, by its name: folders of modules, then options
@@ -45,7 +62,7 @@ const MODULES: &[Modules] = &[
     (
         "python",
         &["PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX"],
-        &[],
+        &["PYTHONPLATLIBDIR"],
     ),
     ("perl", &["PERL5LIB", "PERLLIB"], &["PERL5OPT", "PERL5DB"]),
     ("ruby", &["RUBYLIB"], &["RUBYOPT"]),
@@ -102,7 +119,7 @@ pub(super) fn loads(process: &Process) -> Vec<String> {
             (folders, options)
         });
     let mut found = Vec::new();
-    for (variable, value) in &variables {
+    for (variable, value) in variables.iter().filter(|(_, value)| !value.is_empty()) {
         // (GST_PLUGIN_PATH_1_0, LUA_INIT_5_4)
         let variable = variable.trim_end_matches(|c: char| c == '_' || c.is_ascii_digit());
         let shared = FOLDERS.contains(&variable);
@@ -111,7 +128,7 @@ pub(super) fn loads(process: &Process) -> Vec<String> {
             "LD_LIBRARY_PATH" => (&[':', ';'], holds_libraries),
             _ if FILES.contains(&variable) => (&[':', ' '], |_, file| file.contains('/')),
             _ if shared || own.contains(&variable) => (&[':', ';'], is_there),
-            _ if options.contains(&variable) && !value.is_empty() => {
+            _ if options.contains(&variable) => {
                 found.push(unknown(variable));
                 continue;
             }
@@ -136,6 +153,13 @@ pub(super) fn loads(process: &Process) -> Vec<String> {
             }
         }
     }
+    // Python also takes its modules from beside the name it is started
+    // under, which can be a link of the child
+    if name == "python"
+        && let Some(started) = started_as(process, &variables)
+    {
+        found.push(started);
+    }
     if name == "python" && !letters.contains(['s', 'I']) {
         let version = program.and_then(Path::file_name).unwrap_or_default();
         let version = version.to_string_lossy();
@@ -154,6 +178,22 @@ pub(super) fn loads(process: &Process) -> Vec<String> {
         }
     }
     found
+}
+
+/// The file whose name started a process: the first one in its folders of
+/// programs, for a name alone
+fn started_as(process: &Process, variables: &[(String, String)]) -> Option<String> {
+    let name = process.args.first()?;
+    if name.contains('/') {
+        return is_there(process, name).then(|| name.clone());
+    }
+    let (_, folders) = variables.iter().find(|(variable, _)| variable == "PATH")?;
+    // (an empty one is the current folder)
+    let files = folders
+        .split(':')
+        .map(|folder| Path::new(folder).join(name));
+    let mut files = files.map(|file| file.to_string_lossy().into_owned());
+    files.find(|file| is_there(process, file))
 }
 
 /// The letters of the options before an interpreter's script

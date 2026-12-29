@@ -376,10 +376,10 @@ fn scripts() {
     );
     assert_eq!(check("/usr/bin/node", &["node", "-e", "1"]), code("node"));
     // A script of the system, with a module of the child
-    assert_eq!(
-        check("/usr/bin/perl", &["perl", "-I.", "/usr/bin/x"]),
-        code("perl")
-    );
+    for option in ["-I.", "-Mgame", "-mgame"] {
+        let args = ["perl", option, "/usr/bin/x"];
+        assert_eq!(check("/usr/bin/perl", &args), code("perl"), "{option}");
+    }
     for module in ["-I/var/home/lea/lib", "-I=/usr/lib:/var/home/lea/lib"] {
         let args = ["gjs", module, "/usr/share/x.js"];
         assert_eq!(check("/usr/bin/gjs", &args), downloaded("lib"));
@@ -388,6 +388,37 @@ fn scripts() {
         check("/usr/bin/gjs", &["gjs", "-I/usr/lib", "/usr/share/x.js"]),
         None
     );
+    // ... whatever the name of its folder: one word, attached, or a list
+    for module in [
+        &["-I", "lib"][..],
+        &["-Ilib"],
+        &["--include-path", "/usr/lib:lib"],
+        &["--include-path=lib"],
+    ] {
+        let args = [&["gjs"], module, &["/usr/share/x.js"]].concat();
+        assert_eq!(
+            check("/usr/bin/gjs", &args),
+            downloaded("lib"),
+            "{module:?}"
+        );
+    }
+    // (an empty part is the current folder)
+    assert_eq!(
+        check("/usr/bin/ruby", &["ruby", "-I", "", "/usr/bin/x"]),
+        downloaded("")
+    );
+    // Java: its folders of classes, not a property that names no code
+    let java = |option: &[&str]| {
+        let args = [&["java"], option, &["-jar", "/usr/share/x.jar"]].concat();
+        check("/usr/bin/java", &args)
+    };
+    assert_eq!(java(&["-cp", "games"]), downloaded("games"));
+    assert_eq!(
+        java(&["-Djava.library.path=/var/home/lea/lib"]),
+        downloaded("lib")
+    );
+    assert_eq!(java(&["-Djava.io.tmpdir=/var/home/lea/tmp"]), None);
+    assert_eq!(java(&["-cp", "/usr/share/java"]), None);
     // (a class of its own, here, a name is a file of the child)
     assert!(check("/usr/bin/java", &["java", "-cp", "/var/home/lea", "Game"]).is_some());
     assert_eq!(
@@ -459,6 +490,30 @@ fn code_brought_into_a_program_of_the_system() {
     let stop = Some(Stop::App("TERM".to_owned()));
     assert_eq!(policy(&["files"]).check(&started, &same), stop);
     assert_eq!(policy(&["term"]).check(&started, &same), None);
+    // What the loader is told to load, by a name alone too
+    for option in [
+        ["--preload", "game.so"],
+        ["--audit", "/usr/lib64/x.so:game.so"],
+        ["--library-path", "game.so"],
+    ] {
+        let args = [&["ld.so"], &option[..], &["/usr/bin/cosmic-files"]].concat();
+        let stop = Some(Stop::Downloaded("game.so".to_owned()));
+        assert_eq!(run(&["files"], loader, &args), stop, "{option:?}");
+    }
+    let named = ["ld.so", "--argv0", "files", "/usr/bin/cosmic-files"];
+    assert_eq!(run(&["files"], loader, &named), None);
+
+    // Time up with the applications for school kept: what the desktop loads
+    // is judged as it was the rest of the day
+    let school = |usual: &Policy| {
+        policy(&["files"])
+            .with_loads_of(usual)
+            .check(&theirs, &place)
+    };
+    let stop = Some(Stop::Downloaded("game.so".to_owned()));
+    assert_eq!(school(&policy(&["files"])), stop);
+    assert_eq!(school(&policy(&["term"])), None);
+    assert_eq!(school(&own), None);
 }
 
 #[test]
@@ -505,6 +560,11 @@ fn downloaded() {
         "/var/home/lea/Downloads/tor-browser/firefox"
     )));
     assert!(is_downloaded(Path::new("/tmp/.mount_torbrXYZ/AppRun")));
+    // (the folder itself, where libraries are looked for)
+    for folder in ["/tmp", "/var/tmp", "/home"] {
+        assert!(is_downloaded(Path::new(folder)), "{folder}");
+    }
+    assert!(!is_downloaded(Path::new("/tmpfiles/x")));
     assert!(!is_downloaded(Path::new("/usr/bin/cosmic-term")));
     assert!(!is_downloaded(Path::new("/app/bin/discord")));
 }
@@ -668,11 +728,13 @@ fn reads_a_process() {
     std::os::unix::fs::symlink(&host.root, dir.join("root")).unwrap();
     std::fs::write(dir.join("cmdline"), "true\0--x\0\0").unwrap();
     std::fs::write(dir.join("cgroup"), "0::/user.slice/app.scope\n").unwrap();
+    std::fs::write(dir.join("environ"), "LD_PRELOAD=/home/lea/a.so\0").unwrap();
     let process = Process::read(42, me).unwrap();
     assert_eq!(process.exe.as_deref(), Some(program.as_path()));
     assert_eq!(process.exe_owner, Some(0));
     assert_eq!(process.args, ["true", "--x"]);
     assert!(process.host_root && process.host_program);
+    assert_eq!(process.loads, ["/home/lea/a.so"]);
     assert_eq!(process.cgroup, "0::/user.slice/app.scope\n");
     assert!(Process::read(42, me + 1).is_none());
     assert!(Process::read(43, me).is_none());
@@ -688,6 +750,7 @@ fn reads_a_process() {
     let process = Process::read(42, me).unwrap();
     assert_eq!(process.exe.as_deref(), Some(Path::new("/usr/bin/gone")));
     assert!(!process.host_root && !process.host_program);
+    assert!(process.loads.is_empty());
     // Files it names: the system's (root's), its own, none
     std::fs::remove_dir_all(dir.join("root")).unwrap();
     std::os::unix::fs::symlink("/", dir.join("root")).unwrap();
