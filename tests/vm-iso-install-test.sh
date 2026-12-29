@@ -543,6 +543,8 @@ power_off() {
 }
 # (letters that are the same keys in the US layout and the installer's)
 NEW_PASSWORD=sterennagain
+password_in() { vm "awk -F: '\$1 == \"${DEMO_USER}\" { print \$2 }' $1"; }
+forgotten="$(password_in /etc/shadow)" || true
 log "Forgotten password: the live session again"
 power_off "installed system"
 unset VM_CDROM
@@ -568,6 +570,8 @@ if [[ -n "${ENCRYPT:-}" ]]; then
 fi
 vm_wait_ssh no-ssh-after-reset
 [[ -z "${ENCRYPT:-}" ]] || check_first_try "after the password reset"
+[[ -n "${forgotten}" && "$(password_in /etc/shadow-)" == "${forgotten}" ]] \
+    || error "The accounts' passwords from before the reset are not kept beside the new ones"
 DEMO_PASSWORD="${NEW_PASSWORD}"
 if demo_user && demo_login 02-login-new-password; then
     log "The new password opens the session"

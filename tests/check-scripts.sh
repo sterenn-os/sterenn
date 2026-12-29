@@ -256,6 +256,21 @@ etc="${D}/root/ostree/deploy/default/deploy/aaa.0/etc"
 grep -q "Alex), administrator" <<<"${output}" && ! grep -q "gdm" <<<"${output}" \
     && ok || fail "reset password: the list of accounts (${output})"
 grep -q "subvolid=5 /dev/mapper/sterenn-reset-0" "${LOG}" && ok || fail "reset password: mounted $(grep mount "${LOG}")"
+# A session that cannot give new files the label of the system's: written in
+# place. The old one stays beside, in the shadow- that has it already, or not
+# at all: the account tools could not write over one with another label
+stub stat '[[ "$2" != %C ]] || { [[ "$3" == */etc/shadow || -s "$3.label" ]] && echo shadow_t || echo other; exit; }
+exec /usr/bin/stat "$@"'
+echo shadow_t > "${etc}/shadow-.label"
+rm "${etc/aaa.0/bbb.1}/shadow-"
+before="$(cat "${etc}/shadow")"
+file="$(stat -c %i "${etc}/shadow")"
+reset_password $'secret\n1\nother pass\nother pass' PASSPHRASE=secret
+{ [[ "${status}" == 0 && "$(cat "${etc}/shadow-")" == "${before}" && "$(cat "${etc}/shadow")" != "${before}" ]] \
+    && [[ "$(stat -c %i "${etc}/shadow")" == "${file}" && ! -e "${etc}/.shadow.sterenn" ]] \
+    && [[ ! -e "${etc/aaa.0/bbb.1}/shadow-" ]]; } \
+    && ok || fail "reset password without the label: ${output} ($(ls -la "${etc}"))"
+rm "${STUBS}/stat" "${etc}/shadow-.label"
 # Three wrong passphrases: nothing found, nothing changed
 cp "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow" "${T}/shadow-before"
 reset_password $'a\nb\nc' PASSPHRASE=secret
