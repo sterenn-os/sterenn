@@ -18,7 +18,7 @@ together, [architecture.md](architecture.md).
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies. Tests the keys and passwords of the patched login and lock screens on Fedora's code (`tests/greeter`, also on pull requests that change them) |
-| Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites. Then at `stable` from outside, its signatures, provenance and versions, and at what others say of the project (OpenSSF, the domain's mail records, internet.nl) against the last values (`tests/published-state.json`) |
+| Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites. Then at `stable` from outside, its signatures, provenance and versions, and at what others say of the project (OpenSSF, the domain's registration and mail records, internet.nl) against the last values (`tests/published-state.json`) |
 | Thursdays, 03:23 | `test-system.yml` | Installs the published `testing` in virtual machines, one for each part of `tests/system`, for what the boot test has no time for: what each account may do and the web filter, a power cut, a full disk and a clock that jumps, what the computer contacts beside what the Privacy page tells, the apps opened by turns, two linked computers, other hardware, the end of a child's day, another version and back, the installer of the published ISO, the start of each window and the panel on each wallpaper. In the first week of the month, the settings that Fedora's security guide checks (OpenSCAP) as well. While its issue is open, the apps and the settings of the week when it opened run again, until they pass |
 | Fridays, 03:53 | `check-details.yml` | The spelling of the apps, the site and the guide in every language (on pull requests that change them too), secrets in the repository's history, and the protections of our programs in `testing` |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
@@ -859,9 +859,13 @@ outside this repository:
   environment.
 - The Cloudflare account: the domain `sterenn-os.org` (its DNS: the website
   itself is on GitHub Pages) and the ISO storage (R2,
-  `download.sterenn-os.org`). Cloudflare Email Routing forwards the mail
-  the domain receives: keep its MX, SPF and DKIM records. The domain sends
-  none, so `v=DMARC1; p=reject` on `_dmarc` has mail in its name refused.
+  `download.sterenn-os.org`). After each change of the DNS records, export
+  the zone (DNS, Records, Import and Export) to a file kept with the recovery
+  codes: nothing else holds a copy.
+- The Proton Mail account that receives and sends the mail of
+  `contact@sterenn-os.org`. The domain's MX, SPF, DKIM and DMARC records go
+  with it: `tests/check-published-state.py` lists them and looks at them every
+  week. `p=reject` has mail that others send in the domain's name refused.
 - The Google account that holds the domain in Search Console, and the
   account Bing Webmaster Tools signs in with.
 - The GitHub account that owns the project's entry on bestpractices.dev
@@ -885,11 +889,9 @@ a new Fedora release, a vulnerability report, and the "CI failure" issues.
 When a piece is lost:
 
 - The domain renews every year in December at Cloudflare Registrar, with
-  auto-renew on: keep the account's payment method current. A domain that
-  lapses can be bought by anyone, and every installed system opens it from
-  its guide buttons. If it must move, change the address where `grep -rn
-  sterenn-os.org` finds it in the apps, scripts and polkit policies. Older
-  systems open the old address until they update.
+  auto-renew on: keep the account's payment method current. Cloudflare renews
+  it a month before its end, and `check-site.yml` fails when 25 days are left.
+  If it is lost, or must change: "Move to another domain", below.
 - The GitHub organization: keep its recovery codes and a second owner. If it
   is lost, the images need a new registry path, which installed systems only
   follow after `sudo bootc switch <new path>` by hand, and a policy for it
@@ -913,6 +915,44 @@ When a piece is lost:
   Fedora's packages still come with every build.
 
 ### Give someone access
+### Move to another domain
+
+A domain that lapsed can be bought by anyone, who then receives what goes to
+the old address: people who open the guide from an installed system, the mail
+to the project, the update requests of the two Firefox add-ons. For 30 days
+after its end the registrar can still restore it, maybe for a fee: try that first.
+
+1. In one pull request, take out what a stranger could use:
+   - The contact address: `SECURITY.md`, `website/templates/`,
+     `website/i18n/` and `website/guide/*/privacy.txt`.
+   - `update_url` of the two add-ons (`build_files/downloads_extension/manifest.json`
+     and `branding/firefox-theme/build.py`): raise their versions and have
+     them signed ("Signing and secrets"). An installed add-on learns the new
+     address from the old one only, so publish them while it still answers.
+     Firefox refuses an update that Mozilla did not sign for the same add-on.
+   - The sites always open to a child, `TECHNICAL` and `ADD_ONS` in
+     `build_files/first_steps/src/parental_sites.rs`.
+2. In the same pull request, change the address everywhere else that `git grep
+   -n sterenn-os.org` finds it: the apps, scripts and polkit policies, the
+   website, the workflows and the tests.
+3. Meanwhile, take the custom domain out of the repository's Pages settings:
+   the website then answers at `https://sterenn-os.github.io/sterenn/`. For
+   the ISOs, turn on the bucket's r2.dev address and put it in `ISO_BASE_URL`.
+4. Set up the new domain: import the exported DNS zone with the new name, then
+   change what is set outside the repository:
+   - On GitHub: the custom domain in the Pages settings, the variable
+     `ISO_BASE_URL`, and the website of the repository and of the
+     organization.
+   - On Cloudflare: the bucket's custom domain, the redirection of its first
+     page to the website's install page, "Always Use HTTPS".
+   - At Proton Mail: the domain and its address.
+   - Search Console, Bing Webmaster Tools, the project's entry on
+     bestpractices.dev and the add-on's page in the Chrome Web Store.
+5. Promote a `stable` with the change at once, by hand. Its commit is also the
+   one the website is built from.
+6. Say it at the top of the README, in the release notes and in a pinned
+   discussion: a system opens the old address until it has updated.
+
 
 In this order, for a person or an app, and again for each further right:
 

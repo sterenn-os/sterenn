@@ -4,6 +4,7 @@
 
 - each check of OpenSSF Scorecard and its total,
 - each level of the OpenSSF Best Practices badge, in percent,
+- the end of the domain's registration, which its registrar renews,
 - the records of the domain that let it send and get mail,
 - the website and mail tests of internet.nl.
 
@@ -15,6 +16,7 @@ Usage: tests/check-published-state.py, from the root of the repository
        tests/check-published-state.py --self-test
 """
 import contextlib
+import datetime
 import io
 import json
 import re
@@ -29,6 +31,9 @@ ACCEPTED = Path(__file__).with_name("published-state.json")
 DOMAIN = "sterenn-os.org"
 SCORECARD = "https://api.scorecard.dev/projects/github.com/sterenn-os/sterenn"
 BADGE = "https://www.bestpractices.dev/projects/18523.json"
+REGISTRY = f"https://rdap.publicinterestregistry.org/rdap/domain/{DOMAIN}"
+# The registrar renews it 30 days before its end, and tries again until then
+RENEWED_DAYS = 25
 RESOLVER = "https://cloudflare-dns.com/dns-query"
 INTERNET_NL = "https://internet.nl"
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; published state check)"}
@@ -80,6 +85,18 @@ def scorecard():
 
 def best_practices():
     return read_json(BADGE)
+
+
+def registration(look=read_json):
+    """What is wrong with the domain's registration."""
+    ends = [event["eventDate"] for event in look(REGISTRY).get("events", []) if event["eventAction"] == "expiration"]
+    if not ends:
+        raise NoAnswer(f"{REGISTRY}: no end of the registration")
+    left = datetime.datetime.fromisoformat(ends[0]) - datetime.datetime.now(datetime.UTC)
+    print(f"{DOMAIN}: registered until {ends[0][:10]}, {left.days} days")
+    if left.days >= RENEWED_DAYS:
+        return []
+    return [f"{DOMAIN} ends in {left.days} days and was not renewed: see \"Continuity\" in docs/maintaining.md"]
 
 
 def internet_nl(wait=20, most=600):
@@ -168,6 +185,12 @@ def self_test():
                         (("TXT", f"protonmail3._domainkey.{DOMAIN}"), []),
                         (("TXT", f"protonmail2._domainkey.{DOMAIN}"), ["protonmail2.domainkey.d.domains.proton.ch."])):
         assert len(mail_records(lambda *asked, key=key, weaker=weaker: weaker if asked == key else good[asked])) == 1, key
+    with contextlib.redirect_stdout(io.StringIO()):
+        for days, wrong in ((300, 0), (RENEWED_DAYS + 1, 0), (RENEWED_DAYS - 1, 1), (-3, 1)):
+            end = datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=days, hours=1)
+            events = [{"eventAction": "registration", "eventDate": "2026-12-04T10:00:00Z"},
+                      {"eventAction": "expiration", "eventDate": end.isoformat()}]
+            assert len(registration(lambda _, events=events: {"events": events})) == wrong, days
     print("check-published-state.py: self-test OK")
 
 
@@ -184,10 +207,11 @@ def main():
         problems += lost
         for line in gained:
             print(f"::notice::{line}")
-    try:
-        problems += mail_records()
-    except NoAnswer as silent:
-        print(f"::warning::mail records not compared: {silent}")
+    for name, look in (("registration", registration), ("mail records", mail_records)):
+        try:
+            problems += look()
+        except NoAnswer as silent:
+            print(f"::warning::{name} not compared: {silent}")
     for line in problems:
         print(f"::error::{line}")
     return 1 if problems else 0
