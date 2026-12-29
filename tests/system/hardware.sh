@@ -64,8 +64,10 @@ logins_check() {
         type_text "${DEMO_PASSWORD}"
         monitor "sendkey ret"
         if wait_for 40 "pgrep -u ${DEMO_USER} -x cosmic-panel"; then
-            # (what still starts would lose the screen)
+            # (what still starts would lose the screen, and an app that is open
+            # then crashes in wl_proxy_destroy, see vm_check_crashes)
             sleep 10
+            close_app /usr/libexec/sterenn-tour
             continue
         fi
         missed=$(( missed + 1 ))
