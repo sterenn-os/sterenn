@@ -50,6 +50,12 @@ msgstr "Neu starten"
 msgid "Go back to it"
 msgstr "Zu dieser zurück"
 
+msgid "Changed your mind?"
+msgstr "Doch anders entschieden?"
+
+msgid "Use it again"
+msgstr "Wieder verwenden"
+
 msgid "To {}."
 msgstr "Zu {}."
 
@@ -2435,6 +2441,9 @@ msgstr "Trennen…"
 
 msgid "Photos of the phone"
 msgstr "Fotos des Handys"
+
+msgid "The phone’s files could not be opened."
+msgstr "Die Dateien des Handys konnten nicht geöffnet werden."
 
 msgid "Its camera folder opens in Files: copy the ones you want."
 msgstr "Sein Kameraordner öffnet sich in Dateien: Kopieren Sie, was Sie möchten."

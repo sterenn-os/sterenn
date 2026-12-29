@@ -31,7 +31,9 @@ printf '#!/usr/bin/bash\necho "rpm-ostree $*" >> "${LOG}"\n' > "${T}/stubs/rpm-o
 chmod +x "${T}/stubs/rpm-ostree"
 PATH="${T}/stubs:${PATH}"
 sed -e "s|^BOOTC=/usr/bin/bootc$|BOOTC=${T}/bootc|" -e "s|=/var/lib/sterenn/|=${T}/lib/|" \
-    -e "s|=/run/sterenn/|=${T}/run/|" system_files/usr/libexec/sterenn-bootc > "${T}/sterenn-bootc"
+    -e "s|=/run/sterenn/|=${T}/run/|" -e "s|^LOCK=/run/|LOCK=${T}/|" \
+    system_files/usr/libexec/sterenn-bootc > "${T}/sterenn-bootc"
+chmod +x "${T}/sterenn-bootc"
 if grep -nE '=/(var|run|usr)/' "${T}/sterenn-bootc"; then
     echo "check-update-versions.sh: a system path is left in the copy (above)" >&2
     exit 1
@@ -66,7 +68,7 @@ try() { # yes|no (installed), image, version found, version running
             printf '%s\n' "${NEWEST:-}" > "${T}/lib/update-newest"
             status=0
             # shellcheck disable=SC2086 # two words
-            output="$(bash "${T}/sterenn-bootc" ${command} 2>&1)" || status=$?
+            output="$("${T}/sterenn-bootc" ${command} 2>&1)" || status=$?
             if as_wanted "$1" "${command}"; then
                 pass=$((pass + 1))
             else
@@ -128,7 +130,7 @@ found() { # digest served
 }
 expect() { # what, a line of the log or "!" and a line that is not there
     local said=true
-    output="$(bash "${T}/sterenn-bootc" upgrade ${MODE:---check} 2>&1)" || output+=" (exit $?)"
+    output="$("${T}/sterenn-bootc" upgrade ${MODE:---check} 2>&1)" || output+=" (exit $?)"
     if [[ "$2" == "!" ]]; then ! grep -qF -- "$3" "${LOG}" || said=false; else grep -qF -- "$2" "${LOG}" || said=false; fi
     if [[ "${said}" == true && "${output}" == *"No changes in: "* && "${output}" != *"(exit "* ]]; then
         pass=$((pass + 1))
@@ -152,7 +154,7 @@ expect "the version of the channel just chosen waits" "!" "rpm-ostree"
 : > "${LOG}"
 for format in "--json" "--format=json"; do
     # shellcheck disable=SC2015 # both count
-    [[ "$(bash "${T}/sterenn-bootc" status "${format}" | jq -r .status.booted.image.imageDigest)" == sha256:booted ]] \
+    [[ "$("${T}/sterenn-bootc" status "${format}" | jq -r .status.booted.image.imageDigest)" == sha256:booted ]] \
         && pass=$((pass + 1)) || { echo "FAIL: status ${format} is not JSON alone" >&2; failures=$((failures + 1)); }
 done
 
@@ -168,7 +170,7 @@ MODE=--quiet expect "a version being tried, downloaded" "!" "bootc upgrade"
 # ... unless there is none to go back to, or once it went well, or when the
 # one that was tried is not the one running
 downloads() { # what
-    bash "${T}/sterenn-bootc" upgrade --quiet >/dev/null 2>&1 && grep -q "bootc upgrade --quiet" "${LOG}" \
+    "${T}/sterenn-bootc" upgrade --quiet >/dev/null 2>&1 && grep -q "bootc upgrade --quiet" "${LOG}" \
         && pass=$((pass + 1)) || { echo "FAIL: $1: $(tr '\n' ';' < "${LOG}")" >&2; failures=$((failures + 1)); }
     : > "${LOG}"
 }
@@ -188,7 +190,7 @@ moved() { # what, the version downloaded, yes|no (kept)
     export BOOTC_AFTER
     BOOTC_AFTER="$(status_json "ghcr.io/${stable}" sha256:staged | jq --arg version "$2" '.status.staged.image.version = $version')"
     : > "${LOG}"
-    output="$(bash "${T}/sterenn-bootc" upgrade --quiet 2>&1)" || status=$?
+    output="$("${T}/sterenn-bootc" upgrade --quiet 2>&1)" || status=$?
     ! grep -q "rpm-ostree cleanup --pending" "${LOG}" || kept=no
     if [[ "${kept}" == "$3" && "$( ((status == 0)) && echo yes || echo no)" == "$3" ]]; then
         pass=$((pass + 1))

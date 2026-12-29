@@ -260,7 +260,9 @@ impl Rules {
             board: value["board"].as_bool().unwrap_or(true),
             videos: value["videos"].as_bool().unwrap_or(false),
             torrents: value["torrents"].as_bool().unwrap_or(false),
-            browser_vpns: value["browser_vpns"].as_bool().unwrap_or(false),
+            // (its switch does not show with "Only allowed sites")
+            browser_vpns: value["browser_vpns"].as_bool().unwrap_or(false)
+                && value["sites"]["only_allowed"] != true,
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
@@ -337,12 +339,18 @@ impl Rules {
         self.school_enabled = end == LimitEnd::School;
     }
 
+    /// Whether a parent lets the account use an application: any of them,
+    /// or those validated
+    pub fn allows_app(&self, id: &str) -> bool {
+        !self.apps_enabled || self.allowed_apps.contains(id)
+    }
+
     /// The applications for school that stay once the screen time is used
     /// up: those picked that the child may use at all
     pub fn school_apps_kept(&self) -> BTreeSet<String> {
         self.school_apps
             .iter()
-            .filter(|id| !self.apps_enabled || self.allowed_apps.contains(*id))
+            .filter(|id| self.allows_app(id))
             .cloned()
             .collect()
     }
@@ -377,9 +385,7 @@ impl Rules {
     /// with "Only allowed sites" (its network rules reject every other
     /// address). The gate, the unit and the parental service all ask this
     pub fn torrents_allowed(&self) -> bool {
-        self.torrents
-            && !self.only_allowed
-            && (!self.apps_enabled || self.allowed_apps.contains(crate::downloads_list::APP_ID))
+        self.torrents && !self.only_allowed && self.allows_app(crate::downloads_list::APP_ID)
     }
 
     /// The rules of an account, if it has any
@@ -656,7 +662,23 @@ pub fn kept(user: &str) -> Vec<PathBuf> {
 /// Erases all of it, and what was set aside (parental_aside.rs). The
 /// account itself is not touched. As root.
 pub fn forget(user: &str) -> std::io::Result<()> {
-    for path in kept(user) {
+    erase(user, kept(user))?;
+    crate::parental_aside::forget(user)
+}
+
+/// Erases what was still written about an account while its rules were
+/// erased: nothing for one that has rules
+pub fn forget_late(user: &str) -> std::io::Result<()> {
+    if config_path(user).try_exists()? {
+        return Ok(());
+    }
+    let mut late = kept(user);
+    late.retain(|path| !path.starts_with(config_dir()));
+    erase(user, late)
+}
+
+fn erase(user: &str, paths: Vec<PathBuf>) -> std::io::Result<()> {
+    for path in paths {
         let gone = if path == crate::parental_days::history_dir(user) {
             std::fs::remove_dir_all(&path)
         } else {
@@ -667,7 +689,7 @@ pub fn forget(user: &str) -> std::io::Result<()> {
             _ => {}
         }
     }
-    crate::parental_aside::forget(user)
+    Ok(())
 }
 
 /// The accounts that have rules
@@ -785,17 +807,18 @@ pub const FOCUS: &str = ".local/state/sterenn/parental-focus";
 /// A focus file older than this is no longer true (the agent stopped)
 pub const FOCUS_FRESH: u64 = 30;
 
-/// A Wayland app id as kept: letters, digits, dots, dashes, underscores, at
-/// most 128 of them (anything else from the child's file is ignored). A
-/// command line would read one that begins with a dash as an option
+/// An application's id as kept: letters, digits, dots, dashes, underscores
+/// and pluses, at most 255 of them, a file's name (anything else from the
+/// child's file is ignored). A command line would read one that begins with
+/// a dash as an option
 pub fn clean_app_id(text: &str) -> Option<String> {
     let id = text.trim();
     (!id.is_empty()
         && !id.starts_with('-')
-        && id.len() <= 128
+        && id.len() <= 255
         && id
             .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_')))
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | '+')))
     .then(|| id.to_owned())
 }
 

@@ -94,16 +94,22 @@ cosign verify-blob --key cosign.pub \
   sterenn-live-amd64.iso.sha256
 sha256sum -c sterenn-live-amd64.iso.sha256
 ```
-De images van het systeem zijn ook ondertekend, en geïnstalleerde systemen weigeren niet-ondertekende updates. Elke image draagt ook een ondertekende lijst van zijn pakketten (een SPDX-SBOM). Die lijst staat niet in het openbare logboek van Sigstore, en de opdracht zegt er daar niet naar te zoeken:
+De images van het systeem zijn ook ondertekend, en geïnstalleerde systemen weigeren niet-ondertekende updates. Elke image draagt ook een ondertekende lijst van zijn pakketten (een SPDX-SBOM). Die lijst staat niet in het openbare logboek van Sigstore: de opdracht zegt er daar niet naar te zoeken, en bewaart de lijst in `sbom.json`. Verschijnt er geen fout, dan is de handtekening goed:
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
-  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable \
+  | jq '.payload | @base64d | fromjson | .predicate' > sbom.json
 ```
-GitHub bewaart ook de herkomst van elke ISO en elke image: de workflow, de commit en de build die ze maakten. Controleer die met de [GitHub CLI](https://cli.github.com), zodra je bent ingelogd met een GitHub-account (`gh auth login`):
+GitHub bewaart ook de herkomst van elke ISO en elke image: de workflow, de commit en de build die ze maakten. Controleer die met de [GitHub CLI](https://cli.github.com). Die van een ISO is ook een bestand bij zijn [release](https://github.com/sterenn-os/sterenn/releases), en daarvoor heb je geen account nodig:
 ```
+curl -LO https://github.com/sterenn-os/sterenn/releases/latest/download/sterenn-live-amd64.iso.intoto.jsonl
 gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
-  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
+  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml \
+  --bundle sterenn-live-amd64.iso.intoto.jsonl
+```
+Log voor een image eerst in met een GitHub-account (`gh auth login`):
+```
 gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-image.yml
 ```

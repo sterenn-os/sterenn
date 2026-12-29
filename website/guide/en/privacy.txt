@@ -94,16 +94,22 @@ cosign verify-blob --key cosign.pub \
   sterenn-live-amd64.iso.sha256
 sha256sum -c sterenn-live-amd64.iso.sha256
 ```
-System images are signed too, and installed systems refuse unsigned updates. Each image also carries a signed list of its packages (an SPDX SBOM). That list is not entered in Sigstore's public log, so its command says not to look for it there:
+System images are signed too, and installed systems refuse unsigned updates. Each image also carries a signed list of its packages (an SPDX SBOM). That list is not entered in Sigstore's public log, so its command says not to look for it there, and writes it to `sbom.json`. No error means that the signature is good:
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
-  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable \
+  | jq '.payload | @base64d | fromjson | .predicate' > sbom.json
 ```
-GitHub also keeps the provenance of each ISO and image: the workflow, the commit and the build that made it. Check it with the [GitHub CLI](https://cli.github.com), once signed in to a GitHub account (`gh auth login`):
+GitHub also keeps the provenance of each ISO and image: the workflow, the commit and the build that made it. Check it with the [GitHub CLI](https://cli.github.com). That of an ISO is also a file published with its [release](https://github.com/sterenn-os/sterenn/releases), and needs no account:
 ```
+curl -LO https://github.com/sterenn-os/sterenn/releases/latest/download/sterenn-live-amd64.iso.intoto.jsonl
 gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
-  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
+  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml \
+  --bundle sterenn-live-amd64.iso.intoto.jsonl
+```
+For an image, sign in to a GitHub account first (`gh auth login`):
+```
 gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-image.yml
 ```

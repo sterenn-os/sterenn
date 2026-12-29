@@ -372,12 +372,13 @@ selinux_kinds() {
     sed -nE 's/.*denied +(\{[^}]*\}).* comm="([^"]*)".* tclass=([^ ]*).*/\2 \1 \3/p'
 }
 
-# Those on the input that tests/selinux-refusals.txt gives no reason for
+# Those on the input that tests/selinux-refusals.txt gives no reason for. What
+# a permissive domain does is noted (permissive=1), not refused.
 selinux_unknown() {
     local refusal kind known
     known="$(sed -n 's/^\([^#].*\) # .*/\1/p' "${TESTS_DIR}/selinux-refusals.txt")"
     while IFS= read -r refusal; do
-        [[ "${refusal}" == *denied* ]] || continue
+        [[ "${refusal}" == *denied* && "${refusal}" != *" permissive=1"* ]] || continue
         kind="$(selinux_kinds <<< "${refusal}")"
         grep -qxF -- "${kind:-no program}" <<< "${known}" || echo "${refusal}"
     done
@@ -4446,8 +4447,8 @@ parental_time_up_checks() {
     # One of them is a child, deleted below as COSMIC Settings would
     local gone="${more_users[-1]}" gone_rules
     gone_rules="/var/lib/sterenn/parental-rules/${gone}.json"
-    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":60,\"weekend\":60},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
-            | /usr/libexec/sterenn-parental-helper set ${gone}" \
+    local some_rules='{"limit":{"enabled":true,"weekdays":60,"weekend":60},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":false}'
+    vm "echo '${some_rules}' | /usr/libexec/sterenn-parental-helper set ${gone}" \
         || problem "sterenn-parental-helper set failed for ${gone}"
     vm 'systemctl restart cosmic-greeter.service' || true
     wait_for 120 'pgrep -x cosmic-greeter' || warning "Login screen: it did not come back"
@@ -4463,6 +4464,13 @@ parental_time_up_checks() {
     greeter_switch_timing ana ben chloe
     wait_for 45 "! test -e ${gone_rules}" \
         || problem "the rules of a deleted child account are kept"
+    # The same when the name is taken again at once, sooner than the service
+    # counts the account as gone (20 s: it has seen the first one)
+    vm "useradd -m ${gone} && echo '${some_rules}' | /usr/libexec/sterenn-parental-helper set ${gone} \
+        && sleep 20 && userdel -r ${gone} && sleep 5 && useradd -m ${gone}" \
+        || problem "could not make the account ${gone} again"
+    wait_for 45 "! test -e ${gone_rules}" \
+        || problem "an account gets the rules of the last one with its name"
     # No longer a child: nothing is kept about the account, which stays
     # (with a month of history, as the service keeps it when a day ends)
     vm "install -d /var/lib/sterenn/parental-controls/${DEMO_USER}.history \
@@ -4482,7 +4490,7 @@ parental_time_up_checks() {
     fi
     vm "loginctl terminate-user ${DEMO_USER}; chvt ${terminal#tty}" || true
     for extra in "${family_users[@]}" "${more_users[@]}"; do
-        [[ "${extra}" == "${gone}" ]] || vm "userdel -r ${extra}" || true
+        vm "userdel -r ${extra}" || true
     done
     return "${parental_failed}"
 }

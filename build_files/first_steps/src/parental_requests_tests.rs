@@ -434,3 +434,28 @@ fn every_child_s_requests() {
         ]
     );
 }
+
+/// Each kind of name, as the root helper takes it (parental_names.txt,
+/// which tests/helpers/parental.sh tries in the helper)
+#[test]
+fn names_are_those_of_the_helper() {
+    let mut tried = 0;
+    let lines = include_str!("parental_names.txt").lines();
+    for line in lines.filter(|line| !line.starts_with('#')) {
+        let (kind, rest) = line.split_once(' ').unwrap();
+        let (wanted, name) = rest.split_once(' ').unwrap();
+        let taken = match kind {
+            "user" => crate::parental_rules::valid_user(name),
+            "code" => crate::parental_code::valid(name),
+            _ => Item::new(kind, name).is_some(),
+        };
+        assert_eq!(taken, wanted == "yes", "{line}");
+        if kind == "site" {
+            let list = json!({"sites": {"blocked": [name]}}).to_string();
+            let read = Rules::from_json(&list).unwrap().blocked_sites;
+            assert_eq!(read.contains(name), taken, "{line}");
+        }
+        tried += 1;
+    }
+    assert!(tried > 60);
+}

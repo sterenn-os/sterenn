@@ -579,7 +579,7 @@ impl App {
         let toast = match (result, word) {
             (Some(Ok(())), "no") => {
                 let text = tr("Request refused: {what} for {name}.")
-                    .replace("{what}", &what)
+                    .replace("{what}", &parental_site_lists::in_a_toast(&what))
                     .replace("{name}", &name);
                 let target = Box::new(target);
                 self.toasts

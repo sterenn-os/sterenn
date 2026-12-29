@@ -173,14 +173,47 @@ cargo run --locked --bin sterenn-apps -- sterenn-tools --check   # every text ha
 From the root of the repository:
 
 ```bash
-sudo dnf install just ShellCheck jq python3-pyyaml
+sudo dnf install just ShellCheck jq python3-pyyaml gnupg2 gnupg2-verify
 just lint    # the static checks of pull requests
-just build   # the whole image, with podman
 ```
+
+The lint leaves out the linters it does not find: actionlint, zizmor, ruff and
+cargo-deny. The packages of the image's Fedora release are recent enough. If
+you take the tools from elsewhere, use the versions of CI: `just` in
+`.github/actions/install-just/action.yml`, the linters in
+`.github/workflows/lint.yml` (for cargo-deny, the one in the notes of its
+action's release). An older `just` or `cargo-deny` stops at a setting it does
+not know.
+
+### Build and start the image
 
 The image build runs the same tests, clippy and `--check`, and CI then
 boots the image in a virtual machine: what the apps change on the system
-(through their helpers in `system_files/usr/libexec/`) is tested there.
+(through their helpers in `system_files/usr/libexec/`) is tested there. To do
+the same on your computer, with Fedora:
+
+```bash
+sudo dnf install podman qemu-system-x86 qemu-img edk2-ovmf socat openssh-clients \
+    python3-pillow tesseract jq just
+sudo just build sterenn testing
+BOOT_TEST=short tests/vm-boot-test.sh localhost/sterenn:testing output/boot-test
+```
+
+- As root, because the test installs the image from root's podman storage.
+- The first build takes two to three hours on four cores, as it compiles the
+  programs of `Containerfile.helpers`. Podman keeps each one until what it is
+  made from changes: the next build takes about ten minutes, twenty more after
+  a change in our apps, and as long as the first one when Fedora has renewed
+  the image they are compiled on, every few days.
+- The short test takes about 15 minutes, the whole one (without
+  `BOOT_TEST=short`) about 45. `output/boot-test` then holds the logs and the
+  screenshots.
+- It takes a processor with virtualization turned on, 8 GB of memory and
+  about 100 GB of free disk space: the image and the virtual machine's disk
+  take 10 GB each, and the compiled programs most of the rest.
+- "The image changes its base or Homebrew's files otherwise than…" at the end
+  of the build, with only package names listed, comes from Fedora, which moved
+  a package: `sudo PACKAGE_DRIFT=warn just build sterenn testing` goes on.
 
 ## Translations
 
@@ -262,9 +295,9 @@ its program's template and every `.po` file. The pull request lint fails if a
 The image build fails if a text of a template is in no `TEXTS` list, if an app
 text or a tip is missing in a language, and if a new version of Déjà Dup or
 Input Remapper brings texts that their translation and
-`build_files/app_translations` leave in English. The website build fails if a
-translated page lacks a section, a command, a screenshot or a language link of
-the English one.
+`build_files/app_translations` leave in English. The lint fails if a translated
+page of the website lacks a section, a paragraph, a list item, a link or a
+picture of the English one, or gives another command.
 
 Proposing new COSMIC defaults: see [docs/cosmic-defaults.md](docs/cosmic-defaults.md).
 Running the project (stable promotions, COSMIC and Fedora updates, CI

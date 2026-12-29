@@ -662,21 +662,21 @@ if (shotLinks.length && window.HTMLDialogElement) {
 // been open, the browser keeps the pages of its language and what they need
 const guideNav = document.getElementById("doc-nav");
 if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
-  // The format of the pictures to keep: the one this browser picks here
-  const formats = document.createElement("picture");
-  formats.innerHTML = '<source type="image/avif" srcset="data:image/avif,"><img alt="" src="data:image/webp,">';
-  const picked = formats.querySelector("img");
+  // The format of the pictures to keep: AVIF, offered first, when this
+  // browser reads this picture of one point
+  const point = new Image();
+  point.src = "data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZgAAAPBtZXRhAAAAAAAAAChoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAbGliYXZpZgAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAEUAAAAFQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABoaXBycAAAAElpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAOcGl4aQAAAAABCAAAAAxhdjFDgQAcAAAAABNjb2xybmNseAABAAIABoAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAAB1tZGF0EgAKBxgADlgIEDUyCB/wAAEAAh/A";
+  const avif = point.decode().then(() => true, () => false);
   addEventListener("load", () => {
     navigator.serviceWorker.register(new URL("sw.js", siteRoot), { scope: siteRoot.pathname })
       .then(() => navigator.serviceWorker.ready)
-      .then((registration) => {
+      .then(async (registration) => {
         // Not on a connection the visitor asked to spare (Save-Data): only
         // the pages read are kept then
         if (navigator.connection?.saveData) return;
         const pages = [...guideNav.querySelectorAll("a")].map((link) => link.href.split("#")[0]);
         const used = performance.getEntriesByType("resource").map((entry) => entry.name);
-        const avif = picked.currentSrc.startsWith("data:image/avif");
-        registration.active?.postMessage({ guide: [...new Set([...used, ...pages])], avif });
+        registration.active?.postMessage({ guide: [...new Set([...used, ...pages])], avif: await avif });
       })
       .catch(() => {});
   });

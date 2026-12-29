@@ -78,9 +78,11 @@ When a rule does not fit, the rule changes here, for every app at once.
   takes two lines (`fits_check.rs`): a new page or window gets its case
   there.
 - A window does not get narrower than its pages need in every language:
-  Parental controls stops at 640 px, a third of a 1920 px screen, where a
-  child's five tabs still fit. Buttons side by side in a row (the days at
-  once) go on to a second line rather than being cut.
+  Parental controls stops at 664 px, the 640 px of its pages, where a
+  child's five tabs still fit, and a margin on each side. Its tests lay out
+  a child's page there too, and in the 693 px of height that a 1080p screen
+  leaves. Buttons side by side in a row (the days at once) go on to a
+  second line rather than being cut.
 - Page Up, Page Down, Home and End move the page (`page_keys.rs`).
 - Our apps end through `sterenn_apps::quit` (`lib.rs`), never through
   libcosmic's own exit.
@@ -514,6 +516,7 @@ Few sizes, so that the windows of the product line up:
   other than a dialog's third action, and tabs without `style::tabs`.
 - A text field other than `style::text_field` (the password and search
   fields apart).
+- A spinner without a size: the toolkit's own, 48 px, makes a row grow.
 - A window that ends without `sterenn_apps::quit`.
 - An SVG filter in a picture of `system_files`.
 - A launcher's icon (`sterenn-tour-*`) in front of a row, where a symbol

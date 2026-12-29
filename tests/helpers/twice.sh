@@ -73,9 +73,66 @@ twice "sterenn-updates-helper rollback" "sterenn-updates-helper rollback"
 twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper allow bob site b.example"
 twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper allow lea app org.gnome.Chess"
 twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper set bob"
+# (a window that read the rules before: both changes stay, in either order)
+printf '%s\n' "${rules/60/90}" "${rules}" > "${T}/input"
+twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper set bob"
+jq -e '.sites.allowed == ["a.example"] and .limit.weekdays == 90' "${T}/rules/bob.json" >/dev/null \
+    && ok || fail "a site allowed while a window saves: $(cat "${T}/rules/bob.json")"
 twice "sterenn-parental-extend bob 15" "sterenn-parental-extend bob 45"
 twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 2222-BBBB=off"
 twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 1111-AAAA=off"
+
+# Going back while an update is under way, at each of its steps: the earlier
+# version starts next, and the update puts nothing before it. The versions as
+# bootc keeps them, in a file, with the real sterenn-bootc under the helper
+versions="${T}/versions"
+stub bootc 'keep() { jq "$1" "${T}/versions" > "${T}/versions.new" && mv "${T}/versions.new" "${T}/versions"; }
+exec {sysroot}>"${T}/sysroot"; flock "${sysroot}"
+case "$*" in
+    "status --json") cat "${T}/versions" ;;
+    "upgrade --check") sleep 0.3
+        printf "Update available for: ghcr.io/sterenn-os/sterenn:stable\n  Version: 45.20261129\n  Digest: sha256:newer\n" ;;
+    upgrade*) echo "{\"task\":\"pulling\"}" >&3; sleep 0.4; echo "{\"task\":\"staging\"}" >&3; sleep 0.4
+        keep ".status.staged = {image: {image: .status.booted.image.image, imageDigest: \"sha256:newer\", version: \"45.20261129\"}}"
+        echo staged >> "${LOG}" ;;
+    rollback) keep ".status.rollbackQueued |= not | .status.staged = null" ;;
+esac'
+stub systemctl '[[ "$1 $2" != "stop uupd.service" ]] || kill -- "-$(cat "${T}/update")"'
+sed -i "s|${STUBS}/sterenn-bootc|${T}/sterenn-bootc|" "${T}/sterenn-updates-helper"
+sed -i -e "s|${T}/bootc-hold|${T}/hold/update-hold|" -e "s|${T}/bootc-dropped|${T}/hold/update-dropped|" "${T}/sterenn-bootc"
+for delay in 0 0.2 0.5 0.8 1.2 1.6 2; do
+    rm -rf "${T}/hold"
+    mkdir -p "${T}/hold"
+    printf '%s\n' "${BOOTC_STATUS}" > "${versions}"
+    : > "${LOG}"
+    PATH="${STUBS}:${PATH}" setsid "${T}/sterenn-bootc" upgrade --quiet > /dev/null 2>&1 &
+    update=$!
+    echo "${update}" > "${T}/update"
+    /usr/bin/sleep "${delay}"
+    status=0
+    output="$(PATH="${STUBS}:${PATH}" LOCK_WAIT=30 "${T}/sterenn-updates-helper" rollback 2>&1)" || status=$?
+    wait "${update}" 2>/dev/null || true
+    { [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+        && jq -e '.status.rollbackQueued and .status.staged == null' "${versions}" > /dev/null \
+        && if logged staged; then [[ "$(cat "${T}/hold/update-dropped")" == "sha256:newer 45.20261129" ]]; fi; } \
+        && ok || fail "rollback ${delay} s after the start of an update: ${output} $(jq -c .status "${versions}") $(cat "${LOG}")"
+done
+# (an update stopped while it asked bootc leaves a file in /run until the restart)
+rm -f "${T}/run"/*
+
 twice "sterenn-login-pictures" "sterenn-login-pictures"
+
+# The same child added twice: one account, and the second parent is told
+stub useradd 'sleep "${SLOW:-0}"; echo "${@: -1}" >> "${T}/created"'
+printf 'secret\n%s\n' "${rules}" > "${T}/input"
+for (( round = 0; round < ${ROUNDS:-1}; round++ )); do
+    scene
+    rm -f "${T}/created" "${T}/rules/lea.json"
+    UID_lea="" DELAY="0.$(( round * 37 % 60 / 10 ))$(( round * 37 % 10 ))" \
+        both "sterenn-parental-helper add-child lea Lea" "sterenn-parental-helper add-child lea Lea"
+    { [[ "${status}" == 1 && "$(grep -c '^useradd ' "${LOG}")" == 1 && -s "${T}/rules/lea.json" ]] \
+        && says "Account lea created." && says "An account named lea exists already."; } \
+        && ok || fail "a child added twice (round ${round}): ${output}"
+done
 
 finish

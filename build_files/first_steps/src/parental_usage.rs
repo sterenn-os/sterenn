@@ -8,6 +8,9 @@ use std::collections::BTreeMap;
 pub use crate::calendar::day_number;
 use crate::parental_rules::{HISTORY_DAYS, Now, clean_app_id, usage_path};
 
+/// The most applications a day counts apart
+const MOST_APPS: usize = 500;
+
 /// One day of use
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Day {
@@ -48,12 +51,22 @@ impl Day {
         }
     }
 
+    /// Adds time used with an application in front. Past MOST_APPS, a new one
+    /// goes with the rest of the day: the child's session gives the names
+    pub fn add_app(&mut self, app: &str, seconds: u64) {
+        if let Some(used) = self.apps.get_mut(app) {
+            *used += seconds;
+        } else if self.apps.len() < MOST_APPS {
+            self.apps.insert(app.to_owned(), seconds);
+        }
+    }
+
     /// Adds the time of another day (counted under a wrong date) to this one
     fn merge(&mut self, other: &Day) {
         self.seconds += other.seconds;
         self.over += other.over;
         for (app, seconds) in &other.apps {
-            *self.apps.entry(app.clone()).or_default() += seconds;
+            self.add_app(app, *seconds);
         }
         if other.hours.len() == 24 {
             if self.hours.len() != 24 {
@@ -398,6 +411,22 @@ mod tests {
             weekday: 3,
             unix: day_number(date).unwrap() * 24 * 3600,
         }
+    }
+
+    #[test]
+    fn a_day_counts_so_many_apps() {
+        let mut day = Day::default();
+        for n in 0..=MOST_APPS {
+            day.add_app(&format!("org.example.App{n}"), 15);
+        }
+        day.add_app("org.example.App0", 15);
+        assert_eq!(day.apps.len(), MOST_APPS);
+        assert_eq!(day.apps["org.example.App0"], 30);
+        // (also when a day counted under a wrong date joins it)
+        let mut other = Day::default();
+        other.add_app("org.example.Other", 15);
+        day.merge(&other);
+        assert_eq!(day.apps.len(), MOST_APPS);
     }
 
     #[test]

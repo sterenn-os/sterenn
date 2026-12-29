@@ -133,6 +133,18 @@ fn look(wrong: &mut Vec<String>, app: &App, size: (f32, f32), what: &str) {
     }
 }
 
+/// The same as narrow as the window gets
+fn look_narrow(wrong: &mut Vec<String>, app: &App, what: &str) {
+    look(wrong, app, SIZE, what);
+    look(wrong, app, NARROW, &format!("{what}, as narrow as it gets"));
+}
+
+/// The same, and in the room that a 1080p screen leaves the window
+fn look_smaller(wrong: &mut Vec<String>, app: &App, what: &str) {
+    look_narrow(wrong, app, what);
+    look(wrong, app, LOW, &format!("{what}, on a 1080p screen"));
+}
+
 fn account((user, admin): (&str, bool)) -> Account {
     Account {
         user: user.to_lowercase(),
@@ -253,8 +265,13 @@ fn everything_fits() {
         for tab in tabs {
             app.tabs.activate(tab);
             let what = format!("A child's page, {:?}", app.tabs.active_data::<Tab>());
-            look(&mut wrong, &app, SIZE, &what);
+            look_smaller(&mut wrong, &app, &what);
         }
+        // (the tab is still History)
+        let apps = ["org.mozilla.firefox", "org.kde.gcompris", "org.kde.krita"];
+        app.accounts[2].usage.today = day_of_use(&apps);
+        app.history.show_week();
+        look_smaller(&mut wrong, &app, "A child's page, a week in three apps");
         // The browsers' VPNs allowed, and a browser whose VPN cannot be
         // blocked in the list of apps
         app.accounts[2].rules.as_mut().expect("rules").browser_vpns = true;
@@ -321,12 +338,27 @@ fn everything_fits() {
     });
 }
 
+const LOW: (f32, f32) = (SIZE.0, 693.0);
+
 const SITE_LISTS: [SiteList; 4] = [
     SiteList::Blocked,
     SiteList::Exceptions,
     SiteList::Allowed,
     SiteList::School,
 ];
+
+/// An hour in each of `apps`, and one on the desktop
+fn day_of_use(apps: &[&str]) -> sterenn_core::parental_usage::Day {
+    let mut day = sterenn_core::parental_usage::Day {
+        date: "2026-12-17".to_owned(),
+        seconds: 3600 * (apps.len() as u64 + 1),
+        ..Default::default()
+    };
+    for app in apps {
+        day.add_app(app, 3600);
+    }
+    day
+}
 
 /// An application of the list, by its id and name alone
 fn browser(id: &str, name: &str) -> parental_apps::App {
@@ -347,11 +379,11 @@ fn add_a_child(wrong: &mut Vec<String>, mut app: App) {
     let _ = app.show_add();
     let pictures: Vec<PathBuf> = (0..22).map(|n| format!("{n}.png").into()).collect();
     app.faces = style::waiting_pictures(&pictures);
-    look(wrong, &app, SIZE, "Add a child, step 1");
+    look_smaller(wrong, &app, "Add a child, step 1");
     app.name = "Maximilian".to_owned();
     app.apps = Some(vec![browser("org.mozilla.firefox", "Firefox")]);
     app.add_rules = true;
-    look(wrong, &app, SIZE, "Add a child, step 2");
+    look_narrow(wrong, &app, "Add a child, step 2");
 }
 
 /// Every page below the first one shows the way back above its title
@@ -416,11 +448,11 @@ fn a_change_outlives_the_accounts_read_before_it() {
     assert_eq!(ends(&app), [close, warn]);
     app.page = Page::Child("lea".to_owned());
     let _ = app.update(Message::LimitEnd(warn));
-    saves(&mut app, "tom", &warned, Some(Ok(())));
+    saves(&mut app, "tom", &warned, Some(Ok(Vec::new())));
     assert!(app.saving, "Lea's rules are saved next");
     read(&mut app, before, &first);
     assert_eq!(ends(&app), [warn, warn]);
-    saves(&mut app, "lea", &warned, Some(Ok(())));
+    saves(&mut app, "lea", &warned, Some(Ok(Vec::new())));
     assert!(!app.saving);
     read(&mut app, before, &first);
     assert_eq!(ends(&app), [warn, warn]);
@@ -450,7 +482,121 @@ fn a_change_outlives_the_accounts_read_before_it() {
     };
     saves(&mut app, "lea", &warned, Some(Err(full)));
     let card = app.card.as_ref().expect("a failure");
-    assert!(matches!(&card.job, Retry::Save(user, rules) if user == "lea" && **rules == first));
+    assert!(
+        matches!(&card.job, Retry::Save(user, change) if user == "lea" && change.rules == first)
+    );
+}
+
+/// Each change goes with the rules it was made from: the helper then keeps
+/// what another parent changed since
+#[test]
+fn a_change_says_what_it_was_made_from() {
+    let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+    app.accounts = ["lea", "tom", "zoe"]
+        .map(|user| Account {
+            user: user.to_owned(),
+            damaged: user == "zoe",
+            rules: Some(Rules::default()),
+            ..account((user, false))
+        })
+        .into();
+    let first = Rules::default();
+    let warned = Rules {
+        warn_only: true,
+        ..Rules::default()
+    };
+    let changes = |app: &mut App, user: &str, change: fn(&mut Rules)| {
+        app.page = Page::Child(user.to_owned());
+        let mut rules = app.shown_rules().expect("rules");
+        change(&mut rules);
+        let _ = app.update(Message::Rules(rules));
+    };
+    let from = |app: &App, user: &str| app.changed[user].from.clone();
+    changes(&mut app, "tom", |rules| rules.warn_only = true);
+    // Two that wait for Tom's count as one
+    changes(&mut app, "lea", |rules| rules.warn_only = true);
+    changes(&mut app, "lea", |rules| rules.web_filter = false);
+    assert_eq!(from(&app, "lea"), Some(first.clone()));
+    // Turned back while the first change is saved: from what that one
+    changes(&mut app, "tom", |rules| rules.warn_only = false);
+    // sent, not from what it found there: another parent's site is not taken
+    // away
+    let saved = |user: &str, rules| Message::Saved(user.to_owned(), rules, Some(Ok(Vec::new())));
+    let merged = Rules {
+        blocked_sites: ["other.example".to_owned()].into(),
+        ..warned.clone()
+    };
+    let merged = Some(Ok(merged.to_json().into_bytes()));
+    let _ = app.update(Message::Saved("tom".to_owned(), warned.clone(), merged));
+    assert_eq!(from(&app, "tom"), Some(warned));
+    assert!(app.changed["tom"].saved.is_none());
+    // Damaged rules are no start: these take their place whole
+    changes(&mut app, "zoe", |rules| rules.warn_only = true);
+    assert_eq!(from(&app, "zoe"), None);
+    // The window locked meanwhile: each is saved once
+    app.accounts.clear();
+    for user in ["lea", "tom", "zoe"] {
+        let rules = app.changed[user].rules.clone();
+        let _ = app.update(saved(user, rules));
+    }
+    assert!(!app.saving);
+}
+
+/// A site removed comes back with Undo, unless it never left the list or the
+/// list has no more room
+#[test]
+fn undo_puts_back_what_was_removed() {
+    let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+    let site = |n: usize| format!("site{n}.example");
+    let with = |sites: std::ops::Range<usize>| {
+        vec![Account {
+            user: "tom".to_owned(),
+            rules: Some(Rules {
+                blocked_sites: sites.map(site).collect(),
+                ..Rules::default()
+            }),
+            ..account(("Tom", false))
+        }]
+    };
+    for (sites, saves) in [
+        (1..3, true),
+        (0..3, false),
+        (1..parental_sites::MAX_SITES + 1, false),
+    ] {
+        app.accounts = with(sites);
+        app.saving = false;
+        let before = Before::Site(SiteList::Blocked, site(0));
+        let _ = app.update(Message::Undo(
+            widget::ToastId::default(),
+            "tom".to_owned(),
+            before,
+        ));
+        assert_eq!(app.saving, saves);
+    }
+    // The applications as they were already: no password for nothing
+    app.saving = false;
+    let apps = |ids: &[&str]| ids.iter().map(|id| (*id).to_owned()).collect();
+    let before = Before::Apps(apps(&["org.example.App"]), true);
+    let id = widget::ToastId::default();
+    let _ = app.update(Message::Undo(id, "tom".to_owned(), before));
+    assert!(!app.saving);
+    // "Block all" undone: what another parent allowed since stays
+    for account in &mut app.accounts {
+        let rules = account.rules.as_mut().expect("rules");
+        rules.allowed_apps = apps(&["org.example.Since"]);
+    }
+    let before = Before::Apps(apps(&["org.example.App"]), false);
+    let _ = app.update(Message::Undo(id, "tom".to_owned(), before));
+    let allowed = &app.changed["tom"].rules.allowed_apps;
+    assert_eq!(*allowed, apps(&["org.example.App", "org.example.Since"]));
+    app.saving = false;
+    // A site is not one of them: their list keeps its groups
+    app.accounts = with(1..3);
+    app.page = Page::Apps("tom".to_owned());
+    app.grouped = Some(["org.example.App".to_owned()].into());
+    let before = Before::Site(SiteList::Blocked, site(0));
+    let _ = app.update(Message::Undo(id, "tom".to_owned(), before));
+    assert!(app.saving && app.grouped.is_some_and(|apps| apps.len() == 1));
 }
 
 /// As the build of the image checks (`--check`)

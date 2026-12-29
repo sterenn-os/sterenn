@@ -4,8 +4,9 @@
 
 Only the current images get security fixes: `ghcr.io/sterenn-os/sterenn`
 and `ghcr.io/sterenn-os/sterenn-nvidia`, tags `stable`, `testing` (also
-`latest`) and `dev`. Older tags are not updated: `sudo bootc upgrade` (or the
-automatic updates) moves an installed system to the current image.
+`latest`) and `dev`. `ujust update` (or the automatic updates) moves an
+installed system to the current image of its tag. Dated tags are not updated:
+`ujust switch-channel stable` leaves one.
 
 Each `stable` version is supported, for bugs and security, until the next
 one takes its place, usually a week later. It gets no fix after that day: the

@@ -12,8 +12,9 @@
 
 use sterenn_apps::host;
 
-/// The version left behind by the last rollback: "<digest> <version>", and
-/// "by-itself" when this computer went back from it (sterenn-start-watch)
+/// The version set aside by the last rollback: "<digest> <version>", then
+/// "by-itself" when this computer went back from it (sterenn-start-watch), or
+/// "again" when it was asked for again and starts next
 const HOLD: &str = "/var/lib/sterenn/update-hold";
 /// The versions this computer went back from by itself, until they leave
 /// the disk: "<digest> <version>" a line (sterenn-start-watch). HOLD is
@@ -118,8 +119,8 @@ pub struct Status {
     /// rollback, or when the version running was chosen in the boot menu
     pub rollback_queued: bool,
     /// The version running was chosen in the boot menu: the previous one
-    /// is still the one that starts. The rollback leaves the version it
-    /// went back from in the hold note, which tells the two apart.
+    /// is still the one that starts. A rollback names the version running in
+    /// the hold note, or says "again" there, which tells the two apart.
     pub started_by_hand: bool,
     /// Version left behind by the last rollback
     pub held: Option<String>,
@@ -300,8 +301,8 @@ pub fn parse_found(json: &str) -> Option<Found> {
     (!version.is_empty()).then_some(Found { version, digest })
 }
 
-/// The status from rpm-ostree's JSON and from the note the last rollback
-/// left ("<digest of the version left behind> <its version>")
+/// The status from rpm-ostree's JSON and from the note of the last rollback
+/// (HOLD)
 pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     let value: serde_json::Value = serde_json::from_str(json).map_err(|error| error.to_string())?;
     let deployments: Vec<Deployment> = value["deployments"]
@@ -332,10 +333,12 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     let mut hold = hold.unwrap_or_default().split_whitespace().skip(1);
     let held = hold.next().map(str::to_owned);
     let running = held.as_deref() == Some(booted.version.as_str());
-    let started_by_hand = rollback_queued && !running;
-    // The one running, which stays: nothing is set aside (sterenn-bootc
-    // removes the note at its next check)
-    let held = held.filter(|_| rollback_queued || !running);
+    let why = hold.next();
+    let again = rollback_queued && why == Some("again");
+    let started_by_hand = rollback_queued && !running && !again;
+    // The one that starts next, or the one running, which stays: nothing is
+    // set aside (sterenn-bootc removes the note at its next check)
+    let held = held.filter(|_| !again && (rollback_queued || !running));
     Ok(Status {
         staged: deployments.iter().find(|d| d.staged).cloned(),
         previous: deployments.iter().find(|d| !d.booted && !d.staged).cloned(),
@@ -343,7 +346,7 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
         rollback_queued,
         started_by_hand,
         held,
-        held_by_itself: hold.next() == Some("by-itself"),
+        held_by_itself: why == Some("by-itself"),
         health: Default::default(),
         metered: false,
         found: None,
@@ -355,6 +358,7 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
 /// is the current stable, which the "Get new features early" switch covers.
 /// The error: what the registry (or curl) said, when the list could not be
 /// read. An image that is not from the registry has no older versions.
+/// The registry gives 1,000 tags at a time, whatever is asked.
 pub fn stable_tags(image: &str) -> Result<Vec<String>, String> {
     let Some(path) = image
         .strip_prefix("ghcr.io/")
@@ -363,9 +367,10 @@ pub fn stable_tags(image: &str) -> Result<Vec<String>, String> {
     else {
         return Ok(Vec::new());
     };
-    let curl = |args: &[&str]| -> Result<serde_json::Value, String> {
+    // An answer, and its Link header
+    let curl = |args: &[&str]| -> Result<(serde_json::Value, String), String> {
         let output = std::process::Command::new("curl")
-            .args(["-fsSL", "--max-time", "20"])
+            .args(["-fsSL", "--max-time", "20", "-w", "\\n%header{link}"])
             .args(args)
             .output()
             .map_err(|error| format!("curl: {error}"))?;
@@ -378,26 +383,42 @@ pub fn stable_tags(image: &str) -> Result<Vec<String>, String> {
             eprintln!("{error}");
             return Err(error);
         }
-        serde_json::from_slice(&output.stdout).map_err(|error| format!("ghcr.io: {error}"))
+        let answer = String::from_utf8_lossy(&output.stdout);
+        let (body, link) = answer.rsplit_once('\n').unwrap_or((&answer, ""));
+        let body = serde_json::from_str(body).map_err(|error| format!("ghcr.io: {error}"))?;
+        Ok((body, link.to_owned()))
     };
-    let token = curl(&[&format!(
+    let (token, _) = curl(&[&format!(
         "https://ghcr.io/token?scope=repository:{path}:pull"
     )])?;
     let token = token["token"]
         .as_str()
         .ok_or("ghcr.io: no token in the answer")?;
-    let list = curl(&[
-        "-H",
-        &format!("Authorization: Bearer {token}"),
-        &format!("https://ghcr.io/v2/{path}/tags/list?n=10000"),
-    ])?;
-    Ok(older_stable(
-        list["tags"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|tag| tag.as_str()),
-    ))
+    let mut tags: Vec<String> = Vec::new();
+    let mut next = Some(format!("/v2/{path}/tags/list?n=1000"));
+    for _ in 0..TAG_PAGES {
+        let Some(page) = next else { break };
+        let (list, link) = curl(&[
+            "-H",
+            &format!("Authorization: Bearer {token}"),
+            &format!("https://ghcr.io{page}"),
+        ])?;
+        let list = list["tags"].as_array().into_iter().flatten();
+        tags.extend(list.filter_map(|tag| tag.as_str().map(str::to_owned)));
+        next = next_page(&link);
+    }
+    Ok(older_stable(tags.iter().map(String::as_str)))
+}
+
+/// A list that never ends is not followed for ever: years of tags
+const TAG_PAGES: usize = 50;
+
+/// The path of the page that follows, from the registry's Link header:
+/// `</v2/.../tags/list?last=...&n=...>; rel="next"`
+fn next_page(link: &str) -> Option<String> {
+    let (page, kind) = link.trim().strip_prefix('<')?.split_once('>')?;
+    let page = page.strip_prefix("https://ghcr.io").unwrap_or(page);
+    (page.starts_with("/v2/") && kind.contains("rel=\"next\"")).then(|| page.to_owned())
 }
 
 /// The stable-YYYYMMDD tags among an image's, newest first, without the
@@ -408,6 +429,7 @@ fn older_stable<'a>(tags: impl Iterator<Item = &'a str>) -> Vec<String> {
         .map(str::to_owned)
         .collect();
     tags.sort_unstable_by(|a, b| b.cmp(a));
+    tags.dedup();
     tags.into_iter().skip(1).take(8).collect()
 }
 
@@ -453,6 +475,28 @@ mod tests {
             },
         ] {
             assert_eq!(later.went_back_from(), None, "{later:?}");
+        }
+    }
+
+    #[test]
+    fn the_next_page_of_tags_is_on_the_registry() {
+        let page = "/v2/sterenn-os/sterenn/tags/list?last=dev&n=1000";
+        assert_eq!(
+            next_page(&format!("<{page}>; rel=\"next\"\r\n")).as_deref(),
+            Some(page)
+        );
+        assert_eq!(
+            next_page(&format!("<https://ghcr.io{page}>; rel=\"next\"")).as_deref(),
+            Some(page)
+        );
+        for link in [
+            "",
+            "<https://example.org/v2/tags>; rel=\"next\"",
+            "<https://ghcr.io.example.org/v2/tags>; rel=\"next\"",
+            "</v2/tags>; rel=\"prev\"",
+            "/v2/tags",
+        ] {
+            assert_eq!(next_page(link), None, "{link}");
         }
     }
 
@@ -603,6 +647,20 @@ mod tests {
         .unwrap();
         assert_eq!(status.held, None);
         assert_eq!(status.back_to(), status.previous.as_ref());
+
+        // The one set aside asked for again: it starts next, which can be
+        // canceled. A power cut before the rollback leaves it set aside
+        let again = "sha256:1234 45.20261128.1 again\n";
+        let mut versions = [
+            ("45.20261128.1", stable.as_str(), false, false),
+            ("45.20261126", stable.as_str(), true, false),
+        ];
+        let status = parse_status(&json(&versions), Some(again)).unwrap();
+        assert!(status.rollback_queued && !status.started_by_hand);
+        assert_eq!(status.held, None);
+        versions.reverse();
+        let status = parse_status(&json(&versions), Some(again)).unwrap();
+        assert_eq!(status.held.as_deref(), Some("45.20261128.1"));
 
         // A first installation: nothing to go back to
         let status = parse_status(&json(&[("45.20261128.1", &stable, true, false)]), None).unwrap();
@@ -828,6 +886,9 @@ mod tests {
         assert_eq!(older[0], "stable-20261111");
         assert_eq!(older[7], "stable-20261104");
         assert!(older_stable(["stable-20261126"].into_iter()).is_empty());
+        // (a page of the registry given twice)
+        let twice = ["stable-20261126", "stable-20261119"].repeat(2);
+        assert_eq!(older_stable(twice.into_iter()), ["stable-20261119"]);
         assert!(older_stable(std::iter::empty()).is_empty());
     }
 }

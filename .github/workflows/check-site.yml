@@ -6,7 +6,8 @@ name: Check the published site
 # - stable (.github/scripts/check-stable.sh): signatures and provenance of
 #   the images and of the ISOs, the same version everywhere,
 # - what others say of the project (tests/check-published-state.py): OpenSSF
-#   Scorecard and Best Practices, the domain's mail records, internet.nl.
+#   Scorecard and Best Practices, the end of the domain's registration and its
+#   mail records, internet.nl.
 # A failure opens a "CI failure" issue.
 on:
   schedule:
@@ -95,7 +96,7 @@ jobs:
           ISO_BASE_URL: https://download.sterenn-os.org
         run: .github/scripts/check-stable.sh "ghcr.io/${GH_REPO}" "ghcr.io/${GH_REPO}-nvidia"
 
-      - name: OpenSSF, mail records and internet.nl
+      - name: OpenSSF, domain, mail records and internet.nl
         if: ${{ !cancelled() }}
         run: python3 -I tests/check-published-state.py
 

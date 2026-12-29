@@ -115,6 +115,7 @@ helper-stages:
 # Build helper stages of Containerfile.helpers (all of them, or the ones
 # given) and write the output of each one to <dest>/<stage>, used by `just
 # build` as the "helpers" build context
+[doc("Build the helper stages of Containerfile.helpers to a folder")]
 build-helpers $dest *stages:
     #!/usr/bin/env bash
     set -euxo pipefail
@@ -146,6 +147,7 @@ build-helpers $dest *stages:
 # Fedora image, rebuilt every few days for the same result. The tour, which
 # links to Fedora's libraries without a package of its own to follow, is
 # rebuilt once a week instead.
+[doc("Print the cache keys of the helper stages")]
 helpers-keys:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -254,6 +256,10 @@ helpers-keys:
         echo "${stage} $(sha256sum < "${inputs}" | cut -c1-32)"
     done
 
+# Pinned by digest (Renovate, weekly), signature checked by
+# `just verify-sources`.
+chunkah_image := "quay.io/coreos/chunkah:latest@sha256:71e593421c5de7dcc7c8c5c50e98d3bac572055a76f399f61a491d123c20a523"
+
 # Splits the image into layers for smaller updates, with chunkah
 # (https://github.com/coreos/chunkah, rpm-ostree's successor), 127 layers. Two
 # builds with only our own changes differ by about 200 MB (docs/maintaining.md,
@@ -264,10 +270,7 @@ helpers-keys:
 # their layers. The image creation time, which SOURCE_DATE_EPOCH also sets, is
 # then set again to the build time by a configuration-only rebuild (no new
 # layer).
-# Pinned by digest (Renovate, weekly), signature checked by
-# `just verify-sources`.
-chunkah_image := "quay.io/coreos/chunkah:latest@sha256:71e593421c5de7dcc7c8c5c50e98d3bac572055a76f399f61a491d123c20a523"
-
+[doc("Split the image into layers for smaller updates")]
 chunkah-rechunk $target_image=image_name $tag=default_tag:
     #!/usr/bin/env bash
     set -xeuo pipefail
@@ -322,6 +325,7 @@ fedora-version:
 # base image, only the packages in it: see `just verify-base`. The NVIDIA
 # modules (35-nvidia.sh) are verified by skopeo during the build (policy.json
 # requires the Universal Blue signature for ghcr.io/ublue-os).
+[doc("Check the signatures of the images the build takes files from")]
 [group('Utility')]
 verify-sources:
     #!/usr/bin/env bash
@@ -355,6 +359,7 @@ verify-sources:
 # (build_files/verify-base).
 # Its digest is printed (stdout) for `just build` (BASE_IMAGE_REF), so that the
 # build uses that very image. Run as root: some of its files are root's alone.
+[doc("Check the base image's files against the packages that Fedora signed")]
 [group('Utility')]
 verify-base:
     #!/usr/bin/env bash
@@ -378,6 +383,7 @@ verify-base:
 # .2... for the later builds of the same day. A version is taken if any of
 # the given images (default: the main one) has it as a tag on the registry,
 # so that all variants built together share one version.
+[doc("Print the version of the next published image")]
 [group('Utility')]
 version *images:
     #!/usr/bin/env bash
@@ -418,7 +424,7 @@ version *images:
     done
     echo "${version}"
 
-# Generate Tags
+# Print the tags of a build, its own first
 [group('Utility')]
 generate-build-tags $target_image=image_name $tag=default_tag $version="":
     #!/usr/bin/env bash
@@ -449,7 +455,7 @@ generate-build-tags $target_image=image_name $tag=default_tag $version="":
 
     echo "${BUILD_TAGS[@]}"
 
-# Tag Images
+# Give an image its tags, in place of the one it was built with
 [group('Utility')]
 tag-images $target_image=image_name $tag=default_tag tags="":
     #!/usr/bin/env bash
@@ -467,7 +473,7 @@ tag-images $target_image=image_name $tag=default_tag tags="":
     # Show Images
     podman images
 
-# Image Name
+# The name of the image to build, for the workflows
 [group('Utility')]
 [private]
 image_name $target_image=image_name:
@@ -477,13 +483,14 @@ image_name $target_image=image_name:
     echo "${image_name}"
 
 # The static checks of pull requests (tests/lint.sh, tests/check-personal-info.py)
-lint:
+lint: check
     tests/lint.sh
     tests/check-personal-info.py
 
 # Lines of the apps covered by their unit tests, and the modules under the
 # floors of tests/coverage.py (needs cargo-llvm-cov, the weekly measure,
 # test-measures.yml, runs it too)
+[doc("Measure the lines of the apps that their unit tests cover")]
 coverage:
     cd build_files/first_steps && cargo llvm-cov --workspace --no-fail-fast --lcov \
         | python3 -I ../../tests/coverage.py
@@ -495,6 +502,7 @@ coverage:
 # a branch in `since`, only in what changed since their common commit. `more`
 # goes to cargo mutants. Survivors: build_files/first_steps/mutants.out/missed.txt.
 # The crate's copies are in output/, next to system_files, which some tests read.
+[doc("Test the unit tests of the root programs with small faults (over an hour)")]
 mutants jobs="3" since="" *more:
     #!/usr/bin/bash
     set -euo pipefail
@@ -527,11 +535,13 @@ mutants jobs="3" since="" *more:
 # The same for the Shell scripts that run as root, all of them or those
 # named: the small faults put in them that no test notices (not as root,
 # `just shell-mutants sterenn-bootc` takes a few minutes)
+[doc("Test the tests of the Shell scripts that run as root with small faults")]
 shell-mutants *scripts:
     tests/shell-mutants.py {{ scripts }}
 
 # Startup time, memory and sizes of main's last builds, from the notices of
 # their boot tests (needs gh, signed in)
+[doc("Print the startup time, memory and sizes of main's last builds")]
 boot-figures count="20":
     .github/scripts/boot-figures.sh {{ count }}
 

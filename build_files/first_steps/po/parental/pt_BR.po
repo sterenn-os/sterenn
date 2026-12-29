@@ -141,8 +141,8 @@ msgstr "Nome"
 msgid "Password"
 msgstr "Senha"
 
-msgid "The child logs in with this name and password."
-msgstr "A criança entra com este nome e esta senha."
+msgid "The child uses it to log in."
+msgstr "A criança entra com esta senha."
 
 msgid "Create"
 msgstr "Criar"
@@ -474,6 +474,9 @@ msgstr "Nenhum site ainda."
 
 msgid "Remove from the list"
 msgstr "Remover da lista"
+
+msgid "{} removed from the list."
+msgstr "{} removido da lista."
 
 msgid "Remove {}"
 msgstr "Remover {}"
@@ -919,9 +922,6 @@ msgstr "Aprender a digitar brincando"
 msgid "Arithmetic, as a game"
 msgstr "Aritmética brincando"
 
-msgid "Kart racing"
-msgstr "Corrida de kart"
-
 msgid "Installing the apps for children…"
 msgstr "Instalando os aplicativos para crianças…"
 
@@ -1340,6 +1340,9 @@ msgstr "Digitado na tela da criança"
 
 msgid "From a parent’s account"
 msgstr "Pela conta de um responsável"
+
+msgid "From a linked computer"
+msgstr "Por um computador vinculado"
 
 # Under a parent's password, typed in a child's session (parental_password_view.rs)
 msgid "On a child’s account, the parental code is safer."

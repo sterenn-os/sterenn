@@ -10,7 +10,7 @@
 // are: a computer must never lose its boot menu for a nicer one.
 
 use std::fs::File;
-use std::io::{Error, Write};
+use std::io::{Error, ErrorKind, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -109,7 +109,7 @@ fn renamed(entries: &[Entry]) -> Vec<Change> {
 /// Each entry of the version that runs that has this kernel option. The other
 /// versions keep theirs: "Go back" finds them as they were.
 fn without(entries: &[Entry], option: &str) -> std::io::Result<Vec<Change>> {
-    let running = version_in("");
+    let running = version_in("")?;
     let ours: Vec<&Entry> = entries
         .iter()
         .filter(|entry| running.is_some() && entry.version == running)
@@ -234,7 +234,7 @@ fn entries() -> std::io::Result<Vec<Entry>> {
         let (Some(place), Some(folder)) = (place, folder) else {
             continue;
         };
-        let version = version_in(&format!("/sysroot{folder}"));
+        let version = version_in(&format!("/sysroot{folder}"))?;
         found.push(Entry {
             path,
             text,
@@ -247,13 +247,20 @@ fn entries() -> std::io::Result<Vec<Entry>> {
 }
 
 /// The version of Sterenn OS whose files are in a folder, "" for the one that
-/// runs
-fn version_in(folder: &str) -> Option<String> {
+/// runs. An error when it cannot be read: a version of ours taken for another
+/// system's would give the others the wrong names.
+fn version_in(folder: &str) -> std::io::Result<Option<String>> {
     let file = host::file(&format!("{folder}/usr/lib/os-release"));
-    let text = std::fs::read_to_string(file).ok()?;
-    let image = os_release::value(&text, "IMAGE_ID")?;
-    (image == "sterenn" || image.starts_with("sterenn-"))
-        .then(|| os_release::value(&text, "IMAGE_VERSION"))?
+    let text = match std::fs::read(&file) {
+        Ok(text) => String::from_utf8_lossy(&text).into_owned(),
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(Error::other(format!("{}: {error}", file.display()))),
+    };
+    let ours = os_release::value(&text, "IMAGE_ID")
+        .is_some_and(|image| image == "sterenn" || image.starts_with("sterenn-"));
+    Ok(ours
+        .then(|| os_release::value(&text, "IMAGE_VERSION"))
+        .flatten())
 }
 
 /// The value of a line of an entry ("title", "version", "options")
@@ -348,9 +355,18 @@ fn write(changes: &[Change], kind: host::FileSystem) -> std::io::Result<()> {
         remove(changes);
         return Err(error);
     }
-    let exchanged = changes
-        .iter()
-        .try_for_each(|change| host::exchange(&change.aside(), &change.path));
+    let mut named = 0;
+    let exchanged = changes.iter().try_for_each(|change| {
+        host::exchange(&change.aside(), &change.path)?;
+        named += 1;
+        Ok(())
+    });
+    if exchanged.is_err() {
+        // All of them or none: some new names among the earlier ones mislead
+        for change in &changes[..named] {
+            let _ = host::exchange(&change.aside(), &change.path);
+        }
+    }
     // The earlier files stay as long as the disk may still list them
     host::settle(&folder, kind)?;
     remove(changes);

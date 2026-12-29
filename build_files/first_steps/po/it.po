@@ -1298,9 +1298,6 @@ msgstr "Imparare a digitare"
 msgid "Play with numbers"
 msgstr "Giocare con i numeri"
 
-msgid "Race with Tux"
-msgstr "Gareggiare con Tux"
-
 msgid "Learn without internet"
 msgstr "Imparare senza Internet"
 

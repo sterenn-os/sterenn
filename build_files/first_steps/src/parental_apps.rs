@@ -16,6 +16,10 @@ pub use policy::{
     Interpreter, Place, Policy, Process, Script, Stop, flatpak_of, interpreter, is_downloaded,
     processes, script,
 };
+// The code that a program takes from the child's files by itself
+#[path = "parental_loads.rs"]
+mod loads;
+pub use loads::environment;
 
 /// Where the launchers of installed applications are, in order of precedence
 pub const APP_DIRS: &[&str] = &[
@@ -113,6 +117,12 @@ impl App {
     pub fn is_terminal(&self) -> bool {
         self.categories.iter().any(|c| c == "TerminalEmulator")
     }
+}
+
+/// Whether a terminal is among the applications allowed
+pub fn terminal_allowed(apps: &[App], allowed: &BTreeSet<String>) -> bool {
+    apps.iter()
+        .any(|app| app.is_terminal() && allowed.contains(&app.id))
 }
 
 /// The value of a key of the [Desktop Entry] group, in the language asked

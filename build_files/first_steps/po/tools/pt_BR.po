@@ -50,6 +50,12 @@ msgstr "Reiniciar"
 msgid "Go back to it"
 msgstr "Voltar para esta"
 
+msgid "Changed your mind?"
+msgstr "Mudou de ideia?"
+
+msgid "Use it again"
+msgstr "Usar de novo"
+
 msgid "To {}."
 msgstr "Para {}."
 
@@ -2435,6 +2441,9 @@ msgstr "Desconectar…"
 
 msgid "Photos of the phone"
 msgstr "Fotos do celular"
+
+msgid "The phone’s files could not be opened."
+msgstr "Não foi possível abrir os arquivos do celular."
 
 msgid "Its camera folder opens in Files: copy the ones you want."
 msgstr "A pasta da câmera dele abre em Arquivos: copie as que quiser."

@@ -76,7 +76,6 @@ Continue
 Control
 cosign
 COSMIC
-cosmic
 Crate
 Creative
 Crux
@@ -206,7 +205,6 @@ magnet
 Math
 mcp
 Microsoft
-microsoft
 Minecraft
 Mission
 Mizar
@@ -295,7 +293,6 @@ sterenn
 sterennos
 Store
 stories
-SuperTuxKart
 Surfshark
 system
 Tab
@@ -305,13 +302,11 @@ TB
 Teams
 TeamViewer
 Telegram
-testing
 The
 theme
 Thunderbird
 TikTok
 Times
-toggle
 Tor
 Torrent
 torrent

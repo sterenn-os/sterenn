@@ -16,12 +16,12 @@ const kept = (url) =>
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
-// One copy per address: a new version (?v=...) replaces the old one, once
-// it is there whole
-async function keep(cache, request, response) {
-  await cache.put(request, response);
-  const address = new URL(request.url ?? request).href;
-  for (const copy of await cache.keys(request, { ignoreSearch: true })) {
+// One copy per address, whatever part of the page was asked for (#...): a
+// new version (?v=...) replaces the old one, once it is there whole
+async function keep(cache, url, response) {
+  const address = url.split("#")[0];
+  await cache.put(address, response);
+  for (const copy of await cache.keys(address, { ignoreSearch: true })) {
     if (copy.url !== address) await cache.delete(copy);
   }
 }
@@ -30,7 +30,7 @@ async function keep(cache, request, response) {
 // or in one that is kept. Its note says why (#offline, style.css)
 async function guideInstead(cache, url) {
   const root = self.registration.scope;
-  const homes = (await cache.keys()).map((copy) => copy.url.split("?")[0]).filter((copy) => copy.endsWith("/docs/"));
+  const homes = (await cache.keys()).map((copy) => copy.url.split(/[?#]/)[0]).filter((copy) => copy.endsWith("/docs/"));
   // (fr/apps/ and fr/docs/ start the same way. English has no folder)
   const start = (address) => address.slice(root.length).split("/")[0];
   const home = homes.find((copy) => start(copy) === start(url.href)) ?? homes.find((copy) => copy === `${root}docs/`) ?? homes[0];
@@ -46,7 +46,7 @@ self.addEventListener("fetch", (event) => {
       const response = await fetch(event.request);
       if (response.status === 200 && kept(url)) {
         const copy = response.clone();
-        event.waitUntil(caches.open(CACHE).then((cache) => keep(cache, event.request, copy)).catch(() => {}));
+        event.waitUntil(caches.open(CACHE).then((cache) => keep(cache, url.href, copy)).catch(() => {}));
       }
       return response;
     } catch {

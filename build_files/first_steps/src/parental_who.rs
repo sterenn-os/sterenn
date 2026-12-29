@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::fs::MetadataExt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
-use sterenn_core::accounts_seen::Accounts;
+use sterenn_core::accounts_seen::{self, Accounts};
 use sterenn_core::family_board;
 use sterenn_core::host;
 use sterenn_core::parental_aside;
@@ -199,6 +199,52 @@ impl Applied {
         self.missing.remove(user);
         true
     }
+
+    /// Whether the name of an account with rules is another one's since the
+    /// last tick, sooner than `gone` can tell: it was free meanwhile, and
+    /// has a new home folder. The rules it had before that folder are
+    /// erased, with the rest
+    pub(super) fn remade(&mut self, user: &str, seen: &Accounts) -> bool {
+        let Some(mark) = seen.mark(user) else {
+            return false;
+        };
+        let before = self.marks.insert(user.to_owned(), mark.clone());
+        if before.is_none_or(|before| before.0 == mark.0 || before.1 == mark.1)
+            || !rules_before_home(user).unwrap_or(false)
+        {
+            return false;
+        }
+        match parental_rules::forget(user) {
+            Ok(()) => println!("{user}: another account now, the rules of the last one are erased"),
+            Err(error) => eprintln!("{user}: the rules of the last one stay: {error}"),
+        }
+        true
+    }
+
+    /// Erases what was still being written about a child while its rules
+    /// were erased: the time used, a request, more time. `with_rules`: the
+    /// accounts that have some now
+    pub(super) fn erase_late(&mut self, with_rules: &[String]) {
+        let now: BTreeSet<String> = with_rules.iter().cloned().collect();
+        for user in self
+            .with_rules
+            .iter()
+            .flatten()
+            .filter(|user| !now.contains(*user))
+        {
+            if let Err(error) = parental_rules::forget_late(user) {
+                eprintln!("{user}: something is still kept about it: {error}");
+            }
+        }
+        self.marks.retain(|user, _| now.contains(user));
+        self.with_rules[1] = std::mem::replace(&mut self.with_rules[0], now);
+    }
+}
+
+/// Whether an account's rules were written before its home folder was made
+fn rules_before_home(user: &str) -> Option<bool> {
+    let rules = std::fs::metadata(parental_rules::config_path(user)).ok()?;
+    Some(rules.mtime() < accounts_seen::made(&host::file(&passwd(user, 5)?))?)
 }
 
 /// The rules of an account that is not there. One with a new name keeps

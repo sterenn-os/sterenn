@@ -736,18 +736,17 @@ pub fn below_up_link<'a, M: 'a>(
 }
 
 /// The page of a small app (Tonight's sky, Capsule of the day, Explorer's
-/// missions): its title, under the link back up when there is one, then
-/// its content, 640 px wide and centered, scrolled as one page
+/// missions, Parental controls): its title, under the link back up when
+/// there is one, then its content, 640 px wide and centered, scrolled as one
+/// page. Little room under the content, for all of it to show on a 1080p
+/// screen
 pub fn page_frame<'a, M: 'a>(
     up: Option<cosmic::Element<'a, M>>,
     header: cosmic::Element<'a, M>,
     content: cosmic::Element<'a, M>,
 ) -> cosmic::Element<'a, M> {
     let cosmic::cosmic_theme::Spacing {
-        space_xxs,
-        space_m,
-        space_l,
-        ..
+        space_xxs, space_m, ..
     } = theme::spacing();
     let top = match up {
         Some(up) => below_up_link(up, header),
@@ -760,7 +759,7 @@ pub fn page_frame<'a, M: 'a>(
         .push(top)
         .push(widget::space::vertical().height(space_m))
         .push(content)
-        .push(widget::space::vertical().height(space_l))
+        .push(widget::space::vertical().height(space_xxs))
         .max_width(640.0)
         .width(640.0)
         .apply(widget::container)

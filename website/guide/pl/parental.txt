@@ -25,7 +25,7 @@ Każde dziecko ma własne konto: swoje pliki, swoją tapetę i swoje zasady.
 
 !shot parental-add-child-rules | Dodaj konto dziecka, krok 2 z 2: czas ekranowy w dni szkolne i w weekend, pora snu, filtr stron, aplikacje zatwierdzone przez rodzica i aplikacje dla dzieci. | Zasady, z którymi konto startuje.
 
-Konto pojawia się na ekranie logowania, a jego strona się otwiera: każdą zasadę można tam potem zmienić. Pozostawione bez zmian zasady to 2 h dziennie (3 h w sobotę i niedzielę), bez komputera od 20:30 do 07:00 (21:30 w piątek i sobotę), zablokowane nieodpowiednie strony i tylko zwykłe aplikacje. **Aplikacje dla dzieci** proponuje darmowe aplikacje do zainstalowania i dopuszczenia razem z kontem: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math i SuperTuxKart. Zaznacz te, które chcesz: żadna nie jest zaznaczona z góry.
+Konto pojawia się na ekranie logowania, a jego strona się otwiera: każdą zasadę można tam potem zmienić. Pozostawione bez zmian zasady to 2 h dziennie (3 h w sobotę i niedzielę), bez komputera od 20:30 do 07:00 (21:30 w piątek i sobotę), zablokowane nieodpowiednie strony i tylko zwykłe aplikacje. **Aplikacje dla dzieci** proponuje darmowe aplikacje do zainstalowania i dopuszczenia razem z kontem: Scratch, GCompris, Tux Paint, Tux Typing i Tux Math. Zaznacz te, które chcesz: żadna nie jest zaznaczona z góry.
 
 > note: **Konto już istnieje?** W sekcji **Inne konta** kliknij **Ustaw limity** obok niego. Jego strona startuje ze wszystkimi zasadami wyłączonymi: włącz te, które chcesz, łącznie z filtrem stron i pozycją **Aplikacje zatwierdzone przez rodzica**. Ta osoba dowiaduje się o tym z powiadomienia. Aby dodać też dorosłych z domu, zobacz [Konto dla każdej osoby](../family/#accounts).
 
@@ -61,7 +61,7 @@ Karta **Internet** ustala, co dziecko może otwierać, w każdej przeglądarce i
 - **Inne zablokowane strony** dodaje twoje własne strony, na przykład z hazardem albo z czatem z AI, których filtr nie obejmuje. Komunikat mówi dziecku, gdy próbuje otworzyć zablokowaną przez ciebie stronę.
 - **Wyjątki filtra** przepuszczają stronę, którą filtr zablokował przez pomyłkę.
 - Pozycja **Filmy i torrenty**, na początku wyłączona: przycisk **Zmień…** pozwala dziecku zapisywać w aplikacji **Pobrane** filmy ze stron, które może otworzyć, i pobierać torrenty. Filtr stron nie może sprawdzić torrentów, które pochodzą z komputerów innych osób: przy opcji **Tylko dozwolone strony** pozostają wyłączone.
-- **Tylko dozwolone strony**, dla najmłodszych: dziecko otwiera tylko strony z twojej listy, ustawionej w **Dozwolone strony** tuż poniżej. Strony z **Ostatnio zablokowane** trafiają na listę jednym kliknięciem. Gry online, rozmowy wideo i VPN-y nie działają. Ten podręcznik otwiera się zawsze. Komunikat mówi dziecku, gdy innej strony nie ma na twojej liście.
+- **Tylko dozwolone strony**, dla najmłodszych: dziecko otwiera tylko strony z twojej listy, ustawionej w **Dozwolone strony** tuż poniżej. Strony z **Ostatnio zablokowane** trafiają na listę jednym kliknięciem. Gry online, rozmowy wideo i VPN-y nie działają. Ten podręcznik otwiera się zawsze, a strony z twojej listy nadal wczytują czcionki i narzędzia, z których korzysta wiele stron. Komunikat mówi dziecku, gdy innej strony nie ma na twojej liście.
 
 !shot parental-internet | Karta Internet Léi: Blokuj nieodpowiednie strony jest włączone, potem Blokuj sieci społecznościowe, Blokuj VPN w przeglądarkach, Inne zablokowane strony, Wyjątki filtra, Filmy i torrenty i, dla najmłodszych, Tylko dozwolone strony. | Karta Internet dziecka.
 
@@ -76,13 +76,13 @@ Gdy **Aplikacje zatwierdzone przez rodzica** jest włączone, dziecko używa tyl
 
 !shot parental-apps | Karta Aplikacje Léi: aplikacje zatwierdzone przez rodzica, z przyciskiem Wybierz…, potem, pod kontem Léi, Folder Rodzina, Połącz telefon, Tablica rodzinna i Misje odkrywcy. | Karta Aplikacje dziecka.
 
-Aplikacja zainstalowana później zostaje zablokowana, dopóki jej nie zaznaczysz, a instalacja aplikacji prosi o hasło rodzica. Pobrane programy (AppImage, pliki wykonywalne) i skrypty nie uruchamiają się na koncie dziecka.
+Aplikacja zainstalowana później zostaje zablokowana, dopóki jej nie zaznaczysz, a instalacja aplikacji prosi o hasło rodzica. Pobrane programy (AppImage, pliki wykonywalne) i skrypty nie uruchamiają się na koncie dziecka, podobnie jak program ustawiony tak, by wczytywał kod z plików dziecka.
 
 Przy niektórych aplikacjach wiek, na przykład 15+, to wiek zalecany przez sklep z aplikacjami (Flathub), na podstawie tego, co aplikacja według swojej deklaracji pokazuje: przemoc, zakupy, czat z nieznajomymi… Opisuje treść aplikacji, a nie to, co pozwala dziecku otworzyć: przeglądarka internetowa nie ma wieku, a otwiera każdą stronę.
 
 !shot parental-apps-list | Aplikacje Léi: Firefox, OpenTTD z 13+ i Thunderbird dozwolone, potem zablokowane. | Aplikacje dziecka, z wiekiem zalecanym przez sklep z aplikacjami.
 
-> warn: **Ważne.** Terminal może uruchamiać polecenia, których zasady nie sprawdzają. Gdy jakiś jest dozwolony, strona ci o tym mówi: kliknij **Zablokuj go**, jeśli dziecko go nie potrzebuje.
+> warn: **Ważne.** Terminal może uruchamiać polecenia, których zasady nie sprawdzają. Gdy jakiś jest dozwolony, strona ci o tym mówi: kliknij **Zablokuj go**, jeśli dziecko go nie potrzebuje. Jeśli potem jego sesja zamyka się zaraz po otwarciu, któryś z jego plików wczytuje kod, który zasady zatrzymują: zezwól na terminal ponownie, dopóki ten plik nie zostanie usunięty.
 
 Ta sama karta ustawia **Folder Rodzina**: gdy jest wyłączony, dziecko może tylko otwierać pliki, które w nim są. Zobacz [Udostępniaj pliki w folderze Rodzina](../family/#family-folder).
 
@@ -208,9 +208,10 @@ Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikac
 Żadna kontrola rodzicielska nie zastąpi rozmowy z dzieckiem. Oto, co obejmuje kontrola rodzicielska Sterenn OS, a czego nie.
 
 - Czas ekranowy, pora snu i dozwolone aplikacje działają bez internetu: komputer sam ich pilnuje. Dziecko nie może zmienić zegara ani strefy czasowej bez hasła rodzica. Jeśli komputer uruchomi się ze spóźnionym zegarem (rozładowana bateria), wykorzystany już czas pozostaje policzony, a nowy dzień nie zaczyna się przez 12 godzin.
-- Filtr odrzuca zwykłe sposoby obejścia: inne serwery DNS, szyfrowany DNS do najbardziej znanych publicznych resolwerów i VPN-y, które dziecko by dodało. Jeśli filtr nie odpowiada, otwierają się tylko wyjątki filtra.
+- Filtr odrzuca najczęstsze sposoby obejścia: inne serwery DNS, szyfrowany DNS do najbardziej znanych publicznych resolwerów i VPN-y, które dziecko by dodało. Nie zatrzymuje szyfrowanego DNS do mało znanego serwera ani strony otwartej przez jej numer (adres IP) zamiast nazwy: robi to opcja **Tylko dozwolone strony**. Jeśli filtr nie odpowiada, otwierają się tylko wyjątki filtra.
 - Aplikacja, która ukrywa swój ruch jako zwykłe przeglądanie stron, jak Tor Browser albo VPN w przeglądarkach Opera, Vivaldi, Edge, LibreWolf lub Waterfox, przechodzi przez filtr. **Tylko dozwolone strony** zatrzymuje je wszystkie. **Aplikacje zatwierdzone przez rodzica** nie pozwala ich uruchomić: nie zaznaczaj tych przeglądarek.
 - Dozwolona aplikacja może sama otwierać inne programy: Steam otwiera swoje gry, terminal uruchamia wpisane w nim polecenia. Zezwalaj na takie aplikacje tylko, jeśli to, co otwierają, pasuje do twojego dziecka.
+- Nastolatek, który programuje, nadal może uruchomić własny kod wewnątrz dozwolonej aplikacji. Czas ekranowy, pora snu i filtr stron obowiązują go tak samo.
 - Konsola tekstowa ([[Ctrl]] + [[Alt]] + [[F3]]) przestrzega tych samych godzin i otwiera się tylko dziecku, które może używać terminala.
 - Ktoś, kto ma komputer w rękach, może go uruchomić z pendrive’a, z innym systemem.
 - W ustawieniach uruchamiania komputera (BIOS, UEFI) można zmienić datę: dopóki komputer jest offline, każda późniejsza data liczy się jako nowy dzień. Gdy komputer wróci do sieci, a jego zegar zostanie ustawiony, przegląd rodziny pokaże błędną datę, z czasem wykorzystanym pod nią.

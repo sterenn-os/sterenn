@@ -66,7 +66,7 @@ pub(super) fn turn(
         // The same time for the application in front, as the child's
         // session says (only its name comes from the child)
         if let Some(app) = focused() {
-            *usage.today.apps.entry(app).or_default() += elapsed;
+            usage.today.add_app(&app, elapsed);
         }
         // With only a warning, the time past the limit is counted apart
         // too, for the parent's history
@@ -172,6 +172,26 @@ mod tests {
             || None,
         );
         assert_eq!((t.usage.today.seconds, t.changed), (600, false));
+    }
+
+    /// The names come from the child's session: so many a day, no more
+    #[test]
+    fn counts_so_many_applications_a_day() {
+        let rules = Rules::default();
+        let mut usage = used("2026-11-20", 600);
+        for n in 0..500 {
+            usage.today.add_app(&format!("org.example.App{n}"), 1);
+        }
+        let t = turn(
+            seen(&rules, usage, true, 30),
+            &friday(17 * 60),
+            never,
+            || Some("org.example.Other".into()),
+        );
+        assert_eq!(
+            (t.usage.today.apps.len(), t.usage.today.seconds),
+            (500, 630)
+        );
     }
 
     #[test]

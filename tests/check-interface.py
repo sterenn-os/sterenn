@@ -105,6 +105,10 @@ for path in sorted(SRC.glob("*.rs")):
     if name not in KEYS_AND_MARKS:
         for match in re.finditer(r"\btext::caption(?:_heading)?\(", source):
             fail(path, source, match.start(), "small text is style::caption, style::dim_caption or style::caption_heading")
+    # The toolkit's own size, 48 px, is taller than a button: what stands
+    # around moves when the spinner comes
+    for match in re.finditer(r"\bindeterminate_circular\(\)(?!\s*\.size\()", source):
+        fail(path, source, match.start(), "a spinner says its size (.size), or is style::button_at_work")
     if name != "style.rs":
         for match in re.finditer(r"\bwidget::text_input\(", source):
             fail(path, source, match.start(), "a text field is style::text_field, 32 px high")

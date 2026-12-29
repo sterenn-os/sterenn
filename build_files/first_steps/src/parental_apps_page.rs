@@ -286,11 +286,11 @@ impl App {
                 if let Some(age) = age {
                     row.push(pill_text(format!("{age}+"), false));
                 }
-                row.push(
-                    widget::checkbox(allowed)
-                        .on_toggle(move |on| Message::Allow(id.clone(), on))
-                        .into(),
-                );
+                // (in a row of its own: at the place of a box, the age of another
+                // app would close the window with a screen reader)
+                let tick =
+                    widget::checkbox(allowed).on_toggle(move |on| Message::Allow(id.clone(), on));
+                row.push(widget::row::with_capacity(1).push(tick).into());
                 section = section.add(style::switch_row(
                     settings::item_row(row).spacing(space_s),
                     app.name.clone(),
@@ -351,42 +351,32 @@ impl App {
         let Some(mut rules) = self.shown_rules() else {
             return Task::none();
         };
-        let terminals: Vec<String> = self
+        let terminals = self
             .allowed_terminals(&rules)
             .into_iter()
             .map(|app| app.id.clone())
             .collect();
-        for id in terminals {
-            rules.allowed_apps.remove(&id);
-        }
+        tick(&mut rules.allowed_apps, &terminals, false);
         self.update(Message::Rules(rules))
     }
 
     /// "Allow all" or "Block all": the applications the search finds, with a
     /// toast to undo it
     pub(super) fn allow_all(&mut self, on: bool) -> Task<Message> {
-        let Some(mut rules) = self.shown_rules() else {
+        let (Some(user), Some(mut rules)) = (self.shown_user(), self.shown_rules()) else {
             return Task::none();
         };
-        let before = rules.allowed_apps.clone();
-        let ids: Vec<String> = self
-            .found_apps()
-            .into_iter()
-            .map(|app| app.id.clone())
+        let user = user.to_owned();
+        let ids = self.found_apps().into_iter().map(|app| app.id.clone());
+        let changed: BTreeSet<String> = ids
+            .filter(|id| rules.allowed_apps.contains(id) != on)
             .collect();
-        for id in ids {
-            if on {
-                rules.allowed_apps.insert(id);
-            } else {
-                rules.allowed_apps.remove(&id);
-            }
-        }
-        let changed = before.symmetric_difference(&rules.allowed_apps).count();
-        if changed == 0 {
+        if changed.is_empty() {
             return Task::none();
         }
+        tick(&mut rules.allowed_apps, &changed, on);
         self.grouped = Some(rules.allowed_apps.clone());
-        let text = match (on, changed) {
+        let text = match (on, changed.len()) {
             (true, 1) => tr("One app allowed").to_owned(),
             (false, 1) => tr("One app blocked").to_owned(),
             (true, n) => fill(
@@ -399,23 +389,77 @@ impl App {
             ),
         };
         // (the only way back to the ticks before)
-        let toast = self
-            .toasts
-            .with_undo(widget::toaster::Toast::new(text), move |id| {
-                Message::Undo(id, before.clone())
-            });
+        self.change_with_undo(user, rules, text, Before::Apps(changed, on))
+    }
+
+    /// A child's new rules, with a toast to undo them
+    pub(super) fn change_with_undo(
+        &mut self,
+        user: String,
+        rules: Rules,
+        text: String,
+        before: Before,
+    ) -> Task<Message> {
+        let toast = widget::toaster::Toast::new(text);
+        let toast = self.toasts.with_undo(toast, move |id| {
+            Message::Undo(id, user.clone(), before.clone())
+        });
         let toast = self.toasts.push(toast).map(cosmic::Action::App);
         Task::batch([toast, self.update(Message::Rules(rules))])
     }
 
-    /// A toast's Undo: the allowed applications as they were
-    pub(super) fn undo(&mut self, id: widget::ToastId, allowed: BTreeSet<String>) -> Task<Message> {
+    /// The rules of a child with what a toast's Undo brings back. None when
+    /// nothing is to bring back
+    fn brought_back(&self, user: &str, before: &Before) -> Option<Rules> {
+        let now = self.account(user)?.rules.as_ref()?;
+        let mut rules = now.clone();
+        match before {
+            Before::Apps(apps, on) => tick(&mut rules.allowed_apps, apps, !on),
+            Before::Site(list, site) => {
+                let sites = list_mut(&mut rules, *list);
+                if !is_full(sites) {
+                    sites.insert(site.clone());
+                }
+            }
+        }
+        (rules != *now).then_some(rules)
+    }
+
+    /// The toasts of changes that were not made, once their rules are back
+    pub(super) fn close_undone(&mut self) {
+        for message in self.toasts.undos() {
+            if let Message::Undo(id, user, before) = message
+                && self.brought_back(&user, &before).is_none()
+            {
+                self.toasts.remove(id);
+            }
+        }
+    }
+
+    /// A toast's Undo, whatever page shows by then
+    pub(super) fn undo(
+        &mut self,
+        id: widget::ToastId,
+        user: String,
+        before: Before,
+    ) -> Task<Message> {
         self.toasts.remove(id);
-        let Some(mut rules) = self.shown_rules() else {
+        let Some(rules) = self.brought_back(&user, &before) else {
             return Task::none();
         };
-        rules.allowed_apps = allowed;
-        self.grouped = Some(rules.allowed_apps.clone());
-        self.update(Message::Rules(rules))
+        let change = self.change(user, rules);
+        if matches!(before, Before::Apps(..)) {
+            self.group_apps();
+        }
+        change
+    }
+}
+
+/// Allows these applications too, or none of them
+fn tick(allowed: &mut BTreeSet<String>, apps: &BTreeSet<String>, on: bool) {
+    if on {
+        allowed.extend(apps.iter().cloned());
+    } else {
+        allowed.retain(|app| !apps.contains(app));
     }
 }

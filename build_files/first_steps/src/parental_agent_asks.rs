@@ -49,7 +49,7 @@ fn unix_now() -> u64 {
 /// the child alone: the last word of its id), or the time ("30 min more")
 pub(super) fn label(item: &Item, apps: &[parental_apps::App]) -> String {
     match item.kind {
-        Kind::Site => item.name.clone(),
+        Kind::Site => readable(&item.name),
         Kind::App => apps.iter().find(|app| app.id == item.name).map_or_else(
             || parental_apps::short_name(&item.name),
             |app| app.name.clone(),
@@ -154,7 +154,7 @@ pub(super) fn child(user: &str) {
 fn tell_refused(item: &Item, lang: &str) {
     let (title, body) = match item.kind {
         Kind::Site => (
-            fill(tr("The site {} is not allowed"), &item.name),
+            fill(tr("The site {} is not allowed"), &label(item, &[])),
             tr("This account only opens the sites a parent allowed."),
         ),
         // (more time is asked for in the More time window)
@@ -345,6 +345,12 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_site_is_named_as_people_write_it() {
+        let site = Item::new("site", "xn--cole-9oa.fr").unwrap();
+        assert_eq!(label(&site, &[]), "école.fr");
+    }
+
+    #[test]
     fn tells_the_child_and_names_the_parent() {
         let host = host::Host::new("agent-asks");
         host.program(
@@ -357,10 +363,14 @@ mod tests {
             "sterenn-notify",
             "cat >> \"$ROOT/words\"; echo >> \"$ROOT/words\"; echo 3",
         );
-        let told = |count: usize| {
+        // (written after the call is noted)
+        let words = || std::fs::read_to_string(host.path("/words")).unwrap_or_default();
+        let lines = || words().matches('\n').count();
+        let told = |count: usize, said: usize| {
             for _ in 0..500 {
                 let slot = *ASKS.lock().unwrap();
-                if host.calls().len() >= count && slot.0.is_some() && slot.1.is_none() {
+                let free = slot.0.is_some() && slot.1.is_none();
+                if host.calls().len() >= count && lines() >= said && free {
                     break;
                 }
                 std::thread::sleep(Duration::from_millis(10));
@@ -369,13 +379,13 @@ mod tests {
         };
         let site = Item::new("site", "scratch.mit.edu").unwrap();
         tell_refused(&site, "en");
-        let calls = told(3);
+        let calls = told(3, 3);
         assert!(
             calls[2].ends_with("--action open=Ask a parent"),
             "{calls:?}"
         );
         tell_answer(&site, Answer::Today, None, "en");
-        let calls = told(4);
+        let calls = told(4, 5);
         assert!(calls[3].ends_with("--replace-id 3"), "{calls:?}");
         // Its button opens the window, which reads the site
         host.program("exe", "cat > \"$ROOT/asked\"");
@@ -391,10 +401,8 @@ mod tests {
         assert!(calls.contains(&"exe --ask site -".to_owned()), "{calls:?}");
         // The site is on no command line
         assert!(!calls.iter().any(|call| call.contains("scratch")));
-        // (written after the call is noted)
-        let words = || std::fs::read_to_string(host.path("/words")).unwrap_or_default();
         for _ in 0..500 {
-            if words().matches('\n').count() >= 7 {
+            if lines() >= 7 {
                 break;
             }
             std::thread::sleep(Duration::from_millis(10));
