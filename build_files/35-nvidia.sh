@@ -23,7 +23,7 @@ AKMODS_IMAGE="ghcr.io/ublue-os/akmods-nvidia-open:main-${FEDORA_MAJOR_VERSION}-$
 
 command -v skopeo >/dev/null || dnf5 -y install skopeo
 # skopeo checks the Universal Blue signature of the modules image: the
-# policy (projectbluefin/common, 10-system-files.sh) requires it for
+# policy (system_files/etc/containers/policy.json) requires it for
 # ghcr.io/ublue-os, with the signatures attached in the registry
 jq -e '.transports.docker."ghcr.io/ublue-os"[0].type == "sigstoreSigned"' /etc/containers/policy.json
 grep -rqs 'use-sigstore-attachments: true' /etc/containers/registries.d/ublue-os.yaml

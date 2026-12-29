@@ -2,7 +2,7 @@
 # What a running image holds, for a review of the whole system: prints a tar
 # of text files. Run as root in the boot test's virtual machine, with the
 # paths of the files to keep whole on standard input (vm-boot-test.sh gives
-# those that come from Bluefin's shared trees). Only the image's own files:
+# those of Homebrew's image). Only the image's own files:
 # nothing of /var, of an account or of a key is read.
 set -uo pipefail
 facts="$(mktemp -d)"

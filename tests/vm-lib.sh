@@ -2094,11 +2094,11 @@ demo_journal() {
 }
 
 # What the image holds (tests/image-facts.sh), beside the screenshots: a
-# review reads there the files that come from Bluefin's shared trees, whose
-# text is not in the repository. A warning when it does not work
+# review reads there the files that come from Homebrew's image, whose text is
+# not in the repository. A warning when it does not work
 image_facts() {
     mkdir -p "${OUT}/facts"
-    sed -n 's/^bluefin \([^ ]*\) .*/\1/p' "${TESTS_DIR}/../build_files/image-diff/sterenn.txt" \
+    sed -n 's/^brew \([^ ]*\) .*/\1/p' "${TESTS_DIR}/../build_files/image-diff/sterenn.txt" \
         | vm "bash -c $(printf '%q' "$(cat "${TESTS_DIR}/image-facts.sh")")" \
         | tar -C "${OUT}/facts" --no-same-owner --no-same-permissions -xf - \
         && [[ -s "${OUT}/facts/files.txt" && -d "${OUT}/facts/inherited/etc" ]] \

@@ -20,10 +20,11 @@
   "packageRules": [
     {
       // Container images are followed by tag, not pinned by digest (except
-      // common, brew and the theme tool's Rust, below): base images are rebuilt every day, and a digest pin would mean one more
-      // pull request and one more image build each day for the same result
-      // as the daily build. Tag updates (rare: Fedora moves are turned off
-      // below) come as one grouped pull request.
+      // brew and the theme tool's Rust, below): base images are rebuilt every
+      // day, and a digest pin would mean one more pull request and one more
+      // image build each day for the same result as the daily build. Tag
+      // updates (rare: Fedora moves are turned off below) come as one grouped
+      // pull request.
       "description": "Container images in the Containerfile, by tag only",
       "matchManagers": ["dockerfile"],
       "pinDigests": false,
@@ -31,13 +32,13 @@
       "schedule": ["* 4 * * *"]
     },
     {
-      // Pinned by digest in the Containerfile: upstream changes to these
-      // (scripts, services, ujust recipes) reach the image only through this
-      // weekly pull request, merged once its build and boot test pass.
-      "description": "Bluefin common and Homebrew images, by digest, once a week",
+      // Pinned by digest in the Containerfile: its changes reach the image
+      // only through this weekly pull request, merged once its build and
+      // boot test pass.
+      "description": "Homebrew image, by digest, once a week",
       "matchManagers": ["dockerfile"],
-      "matchPackageNames": ["ghcr.io/projectbluefin/common", "ghcr.io/ublue-os/brew"],
-      "groupName": "Bluefin common and brew",
+      "matchPackageNames": ["ghcr.io/ublue-os/brew"],
+      "groupName": "Homebrew image",
       "schedule": ["* 0-7 * * 1"]
     },
     {
@@ -210,8 +211,8 @@
   // repository, release recorded in build_files/cursor_theme/bibata.sh),
   // Starship and the Nerd Font symbols at a pinned release in
   // build_files/30-packages.sh, COSMIC's theme bundles at a pinned commit in
-  // build_files/20-cosmic.sh, uupd at a pinned release in
-  // build_files/uupd/build.sh, titanoboa at a pinned commit in
+  // build_files/20-cosmic.sh, uupd and uwelcome at a pinned release in their
+  // build.sh, titanoboa at a pinned commit in
   // .github/workflows/build-live-iso.yml, Renovate (config validator) at a
   // pinned version and OpenSSF Scorecard at a pinned digest in
   // .github/workflows/lint.yml, chunkah at a pinned digest
@@ -268,9 +269,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^build_files/uupd/build\\.sh$/"],
+      "managerFilePatterns": ["/^build_files/(uupd|uwelcome)/build\\.sh$/"],
       "matchStrings": [
-        "UUPD_REPO=\"https://github\\.com/(?<depName>[^\"]+)\\.git\"\\s+UUPD_VERSION=\"(?<currentValue>[^\"]+)\"\\s+UUPD_COMMIT=\"(?<currentDigest>[0-9a-f]{40})\""
+        "[A-Z]+_REPO=\"https://github\\.com/(?<depName>[^\"]+)\\.git\"\\s+[A-Z]+_VERSION=\"(?<currentValue>[^\"]+)\"\\s+[A-Z]+_COMMIT=\"(?<currentDigest>[0-9a-f]{40})\""
       ],
       "datasourceTemplate": "github-tags"
     },

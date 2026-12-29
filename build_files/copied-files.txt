@@ -1,0 +1,137 @@
+# The files of system_files that were copied from another project, some changed
+# since. Each line: the start of the sha256 of the original, its path, and our
+# path when it is another one. Every week, tests/check-copied-files.py says
+# which originals changed (check-app-sources.yml): take what is useful from the
+# new version, then write its hash here. A file changed so much that its
+# original no longer matters leaves this list, not its notice of origin.
+
+# https://github.com/projectbluefin/common (Apache-2.0, as in LICENSE).
+# Also from there, though it no longer has them: ujust's apps.just and
+# flutter.just (commit b7df009), user-setup.hooks.d/12-gnupg.sh and
+# 20-framework.sh.
+e389eb189e5a etc/containers/policy.json
+b4c0de23b2a0 etc/containers/registries.d/quay.io-toolbx-images.yaml
+fcd907f2e40e etc/containers/registries.d/ublue-os.yaml
+d58815a71948 etc/geoclue/conf.d/99-beacondb.conf
+21c6d155fb23 etc/profile.d/caffeinate.sh
+599e28e4ddb3 etc/profile.d/ublue-fastfetch.sh
+bad5f773c312 etc/security/pwquality.conf.d/10-pwquality.conf
+586c72d8dfd4 etc/skel/.config/Code/User/settings.json
+212820a82b38 etc/skel/.local/share/flatpak/overrides/com.google.Chrome
+a5ee93b14a8f etc/skel/.local/share/flatpak/overrides/com.visualstudio.code
+2711c6f43f8d etc/sudoers.d/001-bootc
+4a1ae77c37a3 etc/uupd/config.json
+be8563715eea etc/zlogin
+71e2087a34b5 etc/zsh/zprofile
+59be7597cf77 etc/zshenv
+ab7868fb0e9a etc/zshrc
+d5d9143dd3b9 usr/bin/luks-tpm2-autounlock usr/libexec/ublue-luks-tpm2-autounlock
+83867c49c459 usr/bin/ublue-privileged-setup
+56d331e910d2 usr/bin/ublue-system-setup
+3269aec9a104 usr/bin/ublue-user-setup
+1a5fcaa7fbd8 usr/bin/ujust
+270d414149af usr/lib/dracut/dracut.conf.d/90-passkeys-tpm.conf
+d52a1d682333 usr/lib/modprobe.d/amd-legacy.conf
+66a4fcae7c32 usr/lib/modprobe.d/zz-nvidia-suspend.conf
+03cf8e9433ac usr/lib/pki/containers/quay.io-toolbx-images.pub
+b723467015ba usr/lib/pki/containers/ublue-os-backup.pub
+af78ecfda6eb usr/lib/pki/containers/ublue-os.pub
+4ec8c3f92ae9 usr/lib/systemd/system-preset/01-uupd.preset
+4b290c0bb4a0 usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset
+32d521112ac0 usr/lib/systemd/system/flatpak-appstream-refresh.service
+e192edebac5a usr/lib/systemd/system/flatpak-appstream-refresh.timer
+4637a98fa74a usr/lib/systemd/system/flatpak-preinstall.service
+3724671e5c0e usr/lib/systemd/system/ublue-system-setup.service
+eacf8ca2165c usr/lib/systemd/system/uupd-on-ac.service
+2d8cf43163f3 usr/lib/systemd/system/uupd-resume.timer
+15a1b7ccb585 usr/lib/systemd/system/uupd.service.d/10-bluefin.conf usr/lib/systemd/system/uupd.service.d/10-ac-power.conf
+94125ee7ad3d usr/lib/systemd/user/ublue-user-setup.service
+3a9e99dbefb3 usr/lib/tmpfiles.d/firefox-flatpak.conf
+15acb2332837 usr/lib/tmpfiles.d/nvidia-suspend.conf
+c2f73913014f usr/lib/ublue/setup-services/hookrunner.sh
+2bf0d5836b31 usr/lib/ublue/setup-services/libsetup.sh
+6d808244e984 usr/lib/udev/rules.d/10-switch.rules
+224f499cde75 usr/lib/udev/rules.d/50-framework16.rules
+991b3de79dc7 usr/lib/udev/rules.d/50-steam-horipad-controller.rules
+dd067d0b9e27 usr/lib/udev/rules.d/50-usb-realtek-net.rules
+a0907465d38b usr/lib/udev/rules.d/50-zsa.rules
+71adcaa618a3 usr/lib/udev/rules.d/60-amd-s2idle-fixes.rules
+1db3907507e5 usr/lib/udev/rules.d/60-arduino-mbed.rules
+3c0bf32b9b55 usr/lib/udev/rules.d/70-titan-key.rules
+0b07802f7a58 usr/lib/udev/rules.d/70-usb-printer-uaccess.rules
+67a66de24a69 usr/lib/udev/rules.d/70-viia.rules
+65c2673ba3f6 usr/lib/udev/rules.d/70-wooting.rules
+ccb4e5e1aab2 usr/lib/udev/rules.d/88-neutron_hifi_dac.rules
+680e9f9c2d03 usr/lib/udev/rules.d/90-apple-superdrive.rules
+b3c18d7a28c5 usr/lib/udev/rules.d/99-uupd-on-ac.rules
+5d235f62cdf2 usr/libexec/ensure-libvirt-session-config
+0e8f05e6ae77 usr/share/applications/noop.desktop
+d8e4b6b883a9 usr/share/bash-completion/completions/ujust
+3478d747cd85 usr/share/color/icc/colord/framework13.icc
+ca4ce4a82e25 usr/share/color/icc/colord/framework16.icc
+e2774aaba8dc usr/share/factory/var/lib/flatpak/overrides/org.mozilla.firefox
+c57b38104d9d usr/share/fish/vendor_completions.d/ujust.fish
+a3714e0fd708 usr/share/fish/vendor_conf.d/fish_greeting.fish
+6ce5e7c58f6e usr/share/fish/vendor_conf.d/starship.fish
+d3496c087667 usr/share/fish/vendor_conf.d/ublue-fastfetch.fish
+1bd4baab55d9 usr/share/fish/vendor_functions.d/fish_prompt.fish
+75bbcf74c6c1 usr/share/flatpak/flatpark.filter
+16964493b6a9 usr/share/flatpak/remotes.d/flatpark.flatpakrepo usr/share/sterenn/flatpak/flatpark.flatpakrepo
+b5dceb454793 usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy
+20af054c0423 usr/share/polkit-1/rules.d/20-privileged-user-setup.rules
+17554ba6c1ec usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules
+5b29c0d708ed usr/share/ublue-os/bling/bash-preexec-rearm.sh
+f36058ac1df9 usr/share/ublue-os/bling/bling.fish
+e4f28bd5ca67 usr/share/ublue-os/bling/bling.sh
+0e786ac52d4a usr/share/ublue-os/goose/config.yaml
+4e72bb9b7fb9 usr/share/ublue-os/homebrew/ai-tools.Brewfile
+71102191157e usr/share/ublue-os/homebrew/cli.Brewfile
+76ac1da5c5ed usr/share/ublue-os/homebrew/cncf.Brewfile
+8e33ea444e30 usr/share/ublue-os/just/00-common.just
+28f93ba7b520 usr/share/ublue-os/just/00-entry.just
+0b4fa090e654 usr/share/ublue-os/just/default.just
+c4c776291cb1 usr/share/ublue-os/just/shared.just
+d93f2eaedc5e usr/share/ublue-os/just/system.just
+ab2cd7d8d243 usr/share/ublue-os/just/ujust-flags
+e80c1b9992b8 usr/share/ublue-os/just/update.just
+69c6f2d4901e usr/share/ublue-os/oem/ASUS/packages.Brewfile
+a47b72c0f26e usr/share/ublue-os/oem/Framework/51-framework-desktop.conf
+bad3f897e898 usr/share/ublue-os/oem/Framework/packages.Brewfile
+c90c1398b8f6 usr/share/ublue-os/system-setup.hooks.d/10-framework.sh
+c4952221f766 usr/share/ublue-os/system-setup.hooks.d/11-asus.sh
+d706569a849f usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh
+c1a50cb8cc4e usr/share/wireplumber/wireplumber.conf.d/52-kingcome-disable-ir.conf
+2ad15d760d7f usr/share/zsh/site-functions/_ujust
+
+# https://github.com/Yubico/libfido2 (BSD-2-Clause, in the file)
+eb5ab4db095e usr/lib/udev/rules.d/70-u2f.rules
+
+# https://codeberg.org/fabiscafe/game-devices-udev (MIT, in
+# /usr/share/licenses/game-devices-udev)
+e48e973a533f usr/lib/udev/rules.d/71-8bitdo-gdu.rules
+996ea3c3f94b usr/lib/udev/rules.d/71-alpha_imaging_technology_co-gdu.rules
+7cb7db5d13b9 usr/lib/udev/rules.d/71-astro_gaming-gdu.rules
+c9cfaaecf6dc usr/lib/udev/rules.d/71-betop-gdu.rules
+92da3b11898b usr/lib/udev/rules.d/71-bigscreen-gdu.rules
+749784266069 usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules
+7f5a375be50d usr/lib/udev/rules.d/71-google-gdu.rules
+eba1bcabf1a7 usr/lib/udev/rules.d/71-hori-gdu.rules
+5e19844e8a7d usr/lib/udev/rules.d/71-htc-gdu.rules
+1ff45a458e19 usr/lib/udev/rules.d/71-logitech-gdu.rules
+b903659ef447 usr/lib/udev/rules.d/71-mad_catz-gdu.rules
+d28fd8a7660c usr/lib/udev/rules.d/71-microsoft-gdu.rules
+3a8fc67400a4 usr/lib/udev/rules.d/71-nacon-gdu.rules
+3101166f9b04 usr/lib/udev/rules.d/71-nintendo-gdu.rules
+c2fb9df8927b usr/lib/udev/rules.d/71-nvidia-gdu.rules
+8a771b73d3cd usr/lib/udev/rules.d/71-pdp-gdu.rules
+9ed2b3130a4b usr/lib/udev/rules.d/71-personal_communication_systems_inc-gdu.rules
+b1b8aadc8484 usr/lib/udev/rules.d/71-pid_codes-gdu.rules
+4f230ea9cf4d usr/lib/udev/rules.d/71-powera-gdu.rules
+f327d9d8f97d usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules
+a28520e485cb usr/lib/udev/rules.d/71-razer-gdu.rules
+a8a64b7edf4c usr/lib/udev/rules.d/71-sony-gdu.rules
+ca4b097607f6 usr/lib/udev/rules.d/71-thrustmaster-gdu.rules
+5183445ebd71 usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules
+139f1b25429a usr/lib/udev/rules.d/71-valve-gdu.rules
+a10746e36f24 usr/lib/udev/rules.d/71-vkb_sim-gdu.rules
+4db215f77201 usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules

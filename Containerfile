@@ -5,26 +5,21 @@
 # BASE_TAG and BASE_IMAGE together once Fedora's `latest` image is on a new
 # release and NVIDIA's modules are built for it.
 # The base image is followed by tag: every daily build takes Fedora's latest
-# one, checked by `just verify-base`. The Bluefin common and brew images are
-# pinned by digest: they bring scripts, services and ujust recipes that
-# change without notice and can break every build, so
-# Renovate moves them once a week in a pull request that must build and pass
-# the boot test (see .github/renovate.json5).
+# one, checked by `just verify-base`. Homebrew's image is pinned by
+# digest: its services can change without notice, so Renovate moves it once a
+# week in a pull request that must build and pass the boot test
+# (.github/renovate.json5).
 # BASE_TAG is the Fedora release of Containerfile.helpers (`just fedora-version`).
 ARG BASE_TAG="45"
 ARG BASE_IMAGE="quay.io/fedora/fedora-bootc:45"
-ARG COMMON_IMAGE="ghcr.io/projectbluefin/common:latest@sha256:b466b6992a245130e81f8ad56f7bcda0ea6d6e0c53818aa01b9dd61423b9dc59"
 ARG BREW_IMAGE="ghcr.io/ublue-os/brew:latest@sha256:4f76d1863640cfadda2a9ac44a7617b44df2422f68e3c2309e6b212676307ff6"
 
-# Bluefin shared files (ujust, uupd, setup, signing, udev...) and Homebrew
-FROM ${COMMON_IMAGE} AS common
+# Homebrew
 FROM ${BREW_IMAGE} AS brew
 
 # Build context: scripts + system files, never copied as-is into the final image
 FROM scratch AS ctx
 COPY build_files /build_files
-COPY --from=common /system_files/shared /system_files/common
-COPY --from=common /system_files/bluefin /system_files/common-bluefin
 COPY --from=brew /system_files /system_files/brew
 # Our own files, applied last so they take precedence
 COPY system_files /system_files/sterenn
@@ -62,6 +57,7 @@ COPY --chown=0:0 --from=helpers /plymouth /system_files/sterenn/usr/share/plymou
 COPY --chown=0:0 --from=helpers /icons /icons
 COPY --chown=0:0 --from=helpers /cursors /system_files/sterenn/usr/share/icons
 COPY --chown=0:0 --from=helpers /uupd /uupd
+COPY --chown=0:0 --from=helpers /uwelcome /uwelcome
 # Public key used to verify the image signature on update
 COPY cosign.pub /system_files/sterenn/etc/pki/containers/sterenn.pub
 

@@ -1,7 +1,6 @@
 #!/usr/bin/bash
 # Sterenn OS fastfetch (`fastfetch`, `neofetch` are aliases of this command):
-# the Sterenn OS logo and config, in place of projectbluefin/common's
-# Bluefin version. The logo follows the COSMIC dark/light mode, and keys the
+# the Sterenn OS logo and config. The logo follows the COSMIC dark/light mode, and keys the
 # COSMIC accent color (ublue-bling-fastfetch).
 # A user's own config (~/.config/fastfetch/config.jsonc) is used instead when
 # it exists.

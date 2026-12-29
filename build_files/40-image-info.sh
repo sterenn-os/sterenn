@@ -21,7 +21,7 @@ SHOWN_VERSION="F${VERSION}"
 RELEASE_NAME="$(awk -v fedora="${FEDORA_MAJOR_VERSION}" '$1 == fedora { print $2 }' /ctx/build_files/release-names)"
 [[ -n "${RELEASE_NAME}" ]] || { echo "No release name for Fedora ${FEDORA_MAJOR_VERSION} in build_files/release-names" >&2; exit 1; }
 
-# The image is verified with cosign.pub (see 10-system-files.sh). Without it,
+# The image is verified with cosign.pub (10-system-files.sh). Without it,
 # bootc cannot verify the signature and the image is referenced as "unverified".
 if [[ -f /etc/pki/containers/sterenn.pub ]]; then
     IMAGE_REF="ostree-image-signed:docker://ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}"

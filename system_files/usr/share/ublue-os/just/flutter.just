@@ -1,19 +1,10 @@
-# projectbluefin/common's flutter.just, which it no longer has, as it is at
-# b7df009. build_files/10-system-files.sh drops its `flutter` shortcut,
-# renames install-flutter to create-flutter-project and fixes its Wayland
-# socket for COSMIC.
-
 # vim: set ft=make :
+# From projectbluefin/common, changed (build_files/copied-files.txt)
 
-# alias for install-flutter
-[group('Apps')]
-flutter:
-    @ujust install-flutter
-
-# Install Flutter DevContainer development environment | https://flutter.dev
+# Prepare a folder for a Flutter app (container, Antigravity editor)
 [group('Apps')]
 [no-cd]
-install-flutter:
+create-flutter-project:
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -137,10 +128,10 @@ install-flutter:
                 },
                 "runArgs": ["--net=host", "--ipc=host"],
                 "mounts": [
-                    ("source=${localEnv:XDG_RUNTIME_DIR}/wayland-0,target=/run/user/" + $uid + "/wayland-0,type=bind")
+                    ("source=${localEnv:XDG_RUNTIME_DIR}/${localEnv:WAYLAND_DISPLAY},target=/run/user/" + $uid + "/${localEnv:WAYLAND_DISPLAY},type=bind")
                 ],
                 "containerEnv": {
-                    "WAYLAND_DISPLAY": "wayland-0",
+                    "WAYLAND_DISPLAY": "${localEnv:WAYLAND_DISPLAY}",
                     "XDG_RUNTIME_DIR": ("/run/user/" + $uid)
                 },
                 "forwardPorts": [8080]

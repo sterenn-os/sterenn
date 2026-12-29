@@ -33,8 +33,8 @@ HERE = Path(__file__).resolve().parent
 CONTAINERFILE = HERE.parent.parent / "Containerfile"
 TITLE = "Upstreams that stopped moving"
 # Days between two builds, with a margin: the base image is built every day,
-# the two others every week at least
-IMAGES = {"BASE_IMAGE": 4, "COMMON_IMAGE": 21, "BREW_IMAGE": 21}
+# Homebrew's every week at least
+IMAGES = {"BASE_IMAGE": 4, "BREW_IMAGE": 21}
 # Days since the build of the first newer kernel: Fedora tests one for a day
 # or two, NVIDIA's modules and the daily build take another. The weekly
 # promotion takes a testing build of 3 days before. Fedora can test a new series
@@ -187,10 +187,8 @@ def self_test():
     def kernels(ours, *others):
         return "\n".join([ours] + [f"{version} {now - days * DAY - 60}" for version, days in others]) + "\n"
 
-    found = references('ARG BASE_IMAGE="ghcr.io/a/base:45"\nARG COMMON_IMAGE="ghcr.io/b/c:latest@sha256:00"\n'
-                       'ARG BREW_IMAGE="ghcr.io/a/brew:latest@sha256:00"\n')
-    assert found == {"BASE_IMAGE": "ghcr.io/a/base:45", "COMMON_IMAGE": "ghcr.io/b/c:latest",
-                     "BREW_IMAGE": "ghcr.io/a/brew:latest"}, found
+    found = references('ARG BASE_IMAGE="ghcr.io/a/base:45"\nARG BREW_IMAGE="ghcr.io/b/brew:latest@sha256:00"\n')
+    assert found == {"BASE_IMAGE": "ghcr.io/a/base:45", "BREW_IMAGE": "ghcr.io/b/brew:latest"}, found
     try:
         references('ARG BASE_IMAGE="ghcr.io/a/base:45"\n')
         raise AssertionError("an image missing from the Containerfile went unseen")
