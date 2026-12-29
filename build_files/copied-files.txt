@@ -1,9 +1,10 @@
 # The files of system_files that were copied from another project, some changed
-# since. Each line: the start of the sha256 of the original, its path, and our
-# path when it is another one. Every week, tests/check-copied-files.py says
-# which originals changed (check-app-sources.yml): take what is useful from the
-# new version, then write its hash here. A file changed so much that its
-# original no longer matters leaves this list, not its notice of origin.
+# since. Each line: the start of the sha256 of the original, its path in the
+# project named above, and our path when it is another one. Every week,
+# tests/check-copied-files.py says which originals changed
+# (check-app-sources.yml): take what is useful from the new version, then write
+# its hash here. A file changed so much that its original no longer matters
+# leaves this list, not its notice of origin.
 
 # https://github.com/projectbluefin/common (Apache-2.0, as in LICENSE).
 # Also from there, though it no longer has them: ujust's apps.just (commit
@@ -50,19 +51,16 @@ eacf8ca2165c usr/lib/systemd/system/uupd-on-ac.service
 15acb2332837 usr/lib/tmpfiles.d/nvidia-suspend.conf
 c2f73913014f usr/lib/ublue/setup-services/hookrunner.sh
 2bf0d5836b31 usr/lib/ublue/setup-services/libsetup.sh
-6d808244e984 usr/lib/udev/rules.d/10-switch.rules
 224f499cde75 usr/lib/udev/rules.d/50-framework16.rules
 991b3de79dc7 usr/lib/udev/rules.d/50-steam-horipad-controller.rules
 dd067d0b9e27 usr/lib/udev/rules.d/50-usb-realtek-net.rules
 a0907465d38b usr/lib/udev/rules.d/50-zsa.rules
 71adcaa618a3 usr/lib/udev/rules.d/60-amd-s2idle-fixes.rules
-1db3907507e5 usr/lib/udev/rules.d/60-arduino-mbed.rules
 3c0bf32b9b55 usr/lib/udev/rules.d/70-titan-key.rules
 0b07802f7a58 usr/lib/udev/rules.d/70-usb-printer-uaccess.rules
 67a66de24a69 usr/lib/udev/rules.d/70-viia.rules
 65c2673ba3f6 usr/lib/udev/rules.d/70-wooting.rules
 ccb4e5e1aab2 usr/lib/udev/rules.d/88-neutron_hifi_dac.rules
-680e9f9c2d03 usr/lib/udev/rules.d/90-apple-superdrive.rules
 b3c18d7a28c5 usr/lib/udev/rules.d/99-uupd-on-ac.rules
 5d235f62cdf2 usr/libexec/ensure-libvirt-session-config
 0e8f05e6ae77 usr/share/applications/noop.desktop
@@ -99,34 +97,37 @@ c1a50cb8cc4e usr/share/wireplumber/wireplumber.conf.d/52-kingcome-disable-ir.con
 2ad15d760d7f usr/share/zsh/site-functions/_ujust
 
 # https://github.com/Yubico/libfido2 (BSD-2-Clause, in the file)
-eb5ab4db095e usr/lib/udev/rules.d/70-u2f.rules
+433787a01c1d udev/70-u2f.rules usr/lib/udev/rules.d/70-u2f.rules
+
+# https://github.com/tailscale/tailscale (BSD-3-Clause): its package lacks it
+a7ca6186a796 LICENSE usr/share/licenses/tailscale/LICENSE
 
 # https://codeberg.org/fabiscafe/game-devices-udev (MIT, in
 # /usr/share/licenses/game-devices-udev)
-e48e973a533f usr/lib/udev/rules.d/71-8bitdo-gdu.rules
-996ea3c3f94b usr/lib/udev/rules.d/71-alpha_imaging_technology_co-gdu.rules
-7cb7db5d13b9 usr/lib/udev/rules.d/71-astro_gaming-gdu.rules
-c9cfaaecf6dc usr/lib/udev/rules.d/71-betop-gdu.rules
-92da3b11898b usr/lib/udev/rules.d/71-bigscreen-gdu.rules
-749784266069 usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules
-7f5a375be50d usr/lib/udev/rules.d/71-google-gdu.rules
-eba1bcabf1a7 usr/lib/udev/rules.d/71-hori-gdu.rules
-5e19844e8a7d usr/lib/udev/rules.d/71-htc-gdu.rules
-1ff45a458e19 usr/lib/udev/rules.d/71-logitech-gdu.rules
-b903659ef447 usr/lib/udev/rules.d/71-mad_catz-gdu.rules
-d28fd8a7660c usr/lib/udev/rules.d/71-microsoft-gdu.rules
-3a8fc67400a4 usr/lib/udev/rules.d/71-nacon-gdu.rules
-3101166f9b04 usr/lib/udev/rules.d/71-nintendo-gdu.rules
-c2fb9df8927b usr/lib/udev/rules.d/71-nvidia-gdu.rules
-8a771b73d3cd usr/lib/udev/rules.d/71-pdp-gdu.rules
-9ed2b3130a4b usr/lib/udev/rules.d/71-personal_communication_systems_inc-gdu.rules
-b1b8aadc8484 usr/lib/udev/rules.d/71-pid_codes-gdu.rules
-4f230ea9cf4d usr/lib/udev/rules.d/71-powera-gdu.rules
-f327d9d8f97d usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules
-a28520e485cb usr/lib/udev/rules.d/71-razer-gdu.rules
-a8a64b7edf4c usr/lib/udev/rules.d/71-sony-gdu.rules
-ca4b097607f6 usr/lib/udev/rules.d/71-thrustmaster-gdu.rules
-5183445ebd71 usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules
-139f1b25429a usr/lib/udev/rules.d/71-valve-gdu.rules
-a10746e36f24 usr/lib/udev/rules.d/71-vkb_sim-gdu.rules
-4db215f77201 usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules
+e48e973a533f src/8bitdo-gdu.rules usr/lib/udev/rules.d/71-8bitdo-gdu.rules
+996ea3c3f94b src/alpha_imaging_technology_co-gdu.rules usr/lib/udev/rules.d/71-alpha_imaging_technology_co-gdu.rules
+7cb7db5d13b9 src/astro_gaming-gdu.rules usr/lib/udev/rules.d/71-astro_gaming-gdu.rules
+c9cfaaecf6dc src/betop-gdu.rules usr/lib/udev/rules.d/71-betop-gdu.rules
+92da3b11898b src/bigscreen-gdu.rules usr/lib/udev/rules.d/71-bigscreen-gdu.rules
+749784266069 src/cypress_semiconductor_corp-gdu.rules usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules
+7f5a375be50d src/google-gdu.rules usr/lib/udev/rules.d/71-google-gdu.rules
+eba1bcabf1a7 src/hori-gdu.rules usr/lib/udev/rules.d/71-hori-gdu.rules
+5e19844e8a7d src/htc-gdu.rules usr/lib/udev/rules.d/71-htc-gdu.rules
+1ff45a458e19 src/logitech-gdu.rules usr/lib/udev/rules.d/71-logitech-gdu.rules
+b903659ef447 src/mad_catz-gdu.rules usr/lib/udev/rules.d/71-mad_catz-gdu.rules
+d28fd8a7660c src/microsoft-gdu.rules usr/lib/udev/rules.d/71-microsoft-gdu.rules
+3a8fc67400a4 src/nacon-gdu.rules usr/lib/udev/rules.d/71-nacon-gdu.rules
+3101166f9b04 src/nintendo-gdu.rules usr/lib/udev/rules.d/71-nintendo-gdu.rules
+c2fb9df8927b src/nvidia-gdu.rules usr/lib/udev/rules.d/71-nvidia-gdu.rules
+8a771b73d3cd src/pdp-gdu.rules usr/lib/udev/rules.d/71-pdp-gdu.rules
+9ed2b3130a4b src/personal_communication_systems_inc-gdu.rules usr/lib/udev/rules.d/71-personal_communication_systems_inc-gdu.rules
+b1b8aadc8484 src/pid_codes-gdu.rules usr/lib/udev/rules.d/71-pid_codes-gdu.rules
+4f230ea9cf4d src/powera-gdu.rules usr/lib/udev/rules.d/71-powera-gdu.rules
+f327d9d8f97d src/raspberry_pi_ltd-gdu.rules usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules
+a28520e485cb src/razer-gdu.rules usr/lib/udev/rules.d/71-razer-gdu.rules
+a8a64b7edf4c src/sony-gdu.rules usr/lib/udev/rules.d/71-sony-gdu.rules
+ca4b097607f6 src/thrustmaster-gdu.rules usr/lib/udev/rules.d/71-thrustmaster-gdu.rules
+5183445ebd71 src/uinput-dev-early-creation.rules usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules
+139f1b25429a src/valve-gdu.rules usr/lib/udev/rules.d/71-valve-gdu.rules
+a10746e36f24 src/vkb_sim-gdu.rules usr/lib/udev/rules.d/71-vkb_sim-gdu.rules
+4db215f77201 src/zeroplus_technology_corporation-gdu.rules usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules

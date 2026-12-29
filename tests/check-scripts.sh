@@ -1318,6 +1318,18 @@ run "${try_patches}" "${T}/report"
 [[ "${status}" == 1 && ! -s "${T}/report" ]] && ok || fail "try-cosmic-patches.sh, no code: ${output}"
 rm "${STUBS}/git" "${STUBS}/sleep"
 
+# --- check-copied-files.py: an original that changed, or that is gone ---
+copied="$(grep -c '^[0-9a-f]' build_files/copied-files.txt)"
+mkdir -p "${T}/originals/tailscale"
+cp system_files/usr/share/licenses/tailscale/LICENSE "${T}/originals/tailscale/"
+run python3 -I tests/check-copied-files.py "${T}/originals"
+[[ "${status}" == 1 && "$(grep -c '^::error::.*: gone from https://' <<<"${output}")" == $((copied - 1)) ]] && ok \
+    || fail "check-copied-files.py, originals gone: ${output}"
+echo >> "${T}/originals/tailscale/LICENSE"
+run python3 -I tests/check-copied-files.py "${T}/originals"
+[[ "${status}" == 1 && "${output}" == *"::error::LICENSE: https://github.com/tailscale/tailscale changed it"* ]] && ok \
+    || fail "check-copied-files.py, an original changed: ${output}"
+
 # --- check-app-sources.sh: what Flathub no longer describes ---
 sources=(env -C "${T}/sources" "${PWD}/tests/check-app-sources.sh" "${T}/image")
 mkdir -p "${T}/sources" "${T}/image/usr/share/flatpak/preinstall.d" "${T}/image/usr/share/ublue-os/just"

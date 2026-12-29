@@ -156,7 +156,7 @@ jobs:
           args: --no-progress --min-severity medium .github
 
   # The files of build_files/copied-files.txt, against their projects' last
-  # version, which this image holds
+  # version
   copied-files:
     name: Copied files
     if: github.event_name != 'pull_request'
@@ -164,8 +164,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-    env:
-      ORIGINALS: ghcr.io/projectbluefin/common:latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -174,9 +172,10 @@ jobs:
 
       - name: Compare them with their originals
         run: |
-          .github/scripts/retry.sh podman pull -q "${ORIGINALS}"
-          podman create --name originals "${ORIGINALS}" none >/dev/null
-          podman cp originals:/system_files "${RUNNER_TEMP}/originals"
+          projects="$(python3 -I tests/check-copied-files.py --projects)"
+          for project in ${projects}; do
+            .github/scripts/retry.sh git clone --quiet --depth 1 "${project}" "${RUNNER_TEMP}/originals/${project##*/}"
+          done
           python3 -I tests/check-copied-files.py "${RUNNER_TEMP}/originals"
 
   # stable moves every Tuesday to a build at least 3 days old
