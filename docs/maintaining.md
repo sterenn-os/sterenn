@@ -731,11 +731,11 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 
 Unit tests run at least 90% of the lines of the code the root programs are
 built from (`build_files/first_steps/core`, `keys` and `pam`: the parental
-service, the family folder, the family backup, the torrent gate and the
-login checks, with the shared library), and 70% of the apps' other
-windowless code. The tests' own lines do not count. No module goes under
-50%, or under the share `tests/coverage.py` gives it: what starts programs
-or talks to the network is checked in a virtual machine instead. The
+service, the family folder, the family backup, the boot menu's names, the
+torrent gate and the login checks, with the shared library), and 70% of the
+apps' other windowless code. The tests' own lines do not count. No module goes
+under 50%, or under the share `tests/coverage.py` gives it: what starts
+programs or talks to the network is checked in a virtual machine instead. The
 whole code, windows included, stays above 80%. The share of each app is given
 too, without a floor.
 

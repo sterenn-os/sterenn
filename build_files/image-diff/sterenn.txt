@@ -561,7 +561,7 @@
 + package zinnia
 + package zinnia-tomoe-ja
 + package zsh
-+ package-key 458ca832957f5868
++ package-key 458ca832957f5868 # Tailscale
 + polkit /usr/share/polkit-1/actions/com.redhat.tuned.policy # power profiles in the panel (tuned)
 + polkit /usr/share/polkit-1/actions/com.system76.CosmicSettings.Users.policy # accounts added and changed in COSMIC Settings, with an administrator's password
 + polkit /usr/share/polkit-1/actions/input-remapper.policy # Input Remapper (keys, mice and game controllers)
@@ -588,7 +588,7 @@
 + polkit /usr/share/polkit-1/rules.d/org.gtk.vfs.file-operations.rules # gvfs: an administrator's files opened with one password prompt, not two
 + polkit /usr/share/polkit-1/rules.d/uupd.rules # uupd's own rule: its two update units start without a password (Download in Updates runs uupd-manual.service)
 + setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
-+ setuid /usr/libexec/utempter/utempter 2711
++ setuid /usr/libexec/utempter/utempter 2711 # terminals write who is logged in (libutempter)
 + unit brew-setup.service # Homebrew, from its image
 + unit cosmic-greeter.service # the login screen
 + unit flatpak-appstream-refresh.timer # COSMIC Store's Flathub catalog kept fresh
