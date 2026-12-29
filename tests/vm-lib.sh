@@ -545,7 +545,7 @@ vm_check_tuning() {
     # They run at the first start of a new system, which may not be this one
     for unit in atomic-update-ca-trust.service sterenn-crypto-policies.service; do
         ! in_image "/usr/lib/systemd/system/${unit}" \
-            || vm "journalctl -u ${unit} -g '^Finished '" >/dev/null || problems+=("${unit} never ran")
+            || vm "journalctl -u ${unit} -g '^Finished '" >/dev/null || problems+=("${unit} never finished")
     done
     # TRIM now rather than waiting a week: it must succeed and go through the
     # mount table, not the "/" line that the installer writes to fstab
