@@ -725,11 +725,15 @@ fn reads_a_process() {
         processes(me).iter().map(|p| p.pid).collect::<Vec<_>>(),
         [42]
     );
-    // A program removed while running. A sandbox's root
-    std::fs::remove_file(dir.join("exe")).unwrap();
-    std::os::unix::fs::symlink("/usr/bin/gone (deleted)", dir.join("exe")).unwrap();
+    // A program of the system under another root (unshare)
     std::fs::remove_file(dir.join("root")).unwrap();
     std::fs::create_dir_all(dir.join("root")).unwrap();
+    let process = Process::read(42, me).unwrap();
+    assert!(!process.host_root && process.host_program);
+    assert_eq!(process.loads, ["/home/lea/a.so"]);
+    // A program removed while running, in a sandbox
+    std::fs::remove_file(dir.join("exe")).unwrap();
+    std::os::unix::fs::symlink("/usr/bin/gone (deleted)", dir.join("exe")).unwrap();
     let process = Process::read(42, me).unwrap();
     assert_eq!(process.exe.as_deref(), Some(Path::new("/usr/bin/gone")));
     assert!(!process.host_root && !process.host_program);
