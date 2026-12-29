@@ -61,7 +61,7 @@ def package(files, sign):
         (1030, 3, [mode for _, mode, *_ in files]),
         (1035, 8, [hashlib.sha256(content).hexdigest() if content is not None else "" for *_, content, _ in files]),
         (1036, 8, [link for *_, link in files]),
-        (1037, 4, [64 if path == "/etc/ghost" else 0 for path, *_ in files]),
+        (1037, 4, [64 if path.startswith("/etc/ghost") else 0 for path, *_ in files]),
         (1039, 8, ["root"] * len(files)), (1040, 8, ["root"] * len(files)),
         (1116, 4, [folders.index(os.path.dirname(path) + "/") for path, *_ in files]),
         (1117, 8, [os.path.basename(path) for path, *_ in files]), (1118, 8, folders),
@@ -123,13 +123,15 @@ def main():
         def signer(name):
             return lambda content: run(*keys[name], "--detach-sign", input=content)
 
-        def key(name):
+        def key(*names):
             """A key that dnf accepts, as rpm keeps it."""
             return header(lambda content: b"", [
-                (266, 8, [base64.b64encode(run(*keys[name], "--export")).decode()]), (1000, 8, ["gpg-pubkey"])])
+                (266, 8, [base64.b64encode(run(*keys[name], "--export")).decode() for name in names]),
+                (1000, 8, ["gpg-pubkey"])])
 
         files = [("/usr/bin/hello", 0o100755, PROGRAM, ""), ("/usr/bin/hi", 0o120777, None, "hello"),
                  ("/etc/hello.conf", 0o100644, SETTINGS, ""), ("/etc/ghost", 0o100644, None, ""),
+                 ("/etc/ghosts/link", 0o120777, None, "../ghost"),
                  ("/usr/lib/systemd/system/hello.service", 0o100644, SETTINGS, ""), ("/run/hello", 0o40755, None, "")]
         good = f"{work}/image"
         write(good, "/usr/bin/hello", PROGRAM, 0o755)
@@ -142,6 +144,7 @@ def main():
         write(good, "/usr/share/index/a/b/index", b"made by the build")
         link(good, "/usr/share/index/current", "a/b/index")
         write(good, "/etc/ghost", b"made by the build")
+        link(good, "/etc/ghosts/link", "../ghost")
         write(good, "/usr/lib/cache", b"made by the build")
         write(good, "/usr/lib/folders.conf", b"# Folders\nd /var/lib/hello 0755 root root - -\n")
         link(good, "/etc/started", "../run/hello")
@@ -210,6 +213,12 @@ missing /run/**
               lambda root: link(root, "/usr/bin/hello", "/etc/alternatives/hello"))
         check("a link of the list with another name", "link /usr/bin/pick",
               lambda root: link(root, "/usr/bin/pick", "/etc/alternatives/other"))
+        check("the same, whose name only starts alike", "link /usr/bin/pick",
+              lambda root: link(root, "/usr/bin/pick", "/etc/alternatives/pick.evil"))
+        check("the same, in another folder", "link /opt/usr/bin/pick",
+              lambda root: link(root, "/opt/usr/bin/pick", "/etc/alternatives/pick"))
+        check("a link that the package names without giving it", "link /etc/ghosts/link",
+              lambda root: link(root, "/etc/ghosts/link", "/run/evil"))
         check("a generated link to nowhere", "link /usr/share/index/current",
               lambda root: link(root, "/usr/share/index/current", "/run/evil"))
 
@@ -222,6 +231,8 @@ missing /run/**
               lambda root: database(root, package(files, signer("good")), key("good")))
         check("the key of other packages", "another package key",
               lambda root: database(root, package(files, signer("good")), key("other")))
+        check("the same, beside Fedora's", "another package key",
+              lambda root: database(root, package(files, signer("good")), key("good", "other")))
         check("a setting for folders that writes a file", "/usr/lib/folders.conf",
               lambda root: write(root, "/usr/lib/folders.conf", b"f /etc/evil 0644 root root - evil\n"))
         check("a pipe", "neither", lambda root: os.mkfifo(root + "/etc/pipe"))

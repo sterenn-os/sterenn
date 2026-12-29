@@ -68,7 +68,7 @@ while read -r reference download; do
     checked=$((checked + 1))
 done < <(sed -n '/^pub const MODELS/,/^];/p' "${models}" \
     | sed -nE 's/^ *reference: "(.*)",$/\1/p; s/^ *download: ([0-9_]+),$/\1/p' | paste -d ' ' - -)
-(( checked == $(grep -c '^    Model {$' "${models}") )) || fail "${checked} of the models to pick were checked (ai.rs)"
+(( checked > 0 && checked == $(grep -c '^    Model {$' "${models}") )) || fail "${checked} of the models to pick were checked (ai.rs)"
 
 echo "Setting the assistant up, with ${MODEL%%@*}"
 "${ASSISTANT}" setup "${MODEL}" || fail "the setup did not finish"

@@ -8,9 +8,9 @@
   one. Fedora's advisories do not tell: a kernel that fixes a serious flaw can
   come with none, and a new one takes the place of the last, whose age is lost.
 
-With --issue, the issue TITLE names them: opened, edited in place with a
-comment only for the ones it did not name yet, and closed once none is left. What could not be read is an error, never up to date.
-What to do: docs/maintaining.md, "An upstream that stopped".
+With --issue, the issue TITLE names them, with a comment only for the ones it
+did not name yet, and closes once none is left. What to do:
+docs/maintaining.md, "An upstream that stopped".
 
 Usage: upstream-ages.py RESULTS --images NAME... [--issue] [--now EPOCH]
        upstream-ages.py --self-test
@@ -29,6 +29,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 CONTAINERFILE = HERE.parent.parent / "Containerfile"
@@ -291,6 +292,19 @@ def self_test():
         except ValueError:
             continue
         raise AssertionError(f"an unread list passes: {unread!r}")
+
+    # Each of them is read, and one that cannot be hides none of the others
+    def stopped(_):
+        return now - 99 * DAY
+
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(
+            globals(), built=stopped, changed=stopped, fetch=lambda _: "clone ublue-os/titanoboa, checkout main"):
+        (Path(folder) / "sterenn.testing.kernels").write_text(missed)
+        found, problems = read_all(Path(folder), ["sterenn"], now)
+    expected = ("/fedora-bootc:", "/brew:", "/fedora:", "/akmods-nvidia-open:", "/multimedia/", "/nvidia/", "tailscale",
+                "titanoboa", "sterenn:testing")
+    assert all(part in what for part, (what, *_) in zip(expected, found, strict=True)), found
+    assert len(problems) == 1 and "sterenn:stable" in problems[0], problems
 
     # The issue: opened, edited in place, a comment for what it did not name
     base = ("`base:45`", "last built 2027-01-01", 5, 4)

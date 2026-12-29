@@ -194,7 +194,7 @@ the same on your computer, with Fedora:
 
 ```bash
 sudo dnf install podman qemu-system-x86 qemu-img edk2-ovmf socat openssh-clients \
-    python3-pillow tesseract jq just
+    python3-pillow tesseract jq skopeo gnupg2-verify just
 sudo just build sterenn testing
 BOOT_TEST=short tests/vm-boot-test.sh localhost/sterenn:testing output/boot-test
 ```

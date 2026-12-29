@@ -57,7 +57,8 @@ check() {
     fi
     commit="$(git -C "${code}" rev-parse --short HEAD)"
     if said="$(try_change "$2" "${code}" 2>&1)"; then
-        echo "$2 applies on pop-os/$1 at ${commit}${said:+ ${said}}"
+        # (what it says on a line of its own: GitHub shows a warning only there)
+        echo "$2 applies on pop-os/$1 at ${commit}${said:+$'\n'${said}}"
         return
     fi
     echo "$2 no longer applies on pop-os/$1 at ${commit}:"$'\n'"${said}"

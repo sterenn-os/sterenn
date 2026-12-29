@@ -5,9 +5,8 @@
 #
 # Reads the image's files: the first-boot apps, the Brewfiles, and the app
 # ids, formulas and casks of the ujust recipes. Then the apps that our programs
-# offer (tests/system/apps_offered.py). A Flatpak or its runtime at its end of
-# life only warns. What the first-boot apps reach beyond their own folders must
-# be what tests/app-permissions.txt says.
+# offer. A Flatpak or its runtime at its end of life only warns. What the
+# first-boot apps reach must be what tests/app-permissions.txt says.
 #
 # Usage: tests/check-app-sources.sh <folder with the image's /usr/share>
 # Needs: flatpak with the flathub remote (--user), brew.

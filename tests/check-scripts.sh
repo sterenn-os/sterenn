@@ -1342,14 +1342,40 @@ while IFS= read -r change; do
 done < <(git ls-files 'build_files/*/patch.py' 'build_files/*/*.patch' | grep -v '\.next\.patch$')
 # (the one adapted to the next release is taken once the other fails)
 grep -qF 'user-switch.next.patch' "${T}/report" && ok || fail "try-cosmic-patches.sh: no try of user-switch.next.patch"
+# (the code of a patch as it was, then with a line beside its changes renamed:
+# the builds would refuse it)
+osd=build_files/osd/session-language.patch
+awk -v to="${T}/osd/" '/^--- a\// { file = to substr($2, 3); n = 1; system("mkdir -p \"$(dirname \"" file "\")\"") }
+    /^@@ / { split($2, at, /[-,]/); for (; n < at[2]; n++) print "" > file }
+    /^( |-[^-])/ { print substr($0, 2) > file; n++ }' "${osd}"
+stub git 'case "$*" in
+    clone*/cosmic-osd) cp -r "${T}/osd" "${@: -1}" ;;
+    clone*) mkdir -p "${@: -1}" ;;
+    *) echo abc1234 ;;
+esac'
+run "${try_patches}" "${T}/report"
+[[ "${output}" == *"${osd} applies on "* ]] && ! grep -qF "${osd}" "${T}/report" && ok \
+    || fail "try-cosmic-patches.sh, a patch that applies: ${output}"
+find "${T}/osd" -type f -exec sed -i '0,/./s/^./renamed &/' {} +
+run "${try_patches}" "${T}/report"
+grep -qF "\`${osd}\` no longer applies" "${T}/report" && ok || fail "try-cosmic-patches.sh, code renamed: ${output}"
 stub git 'exit 1'
 run "${try_patches}" "${T}/report"
 [[ "${status}" == 1 && ! -s "${T}/report" ]] && ok || fail "try-cosmic-patches.sh, no code: ${output}"
 rm "${STUBS}/git" "${STUBS}/sleep"
 
 # --- check-copied-files.py: an original that changed, or that is gone ---
+copies="${T}/copies"
+mkdir -p "${copies}"/{tests,build_files,system_files/etc}
+cp tests/check-copied-files.py "${copies}/tests/"
+echo mine | tee "${copies}/system_files/etc/named" > "${copies}/system_files/etc/unnamed"
+echo "# From name/project, changed" >> "${copies}/system_files/etc/named"
+printf '%s\n' "# https://example.org/name/project" "0123456789ab etc/"{named,unnamed,lost} > "${copies}/build_files/copied-files.txt"
+run python3 -I "${copies}/tests/check-copied-files.py"
+[[ "${status}" == 1 && "${output}" == *"etc/unnamed: changed, without a line"*"etc/lost: named in"*" 2 problem(s)" ]] && ok \
+    || fail "check-copied-files.py, our copies: ${output}"
 copied="$(grep -c '^[0-9a-f]' build_files/copied-files.txt)"
-mkdir -p "${T}/originals/tailscale"
+python3 -I tests/check-copied-files.py --projects | while IFS= read -r project; do mkdir -p "${T}/originals/${project##*/}"; done
 cp system_files/usr/share/licenses/tailscale/LICENSE "${T}/originals/tailscale/"
 run python3 -I tests/check-copied-files.py "${T}/originals"
 [[ "${status}" == 1 && "$(grep -c '^::error::.*: gone from https://' <<<"${output}")" == $((copied - 1)) ]] && ok \
@@ -1358,6 +1384,11 @@ echo >> "${T}/originals/tailscale/LICENSE"
 run python3 -I tests/check-copied-files.py "${T}/originals"
 [[ "${status}" == 1 && "${output}" == *"::error::LICENSE: https://github.com/tailscale/tailscale changed it"* ]] && ok \
     || fail "check-copied-files.py, an original changed: ${output}"
+# (a project that did not answer)
+rmdir "${T}/originals/common"
+run python3 -I tests/check-copied-files.py "${T}/originals"
+[[ "${status}" == 1 && "${output}" == *"/common could not be read"*"tailscale changed it"* && "${output}" != *"gone from "*"/common."* ]] && ok \
+    || fail "check-copied-files.py, a project not read: ${output}"
 
 # --- check-app-sources.sh: what Flathub no longer describes ---
 sources=(env -C "${T}/sources" "${PWD}/tests/check-app-sources.sh" "${T}/image")
@@ -1398,6 +1429,14 @@ run "${sources[@]}"
 [[ "${status}" == 1 && "${output}" == *"app-permissions.txt lacks: org.gnome.Loupe devices=all"* ]] && ok \
     || fail "check-app-sources.sh, a new right: ${output}"
 sed -i '/ # new$/d' "${T}/reached"
+run UNREAD=--app "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"Could not list Flathub"* ]] && ok \
+    || fail "check-app-sources.sh, no list of apps: ${output}"
+stub python3 'exit 1'
+run "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"The apps that our programs offer could not be read"* ]] && ok \
+    || fail "check-app-sources.sh, our programs not read: ${output}"
+rm "${STUBS}/python3"
 sed -i /com.usebruno.Bruno/d "${T}/apps"
 run "${sources[@]}"
 [[ "${status}" == 1 && "${output}" == *"Flathub has no com.usebruno.Bruno"* ]] && ok \

@@ -924,10 +924,13 @@ grep -qi '054c' "${rules}/71-sony-gdu.rules"
 # programs that exist. None opens all the devices of a maker to every account.
 mapfile -t our_rules < <(find "/ctx/system_files/sterenn${rules}" -name '*.rules' -printf "${rules}/%f\n")
 udevadm verify --no-style "${our_rules[@]}"
-for program in $(grep -hoE '(RUN|PROGRAM|IMPORT)[^"#]*"/[^" ]+' "${our_rules[@]}" | sed 's/.*"//' | sort -u); do
+for program in $(grep -hv '^ *#' "${our_rules[@]}" \
+    | grep -oE '(RUN|PROGRAM|IMPORT)(\{program\})? *[+:=]+ *"[^" ]+' | sed 's/.*"//' | sort -u); do
+    # (udev looks for a name alone in its own folder)
+    [[ "${program}" == /* ]] || program="/usr/lib/udev/${program}"
     test -x "${program}" || { echo "A udev rule runs ${program}, which is not here"; exit 1; }
 done
-if grep -E '^[^#]*MODE:?="[0-7]*[1-7]"' "${our_rules[@]}" | grep -v idProduct; then
+if grep -E '^[^#]*MODE *:?= *"[0-7]*[1-7]"' "${our_rules[@]}" | grep -v idProduct; then
     echo "A udev rule opens more than one device to every account"; exit 1
 fi
 # Arduino, ESP32 and similar boards (70-sterenn-boards.rules): the kernel's
