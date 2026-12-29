@@ -110,8 +110,10 @@ sleep_check() {
     log "Sleep"
     panel="$(vm "pgrep -u ${DEMO_USER} -x cosmic-panel")"
     before="$(date +%s)"
-    vm "cat /sys/power/mem_sleep; systemctl suspend" || problem "the computer does not go to sleep"
-    sleep 25
+    # (a moment later: the connection would wait for the wake)
+    vm "cat /sys/power/mem_sleep; systemd-run --quiet --on-active=3 systemctl suspend" \
+        || problem "the computer does not go to sleep"
+    sleep 28
     if vm true; then problem "the computer does not sleep"; fi
     # (as a person wakes it)
     monitor "sendkey shift"
