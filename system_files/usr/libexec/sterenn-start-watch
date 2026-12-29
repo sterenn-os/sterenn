@@ -78,7 +78,8 @@ go_back() {
     earlier="$(digest_of rollback)"
     went_well "${earlier}" || return 1
     [[ "${queued}" == false ]] || return 1
-    held="$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" || held=""
+    # ("again": left to use this one again, not set aside)
+    held="$(awk '$3 != "again" { print $1 }' "${HOLD}" 2>/dev/null)" || held=""
     [[ "${held}" != "${earlier}" ]] || return 1
     "${HELPER}" rollback by-itself || back=false
     # (set aside all the same when nothing says whether it went back)
@@ -124,6 +125,10 @@ if [[ -n "${running}" ]] && ! went_well "${running}"; then
         counted=false
         echo "This start could not be counted." >&2
     fi
+elif [[ -n "${running}" && "${tried:-}" == "${running}" ]]; then
+    # A power cut kept the count of a version that went well: updates wait as
+    # long as there is one (sterenn-bootc)
+    rm -f "${TRIED}"
 fi
 
 # The session on screen, when it is the login screen or someone's desktop

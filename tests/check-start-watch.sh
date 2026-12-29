@@ -323,6 +323,10 @@ SESSION="greeter greetd" start
 check "a new version that went well" good "sha256:old sha256:new"
 start
 check "it is not counted any more" test ! -e "${T}/starts/tried"
+# (nor when a power cut kept its count)
+echo "sha256:new 1" > "${T}/starts/tried"
+start
+check "a count left behind" test ! -e "${T}/starts/tried"
 # Its good start could not be noted (a full disk): nothing left on the count
 echo "sha256:old" > "${T}/starts/good"
 mkdir "${T}/starts/good.new"
@@ -346,7 +350,12 @@ echo "sha256:old 45.20261126" > "${HOLD}"
 start
 check "the earlier version was set aside" stays
 check "that start counts too" tried "sha256:new 4"
-rm -f "${HOLD}"
+# (left to use this one again, it was not set aside)
+echo "sha256:old 45.20261126 again" > "${HOLD}"
+start
+check "the earlier version left for this one" logged "helper rollback by-itself"
+echo "sha256:new 4" > "${T}/starts/tried"
+rm -f "${HOLD}" "${T}/starts/never-shown"
 BOOTC_STATUS="$(status_json sha256:new sha256:old true)" start
 check "the earlier version starts next" stays
 check "that one also" tried "sha256:new 5"

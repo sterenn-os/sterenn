@@ -179,7 +179,7 @@ on_trial() {
     read -r tried _ 2>/dev/null < "${TRIED}" || return 1
     [[ -n "${tried}" && "${tried}" == "$(status_field .status.booted.image.imageDigest)" ]] || return 1
     earlier="$(status_field .status.rollback.image.imageDigest)"
-    [[ -n "${earlier}" && "${earlier}" != "$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" ]] \
+    [[ -n "${earlier}" && "${earlier}" != "$(awk '$3 != "again" { print $1 }' "${HOLD}" 2>/dev/null)" ]] \
         && grep -qxF -- "${earlier}" "${GOOD}" 2>/dev/null
 }
 
@@ -346,12 +346,13 @@ if [[ "${1:-}" != upgrade || ! -s "${HOLD}" ]]; then
     run_bootc "$@"
 fi
 
-read -r held version _ < "${HOLD}" || true
+read -r held version why _ < "${HOLD}" || true
 booted="$(status_field .status.booted.image.imageDigest)"
 queued="$(status_field .status.rollbackQueued)"
-# Running the version that was set aside, and it stays: nothing to hold.
+# Running the version that was set aside, and it stays: nothing to hold. Nor
+# once the version set aside is used again.
 # While a rollback waits for the restart, the version left still runs.
-if [[ -z "${held:-}" || ("${booted}" == "${held}" && "${queued}" != true) ]]; then
+if [[ -z "${held:-}" || (("${booted}" == "${held}" || "${why:-}" == again) && "${queued}" != true) ]]; then
     rm -f "${HOLD}"
     run_bootc "$@"
 fi

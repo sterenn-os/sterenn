@@ -333,13 +333,12 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     let held = hold.next().map(str::to_owned);
     let running = held.as_deref() == Some(booted.version.as_str());
     let started_by_hand = rollback_queued && !running;
-    let by_itself = hold.next() == Some("by-itself");
-    // The one running, which stays: nothing is set aside (sterenn-bootc
-    // removes the note at its next check). Nor an earlier one, left to use a
-    // newer one again: no update brings it back
-    let held = held.filter(|held| {
-        rollback_queued || !(running || (!by_itself && is_before(held, &booted.version)))
-    });
+    let why = hold.next();
+    let by_itself = why == Some("by-itself");
+    // The one running, which stays, or the one left to use again the version
+    // set aside: nothing is set aside (sterenn-bootc removes the note at its
+    // next check)
+    let held = held.filter(|_| rollback_queued || !(running || why == Some("again")));
     Ok(Status {
         staged: deployments.iter().find(|d| d.staged).cloned(),
         previous: deployments.iter().find(|d| !d.booted && !d.staged).cloned(),
@@ -650,18 +649,17 @@ mod tests {
         assert_eq!(status.back_to(), status.previous.as_ref());
 
         // The newer one used again: the earlier one left for it is one to go
-        // back to, not one set aside. Unless it never showed its login screen
-        // (an earlier version comes by a recall)
+        // back to, not one set aside. Unless it was left by hand, after a
+        // recall brought it
         let again = json(&[
             ("45.20261128.1", &stable, true, false),
             ("45.20261126", &stable, false, false),
         ]);
-        let status = parse_status(&again, Some("sha256:1234 45.20261126\n")).unwrap();
+        let status = parse_status(&again, Some("sha256:1234 45.20261126 again\n")).unwrap();
         assert_eq!(status.held, None);
         assert_eq!(status.back_to(), status.previous.as_ref());
-        let status = parse_status(&again, Some("sha256:1234 45.20261126 by-itself\n")).unwrap();
+        let status = parse_status(&again, Some("sha256:1234 45.20261126\n")).unwrap();
         assert_eq!(status.held.as_deref(), Some("45.20261126"));
-        assert_eq!(status.back_to(), None);
 
         // A first installation: nothing to go back to
         let status = parse_status(&json(&[("45.20261128.1", &stable, true, false)]), None).unwrap();

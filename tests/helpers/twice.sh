@@ -89,7 +89,7 @@ case "$*" in
     "upgrade --check") sleep 0.3
         printf "Update available for: ghcr.io/sterenn-os/sterenn:stable\n  Version: 45.20261129\n  Digest: sha256:newer\n" ;;
     upgrade*) echo "{\"task\":\"pulling\"}" >&3; sleep 0.4; echo "{\"task\":\"staging\"}" >&3; sleep 0.4
-        keep ".status.staged = {image: {imageDigest: \"sha256:newer\", version: \"45.20261129\"}}"
+        keep ".status.staged = {image: {image: .status.booted.image.image, imageDigest: \"sha256:newer\", version: \"45.20261129\"}}"
         echo staged >> "${LOG}" ;;
     rollback) keep ".status.rollbackQueued |= not | .status.staged = null" ;;
 esac'

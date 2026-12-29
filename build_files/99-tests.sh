@@ -1210,7 +1210,9 @@ systemd-analyze verify sterenn-update-check.service
 test ! -e /usr/share/polkit-1/rules.d/uupd.rules
 # ... as every rule says in polkit's own JavaScript engine, which lacks parts
 # of the language. Once a rule fails there, polkit refuses all it is asked
-python3 -I - "$(ldd /usr/lib/polkit-1/polkitd | awk '/duktape/ { print $3 }')" <<'PY'
+DUKTAPE="$(ldd /usr/lib/polkit-1/polkitd | awk '/duktape/ { print $3 }')"
+test -f "${DUKTAPE}" || { echo "polkit no longer runs its rules in Duktape"; exit 1; }
+python3 -I - "${DUKTAPE}" <<'PY'
 import ctypes
 import json
 import re
@@ -1238,10 +1240,12 @@ def run(what, code):
 run("the test", """var rules = [];
 var polkit = { Result: { NO: "no", YES: "yes", AUTH_SELF: "auth_self", AUTH_SELF_KEEP: "auth_self_keep",
         AUTH_ADMIN: "auth_admin", AUTH_ADMIN_KEEP: "auth_admin_keep", NOT_HANDLED: null },
-    addRule: function (rule) { rules.push(rule); }, addAdminRule: function () {}, log: function () {} };
+    addRule: function (rule) { rules.push(rule); }, addAdminRule: function () {}, log: function () {},
+    spawn: function () { return ""; } };
 function answer(id, details, group, here) {
     var action = { id: id, lookup: function (key) { return details[key]; } };
-    var subject = { user: "lea", local: here, active: here, isInGroup: function (name) { return name === group; } };
+    var subject = { user: "lea", groups: [group], local: here, active: here, seat: "", session: "", pid: 1,
+        isInGroup: function (name) { return name === group; }, isInNetGroup: function () { return false; } };
     for (var i = 0; i < rules.length; i++) {
         var said = rules[i](action, subject);
         if (said) return said;
@@ -1256,7 +1260,9 @@ actions = {UNITS, *re.findall(r'"([a-z0-9-]+(?:\.[A-Za-z0-9_-]+){2,})"', " ".joi
 for group in ("", "wheel", "sterenn-children"):
     for here in ("true", "false"):
         for action in sorted(actions):
-            run(f"the rules for {action}", f'answer("{action}", {{}}, "{group}", {here})')
+            # (what pkexec gives)
+            details = '{"program": "/usr/bin/true", "command_line": "/usr/bin/true"}' if action.endswith(".exec") else "{}"
+            run(f"the rules for {action}", f'answer("{action}", {details}, "{group}", {here})')
         for unit, verb in (("sterenn-update-check", "start"), ("uupd-manual", "start"), ("uupd-manual", "stop"),
                            ("uupd", "start"), ("uupd", "stop"), ("sshd", "start")):
             details = json.dumps({"unit": f"{unit}.service", "verb": verb})

@@ -167,6 +167,9 @@ echo "sha256:booted 1" > "${T}/lib/starts/tried"
 BOOTC_STATUS="$(status_json "" "")"
 expect "a version being tried" "!" "bootc upgrade"
 MODE=--quiet expect "a version being tried, downloaded" "!" "bootc upgrade"
+echo "sha256:earlier 45.20261201 again" > "${T}/lib/update-hold"
+expect "a version set aside being tried again" "!" "bootc upgrade"
+rm "${T}/lib/update-hold"
 # ... unless there is none to go back to, or once it went well, or when the
 # one that was tried is not the one running
 downloads() { # what

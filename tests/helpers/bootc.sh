@@ -339,6 +339,11 @@ for note in "sha256:booted 45.20261127" ""; do
     { [[ "${status}" == 0 && ! -e "${hold}" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
         && ok || fail "update, set aside: ${note}: ${output}"
 done
+# ... and once it is used again, for the one that was left for it
+echo "sha256:left 45.20261128 again" > "${hold}"
+BOOTC_SAYS="${found}left" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 && ! -e "${hold}" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
+    && ok || fail "update, the version set aside used again: ${output}"
 # Before the restart, or with nothing newer than the version set aside: no
 # version to install, updates went through all the same
 for case in "sha256:booted|true|newer|${unchanged} (the previous version starts at the next restart, updates go on after it)" \

@@ -13,6 +13,7 @@ quiet() { [[ "${status}" == 0 && -z "${output}" ]]; }
 
 # --- sterenn-signed-updates --------------------------------------------------
 copy sterenn-signed-updates -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|" \
+    -e "s|^LOCK=/run/sterenn-versions.lock$|LOCK=${T}/versions.lock|" \
     -e "s|/etc/containers/policy.json|${T}/policy.json|"
 follows() { # image [transport] [signature]
     BOOTC_STATUS="$(jq -n --arg image "$1" --arg transport "${2:-registry}" --arg signature "${3:-}" \
@@ -60,6 +61,17 @@ BOOTC_STATUS="$(jq '.status.rollbackQueued = true' <<<"${BOOTC_STATUS}")" run st
 BOOTC_STATUS='{"spec": {}}' run sterenn-signed-updates
 { [[ "${status}" == 0 && "${output}" == *"(none:none): nothing to do" ]] && ran "bootc switch"; } \
     && ok || fail "signed-updates, no image followed: ${output}"
+# No "Go back" comes between what it reads and what it changes
+stub sterenn-bootc 'is-free "${T}/versions.lock"
+has-no-lock
+echo "alone: ${STERENN_VERSIONS_LOCKED:-}" >> "${LOG}"
+printf "%s\n" "${BOOTC_STATUS}"'
+follows ghcr.io/sterenn-os/sterenn:stable
+run sterenn-signed-updates
+{ [[ "${status}" == 0 && "$(stat -c %a "${T}/versions.lock")" == 600 ]] \
+    && ran "" "$(for command in "status --json" "switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable"; do
+        printf '%s\n' "sterenn-bootc ${command}" "held: ${T}/versions.lock" "alone: 1"
+    done)"; } && ok || fail "signed-updates, the versions' lock: ${output} $(cat "${LOG}")"
 
 # --- sterenn-flatpark-off ----------------------------------------------------
 copy sterenn-flatpark-off -e "s|^STAMP=/var/lib/sterenn/flatpark-off-done$|STAMP=${T}/done/flatpark|" \

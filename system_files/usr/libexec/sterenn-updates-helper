@@ -16,8 +16,8 @@ DROPPED=/var/lib/sterenn/update-dropped
 # The versions this computer went back from by itself (sterenn-start-watch),
 # which stay there once HOLD names no version any more
 NEVER_SHOWN=/var/lib/sterenn/starts/never-shown
-# The first two, once another image is followed: they come back when a change
-# of channel is turned back before the restart
+# The first two, once another image is followed, or HOLD once "Go back" writes
+# another version there: they come back when that is undone before the restart
 LEFT=/run/sterenn/left
 # The download under way (sterenn-bootc)
 PROGRESS=/run/sterenn/update-progress.jsonl
@@ -159,10 +159,14 @@ write_note() { # file "digest version [why]"
 # without it would let the next update bring that version back. If the
 # rollback fails, the note goes back to what it was. It stays when nothing
 # says whether it did.
-rollback_and_hold() { # digest version [by-itself]
-    local before="" waiting aside=false code=0
+rollback_and_hold() { # digest version, digest that starts next [by-itself]
+    local before="" was="" reason="" why="${4:-}" waiting aside=false code=0
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
-    if [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2${3:+ $3}"; then aside=true; fi
+    read -r was _ reason _ <<<"${before}" || true
+    # The version set aside is used again: the one left for it is not set
+    # aside once that one runs
+    [[ -n "${why}" || -z "${was}" || "${was}" != "$3" || "${reason}" == again ]] || why=again
+    if [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2${why:+ ${why}}"; then aside=true; fi
     # A new version waiting for the restart is dropped by the rollback. One of
     # another channel or edition is not to be found again
     waiting="$(jq -r '.status | .booted.image.image.image as $image | .staged.image // empty
@@ -175,7 +179,16 @@ rollback_and_hold() { # digest version [by-itself]
         [[ "${waiting%% *}" == "" ]] || rm -f "${DROPPED}"
         exit 1
     fi
+    [[ -z "${was}" || "${was}" == "$1" ]] || write_note "${LEFT}/${HOLD##*/}" "${before}" || true
     [[ "${aside}" != true ]] || echo "Version $2 is set aside: updates start again with the next one."
+}
+
+# The notes of LEFT, once what put them there is undone
+bring_notes_back() {
+    local note
+    for note in "${HOLD}" "${DROPPED}"; do
+        [[ ! -e "${LEFT}/${note##*/}" ]] || mv -f "${LEFT}/${note##*/}" "${note}"
+    done
 }
 
 # The image this system follows, one of ours at a tag, and the one running
@@ -224,7 +237,7 @@ case "$1" in
         fi
         digest="$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")"
         version="$(jq -r '.status.booted.image.version // "unknown"' <<<"${status}")"
-        rollback_and_hold "${digest}" "${version}" "${2:-}"
+        rollback_and_hold "${digest}" "${version}" "${previous}" "${2:-}"
         ;;
     cancel-rollback)
         # Only a rollback of ours, whose note names the version running: a
@@ -242,6 +255,7 @@ case "$1" in
         # A second rollback puts the order back. The note goes once it worked
         turn_back || exit 1
         rm -f "${HOLD}"
+        bring_notes_back
         let_go
         echo "Going back is cancelled: this version stays."
         # A new version that waited for the restart was dropped: found again
@@ -260,7 +274,7 @@ case "$1" in
         fi
         digest="$(jq -r '.status.rollback.image.imageDigest // empty' <<<"${status}")"
         version="$(jq -r '.status.rollback.image.version // "unknown"' <<<"${status}")"
-        rollback_and_hold "${digest}" "${version}"
+        rollback_and_hold "${digest}" "${version}" "$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")"
         ;;
     channel | pin)
         # The same Sterenn OS image at another tag. A dated tag never moves:
@@ -272,9 +286,7 @@ case "$1" in
             # would have left it (the switch turned back): nothing to
             # download, the version waiting for the restart is dropped
             rpm-ostree cleanup --pending
-            for note in "${HOLD}" "${DROPPED}"; do
-                [[ ! -e "${LEFT}/${note##*/}" ]] || mv -f "${LEFT}/${note##*/}" "${note}"
-            done
+            bring_notes_back
             echo "Back to ${booted}: the version waiting for the next restart is dropped."
         else
             follow "${repo}:$2"
