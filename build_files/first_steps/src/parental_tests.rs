@@ -424,6 +424,13 @@ fn a_change_outlives_the_accounts_read_before_it() {
     assert!(!app.saving);
     read(&mut app, before, &first);
     assert_eq!(ends(&app), [warn, warn]);
+    // Another child's that is not saved changes nothing to it
+    app.page = Page::Child("tom".to_owned());
+    let _ = app.update(Message::LimitEnd(close));
+    saves(&mut app, "tom", &first, None);
+    read(&mut app, before, &first);
+    assert_eq!(ends(&app), [warn, close]);
+    app.page = Page::Child("lea".to_owned());
     // Read since: what another parent changed shows
     read(&mut app, Instant::now(), &first);
     assert_eq!(ends(&app), [close, close]);

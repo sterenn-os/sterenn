@@ -153,7 +153,10 @@ impl App {
         }
         // Canceled or failed: show what is saved, at once (the next change is
         // made to it). A failed save is tried again with the last rules
-        let mut changed = std::mem::take(&mut self.changed);
+        let (saved, mut changed) = std::mem::take(&mut self.changed)
+            .into_iter()
+            .partition(|(_, (_, saved))| saved.is_some());
+        self.changed = saved;
         for account in &mut self.accounts {
             if changed.contains_key(&account.user) {
                 account.rules = Rules::load(&account.user);
