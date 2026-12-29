@@ -546,7 +546,7 @@ impl Application for App {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Accounts(since, accounts, linked) => {
+            Message::Loaded(since, accounts, linked) => {
                 self.accounts = self.with_changes(accounts, since);
                 self.linked = *linked;
                 self.accounts_read = true;

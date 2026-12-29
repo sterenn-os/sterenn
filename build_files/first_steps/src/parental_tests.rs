@@ -387,7 +387,7 @@ fn a_change_outlives_the_accounts_read_before_it() {
             rules: Some(rules.clone()),
             ..account((user, false))
         });
-        let _ = app.update(Message::Accounts(since, accounts.into(), Box::default()));
+        let _ = app.update(Message::Loaded(since, accounts.into(), Box::default()));
     };
     let ends = |app: &App| {
         ["lea", "tom"].map(|user| {

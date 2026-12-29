@@ -40,7 +40,7 @@ fn load_since(since: Instant) -> Task<Message> {
             .unwrap_or_default()
         },
         move |(accounts, linked)| {
-            cosmic::Action::App(Message::Accounts(since, accounts, Box::new(linked)))
+            cosmic::Action::App(Message::Loaded(since, accounts, Box::new(linked)))
         },
     )
 }
@@ -157,9 +157,9 @@ impl App {
             .into_iter()
             .partition(|(_, (_, saved))| saved.is_some());
         self.changed = saved;
-        for account in &mut self.accounts {
-            if changed.contains_key(&account.user) {
-                account.rules = Rules::load(&account.user);
+        for user in changed.keys() {
+            if let Some(account) = self.accounts.iter_mut().find(|a| a.user == *user) {
+                account.rules = Rules::load(user);
             }
         }
         if let Some(Err(failure)) = result {

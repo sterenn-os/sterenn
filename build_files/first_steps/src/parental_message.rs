@@ -5,9 +5,8 @@ use super::*;
 
 #[derive(Clone, Debug)]
 pub(super) enum Message {
-    /// The accounts, and the computers linked to this one
-    /// Read since then
-    Accounts(Instant, Vec<Account>, Box<parental_linked::Linked>),
+    /// The accounts, and the computers linked to this one, read since then
+    Loaded(Instant, Vec<Account>, Box<parental_linked::Linked>),
     Open(String),
     /// A tab of the child's page
     Tab(segmented_button::Entity),
