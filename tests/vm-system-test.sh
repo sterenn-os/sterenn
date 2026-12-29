@@ -49,6 +49,18 @@ desktop_ready() {
     first_apps_installed
 }
 
+# A graphics card for the machine, from its next start on: the host draws for
+# it, on a device made up by Linux when there is no other. 1: there is none
+graphics_card() {
+    local node
+    compgen -G '/dev/dri/renderD*' >/dev/null || sudo modprobe vgem || true
+    node="$(compgen -G '/dev/dri/renderD*' | head -n 1)" || true
+    [[ -n "${node}" ]] || return 1
+    sudo chmod a+rw "${node}"
+    # shellcheck disable=SC2034 # Read by vm_start
+    VM_GPU=virtio-vga-gl VM_DISPLAY="egl-headless,rendernode=${node}"
+}
+
 # Usage: as_demo <command>: on that desktop
 as_demo() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} $*"; }
 

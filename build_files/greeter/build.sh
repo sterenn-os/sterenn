@@ -90,7 +90,9 @@ if [ -n "${2:-}" ]; then
         cat "${tests}" >> "${src}/src/$(basename "${tests}")"
     done
     cd "${src}"
-    CARGO_PROFILE_DEV_DEBUG=0 cargo test --offline --locked --lib sterenn_tests
+    # (its build script asks git for the last two, set by Fedora's build)
+    CARGO_PROFILE_DEV_DEBUG=0 VERGEN_GIT_COMMIT_DATE=none VERGEN_GIT_SHA=none \
+        cargo test --offline --locked --lib sterenn_tests
     exit
 fi
 

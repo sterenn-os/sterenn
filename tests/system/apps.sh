@@ -4,10 +4,13 @@
 # from Flathub, opened, then removed. For tests/vm-system-test.sh.
 
 TURNS=4
-# Seconds that an app has to show its window: this machine draws without a GPU
+# Seconds that an app has to show its window: a test machine is slow
 LIMIT=90
 # One of our windows, to know whether any opens
 WORKS="/usr/libexec/sterenn-tour --shortcuts"
+
+# (some apps show nothing without a graphics card)
+before_start() { graphics_card || warning "The apps are tried without a graphics card"; }
 
 # The apps that our programs offer to install, one per line
 apps_offered() {

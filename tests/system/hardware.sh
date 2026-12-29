@@ -195,19 +195,13 @@ slow_disk_check() {
     done
 }
 
-# The desktop drawn by a graphics card, as on a computer that has one: the
-# host draws for it, on a device made up by Linux when there is no other
+# The desktop drawn by a graphics card, as on a computer that has one
 gpu_check() {
-    local node renderer
+    local renderer
     log "3D"
-    compgen -G '/dev/dri/renderD*' >/dev/null || sudo modprobe vgem || true
-    node="$(compgen -G '/dev/dri/renderD*' | head -n 1)" || true
-    [[ -n "${node}" ]] || { warning "3D not tested: there is no graphics device here"; return 0; }
-    sudo chmod a+rw "${node}"
-    # shellcheck disable=SC2034 # Read by vm_start
-    VM_GPU=virtio-vga-gl VM_DISPLAY="egl-headless,rendernode=${node}"
+    graphics_card || { warning "3D not tested: there is no graphics device here"; return 0; }
     if ! restart; then
-        warning "3D not tested: QEMU cannot draw on ${node}"
+        warning "3D not tested: QEMU cannot draw with ${VM_DISPLAY}"
         VM_GPU="" VM_DISPLAY="" vm_start
         vm_wait_ssh
         return 0
