@@ -1,6 +1,6 @@
 #!/usr/bin/bash
-# bootc as uupd runs it (UUPD_BOOTC_BINARY, set in uupd.service.d and
-# uupd-manual.service.d). Every command goes straight to bootc, except:
+# bootc as uupd (UUPD_BOOTC_BINARY in uupd.service.d and uupd-manual.service.d)
+# and `ujust update` run it. Every command goes straight to bootc, except:
 # - Automatic updates do not install again a version left with "Go back"
 #   (noted in HOLD), nor any version before the restart that goes back. A
 #   newer image removes the note.
@@ -9,8 +9,8 @@
 #   finds for the Updates app (FOUND), or its error (ERROR).
 # - `upgrade` never installs a version a channel cannot serve (refusal).
 # - Downloads (`upgrade` without --check, `switch`) copy bootc's progress
-#   to /run/sterenn/update-progress.jsonl for the Updates app's bar. Uupd
-#   reads the progress itself on fd 3 and gets the same lines.
+#   to PROGRESS for the Updates app's bar. Uupd gets it too, on fd 3.
+# - `upgrade` and `switch` come one at a time, before or after a "Go back".
 set -euo pipefail
 
 BOOTC=/usr/bin/bootc
@@ -38,6 +38,16 @@ NEWEST=/var/lib/sterenn/update-newest
 # screen, and the one being tried
 GOOD=/var/lib/sterenn/starts/good
 TRIED=/var/lib/sterenn/starts/tried
+# Held by each change of the versions (sterenn-updates-helper takes it too)
+LOCK=/run/sterenn-versions.lock
+
+# The notes above are read, then the versions change: no "Go back" may come in
+# between. flock keeps the lock from what bootc starts. Without it when it
+# cannot be made: updates go on.
+if [[ ("${1:-}" == upgrade || "${1:-}" == switch) && -z "${STERENN_VERSIONS_LOCKED:-}" ]] \
+    && (umask 077 && : >> "${LOCK}") 2>/dev/null; then
+    STERENN_VERSIONS_LOCKED=1 exec flock --close "${LOCK}" "$0" "$@"
+fi
 
 # A file that could not be written (a full disk): a line in the journal, the
 # update goes on
@@ -258,8 +268,11 @@ check_upgrade() {
     printf '%s\n' "${output}"
 }
 
+# What a check just said, when the download that follows has it already
+check=""
+
 # Runs bootc and exits with its status, copying the progress of a download
-# (the copy is removed when bootc ends, which hides the bar)
+# (the copy goes at the end, stopped or not, which hides the bar)
 run_bootc() {
     local download=false status=0 output errors
     case "${1:-}" in
@@ -277,16 +290,17 @@ run_bootc() {
         exec "${BOOTC}" "$@"
     fi
     # No download of a version refused (check: already looked at, below)
-    if [[ "$1" == upgrade && -z "${check:-}" ]] && ! output="$(check_upgrade upgrade --check)"; then
+    if [[ "$1" == upgrade && -z "${check}" ]] && ! output="$(check_upgrade upgrade --check)"; then
         printf '%s\n' "${output}" >&2
         exit 1
     fi
     if ! { mkdir -p "${PROGRESS%/*}" && : > "${PROGRESS}"; }; then
         "${BOOTC}" "$@" || status=$?
     else
-        chmod 0644 "${PROGRESS}"
         # bootc's errors wait there until it ends, to note their last line
         errors="${ERROR}.new"
+        trap 'rm -f "${PROGRESS}" "${ERROR}.new"' EXIT
+        chmod 0644 "${PROGRESS}"
         if [[ " $* " == *" --progress-fd 3 "* ]]; then
             # uupd's pipe stays on fd 4 for the copy
             exec 4>&3
@@ -295,7 +309,6 @@ run_bootc() {
             # bootc wants a pipe there
             "${BOOTC}" "$@" --progress-fd 3 3> >(cat >> "${PROGRESS}") 2> "${errors}" || status=$?
         fi
-        rm -f "${PROGRESS}"
         cat "${errors}" >&2
         if [[ "${status}" -eq 0 ]]; then
             note_error
@@ -304,15 +317,18 @@ run_bootc() {
         else
             note_error "bootc $1 ended with status ${status}"
         fi
-        rm -f "${errors}"
     fi
     if [[ "${status}" -eq 0 && "$1" == upgrade ]]; then
         keep_staged || status=1
     fi
-    # What waits now is the newest: no version is left to find again
-    [[ "${status}" -ne 0 ]] || rm -f "${FOUND}" "${DROPPED}"
-    [[ "${status}" -ne 0 || "$1" != upgrade ]] || up_to_date
-    exit "${status}"
+    [[ "${status}" -eq 0 ]] || exit "${status}"
+    rm -f "${FOUND}"
+    if [[ "$1" == upgrade ]]; then
+        # What waits now is the newest: no version is left to find again
+        rm -f "${DROPPED}"
+        up_to_date
+    fi
+    exit 0
 }
 
 # (uupd writes --format=json)

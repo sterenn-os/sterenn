@@ -1,9 +1,9 @@
 #!/usr/bin/bash
 # The changes the Updates app makes to the system, run as root through
 # pkexec after an administrator's password (polkit action
-# io.github.sterenn_os.updates.manage). Only the changes of --help. Dev and
-# pinned versions stay with `ujust switch-channel` and bootc. Switches go
-# through sterenn-bootc, which records the download progress for the app.
+# io.github.sterenn_os.updates.manage), and by `ujust switch-channel` and
+# `ujust toggle-updates`. Only the changes of --help. Switches go through
+# sterenn-bootc, which records the download progress for the app.
 set -euo pipefail
 # (pkexec keeps the one of the account that asks)
 umask 022
@@ -16,26 +16,35 @@ DROPPED=/var/lib/sterenn/update-dropped
 # The versions this computer went back from by itself (sterenn-start-watch),
 # which stay there once HOLD names no version any more
 NEVER_SHOWN=/var/lib/sterenn/starts/never-shown
+# The first two, once another image is followed: they come back when that
+# choice is turned back before the restart
+LEFT=/run/sterenn/left
+# The download under way (sterenn-bootc)
+PROGRESS=/run/sterenn/update-progress.jsonl
 
 usage() {
-    echo "Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin stable-YYYYMMDD" \
+    echo "Usage: ${0##*/} rollback [by-itself] | cancel-rollback | keep | channel stable|testing|dev | pin stable-YYYYMMDD" \
         "| edition nvidia | automatic on|off" >&2
     exit 2
 }
 
 if [[ "${1:-}" == --help ]]; then
     cat <<EOF
-Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin stable-YYYYMMDD
+Usage: ${0##*/} rollback [by-itself] | cancel-rollback | keep | channel stable|testing|dev | pin stable-YYYYMMDD
        | edition nvidia | automatic on|off
   rollback             start the previous version at the next restart; the
-                       version left is not installed again by the updates
+                       version left is not installed again by the updates.
+                       An update that downloads is stopped
+  rollback by-itself   the same, by the computer (sterenn-start-watch): the
+                       version left never showed its login screen here, and
+                       "rollback" does not return to it
   cancel-rollback      before that restart: the version running stays, and
                        updates go on as before
   keep                 after choosing the previous version in the boot menu:
                        keep it, the other one is set aside as by rollback
-  channel stable|testing
-                       follow the weekly or the daily image, from the next
-                       restart
+  channel stable|testing|dev
+                       follow the weekly or the daily image, or the one of
+                       each change (for testers), from the next restart
   pin stable-YYYYMMDD  stay on the stable image of a past week: no updates
                        until "channel stable", which also turns the automatic
                        updates back on
@@ -48,32 +57,68 @@ EOF
 fi
 
 case "${1:-} ${2:-} $#" in
-    "rollback  1" | "cancel-rollback  1" | "keep  1" | "channel stable 2" | "channel testing 2" | "edition nvidia 2" \
-        | "automatic on 2" | "automatic off 2") ;;
+    "rollback  1" | "rollback by-itself 2" | "cancel-rollback  1" | "keep  1" | "channel stable 2" \
+        | "channel testing 2" | "channel dev 2" | "edition nvidia 2" | "automatic on 2" | "automatic off 2") ;;
     "pin stable-"[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]" 2") ;;
     *) usage ;;
 esac
 BOOTC=/usr/libexec/sterenn-bootc
 ROLLBACK_SECONDS=90
 LOCK=/run/sterenn-versions.lock
-# One at a time: a second rollback undoes the first, so it has to read what
-# the first one did. The lock is for root alone. Without it when it cannot be
-# made: going back is the way out of a broken version
+
+# The daily automatic update, uupd.timer: the system, flatpaks and (through
+# sterenn-appimage-update, which checks it) AppImages. Turned off, it stays
+# off across updates (the change is in /etc). uupd-resume.timer, off in the
+# image, starts the same update after a sleep.
+automatic() { # on|off
+    if [[ "$1" == on ]]; then
+        systemctl unmask uupd.timer
+        systemctl enable --now uupd.timer
+        echo "Automatic updates are on again."
+    else
+        systemctl disable --now uupd.timer uupd-resume.timer
+        echo "Automatic updates are off: nothing is downloaded until they are turned back on."
+    fi
+}
+# (no version changes: not one to wait for)
+if [[ "$1" == automatic ]]; then
+    automatic "$2"
+    exit 0
+fi
+
+# Whether the update under way writes its version to the disk (what bootc says
+# of its progress: src/update_progress.rs)
+writing() {
+    grep -qE '"task": ?"(importing|staging)"' <<<"$(tail -n 2 "${PROGRESS}" 2>/dev/null)"
+}
+
+# One change of the versions at a time, as each reads what the one before did:
+# a second rollback undoes the first. An update holds the lock too, for hours
+# on a slow line: it is stopped, what it brings would be dropped anyway. Not
+# once it writes to the disk, which ends by itself. The lock is for root alone.
+# Without it when it cannot be made: going back is the way out of a broken
+# version
 lock=""
-if [[ "$1" == rollback || "$1" == cancel-rollback || "$1" == keep ]]; then
-    umask 077
-    if ! exec {lock}>"${LOCK}"; then
-        echo "Versions changed without the lock" >&2
-    elif ! flock -w 240 "${lock}"; then
-        echo "The version is being changed already: try again in a few minutes." >&2
+umask 077
+if ! exec {lock}>"${LOCK}"; then
+    echo "Versions changed without the lock" >&2
+elif ! flock -n "${lock}"; then
+    writing || systemctl stop uupd.service uupd-manual.service sterenn-update-check.service \
+        sterenn-signed-updates.service || true
+    if ! flock -w 240 "${lock}"; then
+        echo "Another change of version is under way: try again once it has ended." >&2
         exit 1
     fi
-    umask 022
 fi
+umask 022
+let_go() {
+    [[ -z "${lock}" ]] || exec {lock}>&-
+    lock=""
+}
 # What the helper starts does not hold the lock: one that never ends would keep
 # it after the helper
 unlocked() (
-    [[ -z "${lock}" ]] || exec {lock}>&-
+    let_go
     exec "$@"
 )
 status="$(unlocked "${BOOTC}" status --json)"
@@ -98,10 +143,12 @@ turn_back() {
 
 # Writes a note, whole or not at all: false when it could not. A full disk
 # does not stop going back: the next update then brings the version left again.
-write_note() { # file line
+write_note() { # file "digest version [why]"
+    local version
+    read -r _ version _ <<<"$2"
     if ! { mkdir -p "${1%/*}" && printf '%s\n' "$2" > "$1.new" && sync "$1.new" && mv -f "$1.new" "$1"; }; then
         rm -f "$1.new"
-        echo "$1 could not be written: the next update can bring version ${2#* } back." >&2
+        echo "$1 could not be written: the next update can bring version ${version} back." >&2
         return 1
     fi
 }
@@ -112,10 +159,10 @@ write_note() { # file line
 # without it would let the next update bring that version back. If the
 # rollback fails, the note goes back to what it was. It stays when nothing
 # says whether it did.
-rollback_and_hold() { # digest version
+rollback_and_hold() { # digest version [by-itself]
     local before="" waiting aside=false code=0
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
-    if [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2"; then aside=true; fi
+    if [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2${3:+ $3}"; then aside=true; fi
     # A new version waiting for the restart is dropped by the rollback
     waiting="$(jq -r '.status.staged.image // empty | "\(.imageDigest // "") \(.version // "")"' <<<"${status}")"
     [[ "${waiting%% *}" == "" || "${waiting%% *}" == "$1" ]] || write_note "${DROPPED}" "${waiting}" || true
@@ -129,19 +176,29 @@ rollback_and_hold() { # digest version
     [[ "${aside}" != true ]] || echo "Version $2 is set aside: updates start again with the next one."
 }
 
-# The daily automatic update, uupd.timer: the system, flatpaks and (through
-# sterenn-appimage-update, which checks it) AppImages. Turned off, it stays
-# off across updates (the change is in /etc). `ujust toggle-updates` does the
-# same in a terminal.
-automatic() { # on|off
-    if [[ "$1" == on ]]; then
-        systemctl unmask uupd.timer
-        systemctl enable --now uupd.timer
-        echo "Automatic updates are on again."
-    else
-        systemctl disable --now uupd.timer
-        echo "Automatic updates are off: nothing is downloaded until they are turned back on."
+# The image this system follows, one of ours at a tag, and the one running
+read_image() {
+    image="$(jq -r '.spec.image.image // empty' <<<"${status}")"
+    booted="$(jq -r '.status.booted.image.image.image // empty' <<<"${status}")"
+    repo="${image%:*}"
+    tag="${image##*:}"
+    if [[ "${image}" != "${VENDOR}"* || "${repo}" == "${image}" || "${image}" == *@* ]]; then
+        echo "This system does not follow a Sterenn OS image (${image:-none})." >&2
+        exit 1
     fi
+}
+
+# Follows an image, signature checked. In another one than the image running,
+# nothing is set aside, nor waits to be found again.
+follow() { # image
+    let_go
+    "${BOOTC}" switch --enforce-container-sigpolicy "$1"
+    echo "$1 starts at the next restart."
+    [[ "$1" != "${booted}" ]] || return 0
+    local note
+    for note in "${HOLD}" "${DROPPED}"; do
+        [[ ! -e "${note}" ]] || { mkdir -p "${LEFT}" && mv -f "${note}" "${LEFT}/"; } || rm -f "${note}"
+    done
 }
 
 case "$1" in
@@ -165,7 +222,7 @@ case "$1" in
         fi
         digest="$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")"
         version="$(jq -r '.status.booted.image.version // "unknown"' <<<"${status}")"
-        rollback_and_hold "${digest}" "${version}"
+        rollback_and_hold "${digest}" "${version}" "${2:-}"
         ;;
     cancel-rollback)
         # Only a rollback of ours, whose note names the version running: a
@@ -183,12 +240,12 @@ case "$1" in
         # A second rollback puts the order back. The note goes once it worked
         turn_back || exit 1
         rm -f "${HOLD}"
-        [[ -z "${lock}" ]] || exec {lock}>&-
+        let_go
         echo "Going back is cancelled: this version stays."
         # A new version that waited for the restart was dropped: found again
         # for the Updates app (it downloads in a moment, being on the disk)
         if [[ -s "${DROPPED}" ]]; then
-            /usr/libexec/sterenn-bootc upgrade --check > /dev/null 2>&1 \
+            "${BOOTC}" upgrade --check > /dev/null 2>&1 \
                 || echo "The new version that was waiting comes back with the next update check."
         fi
         ;;
@@ -204,63 +261,41 @@ case "$1" in
         rollback_and_hold "${digest}" "${version}"
         ;;
     channel | pin)
-        # The same Sterenn OS image at another tag, signature checked. A
-        # dated tag never moves: no updates until `channel stable`.
-        tag="$2"
-        image="$(jq -r '.spec.image.image // empty' <<<"${status}")"
-        repo="${image%:*}"
-        if [[ "${image}" != "${VENDOR}"* || "${repo}" == "${image}" || "${image}" == *@* ]]; then
-            echo "This system does not follow a Sterenn OS image (${image:-none})." >&2
-            exit 1
-        fi
-        booted="$(jq -r '.status.booted.image.image.image // empty' <<<"${status}")"
+        # The same Sterenn OS image at another tag. A dated tag never moves:
+        # no updates until `channel stable`.
+        read_image
         staged="$(jq -r '.status.staged.image.image.image // empty' <<<"${status}")"
-        if [[ "${booted}" == "${repo}:${tag}" && -n "${staged}" && "${staged}" != "${booted}" ]]; then
+        if [[ "${booted}" == "${repo}:$2" && -n "${staged}" && "${staged}" != "${booted}" ]]; then
             # Back to the image this system runs, before the restart that
             # would have left it (the switch turned back): nothing to
             # download, the version waiting for the restart is dropped
             rpm-ostree cleanup --pending
+            for note in "${HOLD}" "${DROPPED}"; do
+                [[ ! -e "${LEFT}/${note##*/}" ]] || mv -f "${LEFT}/${note##*/}" "${note}"
+            done
             echo "Back to ${booted}: the version waiting for the next restart is dropped."
         else
-            /usr/libexec/sterenn-bootc switch --enforce-container-sigpolicy "${repo}:${tag}"
+            follow "${repo}:$2"
         fi
-        # Another image to follow: nothing set aside any more
-        rm -f "${HOLD}" "${DROPPED}"
         # Back from a past week ("Resume updates"): updates start again as a
         # whole, also when they were turned off before
         if [[ "$1" == channel && "${booted##*:}" == stable-[0-9]* ]]; then
             automatic on
         fi
         ;;
-    automatic)
-        automatic "$2"
-        ;;
     edition)
         # Asked by the first steps tour and by Tools when an NVIDIA graphics
         # card is found
-        image="$(jq -r '.spec.image.image // empty' <<<"${status}")"
-        repo="${image%:*}"
-        tag="${image##*:}"
-        if [[ "${image}" != "${VENDOR}"* || "${repo}" == "${image}" || "${image}" == *@* ]]; then
-            echo "This system does not follow a Sterenn OS image (${image:-none})." >&2
-            exit 1
-        fi
+        read_image
         if [[ "${repo}" == *-nvidia ]]; then
             echo "This system already follows the NVIDIA edition."
             exit 0
         fi
-        /usr/libexec/sterenn-bootc switch --enforce-container-sigpolicy "${repo}-nvidia:${tag}"
-        rm -f "${HOLD}" "${DROPPED}"
+        follow "${repo}-nvidia:${tag}"
         # The driver is signed with this key: without it, Secure Boot refuses
-        # to load the driver. The password is not a secret (see the ujust
-        # recipe): the firmware asks for it once, at the machine itself. What
-        # --test-key says counts: some versions then end with a failure
-        key=/etc/pki/akmods/certs/akmods-ublue.der
-        if [[ -f "${key}" ]] && mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled' \
-            && [[ "$(mokutil --test-key "${key}" 2>/dev/null)" != *"already enrolled"* ]]; then
-            mokutil --timeout -1 || :
-            printf '%s\n%s\n' sterennos sterennos | mokutil --import "${key}"
-            echo "Driver key queued: at the next restart, choose \"Enroll MOK\" and type sterennos."
+        # to load the driver
+        if [[ -f /etc/pki/akmods/certs/akmods-ublue.der && "$(mokutil --sb-state 2>/dev/null)" == *"SecureBoot enabled"* ]]; then
+            /usr/libexec/sterenn-tools-helper driver-key
         fi
         ;;
 esac

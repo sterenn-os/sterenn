@@ -42,4 +42,4 @@ if [[ "${dry_run}" == true ]]; then
     exit 0
 fi
 echo "${image}: turning on the signature check"
-bootc switch --enforce-container-sigpolicy "${image}"
+/usr/libexec/sterenn-bootc switch --enforce-container-sigpolicy "${image}"

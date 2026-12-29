@@ -41,6 +41,37 @@ run sterenn-bootc upgrade --quiet
 { [[ "${status}" == 0 && -e "${checked}" && ! -e "${T}/progress/update-found.json" ]] \
     && logged "bootc upgrade --quiet --progress-fd 3"; } \
     && ok || fail "bootc download: ${output}"
+# A change of the versions holds the lock, which bootc does not get. What only
+# reads them does not wait for it. No lock can be made: the update goes on
+for command in "upgrade --quiet" "upgrade --check" "switch --quiet ghcr.io/sterenn-os/sterenn:testing"; do
+    # shellcheck disable=SC2086 # a command and its arguments
+    run sterenn-bootc ${command}
+    { [[ "${status}" == 0 ]] && logged "held: ${T}/versions.lock" && ! logged "given the lock"; } \
+        && ok || fail "bootc ${command} without the lock: ${output} $(cat "${LOG}")"
+done
+FAILING=upgrade run sterenn-bootc upgrade --quiet
+[[ "${status}" == 1 ]] && ok || fail "bootc download failed, with the lock: ${status}"
+exec {held}>"${T}/versions.lock"
+flock "${held}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-bootc status --json
+[[ "${status}" == 0 ]] && ok || fail "bootc status while the versions change: ${output}"
+exec {held}>&-
+rm "${T}/versions.lock"
+mkdir "${T}/versions.lock"
+run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
+    && ok || fail "bootc download without a lock: ${output}"
+rmdir "${T}/versions.lock"
+# Stopped, it leaves no bar on the Update page
+SLOW_DOWNLOAD=1 PATH="${STUBS}:${PATH}" setsid "${T}/sterenn-bootc" upgrade --quiet > /dev/null 2>&1 &
+group=$!
+for _ in {1..100}; do [[ ! -s "${T}/progress/update-progress.jsonl" ]] || break; /usr/bin/sleep 0.05; done
+[[ -s "${T}/progress/update-progress.jsonl" ]] && ok || fail "no progress of a download"
+kill -- "-${group}"
+wait "${group}" || true
+for _ in {1..40}; do flock -n "${T}/versions.lock" true || { /usr/bin/sleep 0.05; continue; }; break; done
+{ [[ -z "$(ls "${T}/progress")" ]] && flock -n "${T}/versions.lock" true; } \
+    && ok || fail "a download stopped leaves: $(ls "${T}/progress")"
 # Right after Go back, the registry still serves the version set aside, which
 # bootc already has: no upgrade, the note stays
 echo "sha256:left 45.20261128" > "${T}/bootc-hold"

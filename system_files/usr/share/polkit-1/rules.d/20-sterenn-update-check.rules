@@ -1,9 +1,9 @@
-// "Check now" in the Updates app (sterenn-update-check.service): any account
-// may look for a new version from the session on screen, as uupd's own rule
-// lets it start the update. The check downloads and changes nothing.
+// "Check now" (sterenn-update-check.service) and "Download"
+// (uupd-manual.service) in the Updates app: any account may start them from
+// the session on screen. Stopping an update takes an administrator.
 polkit.addRule(function (action, subject) {
     if (action.id === "org.freedesktop.systemd1.manage-units"
-            && action.lookup("unit") === "sterenn-update-check.service"
+            && ["sterenn-update-check.service", "uupd-manual.service"].includes(action.lookup("unit"))
             && action.lookup("verb") === "start"
             && subject.local && subject.active) {
         return polkit.Result.YES;

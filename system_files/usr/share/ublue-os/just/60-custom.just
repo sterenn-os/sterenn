@@ -922,7 +922,7 @@ switch-channel channel="status":
         dev)
             echo "dev gets every change as soon as it is merged and passes the build tests,"
             echo "several times a day: for testing what is coming. Something can break;"
-            echo "the previous image stays one reboot away (sudo bootc rollback)."
+            echo "the Update page of Control Center goes back to the previous image."
             ;;
     esac
     echo "The ${target} image is downloaded now, its signature is checked,"
@@ -931,8 +931,7 @@ switch-channel channel="status":
         echo "Nothing changed."
         exit 0
     fi
-    sudo bootc switch --enforce-container-sigpolicy "${target}"
-    echo "Done. Reboot to start the ${channel} image."
+    sudo /usr/libexec/sterenn-updates-helper channel "${channel}"
     case "${tag}" in
         stable|testing|dev) echo "To go back: ujust switch-channel ${tag}" ;;
         latest) echo "To go back: ujust switch-channel testing" ;;

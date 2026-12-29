@@ -24,36 +24,36 @@ for image in ghcr.io/sterenn-os/sterenn:stable GHCR.io/Sterenn-OS/sterenn-nvidia
     follows "${image}"
     run sterenn-signed-updates
     { [[ "${status}" == 0 && "${output}" == "${image}: turning on the signature check" ]] \
-        && ran "^bootc" "bootc switch --enforce-container-sigpolicy ${image}"; } \
+        && ran "bootc switch" "sterenn-bootc switch --enforce-container-sigpolicy ${image}"; } \
         && ok || fail "signed-updates, ${image}: ${output}"
 done
 follows ghcr.io/sterenn-os/sterenn:stable
 run sterenn-signed-updates --dry-run
-{ [[ "${status}" == 0 ]] && says "would turn on the signature check" && ran "^bootc"; } \
+{ [[ "${status}" == 0 ]] && says "would turn on the signature check" && ran "bootc switch"; } \
     && ok || fail "signed-updates --dry-run: ${output}"
 for policy in '{"transports": {"docker": {"ghcr.io/sterenn-os": [{"type": "insecureAcceptAnything"}]}}}' '{}'; do
     echo "${policy}" > "${T}/policy.other"
     mv "${T}/policy.json" "${T}/policy.kept"
     mv "${T}/policy.other" "${T}/policy.json"
     run sterenn-signed-updates
-    { [[ "${status}" == 0 ]] && says "no Sterenn OS key in" && ran "^bootc"; } \
+    { [[ "${status}" == 0 ]] && says "no Sterenn OS key in" && ran "bootc switch"; } \
         && ok || fail "signed-updates, policy ${policy}: ${output}"
     mv "${T}/policy.kept" "${T}/policy.json"
 done
 follows ghcr.io/sterenn-os/sterenn:stable registry containerPolicy
 run sterenn-signed-updates
-{ [[ "${status}" == 0 ]] && says "signature check already on (containerPolicy)" && ran "^bootc"; } \
+{ [[ "${status}" == 0 ]] && says "signature check already on (containerPolicy)" && ran "bootc switch"; } \
     && ok || fail "signed-updates, already on: ${output}"
 for args in "ghcr.io/sterenn-os-evil/sterenn:stable" "quay.io/other/image:latest" \
     "ghcr.io/sterenn-os/sterenn:stable oci"; do
     # shellcheck disable=SC2086 # one or two words
     follows ${args}
     run sterenn-signed-updates
-    { [[ "${status}" == 0 ]] && says "nothing to do" && ran "^bootc"; } \
+    { [[ "${status}" == 0 ]] && says "nothing to do" && ran "bootc switch"; } \
         && ok || fail "signed-updates, ${args}: ${output}"
 done
 BOOTC_STATUS='{"spec": {}}' run sterenn-signed-updates
-{ [[ "${status}" == 0 && "${output}" == *"(none:none): nothing to do" ]] && ran "^bootc"; } \
+{ [[ "${status}" == 0 && "${output}" == *"(none:none): nothing to do" ]] && ran "bootc switch"; } \
     && ok || fail "signed-updates, no image followed: ${output}"
 
 # --- sterenn-flatpark-off ----------------------------------------------------

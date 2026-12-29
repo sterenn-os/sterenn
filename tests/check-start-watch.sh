@@ -44,7 +44,7 @@ stub sleep 'exec /usr/bin/sleep "${NAP:-0.05}"'
 # "Go back", which sets the version running aside
 # ($FAILING: helper, or unknown when nothing says whether it went back)
 stub helper '[[ "${FAILING:-}" != helper ]] || exit 1
-echo "sha256:new 45.20261127" > "${HOLD}"
+echo "sha256:new 45.20261127${2:+ $2}" > "${HOLD}"
 [[ "${FAILING:-}" != unknown ]] || exit 1'
 
 export HOLD="${T}/update-hold"
@@ -93,7 +93,7 @@ start() {
 logged() { grep -qxF -- "$1" "${LOG}"; }
 tried() { [[ "$(cat "${T}/starts/tried" 2>/dev/null)" == "$1" ]]; }
 good() { [[ "$(tr '\n' ' ' < "${T}/starts/good")" == "$1 " ]]; }
-stays() { ! logged "helper rollback" && ! logged "systemctl reboot"; }
+stays() { ! logged "helper rollback by-itself" && ! logged "systemctl reboot"; }
 says() { [[ "${output}" == *"$1"* ]]; }
 quiet() { [[ "${status}" == 0 && -z "${output}" ]]; }
 
@@ -108,6 +108,49 @@ check "nothing left on the count" test ! -e "${T}/starts/tried"
 check "without a word" quiet
 SESSION="user greetd" start
 check "noted once" good "sha256:old"
+# The clock is put right during the watch, an hour back: only the time that
+# passes counts
+cc -shared -fPIC -o "${T}/clock.so" -x c - <<'C'
+#include <stddef.h>
+#include <stdlib.h>
+#include <sys/syscall.h>
+#include <sys/time.h>
+#include <time.h>
+#include <unistd.h>
+int clock_gettime(clockid_t clock, struct timespec *now)
+{
+    int failed = (int)syscall(SYS_clock_gettime, clock, now);
+    const char *back = getenv("CLOCK_BACK");
+    if ((clock == CLOCK_REALTIME || clock == CLOCK_REALTIME_COARSE) && back && now->tv_sec >= atoll(back))
+        now->tv_sec -= 3600;
+    return failed;
+}
+int gettimeofday(struct timeval *restrict now, void *restrict zone)
+{
+    struct timespec precise;
+    (void)zone;
+    clock_gettime(CLOCK_REALTIME, &precise);
+    now->tv_sec = precise.tv_sec;
+    now->tv_usec = precise.tv_nsec / 1000;
+    return 0;
+}
+time_t time(time_t *now)
+{
+    struct timespec precise;
+    clock_gettime(CLOCK_REALTIME, &precise);
+    if (now)
+        *now = precise.tv_sec;
+    return precise.tv_sec;
+}
+C
+back_soon() { echo "$(($(date +%s) + 1))"; }
+test_clock() { LD_PRELOAD="${T}/clock.so" CLOCK_BACK="$1" bash -c 'echo "$(date +%s) ${EPOCHSECONDS}"'; }
+read -r by_date by_bash <<<"$(test_clock 0)"
+check "the clock of the test is an hour late" \
+    test "$(($(date +%s) - by_date > 3500 && $(date +%s) - by_bash > 3500))" == 1
+rm "${T}/starts/good"
+LD_PRELOAD="${T}/clock.so" CLOCK_BACK="$(back_soon)" SESSION="greeter greetd" start
+check "a start that went well while the clock went back" good "sha256:old"
 
 # A new version stays on a black screen: the third start goes back
 BOOTC_STATUS="$(status_json sha256:new sha256:old)"
@@ -118,7 +161,7 @@ check "the boot menu shows after it" stays
 SESSION="user login" start
 check "a text console is no login screen" tried "sha256:new 2"
 start
-check "the third start goes back" logged "helper rollback"
+check "the third start goes back" logged "helper rollback by-itself"
 check "and restarts" logged "systemctl reboot"
 check "and says why" says "This version did not reach the login screen 2 times"
 check "with nothing wrong" test "${status}" == 0
@@ -126,6 +169,34 @@ check "the Update page can say why" grep -qx "sha256:new 45.20261127 by-itself" 
 never_shown() { [[ "$(tr '\n' ' ' < "${T}/starts/never-shown")" == "$1 " ]]; }
 check "Go back does not return to it" never_shown "sha256:new 45.20261127"
 check "the count starts again" test ! -e "${T}/starts/tried"
+
+# Turned off before that was noted (a power cut), or no room for it: the next
+# start notes it, in the version it went back to. Not after a start or two
+# only, nor when the version left still starts next (the boot menu)
+back="$(status_json sha256:old sha256:new)"
+missed() { rm -f "${T}/starts/never-shown"; echo "sha256:new ${1:-2}" > "${T}/starts/tried"; }
+missed
+BOOTC_STATUS="${back}" start
+check "noted at the next start" never_shown "sha256:new 45.20261126"
+check "once" test ! -e "${T}/starts/tried"
+missed 1
+BOOTC_STATUS="${back}" start
+check "one failed start is not enough" test ! -e "${T}/starts/never-shown"
+missed
+BOOTC_STATUS="$(status_json sha256:old sha256:new true)" start
+check "chosen in the boot menu" test ! -e "${T}/starts/never-shown"
+check "the count stays" tried "sha256:new 2"
+mkdir "${T}/starts/never-shown.new"
+start
+check "goes back with no room for the note" logged "systemctl reboot"
+check "and says so" says "The version left could not be noted."
+check "the count stays then" tried "sha256:new 2"
+rmdir "${T}/starts/never-shown.new"
+BOOTC_STATUS="${back}" start
+check "noted once there is room" never_shown "sha256:new 45.20261126"
+missed
+BOOTC_STATUS="$(status_json sha256:old "")" start
+check "a version that is gone is not noted" test ! -e "${T}/starts/never-shown"
 
 # Noted as long as it is on the disk, the next one left by itself too
 echo "sha256:gone 45.20261120" >> "${T}/starts/never-shown"
@@ -281,7 +352,7 @@ check "a newer version's note" tried "sha256:new 2"
 # Going back fails: the start goes on, and counts
 echo "sha256:new 2" > "${T}/starts/tried"
 FAILING=helper start
-check "going back was tried" logged "helper rollback"
+check "going back was tried" logged "helper rollback by-itself"
 check "no restart when it failed" test -z "$(grep "systemctl reboot" "${LOG}")"
 check "that start counts" tried "sha256:new 3"
 rm -f "${HOLD}"

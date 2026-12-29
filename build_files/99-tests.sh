@@ -1195,10 +1195,8 @@ test -x /usr/libexec/sterenn-bootc
 grep -q '<annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-updates-helper</annotate>' \
     /usr/share/polkit-1/actions/io.github.sterenn_os.updates.policy
 command -v pkexec >/dev/null
-# "Download" starts uupd-manual.service, which uupd's polkit rule lets any
-# user start without a password
+# "Download" starts uupd-manual.service
 test -f /usr/lib/systemd/system/uupd-manual.service
-grep -q 'uupd-manual.service' /usr/share/polkit-1/rules.d/uupd.rules
 for unit in uupd.service uupd-manual.service; do
     systemctl cat "${unit}" | grep -qx 'Environment=UUPD_BOOTC_BINARY=/usr/libexec/sterenn-bootc' \
         || { echo "${unit} does not run bootc through sterenn-bootc"; exit 1; }
@@ -1208,10 +1206,12 @@ done
 grep -qx 'ExecStart=/usr/libexec/sterenn-bootc upgrade --check' \
     /usr/lib/systemd/system/sterenn-update-check.service
 systemd-analyze verify sterenn-update-check.service
-grep -q '"sterenn-update-check.service"' /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules
+# Any account may start both, and nothing more: uupd's own rule is left out
+grep -q '"sterenn-update-check.service", "uupd-manual.service"' /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules
+test ! -e /usr/share/polkit-1/rules.d/uupd.rules
 # Wrong arguments are refused before anything runs
-if /usr/libexec/sterenn-updates-helper channel dev 2>/dev/null; then
-    echo "sterenn-updates-helper accepted the dev channel"; exit 1
+if /usr/libexec/sterenn-updates-helper channel next 2>/dev/null; then
+    echo "sterenn-updates-helper accepted an unknown channel"; exit 1
 fi
 if /usr/libexec/sterenn-updates-helper edition amd 2>/dev/null; then
     echo "sterenn-updates-helper accepted an unknown edition"; exit 1

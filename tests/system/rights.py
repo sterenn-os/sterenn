@@ -25,7 +25,7 @@ from pathlib import Path
 
 # Units of ours that polkit's rules name: the others are asked for with none
 UNITS = ["sterenn-switch-user.service", "sterenn-update-check.service", "uupd-manual.service",
-         "sterenn-parental-controls.service", "sshd.service"]
+         "uupd.service", "sterenn-parental-controls.service", "sshd.service"]
 # What changes from one start, account or file to the next
 CHANGES = [(r"\b[0-9a-f]{8,}\b", "ID"), (r"\d{3,}", "N"),
            (r"(?<=systemd-private-)\S*?(?=/|$)", "ID")]
@@ -101,7 +101,7 @@ def collect(accounts):
         sys.exit(f"only {len(actions)} actions of polkit")
     asked = [(action,) for action in actions] + [
         ("org.freedesktop.systemd1.manage-units", ("unit", unit), ("verb", verb))
-        for unit in UNITS for verb in ("start", "stop")]
+        for unit in UNITS for verb in ("start", "stop", "restart")]
     rights = {name: {} for name in ("polkit", "sudo", "groups", "writes", "reads")}
     sessions = [Session(*account) for account in accounts]
     with ThreadPoolExecutor(8) as pool:

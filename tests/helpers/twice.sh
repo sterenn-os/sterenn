@@ -78,4 +78,40 @@ twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 222
 twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 1111-AAAA=off"
 twice "sterenn-login-pictures" "sterenn-login-pictures"
 
+# Going back while an update is under way, at each of its steps: the earlier
+# version starts next, and the update puts nothing before it. The versions as
+# bootc keeps them, in a file, with the real sterenn-bootc under the helper
+versions="${T}/versions"
+stub bootc 'keep() { jq "$1" "${T}/versions" > "${T}/versions.new" && mv "${T}/versions.new" "${T}/versions"; }
+exec {sysroot}>"${T}/sysroot"; flock "${sysroot}"
+case "$*" in
+    "status --json") cat "${T}/versions" ;;
+    "upgrade --check") sleep 0.3
+        printf "Update available for: ghcr.io/sterenn-os/sterenn:stable\n  Version: 45.20261129\n  Digest: sha256:newer\n" ;;
+    upgrade*) echo "{\"task\":\"pulling\"}" >&3; sleep 0.4; echo "{\"task\":\"staging\"}" >&3; sleep 0.4
+        keep ".status.staged = {image: {imageDigest: \"sha256:newer\", version: \"45.20261129\"}}"
+        echo staged >> "${LOG}" ;;
+    rollback) keep ".status.rollbackQueued |= not | .status.staged = null" ;;
+esac'
+stub systemctl '[[ "$1 $2" != "stop uupd.service" ]] || kill -- "-$(cat "${T}/update")"'
+sed -i "s|${STUBS}/sterenn-bootc|${T}/sterenn-bootc|" "${T}/sterenn-updates-helper"
+sed -i -e "s|${T}/bootc-hold|${T}/hold/update-hold|" -e "s|${T}/bootc-dropped|${T}/hold/update-dropped|" "${T}/sterenn-bootc"
+for delay in 0 0.2 0.5 0.8 1.2 1.6 2; do
+    rm -rf "${T}/hold"
+    mkdir -p "${T}/hold"
+    printf '%s\n' "${BOOTC_STATUS}" > "${versions}"
+    : > "${LOG}"
+    PATH="${STUBS}:${PATH}" setsid "${T}/sterenn-bootc" upgrade --quiet > /dev/null 2>&1 &
+    update=$!
+    echo "${update}" > "${T}/update"
+    /usr/bin/sleep "${delay}"
+    status=0
+    output="$(PATH="${STUBS}:${PATH}" LOCK_WAIT=30 "${T}/sterenn-updates-helper" rollback 2>&1)" || status=$?
+    wait "${update}" 2>/dev/null || true
+    { [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+        && jq -e '.status.rollbackQueued and .status.staged == null' "${versions}" > /dev/null \
+        && if logged staged; then [[ "$(cat "${T}/hold/update-dropped")" == "sha256:newer 45.20261129" ]]; fi; } \
+        && ok || fail "rollback ${delay} s after the start of an update: ${output} $(jq -c .status "${versions}") $(cat "${LOG}")"
+done
+
 finish
