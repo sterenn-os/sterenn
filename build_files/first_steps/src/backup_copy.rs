@@ -281,8 +281,8 @@ fn matches(pattern: &str, path: &str) -> bool {
     if let Some(end) = pattern.strip_prefix('*') {
         return !pattern.contains('/') && path.ends_with(end);
     }
-    // (from the end, up to the first "/": paths all start alike, and a home
-    // can have hundreds of thousands)
+    // (from the end: the paths of a home all start alike. A pattern starts
+    // with "/", and the empty part before it is only at a path's start)
     let mut parts = path.rsplit('/');
     pattern
         .rsplit('/')
