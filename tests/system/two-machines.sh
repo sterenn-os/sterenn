@@ -186,13 +186,18 @@ localsend_check() {
     there port_open "${HERE_IP}" 53317 && problem "LocalSend's port answers before it opens"
     settings="/home/${DEMO_USER}/.var/app/${app}/data/${app}/shared_preferences.json"
     window_stays 60 10 "flatpak run ${app}" || problem "LocalSend does not open"
-    screenshot localsend
+    screenshot "${SHOTS}/localsend"
     as_demo flatpak kill "${app}" || problem "LocalSend was not open any more"
     wait_for 20 "! ss -Hltn sport = :53317 | grep -q ." || problem "LocalSend's port stays open once it is closed"
     # A person says yes to each file: here, once for all
     vm "jq '.[\"flutter.ls_quick_save\"] = true' ${settings} > /run/settings && cat /run/settings > ${settings}"
     demo_start flatpak run "${app}"
-    wait_for 60 "ss -Hltn sport = :53317 | grep -q ." || problem "LocalSend does not listen"
+    if ! wait_for 60 "ss -Hltn sport = :53317 | grep -q ."; then
+        problem "LocalSend does not listen once it is opened again"
+        screenshot "${SHOTS}/localsend-again"
+        portal_works "${app}"
+        vm "journalctl -b --no-pager -t flatpak | tail -n 40; ss -Hltnp; jq keys ${settings}; pgrep -fa localsend" || true
+    fi
     # (each one shows a certificate of its own, whose print is its name)
     there vm "openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj '/CN=LocalSend User' \
         -keyout /run/localsend.key -out /run/localsend.crt"
@@ -218,7 +223,7 @@ print(urllib.request.urlopen(f"{server}/info", timeout=20, context=trust).read()
 said = json.loads(post("prepare-upload", json.dumps({"info": info, "files": {"one": file}}).encode()))
 post(f"upload?sessionId={said['sessionId']}&fileId=one&token={said['files']['one']}", content)
 PYTHON
-    screenshot localsend-received
+    screenshot "${SHOTS}/localsend-received"
     wait_for 20 "grep -rqs 'sent from the bedroom' /home/${DEMO_USER}/Downloads" \
         || problem "the file sent did not come: $(vm "ls /home/${DEMO_USER} /home/${DEMO_USER}/Downloads")"
     as_demo flatpak kill "${app}" || true

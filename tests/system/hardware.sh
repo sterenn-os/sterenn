@@ -189,7 +189,7 @@ gpu_check() {
     fi
     vm_wait_ssh
     demo_user && demo_login 3d-login || { problem "no desktop with a graphics card"; return 0; }
-    renderer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} DISPLAY=:0 glxinfo -B" | grep -i 'renderer' || true)"
+    renderer="$(as_demo glxinfo -B 2>&1 | grep -iE 'renderer|error' || true)"
     echo "${renderer}"
     [[ "${renderer}" == *virgl* ]] || problem "the graphics card is not used"
     windows_open 3d

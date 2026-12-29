@@ -55,6 +55,8 @@ as_demo() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} $*"; }
 # Usage: window_of <seconds> <seconds more> <command>
 #   Starts it on that desktop: what tests/system/windows.py says of its window
 window_of() {
+    # (a person is there: the screen stays on, and the computer awake)
+    monitor "sendkey shift"
     as_demo python3 - "$@" < "${SYSTEM}/windows.py"
 }
 
@@ -65,6 +67,29 @@ window_stays() {
     WINDOW="$(window_of "$@")" || true
     echo "$3: ${WINDOW}"
     [[ "$(jq -r '.stays | length > 0' <<< "${WINDOW}" 2>/dev/null)" == true ]]
+}
+
+# Usage: portal_works <last app closed>
+#   Every app of Flathub asks it for the theme before its window: without an
+#   answer none opens any more. It starts again for the apps that follow
+portal_works() {
+    local version
+    as_demo timeout 20 busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop \
+        org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme >/dev/null && return
+    version="$(vm 'rpm -q --qf %{VERSION} xdg-desktop-portal')"
+    # This version blocks when an app closes while the portal asks the person
+    # a question for it (flatpak/xdg-desktop-portal issue 2261)
+    if [[ "${version}" == 1.22.2 ]]; then
+        warning "the desktop portal ${version} no longer answers once $1 is closed"
+    else
+        problem "no app opens any more once $1 is closed: the desktop portal does not answer"
+    fi
+    as_demo systemctl --user --no-pager status "'xdg-*portal*'" || true
+    vm "for id in \$(pgrep -f xdg-.*portal); do
+            for task in /proc/\${id}/task/*; do echo \"\$(cat \${task}/comm): \$(cat \${task}/wchan)\"; done
+        done
+        journalctl -b --no-pager --since -3min | grep -iE 'portal|geoclue|dbus' | tail -n 40" || true
+    as_demo systemctl --user restart "'xdg-*portal*.service'" || true
 }
 
 # What a part may change before the machine starts (VM_MEMORY, VM_EXTRA_ARGS)

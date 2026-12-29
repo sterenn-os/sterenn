@@ -842,7 +842,8 @@ demo_login() {
         if (( try == 2 )); then
             screenshot "${SHOTS}/$1"
             warn "the test user did not get a COSMIC session"
-            vm 'journalctl -b -u cosmic-greeter.service --no-pager -n 60' || true
+            vm 'journalctl -b --no-pager -n 80 -u cosmic-greeter.service + _UID=$(id -u cosmic-greeter)
+                ps -eo user,etime,wchan:24,args | grep -iE "greet|pam|polkit"' || true
             return 1
         fi
     done
@@ -851,10 +852,11 @@ demo_login() {
     run_dir="/run/user/${uid}"
     wayland="$(vm "ls ${run_dir} | grep -E '^wayland-[0-9]+\$' | head -n 1")"
     [[ -n "${wayland}" ]] || { warn "no Wayland socket in ${run_dir}"; return 1; }
-    # The session's language settings, from its panel, in place of SSH's, and
-    # the database its programs keep GTK's settings in (COSMIC has its own)
+    # The session's language settings, from its panel, in place of SSH's, the
+    # database its programs keep GTK's settings in (COSMIC has its own), and
+    # what tells them where to draw (without it some apps only try X11)
     from_panel="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
-        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES|DCONF_PROFILE)=' | tr '\n' ' ' || true)"
+        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES|DCONF_PROFILE|DISPLAY|XDG_SESSION_TYPE|XDG_CURRENT_DESKTOP)=' | tr '\n' ' ' || true)"
     DEMO_ENV="-u LANG -u LANGUAGE -u LC_ALL -u LC_MESSAGES ${from_panel}XDG_RUNTIME_DIR=${run_dir} WAYLAND_DISPLAY=${wayland} DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus"
 }
 

@@ -43,21 +43,6 @@ app_opens() {
     return 1
 }
 
-# Usage: portal_works <last app closed>
-#   Every app of Flathub asks it for the theme before its window: without an
-#   answer none opens any more. It starts again for the apps that follow
-portal_works() {
-    as_demo timeout 20 busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop \
-        org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme >/dev/null && return
-    problem "no app opens any more once $1 is closed: the desktop portal does not answer"
-    as_demo systemctl --user --no-pager status "'xdg-*portal*'" || true
-    vm "for id in \$(pgrep -f xdg-.*portal); do
-            for task in /proc/\${id}/task/*; do echo \"\$(cat \${task}/comm): \$(cat \${task}/wchan)\"; done
-        done
-        journalctl -b --no-pager --since -3min | grep -iE 'portal|geoclue|dbus' | tail -n 40" || true
-    as_demo systemctl --user restart "'xdg-*portal*.service'" || true
-}
-
 # After an app that shows nothing: the desktop itself may be stuck since the
 # app before, or the machine started again
 desktop_works() {

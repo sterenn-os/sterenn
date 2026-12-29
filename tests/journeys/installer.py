@@ -34,39 +34,43 @@ def tries_it(person):
     person.closes_everything()
 
 
+def goes_on(screen):
+    """The main button of each step, just before "Quit": dark letters on a
+    blue that is not ours, which are not read."""
+    screen.click("Quit", right=-121)
+
+
 def installs_it(person):
     """The installer, with the disk and the account it asks for."""
     screen, computer = person.screen, person.computer
     person.opens("liveinst")
     # Its language is the one chosen at first
-    screen.see("Continue", "Installation Destination", within=240)
+    screen.see("Welcome. Let's install", within=240)
     screen.shot("installer")
-    if not screen.shows("Installation Destination"):
-        screen.click("Continue")
-    screen.click("Installation Destination", within=180)
-    screen.see("Automatic")
+    goes_on(screen)
+    screen.see("Timezone", "Time zone", within=60)
+    goes_on(screen)
+    screen.see("Use entire disk", within=120)
     screen.shot("disk")
-    screen.click("Done")
-    screen.click("User Creation", within=120)
-    # The first field has the keyboard, and the name of the account follows
-    screen.see("Full name")
+    goes_on(screen)
+    screen.see("Encrypt my data", within=60)
+    goes_on(screen)
+    screen.click("Full name", within=60, right=200)
     screen.type(PARENT_NAME)
-    screen.click("Password", right=120)
+    screen.click("Passphrase", right=200)
     screen.type(PARENT_PASSWORD)
-    screen.press("tab")
-    screen.press("tab")
+    screen.click("Confirm passphrase", right=200)
     screen.type(PARENT_PASSWORD)
     screen.shot("account")
-    screen.click("Done")
-    # (a password that it finds weak: once more)
-    if screen.shows("Full name"):
-        screen.click("Done")
-    screen.see("Begin Installation", within=60)
+    goes_on(screen)
+    screen.see("Hostname", "Storage", within=60)
     screen.shot("summary")
-    screen.click("Begin Installation")
+    goes_on(screen)
     began = time.monotonic()
-    screen.see("Installation Progress", within=120)
-    screen.click("Finish Installation", within=INSTALL_TAKES)
+    screen.still()
+    screen.shot("progress")
+    screen.see("Successfully installed", within=INSTALL_TAKES)
+    screen.shot("installed")
     print(f"Installed in {(time.monotonic() - began) / 60:.0f} minutes", flush=True)
     if not computer.reads_journal("live-session"):
         raise Wrong("a program crashed in the live session (above)")
