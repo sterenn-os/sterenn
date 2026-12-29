@@ -148,7 +148,7 @@ pub fn rules() -> Option<sterenn_core::parental_rules::Rules> {
 
 /// A parent lets this account open the browser
 pub fn may_open(rules: Option<&sterenn_core::parental_rules::Rules>, id: &str) -> bool {
-    !rules.is_some_and(|rules| rules.apps_enabled && !rules.allowed_apps.contains(id))
+    rules.is_none_or(|rules| rules.allows_app(id))
 }
 
 /// The browser's own folder: the same path inside its sandbox

@@ -149,7 +149,7 @@ impl App {
         for app in self
             .found_apps()
             .into_iter()
-            .filter(|app| !rules.apps_enabled || rules.allowed_apps.contains(&app.id))
+            .filter(|app| rules.allows_app(&app.id))
         {
             any = true;
             let icon = if app.icon.starts_with('/') {

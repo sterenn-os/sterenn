@@ -212,7 +212,7 @@ fn apps_shown(installed: &[parental_apps::App], rules: &Rules) -> Vec<ChildApp> 
     APPS.iter()
         .filter_map(|(id, caption)| {
             let app = installed.iter().find(|app| app.id == *id)?;
-            (!rules.apps_enabled || rules.allowed_apps.contains(&app.id)).then(|| ChildApp {
+            rules.allows_app(&app.id).then(|| ChildApp {
                 id: app.id.clone(),
                 name: if app.id == FILES {
                     tr("Files").to_owned()

@@ -339,12 +339,18 @@ impl Rules {
         self.school_enabled = end == LimitEnd::School;
     }
 
+    /// Whether a parent lets the account use an application: any of them,
+    /// or those validated
+    pub fn allows_app(&self, id: &str) -> bool {
+        !self.apps_enabled || self.allowed_apps.contains(id)
+    }
+
     /// The applications for school that stay once the screen time is used
     /// up: those picked that the child may use at all
     pub fn school_apps_kept(&self) -> BTreeSet<String> {
         self.school_apps
             .iter()
-            .filter(|id| !self.apps_enabled || self.allowed_apps.contains(*id))
+            .filter(|id| self.allows_app(id))
             .cloned()
             .collect()
     }
@@ -379,9 +385,7 @@ impl Rules {
     /// with "Only allowed sites" (its network rules reject every other
     /// address). The gate, the unit and the parental service all ask this
     pub fn torrents_allowed(&self) -> bool {
-        self.torrents
-            && !self.only_allowed
-            && (!self.apps_enabled || self.allowed_apps.contains(crate::downloads_list::APP_ID))
+        self.torrents && !self.only_allowed && self.allows_app(crate::downloads_list::APP_ID)
     }
 
     /// The rules of an account, if it has any
