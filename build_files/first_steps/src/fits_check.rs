@@ -372,30 +372,25 @@ fn screen<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) 
 }
 
 fn as_it_is<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) -> Find {
-    // libcosmic closes the side menu of a narrow window, which leaves room for
-    // the border on that side. A window that no one resized does not know yet
-    // that it is narrow.
-    let border = if app.nav_model().is_none() && width < NARROW {
-        BORDER
-    } else {
-        0.0
-    };
-    laid_out(app.view_main(), width - border, height, Kind::Whole(what))
+    let room = width - border(app, width);
+    laid_out(app.view_main(), room, height, Kind::Whole(what))
 }
 
-/// What is cut or out of reach in a window that knows it is narrow
-pub fn unfit_narrow<A: cosmic::Application>(app: &A, size: Size) -> Vec<String> {
-    let border = if app.nav_model().is_none() {
+/// libcosmic closes the side menu of a narrow window, which leaves room for
+/// the border on that side. A window that no one resized does not know yet
+/// that it is narrow
+fn border<A: cosmic::Application>(app: &A, width: f32) -> f32 {
+    if app.nav_model().is_none() && width < NARROW {
         BORDER
     } else {
         0.0
-    };
-    let find = laid_out(
-        app.view_main(),
-        size.width - border,
-        size.height,
-        Kind::Small,
-    );
+    }
+}
+
+/// What is cut or out of reach in a window with little room
+pub fn unfit_narrow<A: cosmic::Application>(app: &A, size: Size) -> Vec<String> {
+    let room = size.width - border(app, size.width);
+    let find = laid_out(app.view_main(), room, size.height, Kind::Small);
     find.wrong.into_iter().chain(find.away).collect()
 }
 
@@ -537,9 +532,7 @@ pub fn look_first<A: cosmic::Application>(
     size: (f32, f32),
     what: &str,
 ) {
-    if look_at(wrong, app, size, what).way_up == Some(true) {
-        wrong.push(format!("{what}: a way back above a first page's title"));
-    }
+    first(wrong, screen(app, size.0, size.1, what), what);
 }
 
 /// The same for a page laid out for the width that its test gave it: the
@@ -547,11 +540,17 @@ pub fn look_first<A: cosmic::Application>(
 pub fn look_first_at_width<A: cosmic::Application>(
     wrong: &mut Vec<String>,
     app: &A,
-    (width, height): (f32, f32),
+    size: (f32, f32),
     what: &str,
 ) {
-    let lines = as_it_is(app, width, height, what).wrong;
-    wrong.extend(lines.iter().map(|line| format!("{what}: {line}")));
+    first(wrong, as_it_is(app, size.0, size.1, what), what);
+}
+
+fn first(wrong: &mut Vec<String>, find: Find, what: &str) {
+    if find.way_up == Some(true) {
+        wrong.push(format!("{what}: a way back above a first page's title"));
+    }
+    wrong.extend(find.wrong.iter().map(|line| format!("{what}: {line}")));
 }
 
 fn look_at<A: cosmic::Application>(

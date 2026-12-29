@@ -24,6 +24,10 @@ const STAYS_WAITING: Duration = Duration::from_secs(400);
 /// How long the answers can take, on a busy computer
 const SETTLES: Duration = Duration::from_secs(20);
 
+/// A window that opens another app closes within this time, while that app
+/// runs
+const CLOSES_ALONE: Duration = Duration::from_secs(3);
+
 /// Every page still shows all it has in a narrow window, by scrolling
 pub fn in_a_narrow_place<A: Application>(open: &impl Fn() -> Person<A>) -> Vec<String>
 where
@@ -138,13 +142,27 @@ fn holds(host: &Host) -> PathBuf {
 ///   does when nothing waits, or something of its own (Pause, Stop),
 /// - the window closes at once,
 /// - once the answer comes, the person is still where they went.
+///
+/// But for a window that closes before any answer, a moment after it opened
+/// another app (failure::started): nothing is left to do in it.
 pub fn who_does_not_wait<A: Application>(host: &Host, open: &impl Fn() -> Person<A>) -> Vec<String>
 where
     A::Message: Send + 'static,
 {
     let held = holds(host);
     let let_go = || {
-        let _ = std::fs::remove_file(&held);
+        if std::fs::remove_file(&held).is_err() {
+            return;
+        }
+        // (what a window closed since had asked for goes on without it, and
+        // would write in the account of the next one)
+        let (mut calls, mut quiet) = (host.calls().len(), 0);
+        while quiet < 10 {
+            std::thread::sleep(Duration::from_millis(10));
+            let now = host.calls().len();
+            quiet = if now == calls { quiet + 1 } else { 0 };
+            calls = now;
+        }
     };
     let (mut waits, mut tried) = (0, 0);
     let mut wrong = Vec::new();
@@ -157,8 +175,8 @@ where
                 let_go();
                 let mut person = goes(open, way)?;
                 std::fs::write(&held, "").expect("the file");
-                presses(&mut person, name);
-                (!person.left()).then_some(person)
+                let pressed = catch_unwind(AssertUnwindSafe(|| person.presses_named(name)));
+                (matches!(pressed, Ok(true)) && !person.left()).then_some(person)
             };
             let before = host.calls().len();
             let Some(mut first) = waiting() else {
@@ -179,8 +197,8 @@ where
             if !first.left() {
                 tells("the window does not close".to_owned());
             }
-            // The page once all is there. None: the window went away with the
-            // answer, which leaves nothing to press or to come back to
+            // The page once all is there. None: the window closed, or no longer
+            // has this button
             let answered = || {
                 let_go();
                 let mut to = way.to_vec();
@@ -188,6 +206,16 @@ where
                 let mut person = goes(open, &to)?;
                 settles(host, &mut person);
                 (!person.left()).then_some(person)
+            };
+            let closes_alone = || {
+                let Some(mut person) = waiting() else {
+                    return true;
+                };
+                let start = Instant::now();
+                while !person.left() && start.elapsed() < CLOSES_ALONE {
+                    person.waits::<()>();
+                }
+                person.left()
             };
             // (what is chosen already may do nothing, and the window's own
             // buttons, without a name at its top, are the toolkit's)
@@ -204,17 +232,19 @@ where
                     }
                     // The same once all is there: "nothing" may be right, as
                     // for the tab that shows already
-                    let mut person = answered()?;
-                    let all = person.all_controls();
-                    // (what is chosen already, once that is read, may do nothing)
-                    if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
-                        return None;
-                    }
-                    let same = all.iter().find(|it| it.words == other.words);
-                    let nothing = same.is_some_and(|same| {
-                        !same.disabled && !does_something(host, &mut person, &other.words)
+                    let nothing = answered().is_some_and(|mut person| {
+                        let all = person.all_controls();
+                        // (what is chosen already, once that is read, may do nothing)
+                        if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
+                            return true;
+                        }
+                        let same = all.iter().find(|it| it.words == other.words);
+                        same.is_some_and(|same| {
+                            !same.disabled && !does_something(host, &mut person, &other.words)
+                        })
                     });
-                    (!nothing).then(|| format!("then {}: does nothing", other.words))
+                    (!nothing && !closes_alone())
+                        .then(|| format!("then {}: does nothing", other.words))
                 };
                 twice(dead).map(&mut tells);
             }
@@ -238,8 +268,7 @@ where
                         person.waits::<()>();
                     }
                     if person.left() {
-                        let stays = answered().is_some();
-                        return stays
+                        return (!closes_alone())
                             .then(|| format!("then {out}: the window closes with the answer"));
                     }
                     let now = place(&mut person);
@@ -249,8 +278,9 @@ where
                 twice(led_back).map(&mut tells);
             }
         }
+        // (the next screen opens with its answers)
+        let_go();
     });
-    let_go();
     eprintln!(
         "does not wait: {waits} waits, {tried} presses, {} wrong",
         wrong.len()
