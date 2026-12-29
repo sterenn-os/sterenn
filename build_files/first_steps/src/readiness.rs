@@ -8,6 +8,7 @@ use crate::hardware::{gpu_name, memory_gb, pci_names, vendor_by_id};
 use crate::i18n::{fill, tr};
 use std::path::Path;
 use std::process::Stdio;
+use sterenn_apps::edition::{self, NvidiaCard};
 use sterenn_apps::host;
 
 /// Every text of the checks, for the translation check (tour_pages.rs all_texts)
@@ -100,7 +101,7 @@ pub fn run() -> Vec<Check> {
     vec![
         wifi(&pci, wireless_interfaces()),
         sound(&read(host::file("/proc/asound/cards"))),
-        graphics(&pci),
+        graphics(&pci, edition::nvidia()),
         memory(memory_gb(&read(host::file("/proc/meminfo")))),
         disk(command("lsblk", &DISK_COLUMNS).as_deref()),
     ]
@@ -288,7 +289,8 @@ pub fn sound(cards: &str) -> Check {
     }
 }
 
-pub fn graphics(pci: &[Pci]) -> Check {
+/// `nvidia`: the driver that suits the NVIDIA card
+pub fn graphics(pci: &[Pci], nvidia: Option<NvidiaCard>) -> Check {
     let title = "Graphics card";
     let mut status = Status::Good;
     let mut sentences = Vec::new();
@@ -301,7 +303,7 @@ pub fn graphics(pci: &[Pci]) -> Check {
         let (card_status, text) = match (card.vendor.as_str(), card.driver.as_deref()) {
             (_, None) => (Status::Warn, tr("{}: no driver, the picture may be slow.")),
             ("0x10de", Some("nvidia")) => (Status::Good, tr("{}: the NVIDIA driver is ready.")),
-            ("0x10de", Some(_)) => (
+            ("0x10de", Some(_)) if nvidia == Some(NvidiaCard::Offered) => (
                 Status::Info,
                 tr(
                     "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver.",
@@ -508,30 +510,42 @@ mod tests {
     #[test]
     fn graphics_cards() {
         let intel = card("0x030000", "0x8086", Some("i915"), "Intel Iris Xe Graphics");
-        assert_eq!(graphics(std::slice::from_ref(&intel)).status, Status::Good);
+        let checked = graphics(std::slice::from_ref(&intel), None);
+        assert_eq!(checked.status, Status::Good);
         let nouveau = card(
             "0x030000",
             "0x10de",
             Some("nouveau"),
-            "NVIDIA GeForce GTX 1060",
+            "NVIDIA GeForce RTX 4070",
         );
-        let both = graphics(&[intel, nouveau.clone()]);
+        let offered = Some(NvidiaCard::Offered);
+        let both = graphics(&[intel, nouveau.clone()], offered);
         assert_eq!(both.status, Status::Info);
         // Only the card to look at
         assert!(
             both.caption
-                .starts_with("NVIDIA GeForce GTX 1060. For games")
+                .starts_with("NVIDIA GeForce RTX 4070. For games")
         );
+        // Nothing to switch to: a card that NVIDIA's driver no longer
+        // supports, and the NVIDIA edition before its key is allowed
+        for nvidia in [NvidiaCard::Older, NvidiaCard::InUse] {
+            let checked = graphics(std::slice::from_ref(&nouveau), Some(nvidia));
+            assert_eq!(checked.status, Status::Good, "{nvidia:?}");
+            assert_eq!(
+                checked.caption,
+                "NVIDIA GeForce RTX 4070: the driver is already in the system."
+            );
+        }
         let nvidia = Pci {
             driver: Some("nvidia".to_owned()),
             ..nouveau
         };
-        assert_eq!(graphics(&[nvidia]).status, Status::Good);
+        assert_eq!(graphics(&[nvidia], offered).status, Status::Good);
         let none = card("0x030000", "0x1002", None, "AMD Radeon RX 9070");
-        assert_eq!(graphics(&[none]).status, Status::Warn);
+        assert_eq!(graphics(&[none], None).status, Status::Warn);
         // Network cards are not graphics cards
         let wifi = card("0x028000", "0x8086", Some("iwlwifi"), "Intel");
-        assert_eq!(graphics(&[wifi]).status, Status::Info);
+        assert_eq!(graphics(&[wifi], None).status, Status::Info);
     }
 
     #[test]

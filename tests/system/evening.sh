@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# What a child meets at the end of a day, on the screen: a site that is not
-# allowed, the end of the screen time, then bedtime
+# A computer left alone, then what a child meets at the end of a day: a site
+# that is not allowed, the end of the screen time and bedtime
 # (tests/journeys/weekly.py). For tests/vm-system-test.sh.
 
 # shellcheck source=tests/journeys/run.sh

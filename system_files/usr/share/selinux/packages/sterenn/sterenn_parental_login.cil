@@ -1,9 +1,10 @@
 ; Sterenn OS parental controls: the check of each login
-; (pam_sterenn_parental.so) runs in the domain of the program that logs in,
-; and reads the child's rules in /var/lib/sterenn. Fedora's policy already
-; lets the login screen read there, but not the text consoles nor SSH.
-; The type of all /var/lib: one of our own would be unknown to an earlier
-; version started by "Go back", whose check could then read no rules.
-; Installed by build_files/26-parental-controls.sh.
-(allow login_pgm var_lib_t (file (getattr open read)))
-(allow login_pgm var_lib_t (lnk_file (getattr read)))
+; (pam_sterenn_parental.so) runs in the domain of the program that logs in.
+; It reads the child's rules in /var/lib/sterenn and, when only some apps are
+; allowed, the names of the apps in /var/lib/flatpak. Fedora's policy lets the
+; login screen read there, but not the text consoles nor SSH.
+; The type of all /var/lib: Flatpak's apps have it, and one of our own would
+; be unknown to an earlier version started by "Go back", whose check could
+; then read no rules. Installed by build_files/26-parental-controls.sh.
+(allow local_login_t var_lib_t (file (getattr open read)))
+(allow sshd_session_t var_lib_t (file (getattr open read)))

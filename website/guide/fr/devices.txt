@@ -61,10 +61,10 @@ Les autres appareils voient l'ordinateur sous son nom, sur le réseau et en Blue
 
 Les espaces et les accents deviennent ce qu'un réseau accepte : *Portable de Léa* devient `Portable-de-Lea`.
 
-**Ce qu'il y a dedans**, dans **Votre ordinateur**, montre de quoi l'ordinateur est fait. Sur un portable ASUS, cette page propose aussi **ROG Control Center**, qui règle les ventilateurs, l'éclairage du clavier et les performances : cliquez sur **Installer** à côté du modèle et tapez le mot de passe d'un administrateur, puis cliquez sur **Ouvrir**.
+**Ce qu'il y a dedans**, dans **Votre ordinateur**, montre de quoi l'ordinateur est fait. Sur un portable ROG ou TUF d'ASUS, cette page propose aussi **ROG Control Center**, qui règle les ventilateurs, l'éclairage du clavier et les performances : cliquez sur **Installer** à côté du modèle et tapez le mot de passe d'un administrateur, puis cliquez sur **Ouvrir**.
 
 ## Cartes graphiques NVIDIA {#nvidia | NVIDIA}
-Avec une carte NVIDIA, les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA, fourni avec l'édition NVIDIA de Sterenn OS.
+Avec une carte NVIDIA (GTX 16xx, RTX 20xx et plus récentes), les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA, fourni avec l'édition NVIDIA de Sterenn OS. Pour une carte plus ancienne, le pilote libre est le bon : il n'y a rien à faire.
 
 1. Ouvrez le **Centre de contrôle**, puis **Pilote NVIDIA** dans **Votre ordinateur**, et cliquez sur **L'utiliser**. L'édition NVIDIA se télécharge en arrière-plan. Vos fichiers et vos applications restent tels quels.
 2. Redémarrez quand elle est prête.

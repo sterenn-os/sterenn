@@ -122,7 +122,8 @@ How they are tracked:
 | --- | --- | --- |
 | COSMIC settings | `system_files/usr/share/cosmic/`, the theme computed by `build_files/theme` | `tests/check-cosmic-config.sh` holds the version of each program's settings. `sterenn-migrate-defaults` brings existing accounts to a new default |
 | Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies. None is locked but the new tab's first shortcuts (none), which Firefox only reads locked: a person still adds their own. `sterenn-firefox.conf` (tmpfiles.d) copies them to `/var`, where the Flatpak reads them, at each boot |
-| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`). The same list is in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
+| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`). What they reach beyond their own folders, and why: `tests/app-permissions.txt`. The same list is in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
+| The cards offered the NVIDIA edition | `system_files/usr/share/sterenn/nvidia-oldest-card` | The oldest card (its PCI id) that NVIDIA's driver supports. The tour and Tools offer the edition from that card on (`edition.rs`). The build of the NVIDIA image compares it with the list that comes with the driver |
 
 What the Firefox policies set: uBlock Origin, the Sterenn theme and the
 Sterenn Download Manager extension installed once (`Extensions.Install`:
@@ -212,8 +213,8 @@ into memory: it is refused when it would leave less than 1 GB free
 | | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed) | `more_devices.rs` |
 | | In Settings: Displays, Sound, Bluetooth (with an adapter), Mouse and keyboard | Open COSMIC Settings' pages (`tools_menu.rs`) |
 | Your computer | Its name, above the rows, and Rename… | `tools_menu.rs`, `more_name.rs` |
-| | What's inside, ROG Control Center on an ASUS laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
-| | Spare the battery (only with a battery), NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is not in use) | `more.rs` |
+| | What's inside, ROG Control Center on a ROG or TUF laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
+| | Spare the battery (only with a battery), NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is offered) | `more.rs` |
 | | Other disks (only with another disk) | `more_disks.rs`, `disks.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
@@ -885,6 +886,7 @@ section that describes it.
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote left by another image, or gives it the lowest priority when an app comes from it |
 | `sterenn-nvidia-flatpak-gl.service` | At boot (NVIDIA image) | The Flatpak NVIDIA GL extensions matching the driver |
+| `85-sterenn-nouveau.rules` (udev) | When the computer finds an NVIDIA card (NVIDIA image) | The open driver (nouveau) for a card that NVIDIA's own leaves without one: older than those it supports, or its key not allowed yet with Secure Boot on |
 | `sterenn-crypto-policies.service` | At the first start after an update | Writes the cryptography policy an administrator chose again from the new system's |
 | `sterenn-manual-index.service` | At boot | The index that searches the manual pages (`apropos`) |
 | `sterenn-root-mount-options.service` | At boot | The btrfs options the installer wrote for `/` (compression) |
@@ -902,6 +904,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-phone-daemon` | KDE Connect's autostart and D-Bus files | KDE Connect's daemon only for an account that linked a phone, or while Your phone looks for one. Never for a child whose parent turned linking a phone off |
 | `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at the first login of a new account or of one that comes from another system (`sterenn-tour --first-login`, which removes `~/.config/sterenn/first-steps-pending` once it runs) |
 | `sterenn-sign-in-notices` | The session (autostart `io.github.sterenn_os.SignInNotices.desktop`) | Once notifications show, starts the family board, the explorer's missions, tonight's sky and the capsule of the day, in this order, without waiting for one another |
+| `sterenn-rescue-shell` | systemd, at each start (a generator, `/usr/lib/systemd/system-generators`) | In the rescue and emergency modes asked for in the boot menu, root's shell opens without a password, as root has none. Not when a start that fails ends there by itself |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
 | `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew, downloads the chosen model by its digest (`ai.rs`), opens Goose in a profile of its own with only read-only tools, on this computer alone, removes what it installed. Before it uses the key, it looks at whose program listens on the port. `serve` runs llmman, for the unit. Every Monday `tests/check-ai-assistant.sh` sets it all up for real, as Homebrew moves these tools on its own |
@@ -1051,7 +1054,7 @@ service, with SELinux and the unit's sandbox
 | `Containerfile.helpers` | Image build | The apps' unit tests, some of which use the windows as a person does and press each of their controls (`use_check.rs`, `press_check.rs`), clippy, `--check` |
 | `tests/app-screens.py` | Every pull request that changes the apps ("Screens of our apps"), its examples in `just lint` | The screens the unit tests draw are those of `main`, to the pixel, but for the ones the description names ([maintaining.md](maintaining.md), The screens of our apps) |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
-| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows. For `sterenn-nvidia` and after a merge, it stops once the test user has a session |
+| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows. For `sterenn-nvidia` and after a merge, it leaves out the desktop and the apps. `sterenn-nvidia` also starts on a graphics card that its driver does not take |
 | `tests/check-fix-has-test.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | One whose Release note has a "Fix:" line changes a test too, or says why it cannot |
 | `tests/vm-update-test.sh`, `vm-family.sh` | After each `testing` build ("Test image updates", with an issue when it fails), before a stable promotion, and on every pull request that changes the image ("Update from stable", without what needs a signed image in the registry) | Updates from `stable` to the new image with the automatic update, reboots, opens the apps, and for `sterenn` rolls back. What a family set up and wrote must still be there (`tests/kept-files.py`), children's rules must still apply after each step, and the family's backup must open. The boot menu must name the versions rightly after each step. A version without a login screen must be left by itself |
 | `tests/vm-journeys-test.sh`, `tests/journeys/` | Every pull request that changes the image, every Monday on the published `testing`, and before a stable promotion | A family's use of the computer in a virtual machine, in French on a pull request, in English too on the published images: the words read on the screen (tesseract), clicks and keys, each result checked on the system. A journey that fails is tried once more from a kept state of the machine |

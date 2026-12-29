@@ -318,8 +318,9 @@ jobs:
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ inputs.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
           # The desktop tour and the checks after it run once for a change.
-          # The test stops once the test user has a session (start, units,
-          # Secure Boot, kernel arguments, first-boot apps, login, crashes):
+          # Only the rest (start, units, Secure Boot, kernel arguments,
+          # first-boot apps, login, crashes, and for sterenn-nvidia a card
+          # that its driver does not take):
           # - For sterenn-nvidia, which adds a driver to the same system and
           #   is built from the same commit.
           # - After a merge (dev): the pull request had the full test, and

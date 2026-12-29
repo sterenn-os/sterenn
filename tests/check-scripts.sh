@@ -10,7 +10,7 @@
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
 # - check-kids-apps.py (CI) refuses an app for children that is not for them.
-# - pick-parts.sh (CI) picks the parts of the system test for a change.
+# - pick-parts.sh (CI) picks test parts, vm-lib.sh tells a new SELinux refusal.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -289,7 +289,8 @@ run HOME="${T}/empty" bash -c "source '${T}/wallpapers.sh'; replace_wallpapers"
 [[ "${status}" == 0 && -z "${output}" ]] && ok || fail "wallpapers without settings: ${output}"
 
 # --- sterenn-report-bug: no account or person's name in the report ---------
-sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|; s|/var/lib/sterenn/family-link|${T}/family-link|" \
+# (no /etc/hostname, as on a computer that has no name yet)
+sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|; s|/var/lib/sterenn/family-link|${T}/family-link|; s|/etc/hostname|${T}/hostname|" \
     "${LIBEXEC}/sterenn-report-bug" > "${T}/sterenn-report-bug"
 mkdir -p "${T}/family-link/remote"
 echo '{"name": "Salon Dupond", "children": [{"user": "zoe", "name": "Zoé"}, {"user": "max", "name": "Max"}]}' \
@@ -308,6 +309,20 @@ report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.a
     && [[ "${report}" == *"https://files.example.org/r.pdf"* ]] \
     && ! grep -qiE "lea|léa|marie|dupon|\btom\b|zo[eé]|salon|attic|secret|pw@" <<<"${report}"; } \
     && ok || fail "report-bug keeps a name or a token: ${report}"
+run HOME=/home/marie STERENN_REPORT_ERROR="cp: '/home/marie/Documents/Fiche de paie.pdf': No space left
+/run/media/marie/Clé de Mamie Jeanne/photos: Read-only
+/var/home/lea/Musique/chanson.mp3: gone, /home/marie/.config/cosmic/theme: Permission denied
+/home/marie/Lettre d'Amélie.pdf: gone, '/home/marie/L’été.odt': gone" "${T}/sterenn-report-bug" url
+report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]).split("Error:\n")[1])' "${output}")"
+[[ "${report}" == "cp: '~/…': No space left
+/run/media/<user>/…: Read-only
+/var/home/<user>/…: gone, ~/.config/cosmic/theme: Permission denied
+~/…: gone, '~/…': gone"* ]] \
+    && ok || fail "report-bug keeps the name of a file or a drive: ${report}"
+# (a home folder that starts like another one)
+run HOME=/home/a STERENN_REPORT_ERROR="/home/alex/Notes.txt: gone" "${T}/sterenn-report-bug" url
+[[ "$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${output}")" == *$'\n/home/alex/…: gone'* ]] \
+    && ok || fail "report-bug takes a home folder for another one: ${output}"
 
 # --- sterenn-system-info: a unit's name can hold an account's or a drive's --
 mkdir -p "${T}/units/system" "${T}/units/user"
@@ -320,6 +335,13 @@ run bash "${T}/sterenn-system-info"
     && grep -qxF "Failed user services: none" <<<"${output}"; } \
     && ok || fail "system-info: $(grep Failed <<<"${output}")"
 stub systemctl
+# A real computer: the program says "none", and fails
+stub systemd-detect-virt 'echo "${VIRT:-none}"; [[ -n "${VIRT:-}" ]]'
+for virtual in "" kvm; do
+    run VIRT="${virtual}" bash "${T}/sterenn-system-info"
+    [[ "$(grep -A1 "^Virtual machine" <<<"${output}" | head -n 2 | cut -d, -f1)" == "Virtual machine: ${virtual:-no}
+Firmware: "* ]] && ok || fail "system-info, virtual machine: ${output}"
+done
 
 # --- sterenn-ai-assistant: the AI assistant, in the account only -----------
 # Homebrew in a folder of its own. Llmman's API answers through curl's stub:
@@ -811,6 +833,19 @@ installed "ch fr" "" fr_CH.UTF-8
 run REFUSED=marie "${T}/sterenn-user-defaults"
 [[ "${status}" == 0 && "${output}" == *"Account marie: could not apply"* && "$(layout "${U}/home/paul")" == '"ch" "fr" None ' ]] \
     && ok || fail "defaults, an account refused: ${output}"
+# An account cannot keep the login screen waiting: not with a pipe in place of
+# the file that is written, nor for ever in another way
+installed "ch fr" "" fr_CH.UTF-8
+mkdir -p "${U}/home/marie/${CLOCK}"
+mkfifo "${U}/home/marie/${CLOCK}/military_time.tmp"
+run timeout 5 "${T}/sterenn-user-defaults"
+defaults "a pipe" '"ch" "fr" None |true|0'
+stub runuser '[[ "$2" != "${WAITS:-}" ]] || exec tail -f /dev/null; shift 3; exec "$@"'
+installed "ch fr" "" fr_CH.UTF-8
+sed -i 's/timeout 30 /timeout 1 /' "${T}/sterenn-user-defaults"
+run WAITS=marie timeout 5 "${T}/sterenn-user-defaults"
+[[ "${status}" == 0 && "${output}" == *"Account marie: could not apply"* && "$(layout "${U}/home/paul")" == '"ch" "fr" None ' ]] \
+    && ok || fail "defaults, an account that never ends: ${status}, ${output}"
 
 # --- sterenn-clean: only what nothing uses, and the space freed --------------
 stub flatpak
@@ -1118,6 +1153,27 @@ tests/system/windows.py [${every}]
 PARTS
 run "${PWD}/.github/scripts/pick-parts.sh" "looks loks"
 [[ "${status}" == 1 && "${output}" == *'no part "loks"'* ]] && ok || fail "pick-parts.sh, no such part: ${output}"
+
+# --- vm-lib.sh: an SELinux refusal nobody explained ---
+refusal() { # <program> <what> <on what>
+    echo "avc:  denied  { $2 } for  pid=812 comm=\"$1\" capability=33 scontext=system_u:system_r:a_t:s0 tcontext=b tclass=$3 permissive=0"
+}
+unexplained() { # the refusals on the input
+    # shellcheck source=/dev/null
+    (export TESTS_DIR=tests && source <(sed -n '/^selinux_.*() {$/,/^}$/p' tests/vm-lib.sh) && selinux_unknown)
+}
+output="$(sed -n 's/^\([^ #]*\) { \(.*\) } \([^ ]*\) # .*/\1|\2|\3/p' tests/selinux-refusals.txt \
+    | while IFS='|' read -r program what on; do refusal "${program}" "${what}" "${on}"; done | tee "${T}/explained" | unexplained)"
+[[ -s "${T}/explained" && -z "${output}" ]] && ok || fail "SELinux: explained, yet told: ${output}"
+for other in "chcon mac_admin capability" "bootupctl write file" "mandb read file"; do
+    # shellcheck disable=SC2086
+    output="$({ cat "${T}/explained"; refusal ${other}; } | unexplained)"
+    # shellcheck disable=SC2086
+    [[ "${output}" == "$(refusal ${other})" ]] && ok || fail "SELinux: ${other} gives: ${output}"
+done
+# (a program whose name has a space comes in hexadecimal, without quotes)
+output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
+[[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

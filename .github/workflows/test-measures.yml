@@ -47,7 +47,7 @@ jobs:
       - name: Libraries of the apps
         run: |
           .github/scripts/apt-install.sh --no-install-recommends pkg-config \
-            libxkbcommon-dev libwayland-dev libcrypt-dev libcurl4-openssl-dev
+            libxkbcommon-dev libwayland-dev libcrypt-dev libcurl4-openssl-dev libpam0g-dev
 
       # Fedora's version, which builds the image: another one counts the
       # lines otherwise, and the floors are close
@@ -103,6 +103,9 @@ jobs:
 
       - name: Install just
         uses: ./.github/actions/install-just
+
+      - name: Library of the login module
+        run: .github/scripts/apt-install.sh --no-install-recommends libpam0g-dev
 
       - name: cargo-mutants
         uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3

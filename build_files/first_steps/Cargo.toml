@@ -110,6 +110,8 @@ features = ["a11y", "applet", "applet-token", "dbus-config", "single-instance", 
 # own warnings fail the image build (Containerfile.helpers).
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
+# (set by cargo fuzz, tests/fuzz)
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
 
 [workspace.lints.clippy]
 # Every unsafe block says why it is sound, in a SAFETY comment

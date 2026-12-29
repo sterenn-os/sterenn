@@ -38,8 +38,8 @@ impl Page {
         let graphics = match (hw.gpus.is_empty(), state.nvidia) {
             (true, _) => tr("Unknown").to_owned(),
             // NVIDIA: the row under it says which driver
-            (false, Some(_)) => hw.gpus.join(", "),
-            (false, None) => fill(
+            (false, Some(NvidiaCard::Offered | NvidiaCard::InUse)) => hw.gpus.join(", "),
+            (false, Some(NvidiaCard::Older) | None) => fill(
                 tr("{}. Its driver comes with Linux: nothing to install."),
                 &hw.gpus.join(", "),
             ),
@@ -172,7 +172,7 @@ impl Page {
         let none = || widget::space::horizontal().width(0).into();
         let trimmed = |text: &'static str| tr(text).trim_end_matches('.').to_owned();
         let (row, steps) = match (state.nvidia, state.driver_key) {
-            (Some(true), None) => (
+            (Some(NvidiaCard::InUse), None) => (
                 state_row(
                     Standing::Good,
                     trimmed("Installed and in use."),
@@ -181,7 +181,7 @@ impl Page {
                 ),
                 NVIDIA_IN_USE,
             ),
-            (Some(true), Some(DriverKey::Missing)) => (
+            (Some(NvidiaCard::InUse), Some(DriverKey::Missing)) => (
                 with_command(
                     state_row(
                         Standing::Warns,
@@ -193,7 +193,7 @@ impl Page {
                 ),
                 NVIDIA_KEY,
             ),
-            (Some(true), Some(DriverKey::Queued)) => (
+            (Some(NvidiaCard::InUse), Some(DriverKey::Queued)) => (
                 state_row(
                     Standing::Plain("system-reboot-symbolic"),
                     tr("Allowed at the next restart").to_owned(),
@@ -202,7 +202,7 @@ impl Page {
                 ),
                 NVIDIA_KEY,
             ),
-            (Some(false), _) => (
+            (Some(NvidiaCard::Offered), _) => (
                 state_row(
                     Standing::Plain("pci-card-symbolic"),
                     trimmed("The open driver is in use."),
@@ -211,6 +211,18 @@ impl Page {
                 ),
                 NVIDIA_SWITCH,
             ),
+            (Some(NvidiaCard::Older), _) => {
+                let caption =
+                    "The right one for this card: NVIDIA’s own starts at the GTX 16 series.";
+                return settings::section()
+                    .add(state_row(
+                        Standing::Good,
+                        trimmed("The open driver is in use."),
+                        tr(caption).to_owned(),
+                        none(),
+                    ))
+                    .into();
+            }
             (None, _) => {
                 return settings::section()
                     .add(self.row(
