@@ -13,7 +13,7 @@ together, [architecture.md](architecture.md).
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev`. The boot test is the short one, up to a session: the full one passed on the pull request, and runs again on the daily build |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
-| Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below). Then compares the last build of each image we build from, and the kernel of `stable` and `testing` with Fedora's, against the days they may take, and keeps the "Upstreams that stopped moving" issue open while one is late ("An upstream that stopped") |
+| Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below). Then compares the last build of each image and package repository we build from, and the kernel of `stable` and `testing` with Fedora's, against the days they may take, and keeps the "Upstreams that stopped moving" issue open while one is late ("An upstream that stopped") |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, that those for children are rated for them, and that the first-boot ones reach no more of the computer than `tests/app-permissions.txt` says, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
@@ -309,7 +309,9 @@ a virtual machine. `promote-stable.yml` runs it on the image about to become
   days: the 10 GB free tier counts every bucket of the account.
 - The ISO tool (titanoboa) is pinned to an older commit on purpose, and its
   Renovate rule is paused: its newer versions no longer have the recipe that
-  `build-live-iso.yml` runs ([decisions.md](decisions.md#how-it-is-built)).
+  `build-live-iso.yml` runs ([decisions.md](decisions.md#how-it-is-built)). The
+  "Upstreams that stopped moving" issue says when to move
+  ("An upstream that stopped").
 
 ## COSMIC updates
 
@@ -712,6 +714,15 @@ older than it should be, with its limit
   packages get their security fixes at each build of ours
   (`05-fedora-fixes.sh`, `06-kernel.sh`), but nothing else of that image
   moves.
+- **Another image** (Fedora's own, which compiles our programs, or NVIDIA's
+  modules) **or a package repository** (negativo17's for Mesa, the codecs and
+  NVIDIA's driver, Tailscale's): the same. Builds go on with its last
+  packages, so nothing else tells.
+- **titanoboa**, which makes the ISO: `build-live-iso.yml` holds it at the
+  commit that projectbluefin/iso, where the setup of our ISO comes from, also
+  builds with, as its newer versions no longer have the recipe that both run.
+  Once that project moves on, move ours the same way, and turn its Renovate
+  rule on again (`.github/renovate.json5`).
 - **The kernel**: each build takes Fedora's newest (`06-kernel.sh`). When
   `testing` lacks it, look at the daily build. `sterenn-nvidia` alone waits
   for the modules of NVIDIA's driver: its build log has a warning with the

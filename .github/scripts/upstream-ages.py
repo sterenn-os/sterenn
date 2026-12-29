@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """What the images are built from and that has stopped moving.
 
-- The images named in the Containerfile: the last build of each, whatever
-  digest we have pinned, against the days it may take (IMAGES).
+- The images, whatever digest we have pinned, and the package repositories
+  outside Fedora's: their last change, against the days it may take.
+- The tool that makes the ISO, held back like that of projectbluefin/iso.
 - The kernel of the stable and testing images: how long Fedora has had a newer
   one. Fedora's advisories do not tell: a kernel that fixes a serious flaw can
   come with none, and a new one takes the place of the last, whose age is lost.
@@ -31,10 +32,25 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CONTAINERFILE = HERE.parent.parent / "Containerfile"
+ISO_WORKFLOW = HERE.parent / "workflows/build-live-iso.yml"
 TITLE = "Upstreams that stopped moving"
-# Days between two builds, with a margin: the base image is built every day,
-# Homebrew's every week at least
+# Days between two builds, with a margin. By their name in the Containerfile:
+# the base image is built every day, Homebrew's every week at least
 IMAGES = {"BASE_IMAGE": 4, "BREW_IMAGE": 21}
+# The others, built every day: what compiles our programs
+# (Containerfile.helpers) and NVIDIA's modules (35-nvidia.sh)
+OTHER_IMAGES = {
+    "registry.fedoraproject.org/fedora:{release}": 7,
+    "ghcr.io/ublue-os/akmods-nvidia-open:main-{release}": 10,
+}
+# Days between two changes: Mesa and the codecs, NVIDIA's driver, Tailscale
+REPOSITORIES = {
+    "https://negativo17.org/repos/multimedia/fedora-{release}/x86_64": 14,
+    "https://negativo17.org/repos/nvidia/fedora-{release}/x86_64": 45,
+    "https://pkgs.tailscale.com/stable/fedora/x86_64": 45,
+}
+# Where projectbluefin/iso names the commit of titanoboa it builds with
+ISO_TOOL = "https://raw.githubusercontent.com/projectbluefin/iso/main/.github/workflows/reusable-build-iso-anaconda.yml"
 # Days since the build of the first newer kernel: Fedora tests one for a day
 # or two, NVIDIA's modules and the daily build take another. The weekly
 # promotion takes a testing build of 3 days before. Fedora can test a new series
@@ -60,11 +76,48 @@ def references(text):
     return {name: match[1] for name, match in found.items()}
 
 
+def watched(text):
+    """[(image or repository, how to read its age, days it may take)], given
+    the text of the Containerfile"""
+    images = references(text)
+    release = images["BASE_IMAGE"].rpartition(":")[2]
+    return ([(images[name], built, days) for name, days in IMAGES.items()]
+            + [(name.format(release=release), built, days) for name, days in OTHER_IMAGES.items()]
+            + [(name.format(release=release), changed, days) for name, days in REPOSITORIES.items()])
+
+
 def built(reference):
     """The day an image was built, in UNIX time"""
     created = json.loads(run("skopeo", "inspect", "--retry-times", "3", "--no-tags",
                              f"docker://{reference}"))["Created"]
     return calendar.timegm(time.strptime(created[:19], "%Y-%m-%dT%H:%M:%S"))
+
+
+def changed(repository):
+    """The day a package repository last changed, in UNIX time"""
+    return last_change(fetch(f"{repository}/repodata/repomd.xml"))
+
+
+def last_change(repomd):
+    found = re.findall(r"<timestamp>(\d+)", repomd)
+    if not found:
+        raise ValueError("no date in its repomd.xml")
+    return max(map(int, found))
+
+
+def fetch(url):
+    return run("curl", "-fsSL", "--retry", "3", "--retry-all-errors", "--max-time", "60", url)
+
+
+def old_iso_tool(ours, theirs):
+    """The same as old() for the tool of the ISO, given our workflow and the
+    other project's"""
+    commit = re.search(r'TITANOBOA_REF: "([0-9a-f]{40})"', ours)
+    if not commit or "ublue-os/titanoboa" not in theirs:
+        raise ValueError("its commit is not where it was")
+    if commit[1] in theirs:
+        return []
+    return [("`ublue-os/titanoboa`", f"projectbluefin/iso no longer builds with {commit[1][:12]}, as we do", "-", "-")]
 
 
 def epoch(value):
@@ -79,14 +132,10 @@ def order(version):
     return [int(part) for part in re.findall(r"\d+", version)]
 
 
-def old_images(ages, now):
-    """[(what, last build, days, limit)] of the images over their limit"""
-    late = []
-    for name, (reference, when) in ages.items():
-        days = (now - when) // DAY
-        if days > IMAGES[name]:
-            late.append((f"`{reference}`", "last built " + day(when), days, IMAGES[name]))
-    return late
+def old(what, when, limit, now):
+    """[(what, last change, days, limit)] when it is over its limit, or []"""
+    days = (now - when) // DAY
+    return [(f"`{what}`", f"last changed {day(when)}", days, limit)] if days > limit else []
 
 
 def old_kernels(text, image, channel, now):
@@ -165,19 +214,21 @@ def update_issue(late, problems):
 
 def read_all(folder, names, now):
     """([(what, state, days, limit)], [what could not be read])"""
-    late, problems, ages = [], [], {}
-    for name, reference in references(CONTAINERFILE.read_text()).items():
+    late, problems = [], []
+
+    def read(what, lines):
         try:
-            ages[name] = (reference, built(reference))
+            late.extend(lines())
         except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as err:
-            problems.append(f"{reference}: {getattr(err, 'stderr', '') or err}".strip())
-    late += old_images(ages, now)
+            problems.append(f"{what}: {getattr(err, 'stderr', '') or err}".strip())
+
+    for what, age, limit in watched(CONTAINERFILE.read_text()):
+        read(what, lambda: old(what, age(what), limit, now))
+    read("ublue-os/titanoboa", lambda: old_iso_tool(ISO_WORKFLOW.read_text(), fetch(ISO_TOOL)))
     for image in names:
         for channel in KERNEL_DAYS:
-            try:
-                late += old_kernels((folder / f"{image}.{channel}.kernels").read_text(), image, channel, now)
-            except (OSError, ValueError) as err:
-                problems.append(f"kernel of {image}:{channel}: {err}")
+            read(f"kernel of {image}:{channel}", lambda: old_kernels(
+                (folder / f"{image}.{channel}.kernels").read_text(), image, channel, now))
     return late, problems
 
 
@@ -194,13 +245,35 @@ def self_test():
         raise AssertionError("an image missing from the Containerfile went unseen")
     except ValueError:
         pass
-    assert set(references(CONTAINERFILE.read_text())) == set(IMAGES)
+    # Every image of the Containerfile, and what it takes from elsewhere
+    text = CONTAINERFILE.read_text()
+    assert set(re.findall(r"^ARG (\w+_IMAGE)=", text, re.M)) == set(IMAGES)
+    names = {what: days for what, _, days in watched('ARG BASE_IMAGE="a/base:45"\nARG BREW_IMAGE="b/brew:latest"\n')}
+    assert names["a/base:45"] == 4 and names["ghcr.io/ublue-os/akmods-nvidia-open:main-45"] == 10, names
 
-    ages = {"BASE_IMAGE": ("base:45", now - 4 * DAY - 60), "BREW_IMAGE": ("brew:latest", now - 9 * DAY)}
-    assert old_images(ages, now) == []
-    ages["BASE_IMAGE"] = ("base:45", now - 5 * DAY - 60)
-    [late] = old_images(ages, now)
+    assert old("base:45", now - 4 * DAY - 60, 4, now) == []
+    [late] = old("base:45", now - 5 * DAY - 60, 4, now)
     assert late[0] == "`base:45`" and late[2:] == (5, 4), late
+    # A repository's date is its newest list's
+    multimedia, limit = next((what, days) for what, days in names.items() if "/multimedia/" in what)
+    assert multimedia == "https://negativo17.org/repos/multimedia/fedora-45/x86_64", multimedia
+    for age, expected in ((limit, 0), (limit + 1, 1)):
+        changes = [f"<timestamp>{now - days * DAY}</timestamp>" for days in (age + 30, age, age + 2)]
+        assert len(old(multimedia, last_change("".join(changes)), limit, now)) == expected, age
+    try:
+        last_change("<html>")
+        raise AssertionError("a repository without a date passes")
+    except ValueError:
+        pass
+    ours, theirs = f'TITANOBOA_REF: "{"a1" * 20}"', "clone ublue-os/titanoboa, checkout "
+    assert old_iso_tool(ours, theirs + "a1" * 20) == []
+    assert "a1a1a1a1a1a1" in old_iso_tool(ours, theirs + "b2" * 20)[0][1]
+    for unread in (("", theirs), (ours, "404: Not Found")):
+        try:
+            old_iso_tool(*unread)
+        except ValueError:
+            continue
+        raise AssertionError(f"a commit that moved elsewhere passes: {unread}")
 
     # The age is the first missed kernel's: newer ones do not start it again
     missed = kernels("7.3.8-300.fc45", ("7.3.11-300.fc45", 1), ("7.3.9-300.fc45", 9), ("7.3.10-300.fc45", 4),
