@@ -9,8 +9,13 @@ set -uo pipefail
 
 chosen="${XDG_CONFIG_HOME:-${HOME}/.config}/sterenn/live-language"
 if [[ ! -s "${chosen}" && -x /usr/libexec/sterenn-tour ]]; then
-    cosmic-comp /usr/libexec/sterenn-tour --live-start \
+    # The compositor stops after its program only when something else wakes
+    # it, a key or the pointer: the program ends it instead. (with INT, which
+    # bash does not report on the console)
+    # shellcheck disable=SC2016 # the program's own PPID, the compositor
+    cosmic-comp /usr/bin/bash -c '/usr/libexec/sterenn-tour --live-start \
         || echo "The language screen ended with an error: the desktop starts as it is" >&2
+        kill -INT "${PPID}"'
 fi
 
 # The language kept by the screen (its LANG value), else the system's
