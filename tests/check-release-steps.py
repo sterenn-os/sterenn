@@ -257,9 +257,9 @@ class World:
         return done.returncode, done.stdout, dict(
             line.split("=", 1) for line in output.read_text().splitlines() if "=" in line)
 
-    def step(self, flow, job, name, env, cwd=ROOT):
+    def step(self, flow, job, name, env, cwd=ROOT, **runner):
         """Runs a step of a workflow. ENV gives every variable that the step,
-        its job and its workflow compute, and no other."""
+        its job and its workflow compute, and no other. RUNNER: GitHub's own."""
         data = yaml.safe_load((FLOWS / flow).read_text())
         step = next(s for s in data["jobs"][job]["steps"] if s.get("name") == name)
         given = {}
@@ -267,7 +267,7 @@ class World:
             given |= part.get("env") or {}
         computed = {k for k, v in given.items() if "${{" in str(v)}
         assert computed == set(env), f"{flow}, {name}: the step computes {sorted(computed)}, not {sorted(env)}"
-        return self.run(step["run"], {k: str(v) for k, v in given.items()} | env, cwd)
+        return self.run(step["run"], {k: str(v) for k, v in given.items()} | env | runner, cwd)
 
     def tag(self, image, tag):
         return self.state["tags"][image].get(tag, "")
@@ -330,6 +330,34 @@ def update_test(world):
                                   "GH_REPO": "sterenn-os/sterenn", "BRANCH": "main"})
     check("a new testing build starts its update test",
           status == 0 and world.called("test-update.yml", "from_tag=stable", "to_tag=testing"), text)
+
+
+def update_test_tags(world):
+    def tags(target="testing", ref="refs/pull/1/merge"):
+        world.write()
+        return world.step("test-update.yml", "update_test", "Check the tags",
+                          {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "IMAGE_NAME": "sterenn", "FROM_TAG": "stable",
+                           "TO_TAG": target, "DEFAULT_BRANCH": "main"}, GITHUB_REF=ref)
+
+    status, text, found = tags()
+    check("a branch updates to a tag that the daily build does not move",
+          status == 0 and found == {"image": STD, "skip": "false", "from": "stable", "to": "45.20261222"}, (text, found))
+    found = tags(ref="refs/heads/main")[2]
+    check("the test of a new testing build follows the channel", found.get("to") == "testing", found)
+    found = tags(target="gone")[2]
+    check("no update test to a tag that does not exist", found == {"image": STD, "skip": "true"}, found)
+    world.state["down"] = [f"{STD}:45.20261222"]
+    status, text, found = tags()
+    check("no update test when the registry does not answer", status != 0 and "to" not in found, text)
+    world.state["down"] = []
+    world.state["tags"][STD]["45.20261222"] = world.tag(STD, "45.20261220")
+    found = tags()[2]
+    check("a version's tag that holds another image is not used", found.get("to") == "testing", found)
+    world.state["tags"][STD]["45.20261222"] = world.tag(STD, "testing")
+    world.state["tags"][STD] |= {"stable": world.tag(STD, "testing"), "stable-20261222": world.tag(STD, "testing")}
+    found = tags()[2]
+    check("once testing is stable, the update starts from the stable before",
+          (found.get("from"), found.get("to")) == ("stable-20261220", "45.20261222"), found)
 
 
 def pick_env(**more):
@@ -1350,10 +1378,10 @@ def main():
             case(World(folder))
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
-        list(pool.map(run, (sign, publish, update_test, promote, summary, recall, release_files, stable_outside,
-                            site_shots, readme, older_journeys, all_checks, all_checks_of_a_pull_request,
-                            all_checks_and_codeql, codeql, changed_screens, changes_image, mutants_total,
-                            mutants_recipe, failure_issue, typed)))
+        list(pool.map(run, (sign, publish, update_test, update_test_tags, promote, summary, recall, release_files,
+                            stable_outside, site_shots, readme, older_journeys, all_checks,
+                            all_checks_of_a_pull_request, all_checks_and_codeql, codeql, changed_screens,
+                            changes_image, mutants_total, mutants_recipe, failure_issue, typed)))
     secrets()
     artifacts()
     provenance()
