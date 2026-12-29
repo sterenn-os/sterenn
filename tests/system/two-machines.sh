@@ -190,7 +190,7 @@ localsend_check() {
     as_demo flatpak kill "${app}" || problem "LocalSend was not open any more"
     wait_for 20 "! ss -Hltn sport = :53317 | grep -q ." || problem "LocalSend's port stays open once it is closed"
     # A person says yes to each file: here, once for all
-    vm "jq '.[\"flutter.ls_quick_save\"] = true' ${settings} > /run/settings && cat /run/settings > ${settings}"
+    vm "jq '.[\"flutter.ls_quick_save\"] = \"on\"' ${settings} > /run/settings && cat /run/settings > ${settings}"
     demo_start flatpak run "${app}"
     if ! wait_for 60 "ss -Hltn sport = :53317 | grep -q ."; then
         problem "LocalSend does not listen once it is opened again"

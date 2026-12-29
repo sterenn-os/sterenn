@@ -86,7 +86,8 @@ def logs_in_to_it(person):
     computer.expects("the account is not an administrator's", f"id -nG {user} | grep -qw wheel", 5)
     if (follows := computer.version()[0]) != IMAGE:
         raise Wrong(f"its updates come from {follows}")
-    screen.see(PARENT_NAME, within=120)
+    # (its panel, whose date is read better than a name of four letters)
+    screen.see(PARENT_NAME, computer.does("date +%A"), within=120)
     screen.shot("login-screen")
     screen.type(PARENT_PASSWORD)
     screen.press("ret")

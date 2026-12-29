@@ -842,7 +842,7 @@ demo_login() {
         if (( try == 2 )); then
             screenshot "${SHOTS}/$1"
             warn "the test user did not get a COSMIC session"
-            vm 'journalctl -b --no-pager -n 80 -u cosmic-greeter.service + _UID=$(id -u cosmic-greeter)
+            vm 'journalctl -b --no-pager -n 80 _UID=$(id -u cosmic-greeter) + _SYSTEMD_UNIT=cosmic-greeter.service
                 ps -eo user,etime,wchan:24,args | grep -iE "greet|pam|polkit"' || true
             return 1
         fi
