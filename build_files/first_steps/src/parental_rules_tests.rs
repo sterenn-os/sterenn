@@ -318,6 +318,10 @@ fn json() {
     assert!(!vpns.blocks_browser_vpns());
     assert!(Rules::from_json("{\"web_filter\": true}").is_some_and(|r| r.blocks_browser_vpns()));
     assert!(Rules::from_json("{}").is_some_and(|r| !r.blocks_browser_vpns()));
+    // With "Only allowed sites" that switch does not show: blocked
+    vpns.only_allowed = true;
+    let read = Rules::from_json(&vpns.to_json());
+    assert!(read.is_some_and(|rules| rules.blocks_browser_vpns()));
     // A file that is not JSON, or JSON of another shape: the default
     // rules, never none
     for damaged in [

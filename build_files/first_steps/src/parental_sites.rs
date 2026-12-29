@@ -102,7 +102,8 @@ pub const SOCIAL: &[&str] = &[
 
 /// With "Only allowed sites", always allowed: the guide, which the "?" of
 /// the apps opens, then the fonts and libraries many sites load from
-/// elsewhere, so that the allowed sites show in full
+/// elsewhere, so that the allowed sites show in full. A site that a parent
+/// blocked is not among them (reachable)
 const TECHNICAL: &[&str] = &[
     "sterenn-os.org",
     "fonts.googleapis.com",
@@ -116,6 +117,10 @@ const TECHNICAL: &[&str] = &[
     "kit.fontawesome.com",
     "ka-f.fontawesome.com",
 ];
+
+/// Those of them where anyone can put a page: the browsers' rules load what
+/// a site takes from them, and open nothing there (parental_browser_rules.rs)
+pub const LOADED_ONLY: [&str; 2] = ["cdn.jsdelivr.net", "unpkg.com"];
 
 /// The other addresses a well-known site needs, allowed with it
 const COMPANIONS: &[(&str, &[&str])] = &[
@@ -323,27 +328,34 @@ pub fn blocked(rules: &Rules) -> BTreeSet<String> {
 
 /// Whether a child's rules keep a site closed: on its blocked list, a
 /// social network while those are blocked, or not on the list of "Only
-/// allowed sites"
+/// allowed sites", where the longest name wins, as in dnsmasq
 pub fn closed(rules: &Rules, name: &str) -> bool {
-    let on = |sites: &BTreeSet<String>| sites.iter().any(|site| under(name, site));
-    on(&blocked(rules)) || (rules.only_allowed && !on(&reachable(rules)))
+    let longest = |sites: BTreeSet<String>| {
+        let on = sites.iter().filter(|site| under(name, site));
+        on.map(String::len).max()
+    };
+    let blocked = longest(blocked(rules));
+    if rules.only_allowed {
+        let allowed = longest(reachable(rules));
+        allowed.is_none() || blocked > allowed
+    } else {
+        blocked.is_some()
+    }
 }
 
 /// What a child may reach with "Only allowed sites": the allowed sites,
-/// the other addresses they need, our guide, and the usual fonts and
-/// libraries
+/// then the other addresses they need, our guide, and the usual fonts and
+/// libraries, without those a parent blocked
 pub fn reachable(rules: &Rules) -> BTreeSet<String> {
+    let blocked = blocked(rules);
+    let needed = COMPANIONS
+        .iter()
+        .filter(|(site, _)| rules.allowed_sites.iter().any(|name| under(name, site)))
+        .flat_map(|(_, others)| *others)
+        .chain(TECHNICAL)
+        .filter(|name| !blocked.iter().any(|site| under(name, site)));
     let mut sites = rules.allowed_sites.clone();
-    for (site, others) in COMPANIONS {
-        if rules
-            .allowed_sites
-            .iter()
-            .any(|allowed| under(allowed, site))
-        {
-            sites.extend(others.iter().map(|s| (*s).to_owned()));
-        }
-    }
-    sites.extend(TECHNICAL.iter().map(|s| (*s).to_owned()));
+    sites.extend(needed.map(|site| (*site).to_owned()));
     sites
 }
 
@@ -421,6 +433,13 @@ fn joined(sites: &BTreeSet<String>) -> Vec<String> {
     pieces
 }
 
+/// The options that answer "no such name" for these sites
+fn refused(sites: &BTreeSet<String>) -> impl Iterator<Item = String> {
+    joined(sites)
+        .into_iter()
+        .map(|sites| format!("--address=/{sites}/"))
+}
+
 /// The options of a child's dnsmasq (sterenn-family-dns@.service gives the
 /// others), with the log of its queries for "Only allowed sites"
 pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
@@ -442,7 +461,8 @@ pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
         // through the family filter when it is on (safe search)
         args.push("--address=/#/".to_owned());
         let (v4, v6) = address_sets(uid);
-        for sites in joined(&reachable(rules)) {
+        let reachable = reachable(rules);
+        for sites in joined(&reachable) {
             args.extend(
                 servers
                     .iter()
@@ -452,17 +472,21 @@ pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
                 "--nftset=/{sites}/4#inet#{TABLE}#{v4},6#inet#{TABLE}#{v6}"
             ));
         }
+        // A part of an allowed site that a parent blocked: dnsmasq follows
+        // the longest name
+        let parts = blocked(rules)
+            .into_iter()
+            .filter(|site| !reachable.contains(site))
+            .filter(|site| reachable.iter().any(|allowed| under(site, allowed)))
+            .collect();
+        args.extend(refused(&parts));
         args.push("--log-queries".to_owned());
         args.push(format!("--log-facility={log}"));
     } else {
         args.extend(servers.iter().map(|server| format!("--server={server}")));
         let blocked = blocked(rules);
         if !blocked.is_empty() {
-            args.extend(
-                joined(&blocked)
-                    .iter()
-                    .map(|sites| format!("--address=/{sites}/")),
-            );
+            args.extend(refused(&blocked));
             // The child is told when one of them is asked for
             args.push("--log-queries".to_owned());
             args.push(format!("--log-facility={log}"));
@@ -712,6 +736,8 @@ mod tests {
         ] {
             assert_eq!(base(name), expected, "{name}");
         }
+        // Five labels: the country's second level is two from the end
+        assert_eq!(base("a.b.example.co.uk"), "example.co.uk");
         assert_eq!(address(1000), Ipv4Addr::new(127, 100, 3, 232));
         assert_eq!(address(70000), Ipv4Addr::new(127, 101, 17, 112));
     }
@@ -785,6 +811,55 @@ mod tests {
         // No option of a parent's list can be anything but a site's name
         let odd = rules(r#"{"sites":{"blocked":["a.com --server=1.2.3.4","b.com/c"]}}"#);
         assert!(odd.blocked_sites.is_empty());
+    }
+
+    /// "Only allowed sites", once the time for school too: what a parent
+    /// blocked stays so, among what opens with every list as well
+    #[test]
+    fn what_a_child_cannot_open() {
+        let blocked = rules(r#"{"sites":{"blocked":["roblox.com"],"social":true}}"#);
+        assert!(closed(&blocked, "www.roblox.com") && closed(&blocked, "tiktok.com"));
+        assert!(!closed(&blocked, "vikidia.org"));
+        let only = rules(
+            r#"{"sites":{"blocked":["roblox.com","games.vikidia.org"],
+                "allowed":["vikidia.org"],"only_allowed":true}}"#,
+        );
+        assert!(!closed(&only, "fr.vikidia.org"));
+        assert!(closed(&only, "www.games.vikidia.org"));
+        assert!(closed(&only, "example.org") && closed(&only, "roblox.com"));
+        assert!(!closed(&rules("{}"), "example.org"));
+        // Five labels: the country's second level is two from the end
+        assert_eq!(base("a.b.example.co.uk"), "example.co.uk");
+    }
+
+    #[test]
+    fn a_blocked_site_stays_blocked_with_only_allowed_sites() {
+        let sites = r#""blocked":["unpkg.com","jsdelivr.net","wikimedia.org","games.lumni.fr","fr.vikidia.org"]"#;
+        let youngest = rules(&format!(
+            r#"{{"sites":{{{sites},"allowed":["lumni.fr","wikipedia.org","fr.vikidia.org"],"only_allowed":true}}}}"#
+        ));
+        let school = rules(&format!(
+            r#"{{"sites":{{{sites}}},"school":{{"sites":["lumni.fr","wikipedia.org","fr.vikidia.org"]}}}}"#
+        ))
+        .for_school();
+        for rules in [youngest, school] {
+            let reachable = reachable(&rules);
+            for closed in ["unpkg.com", "cdn.jsdelivr.net", "wikimedia.org"] {
+                assert!(!reachable.contains(closed), "{closed}");
+            }
+            // On both lists: the one of the sites that open decides
+            for open in ["lumni.fr", "fr.vikidia.org", "code.jquery.com"] {
+                assert!(reachable.contains(open), "{open}");
+            }
+            let args = dnsmasq_args(&rules, 1001, "log");
+            let refused: Vec<_> = args
+                .iter()
+                .filter(|arg| arg.starts_with("--address=/") && arg.contains("lumni"))
+                .collect();
+            assert_eq!(refused, ["--address=/games.lumni.fr/"]);
+            assert!(!args.iter().any(|arg| arg.contains("unpkg")));
+        }
+        assert!(LOADED_ONLY.iter().all(|site| TECHNICAL.contains(site)));
     }
 
     #[test]
@@ -908,21 +983,6 @@ mod tests {
         ));
         let json = attempts_json(&attempts);
         assert!(json.contains("wikimedia.org") && json.contains("100000"));
-    }
-
-    #[test]
-    fn what_a_child_cannot_open() {
-        let blocked = rules(r#"{"sites":{"blocked":["roblox.com"],"social":true}}"#);
-        assert!(closed(&blocked, "www.roblox.com") && closed(&blocked, "tiktok.com"));
-        assert!(!closed(&blocked, "vikidia.org"));
-        let only = rules(
-            r#"{"sites":{"blocked":["roblox.com"],"allowed":["vikidia.org"],"only_allowed":true}}"#,
-        );
-        assert!(!closed(&only, "fr.vikidia.org"));
-        assert!(closed(&only, "example.org") && closed(&only, "roblox.com"));
-        assert!(!closed(&rules("{}"), "example.org"));
-        // Five labels: the country's second level is two from the end
-        assert_eq!(base("a.b.example.co.uk"), "example.co.uk");
     }
 
     #[test]

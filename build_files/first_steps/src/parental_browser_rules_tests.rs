@@ -55,6 +55,10 @@ fn a_child_s_firefox_keeps_the_settings_of_every_account() {
         child["DNSOverHTTPS"],
         json!({"Enabled": false, "Locked": true})
     );
+    assert_eq!(
+        child["WebsiteFilter"],
+        json!({"Block": ["*://cdn.jsdelivr.net/*", "*://unpkg.com/*"]})
+    );
     // The extensions with a setting of their own follow the rule too, and
     // keep that setting. Nothing says that the others are blocked
     let extensions = child["ExtensionSettings"].as_object().unwrap();
@@ -102,7 +106,12 @@ fn the_other_accounts_keep_their_vpn_and_extensions() {
         written
     );
     let everyone = everyone["policies"].as_object().unwrap();
-    for name in ["IPProtectionAvailable", "Proxy", "DNSOverHTTPS"] {
+    for name in [
+        "IPProtectionAvailable",
+        "Proxy",
+        "DNSOverHTTPS",
+        "WebsiteFilter",
+    ] {
         assert!(!everyone.contains_key(name), "{name}");
     }
     for extension in everyone["ExtensionSettings"].as_object().unwrap().values() {
@@ -151,6 +160,10 @@ fn writes_a_file_for_each_child_and_takes_away_the_others() {
     assert_eq!(brave["ProxySettings"]["ProxyMode"], "direct");
     assert_eq!(brave["DnsOverHttpsMode"], "off");
     assert_eq!(brave["PolicyTestPageEnabled"], false);
+    assert_eq!(
+        brave["URLBlocklist"],
+        json!(["cdn.jsdelivr.net", "unpkg.com"])
+    );
     let all = &brave["ExtensionSettings"]["*"];
     assert_eq!(all["blocked_permissions"], json!(["proxy"]));
     assert!(all.get("installation_mode").is_none());

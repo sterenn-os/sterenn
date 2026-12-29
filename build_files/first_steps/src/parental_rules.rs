@@ -260,7 +260,9 @@ impl Rules {
             board: value["board"].as_bool().unwrap_or(true),
             videos: value["videos"].as_bool().unwrap_or(false),
             torrents: value["torrents"].as_bool().unwrap_or(false),
-            browser_vpns: value["browser_vpns"].as_bool().unwrap_or(false),
+            // (its switch does not show with "Only allowed sites")
+            browser_vpns: value["browser_vpns"].as_bool().unwrap_or(false)
+                && value["sites"]["only_allowed"] != true,
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
