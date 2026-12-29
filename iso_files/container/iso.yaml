@@ -1,0 +1,11 @@
+label: "Sterenn_OS"
+grub2:
+  default: 0
+  timeout: 10
+  entries:
+    - name: "Sterenn OS Live ISO"
+      linux: "${kernelpath} ${root}"
+      initrd: "${initrdpath}"
+    - name: "Sterenn OS Live ISO (Basic Graphics Mode)"
+      linux: "${kernelpath} ${root} nomodeset"
+      initrd: "${initrdpath}"

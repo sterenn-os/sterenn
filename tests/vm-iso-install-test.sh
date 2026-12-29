@@ -44,19 +44,25 @@ pubkey="$(cat "${WORK}/id_ed25519.pub")"
 # credential (QEMU SMBIOS), the live system has no password to log in with.
 log "Preparing a copy of ${ISO##*/} with a serial console and SSH"
 mkdir -p "${WORK}/iso"
-xorriso -osirrox on -indev "${ISO}" -extract /boot/grub/grub.cfg "${WORK}/iso/grub.cfg" 2>/dev/null
-live_args="$(awk '$1 == "linux" { $1 = ""; $2 = ""; print; exit }' "${WORK}/iso/grub.cfg" | xargs)"
+# The menu in the ISO: titanoboa's places, or image-builder's
+menus=()
+for menu in /boot/grub/grub.cfg /boot/grub2/grub.cfg /EFI/BOOT/grub.cfg /EFI/BOOT/BOOT.conf; do
+    copy="${WORK}/iso${menu//\//-}"
+    xorriso -osirrox on -indev "${ISO}" -extract "${menu}" "${copy}" 2>/dev/null || continue
+    [[ -f "${copy}" ]] || continue
+    chmod u+w "${copy}"
+    sed -i -E -e 's/^set timeout=.*/set timeout=1/' \
+        -e '/^[[:space:]]*linux /{s/ (quiet|rhgb)( |$)/\2/g; s/ (quiet|rhgb)( |$)/\2/g; s/ *$/ console=tty0 console=ttyS0,115200 systemd.wants=sshd.service/}' \
+        "${copy}"
+    grep -q 'systemd.wants=sshd.service' "${copy}" || fail "Could not edit the ISO's ${menu}"
+    menus+=(-map "${copy}" "${menu}")
+    [[ "${menu}" != /EFI/BOOT/grub.cfg ]] || cp "${copy}" "${WORK}/iso/grub-test.cfg"
+done
+live_args="$(awk '$1 == "linux" { $1 = ""; $2 = ""; print; exit }' "${WORK}/iso/grub-test.cfg" | xargs)"
 [[ "${live_args}" == *root=live:* ]] || fail "No live boot entry in the ISO's grub.cfg"
 echo "Live boot arguments: ${live_args}"
-sed -E -e 's/^set timeout=.*/set timeout=1/' \
-    -e '/^[[:space:]]*linux /{s/ (quiet|rhgb)( |$)/\2/g; s/ (quiet|rhgb)( |$)/\2/g; s/ *$/ console=tty0 console=ttyS0,115200 systemd.wants=sshd.service/}' \
-    "${WORK}/iso/grub.cfg" > "${WORK}/iso/grub-test.cfg"
-grep -q 'systemd.wants=sshd.service' "${WORK}/iso/grub-test.cfg" || fail "Could not edit the ISO's grub.cfg"
 LIVE_ISO="${WORK}/live.iso"
-xorriso -indev "${ISO}" -outdev "${LIVE_ISO}" -boot_image any replay \
-    -map "${WORK}/iso/grub-test.cfg" /boot/grub/grub.cfg \
-    -map "${WORK}/iso/grub-test.cfg" /EFI/BOOT/grub.cfg \
-    -map "${WORK}/iso/grub-test.cfg" /EFI/BOOT/BOOT.conf 2>&1 | grep -vE 'UPDATE :' || true
+xorriso -indev "${ISO}" -outdev "${LIVE_ISO}" -boot_image any replay "${menus[@]}" 2>&1 | grep -vE 'UPDATE :' || true
 # The EFI partition, addressed by its byte offset for mtools
 esp_start="$(sfdisk --json "${LIVE_ISO}" 2>/dev/null | jq -r \
     '.partitiontable.partitions[] | select(.type == "C12A7328-F81F-11D2-BA4B-00A0C93EC93B") | .start' | head -n 1)"

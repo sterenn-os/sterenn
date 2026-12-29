@@ -1,0 +1,19 @@
+# Trial: the live session as a container image, which image-builder
+# (generic-iso) turns into an ISO. try-iso.sh builds it.
+# hadolint ignore=DL3006 # given by try-iso.sh, with its digest
+ARG IMAGE
+FROM ${IMAGE}
+
+# The live system's packages, then what image-builder runs from this image
+RUN --mount=type=tmpfs,target=/tmp \
+    dnf install -y dracut-live livesys-scripts fuse-overlayfs \
+        grub2-efi-x64-cdboot isomd5sum xorriso \
+    && dnf clean all
+
+# The same session as the current ISO: its hook reads its files in /app
+RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=app,target=/app \
+    /app/live-base.sh && /app/configure_live_iso.sh && dnf clean all
+
+COPY iso.yaml /usr/lib/image-builder/bootc/iso.yaml
+RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=app,target=/app \
+    /app/boot-files.sh
