@@ -4,7 +4,7 @@
 // system's, the programs that load a file of the child's (parental_loads.rs)
 // and those of containers. For the other children, only the apps installed
 // for them alone, until a parent allows them. A process is read from /proc.
-// For an interpreter (a shell, Python, the loader...), what counts is the
+// For an interpreter (a shell, Python...), what counts is the
 // file its command line runs.
 
 use super::*;
@@ -28,8 +28,6 @@ pub struct Policy {
     /// Only the Flatpaks are checked (a child whose applications are not
     /// validated: the apps installed for it alone wait for a parent)
     only_flatpaks: bool,
-    /// What the programs load is not looked at (see [`Policy::with_loads_of`])
-    loads_anything: bool,
     /// A terminal is allowed: the child types commands that nothing here
     /// judges, so its variables and its editor are its own business
     terminal: bool,
@@ -40,9 +38,8 @@ pub struct Policy {
 pub enum Stop {
     /// An application not allowed: its name
     App(String),
-    /// A downloaded program: its file name (or its script's, that of the
-    /// program the system's loader was asked to run, or of what a program of
-    /// the system loads)
+    /// A downloaded program: its file name (or its script's, or that of what
+    /// a program of the system loads)
     Downloaded(String),
     /// An interpreter (Python, Perl, Node...) running code that is not a
     /// script of the system: typed in, read from its input, or a module. Or
@@ -108,11 +105,11 @@ impl Policy {
         }
     }
 
-    /// The same for a session that opened under other rules (`usual`): its
-    /// programs may load the child's files if those let them. The desktop
-    /// itself, which already did, would be stopped otherwise.
-    pub fn with_loads_of(mut self, usual: &Policy) -> Policy {
-        self.loads_anything = usual.only_flatpaks || usual.terminal;
+    /// The same while only the applications for school are kept: what ran
+    /// under the rules of the rest of the day (`usual`) with code of the child
+    /// does not stop. The desktop itself may have loaded some.
+    pub fn for_school(mut self, usual: &Policy) -> Policy {
+        self.terminal |= usual.only_flatpaks || usual.terminal;
         self
     }
 
@@ -169,12 +166,14 @@ impl Policy {
         }
         let theirs = |file: &&str| matches!(place(file), Place::Theirs | Place::Input);
         let loaded = |file: &str| Some(Stop::Downloaded(file_name(Path::new(file))));
-        if !(self.terminal || self.loads_anything)
+        if !self.terminal
             && let Some(file) = process.loads.iter().map(String::as_str).find(theirs)
         {
-            return loaded(file);
+            // (what parental_loads.rs cannot tell is a file of /proc)
+            let unknown = file.starts_with("/proc/");
+            return loaded(if unknown { exe.to_str()? } else { file });
         }
-        // What an interpreter or the system's loader runs
+        // What an interpreter runs
         let kind = interpreter(exe)?;
         if kind == Interpreter::Workshop {
             // (listed: a parent allowed it, or it would have stopped above)
@@ -195,12 +194,12 @@ impl Policy {
         match (kind, script(exe, &process.args)) {
             (_, Script::File(file)) => match place(file) {
                 Place::Theirs => loaded(file),
-                Place::System => match option_files(exe, &process.args, file)
-                    .iter()
-                    .find(|file| theirs(file))
-                {
+                Place::System => match option_files(&process.args, file).find(theirs) {
                     Some(option) => loaded(option),
-                    None if kind == Interpreter::Loader => self.through_loader(Path::new(file)),
+                    // (pip, pydoc: the system's scripts that run any other)
+                    None if !self.terminal && is_workshop(Path::new(file)) => {
+                        Some(Stop::Code(file_name(Path::new(file))))
+                    }
                     None => None,
                 },
                 // Not a file: a class name (Java), a module of its own, or
@@ -223,43 +222,17 @@ impl Policy {
         let key = program.to_string_lossy().into_owned();
         Stop::App(self.names.get(&key).cloned().unwrap_or(key))
     }
-
-    /// A program of the system started by its loader, which would hide it: an
-    /// interpreter, or an application not allowed, by any of its paths
-    fn through_loader(&self, program: &Path) -> Option<Stop> {
-        let same = |other: &&PathBuf| other.file_name() == program.file_name();
-        match self.programs.iter().find(same) {
-            Some(program) => Some(self.not_allowed(program)),
-            None => interpreter(program).map(|_| Stop::Code(file_name(program))),
-        }
-    }
 }
 
-/// The files that an interpreter's options name, before its script: every
-/// path, and what an option takes code from, whatever its name
-fn option_files<'a>(program: &Path, args: &'a [String], script: &str) -> Vec<&'a str> {
-    let kind = interpreter(program).unwrap_or(Interpreter::Code);
-    let loads = options(kind, base_name(program).unwrap_or_default()).loads;
+/// The files that an interpreter's options name, before its script
+fn option_files<'a>(args: &'a [String], script: &str) -> impl Iterator<Item = &'a str> {
     let words = args.iter().skip(1).map(String::as_str);
-    let words: Vec<&str> = words.take_while(|word| *word != script).collect();
-    let mut found = Vec::new();
-    for (place, word) in words.iter().enumerate() {
-        let value = if loads.contains(word) {
-            words.get(place + 1).copied()
-        } else {
-            // (-Ilib, --include-path=lib)
-            let value = loads.iter().find_map(|option| word.strip_prefix(option));
-            value.map(|value| value.trim_start_matches('='))
-        };
-        if let Some(value) = value {
-            let parts = value.split([':', ';', ',', ' ']);
-            found.extend(parts.map(|part| if part.is_empty() { "." } else { part }));
-        }
+    let options = words.take_while(move |word| *word != script);
+    options
         // (a property of Java that names no code: its temporary folder)
-        if word.starts_with("-D") && !word.contains("path") {
-            continue;
-        }
-        found.extend(word.split([':', ';', '=', ',']).filter_map(|part| {
+        .filter(|word| !word.starts_with("-D") || word.contains("path"))
+        .flat_map(|word| word.split([':', ';', '=', ',']))
+        .filter_map(|part| {
             let slash = part.find('/')?;
             // (-I/a, -I./a)
             let start = part[..slash].trim_end_matches('.').len();
@@ -268,9 +241,7 @@ fn option_files<'a>(program: &Path, args: &'a [String], script: &str) -> Vec<&'a
             } else {
                 part
             })
-        }));
-    }
-    found
+        })
 }
 
 fn file_name(path: &Path) -> String {
@@ -300,15 +271,12 @@ pub enum Interpreter {
     Shell,
     /// Python, Perl, Node...: only the system's own scripts run
     Code,
-    /// The system's loader (ld-linux), which can start a program that is
-    /// not executable, or not where the kernel would look
-    Loader,
     /// A text tool whose commands can come from a file, and start programs:
     /// those of the child's folders are stopped, not the ones typed on its
     /// command line (the system's scripts use it so)
     Tool,
-    /// What someone who programs uses, which runs any code: nothing in a
-    /// session needs it
+    /// What someone who programs uses, which runs any code, or any program
+    /// under its own name (the system's loader): nothing in a session needs it
     Workshop,
 }
 
@@ -321,8 +289,25 @@ const CODE: &[&str] = &[
 ];
 const TOOLS: &[&str] = &["awk", "gawk", "mawk", "nawk", "sed", "m4"];
 const WORKSHOP: &[&str] = &[
-    "vi", "vim", "nvim", "gvim", "view", "ex", "rvim", "rview", "vimdiff", "emacs", "make",
-    "gmake", "gdb",
+    "vi",
+    "vim",
+    "nvim",
+    "gvim",
+    "view",
+    "ex",
+    "rvim",
+    "rview",
+    "vimdiff",
+    "emacs",
+    "make",
+    "gmake",
+    "gdb",
+    "pydoc",
+    "pip",
+    "inv",
+    "invoke",
+    "stone",
+    "cffi-gen-src",
 ];
 
 /// A program's file name without its version (python3.14, perl5.40.2 and
@@ -335,15 +320,21 @@ pub(super) fn base_name(program: &Path) -> Option<&str> {
     Some(name.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.'))
 }
 
-/// The kind of interpreter a program is, by its file name
-pub fn interpreter(program: &Path) -> Option<Interpreter> {
-    let name = program.file_name()?.to_str()?;
-    if name.starts_with("ld-linux")
+/// Whether a program, or a script, is one of WORKSHOP: also the system's
+/// loader (ld-linux) and what runs the programs of other processors (qemu)
+fn is_workshop(program: &Path) -> bool {
+    let name = file_name(program);
+    // (pip-3.15)
+    let base = base_name(program).map(|base| base.trim_end_matches('-'));
+    base.is_some_and(|base| WORKSHOP.contains(&base) || base.starts_with("emacs-"))
+        || name.starts_with("ld-linux")
         || (name.starts_with("ld-") && name.contains(".so"))
         || name == "ld.so"
-    {
-        return Some(Interpreter::Loader);
-    }
+        || (name.starts_with("qemu-") && name.ends_with("-static"))
+}
+
+/// The kind of interpreter a program is, by its file name
+pub fn interpreter(program: &Path) -> Option<Interpreter> {
     let base = base_name(program)?;
     if SHELLS.contains(&base) {
         Some(Interpreter::Shell)
@@ -351,7 +342,7 @@ pub fn interpreter(program: &Path) -> Option<Interpreter> {
         Some(Interpreter::Code)
     } else if TOOLS.contains(&base) {
         Some(Interpreter::Tool)
-    } else if WORKSHOP.contains(&base) || base.starts_with("emacs-") {
+    } else if is_workshop(program) {
         Some(Interpreter::Workshop)
     } else {
         None
@@ -435,7 +426,7 @@ fn tool_files<'a>(tool: &str, args: &'a [String]) -> Vec<&'a str> {
 /// What an interpreter's command line runs
 #[derive(Debug, PartialEq, Eq)]
 pub enum Script<'a> {
-    /// A file (a script, a Java archive, the loader's program)
+    /// A file (a script, a Java archive)
     File(&'a str),
     /// Code given on the command line (-c, -e), or a module (-m)
     Inline,
@@ -453,8 +444,6 @@ struct Options {
     inline_letters: &'static [char],
     /// Followed by the file it runs
     file: &'static [&'static str],
-    /// Among those with a value, followed by files or folders of code
-    loads: &'static [&'static str],
 }
 
 fn options(kind: Interpreter, base: &str) -> Options {
@@ -463,7 +452,6 @@ fn options(kind: Interpreter, base: &str) -> Options {
         inline: &[],
         inline_letters: &[],
         file: &[],
-        loads: &[],
     };
     match (kind, base) {
         (Interpreter::Shell, _) => Options {
@@ -471,32 +459,19 @@ fn options(kind: Interpreter, base: &str) -> Options {
             inline_letters: &['c'],
             ..none
         },
-        (Interpreter::Loader, _) => Options {
-            with_value: &[
-                "--library-path",
-                "--inhibit-rpath",
-                "--audit",
-                "--preload",
-                "--argv0",
-                "--glibc-hwcaps-prepend",
-                "--glibc-hwcaps-mask",
-            ],
-            loads: &["--library-path", "--audit", "--preload"],
-            ..none
-        },
         (_, "python") => Options {
             with_value: &["-X", "-W", "-Q", "--check-hash-based-pycs"],
-            inline_letters: &['c', 'm'],
+            // (-i: what it reads once the script ends)
+            inline_letters: &['c', 'm', 'i'],
             ..none
         },
-        // (-I, -M and -m: a module of its own)
+        // (-I, -M, -m and -d: a module of its own)
         (_, "perl") => Options {
-            inline_letters: &['e', 'E', 'I', 'M', 'm'],
+            inline_letters: &['e', 'E', 'I', 'M', 'm', 'd'],
             ..none
         },
         (_, "ruby") => Options {
             with_value: &["-I", "-r", "-C"],
-            loads: &["-I"],
             inline_letters: &['e'],
             ..none
         },
@@ -510,7 +485,6 @@ fn options(kind: Interpreter, base: &str) -> Options {
                 "--conditions",
             ],
             inline: &["-e", "--eval", "-p", "--print"],
-            loads: &["-r", "--require", "--import", "--loader"],
             ..none
         },
         (_, "lua" | "luajit") => Options {
@@ -535,7 +509,6 @@ fn options(kind: Interpreter, base: &str) -> Options {
             ],
             inline: &["-m", "--module"],
             file: &["-jar"],
-            loads: &["-cp", "-classpath", "--class-path", "-p", "--module-path"],
             ..none
         },
         (_, "gjs") => Options {
@@ -547,12 +520,10 @@ fn options(kind: Interpreter, base: &str) -> Options {
             ],
             inline: &["-c", "--command"],
             file: &["-m", "--module"],
-            loads: &["-I", "--include-path"],
             ..none
         },
         (_, "guile") => Options {
             with_value: &["-L", "-C", "-x", "-l", "-e"],
-            loads: &["-L", "-C", "-l"],
             inline: &["-c"],
             file: &["-s"],
             ..none
@@ -594,10 +565,20 @@ pub fn script<'a>(program: &Path, args: &'a [String]) -> Script<'a> {
         }
         if let Some(letters) = word.strip_prefix('-').or_else(|| word.strip_prefix('+')) {
             // (a long option, --version, is not a group of letters)
-            if !letters.starts_with('-')
-                && letters.chars().any(|c| options.inline_letters.contains(&c))
-            {
-                return Script::Inline;
+            if options.inline_letters.is_empty() || letters.starts_with('-') {
+                continue;
+            }
+            for (at, letter) in letters.char_indices() {
+                if options.inline_letters.contains(&letter) {
+                    return Script::Inline;
+                }
+                // Its value: the rest of the word, or the next one
+                if options.with_value.contains(&&*format!("-{letter}")) {
+                    if at + letter.len_utf8() == letters.len() {
+                        words.next();
+                    }
+                    break;
+                }
             }
             continue;
         }
@@ -684,9 +665,11 @@ impl Process {
         let cgroup = std::fs::read_to_string(dir.join("cgroup")).unwrap_or_default();
         let args = std::fs::read(dir.join("cmdline"))
             .map(|bytes| {
-                bytes
-                    .split(|b| *b == 0)
-                    .filter(|arg| !arg.is_empty())
+                // (an empty argument keeps its place: the next one is not the
+                // program's name)
+                let end = bytes.iter().rposition(|b| *b != 0).map_or(0, |at| at + 1);
+                let args = bytes[..end].split(|b| *b == 0);
+                args.filter(|_| end > 0)
                     .map(|arg| String::from_utf8_lossy(arg).into_owned())
                     .collect()
             })
@@ -733,7 +716,7 @@ impl Process {
         if is_downloaded(&seen) || seen.starts_with("/proc") {
             return Place::Theirs;
         }
-        if seen.starts_with("/dev") {
+        if seen.starts_with("/dev") && seen != Path::new("/dev/null") {
             return Place::Input;
         }
         match std::fs::metadata(real) {

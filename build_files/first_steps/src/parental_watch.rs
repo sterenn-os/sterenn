@@ -160,7 +160,7 @@ impl Watching {
             .map(|(user, ids, rules, usual)| {
                 let in_school = usual.is_some();
                 let policy = match &usual {
-                    Some(usual) => policy(&rules).with_loads_of(&policy(usual)),
+                    Some(usual) => policy(&rules).for_school(&policy(usual)),
                     None => policy(&rules),
                 };
                 // (with the applications validated, KDE Connect is stopped

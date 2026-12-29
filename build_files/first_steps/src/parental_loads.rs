@@ -10,49 +10,64 @@ use super::policy::base_name;
 use std::io::Read;
 use std::path::Path;
 
-/// Variables of every program: libraries, by their path. One named without
-/// a "/" comes from the system's folders
-const FILES: &[&str] = &[
-    "LD_PRELOAD",
+/// Variables of every program: libraries. A name without a "/" is one of the
+/// system's folders, unless the current one has it
+const NAMES: &[&str] = &[
     "LD_AUDIT",
-    "GDK_PIXBUF_MODULE_FILE",
-    "GTK_IM_MODULE_FILE",
+    "LD_PRELOAD",
+    "GBM_BACKEND",
     "GTK_MODULES",
-    "VK_ADD_DRIVER_FILES",
-    "VK_DRIVER_FILES",
-    "VK_ICD_FILENAMES",
-    "__EGL_VENDOR_LIBRARY_FILENAMES",
+    "OCL_ICD_FILENAMES",
+    "SDL3_DYNAMIC_API",
+    "SDL_DYNAMIC_API",
 ];
-/// ... and folders with libraries, or with what names some
-const FOLDERS: &[&str] = &[
+/// ... and files or folders with libraries, or with what names some. An
+/// empty one counts for nothing
+const PATHS: &[&str] = &[
     "ALSA_PLUGIN_DIR",
+    "FREI0R_PATH",
     "GBM_BACKENDS_PATH",
     "GCONV_PATH",
+    "GDK_PIXBUF_MODULE_FILE",
     "GI_TYPELIB_PATH",
     "GIO_EXTRA_MODULES",
     "GIO_MODULE_DIR",
     "GST_PLUGIN_PATH",
     "GST_PLUGIN_SYSTEM_PATH",
     "GTK_EXE_PREFIX",
+    "GTK_IM_MODULE_FILE",
     "GTK_PATH",
+    "LADSPA_PATH",
+    "LIBDECOR_PLUGIN_DIR",
     "LIBGL_DRIVERS_PATH",
     "LIBVA_DRIVERS_PATH",
+    "LV2_PATH",
+    "MAGICK_CODER_MODULE_PATH",
+    "OCL_ICD_VENDORS",
+    "OPENSSL_CONF",
+    "OPENSSL_MODULES",
     "PIPEWIRE_MODULE_DIR",
-    "QML_IMPORT_PATH",
     "QML2_IMPORT_PATH",
+    "QML_IMPORT_PATH",
     "QT_PLUGIN_PATH",
     "QT_QPA_PLATFORM_PLUGIN_PATH",
+    "SASL_PATH",
     "SPA_PLUGIN_DIR",
     "VDPAU_DRIVER_PATH",
+    "VK_ADD_DRIVER_FILES",
     "VK_ADD_IMPLICIT_LAYER_PATH",
     "VK_ADD_LAYER_PATH",
+    "VK_DRIVER_FILES",
+    "VK_ICD_FILENAMES",
     "VK_IMPLICIT_LAYER_PATH",
     "VK_LAYER_PATH",
+    "WIREPLUMBER_MODULE_DIR",
     "__EGL_VENDOR_LIBRARY_DIRS",
+    "__EGL_VENDOR_LIBRARY_FILENAMES",
 ];
 
-/// Those of an interpreter, by its name: folders of modules, then options
-/// or code, which the system never sets
+/// Those of the system's interpreters, by its name: folders of modules, then
+/// options or code, which the system never sets
 type Modules = (
     &'static str,
     &'static [&'static str],
@@ -62,23 +77,12 @@ const MODULES: &[Modules] = &[
     (
         "python",
         &["PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX"],
-        &["PYTHONPLATLIBDIR"],
+        &["PYTHONPLATLIBDIR", "PYTHONINSPECT"],
     ),
     ("perl", &["PERL5LIB", "PERLLIB"], &["PERL5OPT", "PERL5DB"]),
-    ("ruby", &["RUBYLIB"], &["RUBYOPT"]),
-    ("node", &["NODE_PATH"], &["NODE_OPTIONS"]),
-    (
-        "java",
-        &["CLASSPATH"],
-        &["JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS"],
-    ),
-    ("lua", &[], &["LUA_PATH", "LUA_CPATH", "LUA_INIT"]),
-    ("tclsh", &["TCLLIBPATH", "TCL_LIBRARY"], &[]),
+    ("tclsh", &[], &["TCLLIBPATH", "TCL_LIBRARY"]),
     ("gawk", &["AWKPATH", "AWKLIBPATH"], &[]),
 ];
-
-/// Whether a part of a variable's value counts for a process
-type Counts = fn(&Process, &str) -> bool;
 
 /// More than the variables of a session ever take
 const MOST: u64 = 1024 * 1024;
@@ -100,8 +104,8 @@ pub fn environment(pid: u32) -> Option<Vec<(String, String)>> {
     ((bytes.len() as u64) < MOST).then(|| variables.collect())
 }
 
-/// The files and folders that a process takes code from by itself. A folder
-/// that is not there counts for nothing, as a program does without it.
+/// The files and folders that a process takes code from by itself, there or
+/// not: what it loaded may be gone since
 pub(super) fn loads(process: &Process) -> Vec<String> {
     // (what cannot be told from a file of the child, for Process::place)
     let unknown = |name: &str| format!("/proc/{}/environ/{name}", process.pid);
@@ -120,45 +124,42 @@ pub(super) fn loads(process: &Process) -> Vec<String> {
         });
     let mut found = Vec::new();
     for (variable, value) in variables.iter().filter(|(_, value)| !value.is_empty()) {
-        // (GST_PLUGIN_PATH_1_0, LUA_INIT_5_4)
+        // (GST_PLUGIN_PATH_1_0)
         let variable = variable.trim_end_matches(|c: char| c == '_' || c.is_ascii_digit());
-        let shared = FOLDERS.contains(&variable);
-        // What separates its parts, and which of them count
-        let (between, counts): (&[char], Counts) = match variable {
-            "LD_LIBRARY_PATH" => (&[':', ';'], holds_libraries),
-            _ if FILES.contains(&variable) => (&[':', ' '], |_, file| file.contains('/')),
-            _ if shared || own.contains(&variable) => (&[':', ';'], is_there),
-            _ if options.contains(&variable) => {
-                found.push(unknown(variable));
-                continue;
-            }
-            _ => continue,
-        };
+        if options.contains(&variable) {
+            found.push(unknown(variable));
+            continue;
+        }
+        let named = NAMES.contains(&variable);
+        let libraries = variable == "LD_LIBRARY_PATH";
+        let modules = own.contains(&variable);
+        if !(named || libraries || modules || PATHS.contains(&variable)) {
+            continue;
+        }
         // (the loader's own word for lib or lib64)
         let value = value.replace("${LIB}", "lib64").replace("$LIB", "lib64");
-        for part in value.split(between) {
+        for part in value.split(|c| matches!(c, ':' | ';') || named && matches!(c, ' ' | ',')) {
             if part.contains('$') && variable.starts_with("LD_") {
                 found.push(unknown(variable));
-                continue;
-            }
-            // An empty one is the current folder, but for the folders of
-            // plugins
-            let part = if part.is_empty() && !shared {
-                "."
-            } else {
-                part
-            };
-            if !part.is_empty() && counts(process, part) {
+            } else if part.is_empty() {
+                // The current folder. Many scripts leave one after the
+                // libraries' folders: it counts with libraries in it
+                if modules || libraries && holds_libraries(process) {
+                    found.push(".".to_owned());
+                }
+            } else if !named || part.contains('/') || is_there(process, part) {
                 found.push(part.to_owned());
             }
         }
     }
     // Python also takes its modules from beside the name it is started
     // under, which can be a link of the child
-    if name == "python"
-        && let Some(started) = started_as(process, &variables)
-    {
-        found.push(started);
+    if name == "python" {
+        found.extend(started_as(process, &variables));
+        // (and those it compiled before, -X pycache_prefix=folder)
+        let folders = process.args.iter();
+        let folders = folders.filter_map(|word| word.split_once("pycache_prefix="));
+        found.extend(folders.map(|(_, folder)| folder.to_owned()));
     }
     if name == "python" && !letters.contains(['s', 'I']) {
         let version = program.and_then(Path::file_name).unwrap_or_default();
@@ -185,7 +186,7 @@ pub(super) fn loads(process: &Process) -> Vec<String> {
 fn started_as(process: &Process, variables: &[(String, String)]) -> Option<String> {
     let name = process.args.first()?;
     if name.contains('/') {
-        return is_there(process, name).then(|| name.clone());
+        return Some(name.clone());
     }
     let (_, folders) = variables.iter().find(|(variable, _)| variable == "PATH")?;
     // (an empty one is the current folder)
@@ -214,8 +215,9 @@ fn is_there(process: &Process, folder: &str) -> bool {
     real.is_some_and(|(_, real)| real.try_exists().unwrap_or(true))
 }
 
-fn holds_libraries(process: &Process, folder: &str) -> bool {
-    let Some((_, real)) = process.real(folder) else {
+/// Whether the current folder of a process has libraries
+fn holds_libraries(process: &Process) -> bool {
+    let Some((_, real)) = process.real(".") else {
         return false;
     };
     match std::fs::read_dir(real) {

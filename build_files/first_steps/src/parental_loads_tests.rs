@@ -31,6 +31,10 @@ impl Lea {
 
     fn loads_with(&self, command: &str, environ: &str) -> Vec<String> {
         self.host.write("/proc/42/environ", environ);
+        self.read(command)
+    }
+
+    fn read(&self, command: &str) -> Vec<String> {
         let args: Vec<String> = command.split(' ').map(str::to_owned).collect();
         loads(&Process {
             pid: 42,
@@ -58,24 +62,35 @@ fn libraries_of_any_program() {
         let unknown = files(&[&format!("{variable}={value}")]);
         assert_eq!(unknown, [format!("/proc/42/environ/{variable}")]);
     }
-    // Modules by their name are the system's
-    assert!(files(&["GTK_MODULES=canberra-gtk-module:pk-gtk-module"]).is_empty());
-    // A folder counts once libraries are in it. An empty one is the current
-    // folder, as many scripts of the system leave it
-    let folders = ["LD_LIBRARY_PATH=/usr/lib/games:/home/lea/lib:"];
-    assert!(files(&folders).is_empty());
-    lea.host.write("/home/lea/lib64/libc.so.6", "");
-    lea.host.write("/home/lea/lib/libc.so.6", "");
-    assert_eq!(files(&folders), ["/home/lea/lib"]);
+    // A name alone is the system's, unless the current folder has it
+    let modules = ["GTK_MODULES=canberra-gtk-module:game", "LD_PRELOAD=game"];
+    assert!(files(&modules).is_empty());
+    lea.host.write("/home/lea/game", "");
+    assert_eq!(files(&modules), ["game", "game"]);
+    // Folders and files, there or not: what they held may be gone. Their
+    // names can have any character
+    for (value, parts) in [
+        ("LD_LIBRARY_PATH=/home/lea/$LIB", &["/home/lea/lib64"][..]),
+        ("QT_PLUGIN_PATH=/home/lea/a;b", &["/home/lea/a", "b"]),
+        ("GST_PLUGIN_PATH_1_0=:/home/lea/none", &["/home/lea/none"]),
+        ("VK_DRIVER_FILES=x.json", &["x.json"]),
+        ("GBM_BACKEND=../../../home/lea/x", &["../../../home/lea/x"]),
+    ] {
+        assert_eq!(files(&[value]), parts, "{value}");
+    }
+    let bytes = b"HOME=/home/lea\0GTK_PATH=/home/lea/\xff\0";
+    std::fs::write(lea.host.path("/proc/42/environ"), bytes).unwrap();
     assert_eq!(
-        files(&["LD_LIBRARY_PATH=/home/lea/$LIB"]),
-        ["/home/lea/lib64"]
+        lea.read("cosmic-files"),
+        ["/home/lea/\u{fffd}"],
+        "a name that is no text"
     );
+    // An empty one is the current folder: many scripts of the system leave it
+    // after others, so it counts with libraries in it
+    let folders = ["LD_LIBRARY_PATH=/usr/lib/games:"];
+    assert_eq!(files(&folders), ["/usr/lib/games"]);
     std::fs::create_dir(lea.host.path("/home/lea/glibc-hwcaps")).unwrap();
-    assert_eq!(files(&folders), ["/home/lea/lib", "."]);
-    // The other folders count when they are there
-    let plugins = ["GST_PLUGIN_PATH_1_0=:/home/lea/lib:/home/lea/none"];
-    assert_eq!(files(&plugins), ["/home/lea/lib"]);
+    assert_eq!(files(&folders), ["/usr/lib/games", "."]);
     // A variable without a value says nothing
     assert!(files(&["LD_LIBRARY_PATH=", "LD_PRELOAD="]).is_empty());
     // More variables than a session has
@@ -87,21 +102,21 @@ fn libraries_of_any_program() {
 #[test]
 fn modules_of_an_interpreter() {
     let lea = Lea::new("loads-modules");
-    lea.host.write("/home/lea/lib/game.py", "");
-    let modules = ["PYTHONPATH=/home/lea/lib", "PERL5OPT=-Mgame"];
+    let modules = ["PYTHONPATH=/home/lea/lib:", "PERL5OPT=-Mgame"];
     let script = "/usr/bin/firewall-config";
     let python = |options: &str| lea.loads(&format!("python3.15 {options}{script}"), &modules);
-    assert_eq!(python(""), ["/home/lea/lib"]);
-    assert_eq!(python("-sP "), ["/home/lea/lib"]);
+    assert_eq!(python(""), ["/home/lea/lib", "."]);
+    assert_eq!(python("-sP "), ["/home/lea/lib", "."]);
     // (it then reads none of its variables)
     for options in ["-Es ", "-I "] {
         assert!(python(options).is_empty(), "{options}");
     }
+    assert_eq!(python("-IX pycache_prefix=x "), ["x"]);
     assert!(lea.loads("cosmic-files", &modules).is_empty());
     let options = lea.loads("perl5.44.0 /usr/bin/x", &modules);
     assert_eq!(options, ["/proc/42/environ/PERL5OPT"]);
-    let init = lea.loads("lua5.4 /usr/bin/x", &["LUA_INIT_5_4=game()"]);
-    assert_eq!(init, ["/proc/42/environ/LUA_INIT"]);
+    let list = lea.loads("tclsh9.0 /usr/bin/x", &["TCLLIBPATH={/home/lea/x}"]);
+    assert_eq!(list, ["/proc/42/environ/TCLLIBPATH"]);
 }
 
 /// Python looks for modules in the account by itself, unless it is told not
@@ -139,25 +154,22 @@ fn python_by_a_link_of_the_child() {
     let lea = Lea::new("loads-link");
     lea.host.write("/usr/bin/python3.15", "");
     lea.host.write("/home/lea/bin/python3.15", "");
-    let python = |name: &str, variables: &[&str]| {
-        lea.host.write(
-            "/proc/42/environ",
-            &format!("HOME=/home/lea\0{}\0", variables.join("\0")),
-        );
+    let python = |name: &str, path: &str| {
+        let environ = format!("HOME=/home/lea\0PATH={path}\0");
+        lea.host.write("/proc/42/environ", &environ);
         loads(&Process {
             pid: 42,
             exe: Some("/usr/bin/python3.15".into()),
-            args: vec![name.to_owned(), "-I".to_owned(), "/usr/bin/x".to_owned()],
+            args: [name, "-I", "/usr/bin/x"].map(str::to_owned).to_vec(),
             ..Process::default()
         })
     };
     let link = "/home/lea/bin/python3.15";
-    assert_eq!(python(link, &[]), [link]);
-    assert_eq!(python("bin/python3.15", &[]), ["bin/python3.15"]);
-    assert!(python("/home/lea/none", &[]).is_empty());
-    let first = ["PATH=/home/lea/none:/home/lea/bin:/usr/bin"];
-    assert_eq!(python("python3.15", &first), [link]);
-    let last = ["PATH=/usr/bin:/home/lea/bin"];
-    assert_eq!(python("python3.15", &last), ["/usr/bin/python3.15"]);
-    assert!(python("python3.15", &[]).is_empty());
+    assert_eq!(python(link, "/usr/bin"), [link]);
+    assert_eq!(python("../gone/python", "/usr/bin"), ["../gone/python"]);
+    let first = "/home/lea/none:/home/lea/bin:/usr/bin";
+    assert_eq!(python("python3.15", first), [link]);
+    let last = "/usr/bin:/home/lea/bin";
+    assert_eq!(python("python3.15", last), ["/usr/bin/python3.15"]);
+    assert!(python("python3.15", "/home/lea/none").is_empty());
 }
