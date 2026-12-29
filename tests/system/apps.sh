@@ -36,6 +36,9 @@ PYTHON
 #   Whether it shows a window within 90 seconds, that stays, with no crash
 app_opens() {
     local stays=true coredumps before command="${2:-flatpak run $1}"
+    # They show their window once its first picture is drawn, which never comes
+    # without a graphics card, and Chromium does not count the virtual one
+    [[ "$1" != @(com.usebruno.Bruno|edu.mit.Scratch) ]] || command+=" --ignore-gpu-blocklist"
     before="$(vm 'coredumpctl list --no-pager --no-legend 2>/dev/null | wc -l')"
     window_stays "${LIMIT}" 15 "${command}" || stays=false
     screenshot "${SHOTS}/$1"
@@ -79,34 +82,6 @@ part_run() {
     BOOT="$(vm 'cat /proc/sys/kernel/random/boot_id')"
     installed="$(vm 'flatpak list --system --app --columns=application' | sort)"
     (( $(wc -l <<< "${installed}") > 10 )) || fail "Few apps came with the system: ${installed}"
-    # TEMPORARY
-    for app in edu.mit.Scratch com.usebruno.Bruno; do
-        log "Tries with ${app}"
-        app_install "${app}" > "${WORK}/install.log" 2>&1 || { sleep 30; app_install "${app}" > "${WORK}/install.log" 2>&1; } || continue
-        as_demo bash -s "${app}" <<'E' || true
-app="$1"
-flatpak info --show-permissions "$app"
-flatpak info "$app"
-command="$(flatpak info --show-metadata "$app" | sed -n 's/^command=//p' | head -n 1)"
-echo "command: $command"
-flatpak run --command=sh "$app" -c 'f=$(command -v "$1"); ls -l "$f"; head -c 1500 "$f" | grep -a . | head -n 40; find /app -maxdepth 4 -size +80M -exec ls -l {} \; -exec sh -c "strings -a \"\$1\" 2>/dev/null | grep -aoE \"(Electron|Chrome)/[0-9.]+\" | sort | uniq -c | head -n 5" _ {} \;; grep -aoE "Electron/[0-9.]+" -r /app --include=* -m 1 2>/dev/null | head -n 3' _ "$command"
-E
-        for options in "" "--ozone-platform=x11" "--ozone-platform=wayland" "--disable-gpu" "--ozone-platform=x11 --disable-gpu" "--ignore-gpu-blocklist" "--disable-features=WaylandWindowOcclusion,CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows"; do
-            window_stays 40 3 "flatpak run ${app} ${options}" || true
-            as_demo bash -c "'echo x11: \$(xlsclients 2>/dev/null | tr \"\\n\" \";\"); echo processes: \$(pgrep -af \"type=gpu\" | cut -c 1-700 | head -n 2)'" || true
-            as_demo flatpak kill "${app}" 2>/dev/null || true
-            sleep 3
-        done
-        as_demo bash -s "${app}" <<'E' || true
-timeout 25 flatpak run --env=WAYLAND_DEBUG=client --env=ELECTRON_ENABLE_LOGGING=1 "$1" > /tmp/w.log 2>&1
-flatpak kill "$1"
-grep -c . /tmp/w.log
-grep -E "xdg_toplevel|xdg_surface|get_toplevel|set_title|\.commit|attach|frame|configure" /tmp/w.log | cut -c 1-160 | head -n 60
-grep -vE "^\[ *[0-9]+\.[0-9]+\]" /tmp/w.log | cut -c 1-300 | head -n 40
-E
-    done
-    return 0
-
     log "The $(wc -l <<< "${installed}") apps that come with the system"
     for app in ${installed}; do
         app_opens "${app}" || { problem "${app} does not open"; desktop_works "${app}"; }
