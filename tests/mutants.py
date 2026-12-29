@@ -6,8 +6,9 @@ a small change to the code. A test notices it when it fails or never ends.
 Those that do not build, or that .cargo/mutants.toml excludes, do not count.
 
 Prints the mutants missed, the files under the floor, then the total. With
---check, exits with 1 under the floor. With --exclusions, reads the list of
-every mutant and names the lines of mutants.toml that match none any more.
+--check, exits with 1 under the floor, or without any mutant. With
+--exclusions, reads the list of every mutant and names the lines of
+mutants.toml that match none any more.
 
 Usage: tests/mutants.py [--check] <outcomes.json>...
        cargo mutants --list --no-config -p <package>... | tests/mutants.py --exclusions
@@ -36,6 +37,7 @@ def exclusions(mutants):
 def main():
     if sys.argv[1:] == ["--exclusions"]:
         exclusions(sys.stdin.read().splitlines())
+    check = "--check" in sys.argv[1:]
     paths = [arg for arg in sys.argv[1:] if arg != "--check"]
     noticed, missed, names = Counter(), Counter(), []
     for path in paths:
@@ -58,10 +60,11 @@ def main():
             print(f"{share:5.1f} %  {file} ({missed[file]} missed of {noticed[file] + missed[file]})")
     total = sum(noticed.values()) + sum(missed.values())
     if not total:
-        sys.exit("mutants.py: no mutant was tested (cargo mutants first runs the tests on the unchanged code)")
+        print("No mutant was tested")
+        sys.exit(1 if check else 0)
     share = 100.0 * sum(noticed.values()) / total
     print(f"Root programs and linked computers: {share:.2f} % of {total} mutants noticed (floor {FLOOR:.0f} %)")
-    if "--check" in sys.argv[1:] and share < FLOOR:
+    if check and share < FLOOR:
         sys.exit(1)
 
 

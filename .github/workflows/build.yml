@@ -1,10 +1,12 @@
 ---
 name: Build container image
+run-name: "${{ github.event.pull_request.draft && format('Without the long tests: {0}', github.event.pull_request.title) || '' }}"
 # Builds the image, boot-tests it and publishes it. Channels (tags installed
 # systems follow): dev gets every change merged to main, testing one build a
 # day with Fedora's package updates, stable one of these once a week
 # (promote-stable.yml). Triggers, without duplicate builds:
-#   - pull requests: build and boot test, nothing is published,
+#   - pull requests: build and boot test, nothing is published. The longer
+#     tests wait until a draft is marked ready for review,
 #   - pushes to main (merged pull requests, Renovate base image updates): dev,
 #   - every day: testing, unless it was built by hand in the last hours,
 #   - by hand: testing from main, nothing published from another branch.
@@ -15,6 +17,7 @@ on:
   pull_request:
     branches:
       - main
+    types: [opened, synchronize, reopened, ready_for_review]
     # Same list for pushes to main (YAML anchor)
     paths-ignore: &not-in-image
       - '**/README.md'
@@ -109,6 +112,10 @@ on:
       - '.github/playwright/**'
       - '.github/pagefind/**'
       - '.github/workflows/sign-addon.yml'
+      - '.github/workflows/test-measures.yml'
+      - 'tests/coverage.py'
+      - 'tests/mutants.py'
+      - 'build_files/first_steps/.cargo/mutants.toml'
   schedule:
     # Every day at 06:17 UTC (07:17 in Paris in winter, 08:17 in summer):
     # after Fedora's updates of the night. Not on the hour, when GitHub delays
@@ -446,7 +453,7 @@ jobs:
     needs: [version, helpers]
     if: >-
       ${{ !cancelled() && needs.version.outputs.changes_image == 'true' &&
-      needs.helpers.result == 'success' }}
+      needs.helpers.result == 'success' && !github.event.pull_request.draft }}
     permissions:
       contents: read
     uses: ./.github/workflows/journeys.yml
@@ -463,7 +470,7 @@ jobs:
     needs: [version, helpers]
     if: >-
       ${{ !cancelled() && needs.version.outputs.changes_image == 'true' &&
-      needs.helpers.result == 'success' }}
+      needs.helpers.result == 'success' && !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     permissions:
