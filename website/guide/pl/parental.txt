@@ -82,7 +82,7 @@ Przy niektórych aplikacjach wiek, na przykład 15+, to wiek zalecany przez skle
 
 !shot parental-apps-list | Aplikacje Léi: Firefox, OpenTTD z 13+ i Thunderbird dozwolone, potem zablokowane. | Aplikacje dziecka, z wiekiem zalecanym przez sklep z aplikacjami.
 
-> warn: **Ważne.** Terminal może uruchamiać polecenia, których zasady nie sprawdzają. Gdy jakiś jest dozwolony, strona ci o tym mówi: kliknij **Zablokuj go**, jeśli dziecko go nie potrzebuje.
+> warn: **Ważne.** Terminal może uruchamiać polecenia, których zasady nie sprawdzają. Gdy jakiś jest dozwolony, strona ci o tym mówi: kliknij **Zablokuj go**, jeśli dziecko go nie potrzebuje. Jeśli potem jego sesja zamyka się zaraz po otwarciu, któryś z jego plików wczytuje kod, który zasady zatrzymują: zezwól na terminal ponownie, dopóki ten plik nie zostanie usunięty.
 
 Ta sama karta ustawia **Folder Rodzina**: gdy jest wyłączony, dziecko może tylko otwierać pliki, które w nim są. Zobacz [Udostępniaj pliki w folderze Rodzina](../family/#family-folder).
 

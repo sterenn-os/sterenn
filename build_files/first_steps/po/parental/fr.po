@@ -1367,7 +1367,7 @@ msgid "{}’s password unlocks them for a few minutes."
 msgstr "Le mot de passe de {} le déverrouille pour quelques minutes."
 
 msgid "A parent’s password unlocks them for a few minutes."
-msgstr "Le mot de passe d’un parent l’ouvre quelques minutes."
+msgstr "Le mot de passe d’un parent le déverrouille pour quelques minutes."
 
 msgid "Unlock…"
 msgstr "Déverrouiller…"

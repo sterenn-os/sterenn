@@ -76,13 +76,13 @@ Met **Apps goedgekeurd door een ouder** gebruikt het kind alleen de apps die je 
 
 !shot parental-apps | Het tabblad Apps van Léa: apps goedgekeurd door een ouder, met Kiezen…, en dan, onder het account van Léa, Map Familie, Een telefoon koppelen, Gezinsprikbord en Ontdekkersmissies. | Het tabblad Apps van een kind.
 
-Een app die later wordt geïnstalleerd, blijft geblokkeerd tot je hem aanvinkt, en het installeren van een app vraagt om het wachtwoord van een ouder. Gedownloade programma’s (AppImages, uitvoerbare bestanden) en scripts draaien niet op het account van een kind, en ook een programma dat code uit de bestanden van het kind moet laden niet.
+Een app die later wordt geïnstalleerd, blijft geblokkeerd tot je hem aanvinkt, en het installeren van een app vraagt om het wachtwoord van een ouder. Gedownloade programma’s (AppImages, uitvoerbare bestanden) en scripts draaien niet op het account van een kind, en een programma dat code uit de bestanden van het kind moet laden evenmin.
 
 Naast sommige apps staat een leeftijd zoals 15+: de leeftijd die de appwinkel (Flathub) aanraadt, op basis van wat de app zegt te tonen: geweld, aankopen, chatten met onbekenden… Ze beschrijft de inhoud van de app, niet wat de app het kind laat openen: een webbrowser heeft geen leeftijd, maar opent elke site.
 
 !shot parental-apps-list | De apps van Léa: Firefox, OpenTTD met 13+ en Thunderbird toegestaan, en dan de geblokkeerde. | De apps van een kind, met de leeftijd die de appwinkel aanraadt.
 
-> warn: **Belangrijk.** Een terminal kan opdrachten uitvoeren die de regels niet controleren. Als er een is toegestaan, zegt de pagina het je: klik op **Blokkeren** als het kind hem niet nodig heeft.
+> warn: **Belangrijk.** Een terminal kan opdrachten uitvoeren die de regels niet controleren. Als er een is toegestaan, zegt de pagina het je: klik op **Blokkeren** als het kind hem niet nodig heeft. Sluit de sessie van het kind daarna meteen weer, dan laadt een van zijn bestanden code die de regels stoppen: sta de terminal weer toe tot dat bestand verwijderd is.
 
 Hetzelfde tabblad stelt de **Map Familie** in: staat die uit, dan kan het kind de bestanden erin alleen openen. Zie [Bestanden delen in de map Familie](../family/#family-folder).
 

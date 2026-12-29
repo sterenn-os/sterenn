@@ -82,7 +82,7 @@ Accanto ad alcune app, un'età come 15+ è l'età consigliata dal negozio di app
 
 !shot parental-apps-list | Le app di Léa: Firefox, OpenTTD con 13+ e Thunderbird consentite, poi quelle bloccate. | Le app di un bambino, con l'età consigliata dal negozio di app.
 
-> warn: **Importante.** Un terminale può eseguire comandi che le regole non controllano. Quando ne è consentito uno, la pagina te lo dice: fai clic su **Bloccalo** se al bambino non serve.
+> warn: **Importante.** Un terminale può eseguire comandi che le regole non controllano. Quando ne è consentito uno, la pagina te lo dice: fai clic su **Bloccalo** se al bambino non serve. Se poi la sua sessione si chiude appena si apre, uno dei suoi file carica codice che le regole fermano: consenti di nuovo il terminale finché non viene eliminato.
 
 La stessa scheda regola la **Cartella Famiglia**: se è disattivata, il bambino può solo aprirne i file. Vedi [La cartella Famiglia](../family/#family-folder).
 

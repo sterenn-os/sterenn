@@ -142,7 +142,7 @@ msgid "Password"
 msgstr "Hasło"
 
 msgid "The child uses it to log in."
-msgstr "Dziecko loguje się tym imieniem i hasłem."
+msgstr "Dziecko loguje się tym hasłem."
 
 msgid "Create"
 msgstr "Utwórz"

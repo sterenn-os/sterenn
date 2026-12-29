@@ -82,7 +82,7 @@ Une application installée plus tard reste bloquée jusqu'à ce que vous la coch
 
 !shot parental-apps-list | Les applications de Léa : Firefox, OpenTTD avec 13+ et Thunderbird autorisées, puis celles qui sont bloquées. | Les applications d'un enfant, avec l'âge conseillé par le magasin d'applications.
 
-> warn: **Important.** Un terminal peut lancer des commandes que les règles ne contrôlent pas. Quand un terminal est autorisé, la page vous le signale : cliquez sur **Le bloquer** si l'enfant n'en a pas besoin.
+> warn: **Important.** Un terminal peut lancer des commandes que les règles ne contrôlent pas. Quand un terminal est autorisé, la page vous le signale : cliquez sur **Le bloquer** si l'enfant n'en a pas besoin. Si sa session se ferme ensuite dès qu'elle s'ouvre, un de ses fichiers charge du code que les règles arrêtent : autorisez de nouveau le terminal, le temps de le supprimer.
 
 Le même onglet règle le **Dossier Famille** : désactivé, l'enfant peut seulement ouvrir les fichiers qu'il contient. Voir [Le dossier Famille](../family/#family-folder).
 
