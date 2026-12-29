@@ -3,6 +3,7 @@
 // titles... by day and by night. A page of each kind, one in another
 // language and one on a phone. None writes an error in the browser's console.
 // Usage: node tests/site-axe.js <built site>
+// The site must hold its Pagefind index (.github/workflows/pages.yml).
 // Needs Playwright's Chromium and axe-core (.github/playwright).
 "use strict";
 const { chromium } = require("playwright");

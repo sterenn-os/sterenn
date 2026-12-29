@@ -181,8 +181,9 @@ The lint leaves out the linters it does not find: actionlint, zizmor, ruff and
 cargo-deny. The packages of the image's Fedora release are recent enough. If
 you take the tools from elsewhere, use the versions of CI: `just` in
 `.github/actions/install-just/action.yml`, the linters in
-`.github/workflows/lint.yml`. An older `just` or `cargo-deny` stops at a
-setting it does not know.
+`.github/workflows/lint.yml` (for cargo-deny, the one in the notes of its
+action's release). An older `just` or `cargo-deny` stops at a setting it does
+not know.
 
 ### Build and start the image
 

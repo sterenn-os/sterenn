@@ -34,6 +34,8 @@ BADGE = "https://www.bestpractices.dev/projects/18523.json"
 REGISTRY = f"https://rdap.publicinterestregistry.org/rdap/domain/{DOMAIN}"
 # The registrar renews it 30 days before its end, and tries again until then
 RENEWED_DAYS = 25
+# What the registry says of a domain that its registrar did not renew
+LAPSED = {"auto renew period", "redemption period", "pending delete"}
 RESOLVER = "https://cloudflare-dns.com/dns-query"
 INTERNET_NL = "https://internet.nl"
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; published state check)"}
@@ -89,14 +91,24 @@ def best_practices():
 
 def registration(look=read_json):
     """What is wrong with the domain's registration."""
-    ends = [event["eventDate"] for event in look(REGISTRY).get("events", []) if event["eventAction"] == "expiration"]
-    if not ends:
-        raise NoAnswer(f"{REGISTRY}: no end of the registration")
-    left = datetime.datetime.fromisoformat(ends[0]) - datetime.datetime.now(datetime.UTC)
-    print(f"{DOMAIN}: registered until {ends[0][:10]}, {left.days} days")
-    if left.days >= RENEWED_DAYS:
+    steps = "see \"Continuity\" in docs/maintaining.md"
+    try:
+        answer = look(REGISTRY)
+    except NoAnswer as silent:
+        if getattr(silent.__cause__, "code", None) == 404:
+            return [f"{DOMAIN} is not registered any more: {steps}"]
+        raise
+    try:
+        status = answer.get("status", [])
+        lapsed = LAPSED.intersection(status)
+        end = next(event["eventDate"] for event in answer["events"] if event["eventAction"] == "expiration")
+        left = (datetime.datetime.fromisoformat(end) - datetime.datetime.now(datetime.UTC)).days
+        print(f"{DOMAIN}: registered until {end[:10]}, {left} days ({', '.join(status)})")
+    except (AttributeError, LookupError, StopIteration, TypeError, ValueError) as error:
+        raise NoAnswer(f"{REGISTRY}: no end of the registration, {error!r}") from error
+    if left >= RENEWED_DAYS and not lapsed:
         return []
-    return [f"{DOMAIN} ends in {left.days} days and was not renewed: see \"Continuity\" in docs/maintaining.md"]
+    return [f"{DOMAIN} ends in {left} days ({', '.join(lapsed) or 'active'}) and was not renewed: {steps}"]
 
 
 def internet_nl(wait=20, most=600):
@@ -191,6 +203,17 @@ def self_test():
             events = [{"eventAction": "registration", "eventDate": "2026-12-04T10:00:00Z"},
                       {"eventAction": "expiration", "eventDate": end.isoformat()}]
             assert len(registration(lambda _, events=events: {"events": events})) == wrong, days
+        # (the registry adds a year by itself, which the registrar can still undo)
+        end = {"eventAction": "expiration", "eventDate": "2999-12-04T10:00:00Z"}
+        for status, wrong in (["client transfer prohibited"], 0), (["auto renew period"], 1):
+            assert len(registration(lambda _, status=status: {"status": status, "events": [end]})) == wrong, status
+        # What cannot be read hides no other result
+        for odd in ([], {}, {"events": None}, {"events": [{}]}, {"events": [dict(end, eventDate="2999-12-04")]}):
+            try:
+                registration(lambda _, odd=odd: odd)
+            except NoAnswer:
+                continue
+            raise AssertionError(odd)
     print("check-published-state.py: self-test OK")
 
 

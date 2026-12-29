@@ -96,7 +96,7 @@ jobs:
           ISO_BASE_URL: https://download.sterenn-os.org
         run: .github/scripts/check-stable.sh "ghcr.io/${GH_REPO}" "ghcr.io/${GH_REPO}-nvidia"
 
-      - name: OpenSSF, mail records and internet.nl
+      - name: OpenSSF, domain, mail records and internet.nl
         if: ${{ !cancelled() }}
         run: python3 -I tests/check-published-state.py
 

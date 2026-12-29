@@ -924,8 +924,8 @@ to the project, the update requests of the two Firefox add-ons. For at least
 try that first.
 
 A domain that is still ours stays renewed beside the new one, as systems that
-have not updated ask for it. The steps that start with "Lost" are only for
-one that is gone.
+have not updated ask for it. What starts with "Lost" is only for one that is
+gone, what starts with "Still ours" for one that is not.
 
 1. In one pull request, change the address everywhere that
    `git grep -nE 'sterenn-os\\?\.org'` finds it: the apps, scripts and polkit
@@ -936,14 +936,18 @@ one that is gone.
    - `update_url` of the two add-ons (`build_files/downloads_extension/manifest.json`
      and `branding/firefox-theme/build.py`): raise their versions and have
      them signed ("Signing and secrets").
-   - The sites always open to a child, `TECHNICAL` and `ADD_ONS` in
+   - The sites always open to a child, `TECHNICAL` in
      `build_files/first_steps/src/parental_sites.rs`.
+
+   For a name that does not end in .org, change the registry that
+   `tests/check-published-state.py` asks too (`REGISTRY`).
 2. Lost: in the same pull request, change the order of the add-ons in
    `Extensions.Install`, in
    `system_files/usr/share/sterenn/firefox/policies/policies.json` and
    `build_files/99-tests.sh`. An installed add-on looks for its updates at
    the old address only. When this list changes, Firefox installs the image's
-   add-ons again, those that a person removed too.
+   add-ons again, those that a person removed too, and turns our theme on. In
+   the other browsers, people install the extension again from Downloads.
 3. Lost: until the new domain is ready, take the old one out of the
    repository's Pages settings. The website then answers at
    `https://sterenn-os.github.io/sterenn/`. For the ISOs, turn on the bucket's
@@ -953,18 +957,22 @@ one that is gone.
    - On GitHub: the custom domain in the Pages settings, the variable
      `ISO_BASE_URL`, and the website of the repository and of the
      organization.
+   - Still ours: as soon as the Pages settings have the new domain, the old one
+     leads nowhere. On Cloudflare, set its website records to "Proxied" and
+     add a redirect rule from each of its pages to the same page of the new
+     one, which the installed add-ons follow too. Its mail and its address of
+     the bucket stay.
    - On Cloudflare: the bucket's custom domain, the redirection of its first
      page to the website's install page, "Always Use HTTPS".
-   - At Proton Mail: the domain and its address.
+   - At Proton Mail: the domain and its address. The verification and DKIM
+     records that it gives for the new domain replace the imported ones.
    - Search Console, Bing Webmaster Tools, the project's entry on
      bestpractices.dev and the add-on's page in the Chrome Web Store.
-   - If the old domain is still ours: a redirect rule on Cloudflare from each
-     of its pages to the same page of the new one, which the installed
-     add-ons follow too. Its mail and its address of the bucket stay.
 5. Promote a `stable` with the change at once, by hand. Its commit is also the
    one the website is built from.
 6. Say it at the top of the README, in the release notes and in a pinned
-   discussion: a system opens the old address until it has updated.
+   discussion: a system opens the old address until it has updated. Lost: say
+   there too who has to install the extension again.
 
 ### Give someone access
 
