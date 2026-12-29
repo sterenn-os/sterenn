@@ -43,8 +43,6 @@ app_opens() {
     return 1
 }
 
-as_demo() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} $*"; }
-
 # Usage: portal_works <last app closed>
 #   Every app of Flathub asks it for the theme before its window: without an
 #   answer none opens any more. It starts again for the apps that follow

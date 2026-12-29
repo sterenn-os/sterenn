@@ -40,8 +40,7 @@ vm_start
 vm_wait_ssh
 
 # Firefox and the other apps of the first boot
-wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
-    || warning "flatpak-preinstall.service still runs after 15 minutes"
+first_apps_installed
 vm "localectl set-locale LANG=${locale}"
 # The parent, as the installer makes the first account: an administrator
 vm "useradd -m -c Alex -G wheel ${DEMO_USER} && echo ${DEMO_USER}:${DEMO_PASSWORD} | chpasswd"

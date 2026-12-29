@@ -27,8 +27,7 @@ part_run() {
         || fail "bootc could not point the system at stable"
     # (it would, 15 minutes after the start, in place of the journeys)
     vm "systemctl stop sterenn-signed-updates.timer" || true
-    wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
-        || warning "flatpak-preinstall.service still runs after 15 minutes"
+    first_apps_installed
     account_picture "${DEMO_USER}" astronaut
     demo_user || fail "No login screen"
     export DEMO_PASSWORD PROBES TESTS_DIR

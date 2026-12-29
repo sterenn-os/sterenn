@@ -29,8 +29,7 @@ part_run() {
     vm "python3 - lea sam" < "${SYSTEM}/filter.py" || problem "the web filter (above)"
     log "Rights of a parent, an adult and a child"
     # (the first start's own work ends first: it leaves files being written)
-    wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
-        || warning "flatpak-preinstall.service still runs after 15 minutes"
+    first_apps_installed
     session_open "${DEMO_USER}" 8
     session_open sam 9
     session_open lea 10

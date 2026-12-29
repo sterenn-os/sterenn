@@ -187,24 +187,32 @@ localsend_check() {
     settings="/home/${DEMO_USER}/.var/app/${app}/data/${app}/shared_preferences.json"
     window_stays 60 10 "flatpak run ${app}" || problem "LocalSend does not open"
     screenshot localsend
-    vm "flatpak kill ${app}; sleep 2; cat ${settings}" | jq -c 'keys' || true
+    as_demo flatpak kill "${app}" || problem "LocalSend was not open any more"
+    wait_for 20 "! ss -Hltn sport = :53317 | grep -q ." || problem "LocalSend's port stays open once it is closed"
     # A person says yes to each file: here, once for all
     vm "jq '.[\"flutter.ls_quick_save\"] = true' ${settings} > /run/settings && cat /run/settings > ${settings}"
     demo_start flatpak run "${app}"
     wait_for 60 "ss -Hltn sport = :53317 | grep -q ." || problem "LocalSend does not listen"
+    # (each one shows a certificate of its own, whose print is its name)
+    there vm "openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj '/CN=LocalSend User' \
+        -keyout /run/localsend.key -out /run/localsend.crt"
     there vm "python3 - ${HERE_IP}" <<'PYTHON' || problem "the file could not be sent"
+import hashlib
 import json
 import ssl
 import sys
 import urllib.request
 trust = ssl._create_unverified_context()
+trust.load_cert_chain("/run/localsend.crt", "/run/localsend.key")
+with open("/run/localsend.crt", encoding="ascii") as file:
+    fingerprint = hashlib.sha256(ssl.PEM_cert_to_DER_cert(file.read())).hexdigest().upper()
 server = f"https://{sys.argv[1]}:53317/api/localsend/v2"
 def post(where, data):
     asked = urllib.request.Request(f"{server}/{where}", data, {"Content-Type": "application/json"})
     return urllib.request.urlopen(asked, timeout=60, context=trust).read()
 content = b"sent from the bedroom\n"
 info = {"alias": "bedroom", "version": "2.1", "deviceModel": None, "deviceType": "desktop",
-        "fingerprint": "bedroom", "port": 53317, "protocol": "https", "download": False}
+        "fingerprint": fingerprint, "port": 53317, "protocol": "https", "download": False}
 file = {"id": "one", "fileName": "from-the-bedroom.txt", "size": len(content), "fileType": "text/plain"}
 print(urllib.request.urlopen(f"{server}/info", timeout=20, context=trust).read().decode())
 said = json.loads(post("prepare-upload", json.dumps({"info": info, "files": {"one": file}}).encode()))
@@ -213,7 +221,8 @@ PYTHON
     screenshot localsend-received
     wait_for 20 "grep -rqs 'sent from the bedroom' /home/${DEMO_USER}/Downloads" \
         || problem "the file sent did not come: $(vm "ls /home/${DEMO_USER} /home/${DEMO_USER}/Downloads")"
-    vm "flatpak kill ${app}; sleep 3"
+    as_demo flatpak kill "${app}" || true
+    sleep 3
     there port_open "${HERE_IP}" 53317 && problem "LocalSend's port answers once it is closed"
     return 0
 }

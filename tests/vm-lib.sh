@@ -602,6 +602,12 @@ wait_for() {
         sleep 1
     done
 }
+# Until the apps of the first start are installed. (its service is "inactive"
+# before the network is there, and "active" once done)
+first_apps_installed() {
+    wait_for 900 "systemctl is-active --quiet flatpak-preinstall.service" \
+        || warning "The apps of the first start are not installed after 15 minutes"
+}
 warn() { warning "Desktop screenshots: $*"; }
 # Usage: still_watch, <start a program>, still_wait
 #   The wait between starting a program and its screenshot: until its window

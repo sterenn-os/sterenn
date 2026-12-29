@@ -15,7 +15,7 @@ before_start() {
         -device ich9-intel-hda -device hda-output,audiodev=sound)
 }
 
-randr() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} cosmic-randr $*"; }
+randr() { as_demo cosmic-randr "$@"; }
 
 # Usage: windows_open <label>: each opens and stays, with a picture
 windows_open() {

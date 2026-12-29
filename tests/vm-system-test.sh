@@ -46,14 +46,16 @@ session_open() {
 desktop_ready() {
     demo_user || fail "No login screen"
     demo_login login-failed || fail "No desktop"
-    wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
-        || warning "flatpak-preinstall.service still runs after 15 minutes"
+    first_apps_installed
 }
+
+# Usage: as_demo <command>: on that desktop
+as_demo() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} $*"; }
 
 # Usage: window_of <seconds> <seconds more> <command>
 #   Starts it on that desktop: what tests/system/windows.py says of its window
 window_of() {
-    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} python3 - $*" < "${SYSTEM}/windows.py"
+    as_demo python3 - "$@" < "${SYSTEM}/windows.py"
 }
 
 # Usage: window_stays <seconds> <seconds more> <command>

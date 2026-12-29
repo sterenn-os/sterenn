@@ -9,8 +9,7 @@ source "${TESTS_DIR}/journeys/run.sh"
 before_start() { journeys_machine; }
 
 part_run() {
-    wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
-        || warning "flatpak-preinstall.service still runs after 15 minutes"
+    first_apps_installed
     account_picture "${DEMO_USER}" astronaut
     demo_user || fail "No login screen"
     journeys en evening || problem "a journey did not reach its end (above)"
