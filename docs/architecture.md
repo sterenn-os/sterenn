@@ -8,10 +8,10 @@ for changes and translations [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## The image
 
-Sterenn OS is a bootable container image: Fedora Atomic from the Universal
-Blue base, the COSMIC desktop from Fedora's packages, and what this
-repository adds. Two images are built from the same tree, `sterenn` and
-`sterenn-nvidia` (NVIDIA's own driver).
+Sterenn OS is a bootable container image: Fedora's own bootable image, the
+COSMIC desktop from Fedora's packages, and what this repository adds. Two
+images are built from the same tree, `sterenn` and `sterenn-nvidia`
+(NVIDIA's own driver).
 
 | Where | What |
 | --- | --- |

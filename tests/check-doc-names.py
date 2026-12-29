@@ -3,7 +3,8 @@
 (`docs/...`, `.github/...`), the workflows, the relative links with their
 heading, the recipes of `just`, and the `ujust` commands, those of the guide
 too: a recipe of the repository, or one that the image's own test
-(build_files/99-tests.sh) looks for.
+(build_files/99-tests.sh) looks for. The documents name the base that the
+image starts from (BASE_IMAGE in the Containerfile).
 
 Addresses of other sites need the network: .github/workflows/check-site.yml.
 
@@ -19,6 +20,9 @@ LINK = re.compile(r"\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6} +(.+?) *$", re.M)
 RECIPE = re.compile(r"^@?([a-z][a-z0-9_-]*)(?: .*)?:(?!=)", re.M)
 ALIAS = re.compile(r"^alias ([a-z0-9-]+) :=", re.M)
+# Base images as a sentence names them, each with the address it has
+BASES = {re.compile(r"Universal\s+Blue('s)?\s+base"): "ghcr.io/ublue-os/",
+         re.compile(r"Fedora's\s+(own\s+)?bootable\s+image"): "quay.io/fedora/"}
 
 
 def anchor(title):
@@ -41,6 +45,7 @@ def main():
     just = recipes("Justfile")
     ujust = recipes(*(file for file in tracked if file.endswith(".just")))
     image_test = Path("build_files/99-tests.sh").read_text(encoding="utf-8")
+    base = re.search(r'^ARG BASE_IMAGE="(.+)"$', Path("Containerfile").read_text(encoding="utf-8"), re.M)[1]
     problems = checked = 0
     for file in tracked:
         document = file.endswith(".md")
@@ -58,6 +63,9 @@ def main():
             if document and "/" in path and path.split("/")[0] in top:
                 cut = code[0].strip("`")[len(path):len(path) + 2].strip(".")[:1] in tuple("*<{$")
                 names.append((code, path, path in paths or "NN" in path or cut and any(p.startswith(path) for p in paths)))
+        for named, address in BASES.items() if document else []:
+            names += [(match, f"“{' '.join(match[0].split())}” for {base}", base.startswith(address))
+                      for match in named.finditer(text)]
         for link in LINK.finditer(text) if document else []:
             path, _, heading = link[1].partition("#")
             if re.match(r"[a-z]+:|/", link[1]):
