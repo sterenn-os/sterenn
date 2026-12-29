@@ -464,6 +464,38 @@ vm_check_system() {
     return "${errors}"
 }
 
+# NVIDIA image: a card that NVIDIA's driver does not take (older than those it
+# supports, or its key not allowed yet with Secure Boot on) still gets a
+# picture. The kernel's own driver, kept away for NVIDIA's, takes it
+# (35-nvidia.sh). QEMU has no NVIDIA card: its standard one stands in, its
+# driver kept away the same way, with the image's rule written for it, added to
+# the initramfs (the kernel reads an archive that is not compressed only from a
+# multiple of 4 bytes). Restarts the virtual machine. Returns 1 if the login
+# screen does not show.
+no_nvidia_driver_checks() {
+    log "A graphics card that NVIDIA's driver does not take"
+    vm 'mount -o remount,rw /boot && cd "$(mktemp -d)" && mkdir -p usr/lib/udev/rules.d \
+        && sed "s/0x10de/0x1234/; s/nouveau/bochs/" /usr/lib/udev/rules.d/85-sterenn-nouveau.rules \
+            > usr/lib/udev/rules.d/85-stand-in.rules \
+        && for initramfs in /boot/ostree/*/initramfs-*.img; do
+            truncate -s %4 "${initramfs}"
+            find usr | cpio --quiet -o -H newc >> "${initramfs}"
+        done
+        sed -i "/^options /s/$/ rd.driver.blacklist=bochs modprobe.blacklist=bochs/" /boot/loader/entries/*.conf
+        systemctl poweroff' || true
+    for _ in $(seq 60); do vm_running || break; sleep 2; done
+    VM_GPU=VGA VM_SERIAL=serial-no-nvidia-driver.log vm_start
+    vm_wait_ssh no-nvidia-driver
+    if ! wait_for 120 'grep -q modprobe.blacklist=bochs /proc/cmdline && pgrep -x cosmic-greeter'; then
+        echo "::error::No login screen with a graphics card that NVIDIA's driver does not take"
+        vm 'cat /proc/cmdline; ls /dev/dri; journalctl -b --no-pager -u cosmic-greeter.service | tail -n 20' || true
+        screenshot no-nvidia-driver
+        return 1
+    fi
+    sleep 5
+    screenshot no-nvidia-driver
+}
+
 # Usage: vm_check_tuning <label>
 #   System tuning that only shows on a booted system (see the "System tuning"
 #   checks of build_files/99-tests.sh for what is in the image). Returns 1 if
