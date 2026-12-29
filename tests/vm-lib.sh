@@ -366,6 +366,20 @@ vm_wait_ssh() {
 vm_status() { vm 'timeout 60 bootc status --json' | sed -n '/^{/,$p'; }
 vm_booted_digest() { vm_status | jq -r '.status.booted.image.imageDigest'; }
 
+# The units that failed, without those that fail because of the CI machine:
+# - EXTRA_IGNORED_UNITS (e.g. "nvidia-persistenced|nvidia-cdi-refresh"): units
+#   that need hardware the virtual machine lacks, such as an NVIDIA GPU
+#   (nvidia-cdi-refresh.path fails with its service)
+# - mcelog on AMD's processors, in an image published without its drop-in
+#   (goes once stable has it)
+# Returns 1 if the machine does not answer.
+vm_failed_units() {
+    local failed ignored="${EXTRA_IGNORED_UNITS:-none}"
+    failed="$(vm 'systemctl --failed --no-legend --plain')" || return 1
+    vm 'test -e /usr/lib/systemd/system/mcelog.service.d/10-sterenn-virtual.conf' || ignored+="|mcelog"
+    grep -vE "^((${ignored})\\.(service|path) |$)" <<< "${failed}" || true
+}
+
 # Checks that the system started cleanly and the login screen is up.
 # Usage: vm_check_system <label>
 #   Logs go to OUT with the label in their name. Returns 1 if a check failed.
@@ -390,14 +404,9 @@ vm_check_system() {
     vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true
     cat "${OUT}/bootc-status-${label}.txt"
 
-    # Units that fail because of the CI machine, not the image:
-    # - mcelog: "AMD Processor family 26: mcelog does not support this processor"
-    # - EXTRA_IGNORED_UNITS (e.g. "nvidia-persistenced|nvidia-cdi-refresh"):
-    #   units that need hardware the virtual machine lacks, such as an NVIDIA
-    #   GPU (nvidia-cdi-refresh.path fails with its service)
-    local ignored="^(mcelog${EXTRA_IGNORED_UNITS:+|${EXTRA_IGNORED_UNITS}})\\.(service|path) "
     all_failed="$(vm 'systemctl --failed --no-legend --plain' || true)"
-    failed="$(grep -vE "${ignored}" <<< "${all_failed}" | grep -v '^$' || true)"
+    failed="$(vm_failed_units)" \
+        || { echo "::${level}::${label}: no list of the failed units"; errors=1; }
     if [[ -n "${all_failed}" ]]; then
         echo "Failed units (including the ignored ones):"
         echo "${all_failed}"
