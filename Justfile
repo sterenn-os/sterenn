@@ -232,13 +232,13 @@ helpers-keys:
                     files build_files/greeter build_files/english_only.py system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg
                     package cosmic-greeter ;;
                 compositor)
-                    files build_files/compositor
+                    files build_files/compositor build_files/cosmic_source.py
                     package cosmic-comp ;;
                 store)
-                    files build_files/store build_files/english_only.py
+                    files build_files/store build_files/cosmic_source.py build_files/english_only.py
                     package cosmic-store ;;
                 filemanager)
-                    files build_files/filemanager build_files/english_only.py
+                    files build_files/filemanager build_files/cosmic_source.py build_files/english_only.py
                     package cosmic-files ;;
                 applets)
                     files build_files/applets

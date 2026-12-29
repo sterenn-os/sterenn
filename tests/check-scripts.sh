@@ -10,7 +10,7 @@
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
 # - check-kids-apps.py (CI) refuses an app for children that is not for them.
-# - pick-parts.sh (CI) picks test parts, vm-lib.sh tells a new SELinux refusal.
+# - vm-lib.sh tells a new SELinux refusal, the CI's checks forget nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -1299,6 +1299,24 @@ output="$(refusal bootupctl write file 1 | unexplained)"
 # (a program whose name has a space comes in hexadecimal, without quotes)
 output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
 [[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"
+
+# --- try-cosmic-patches.sh: the changes to COSMIC on its next code ---
+try_patches="${PWD}/.github/scripts/try-cosmic-patches.sh"
+# (code that takes none of them)
+stub git 'case "$*" in clone*) mkdir -p "${@: -1}" ;; *) echo abc1234 ;; esac'
+stub sleep
+run "${try_patches}" "${T}/report"
+[[ "${status}" == 0 ]] && ok || fail "try-cosmic-patches.sh: ${output}"
+while IFS= read -r change; do
+    grep -qF "\`${change}\` no longer applies" "${T}/report" && ok \
+        || fail "try-cosmic-patches.sh does not try ${change}"
+done < <(git ls-files 'build_files/*/patch.py' 'build_files/*/*.patch' | grep -v '\.next\.patch$')
+# (the one adapted to the next release is taken once the other fails)
+grep -qF 'user-switch.next.patch' "${T}/report" && ok || fail "try-cosmic-patches.sh: no try of user-switch.next.patch"
+stub git 'exit 1'
+run "${try_patches}" "${T}/report"
+[[ "${status}" == 1 && ! -s "${T}/report" ]] && ok || fail "try-cosmic-patches.sh, no code: ${output}"
+rm "${STUBS}/git" "${STUBS}/sleep"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

@@ -1513,7 +1513,7 @@ grep -q '/usr/libexec/sterenn-switch-user' /usr/bin/cosmic-applets
 cmp /ctx/osd/cosmic-osd /usr/bin/cosmic-osd
 
 # COSMIC compositor: our rebuild, black until the wallpaper is drawn and
-# steady without a graphics card (build_files/compositor/build.sh)
+# steady without a graphics card (build_files/compositor/patch.py)
 cmp /ctx/compositor/cosmic-comp /usr/bin/cosmic-comp
 
 # COSMIC Store: our rebuild, with FlatPark as a recommended source (off) read

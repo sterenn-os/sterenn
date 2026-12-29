@@ -17,7 +17,7 @@ together, [architecture.md](architecture.md).
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, that those for children are rated for them, and that the first-boot ones reach no more of the computer than `tests/app-permissions.txt` says, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
-| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies. Tests the keys and passwords of the patched login and lock screens on Fedora's code (`tests/greeter`, also on pull requests that change them) |
+| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries every change that we make to COSMIC's programs on the main branch of their code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies. Tests the keys and passwords of the patched login and lock screens on Fedora's code (`tests/greeter`, also on pull requests that change them) |
 | Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites. Then at `stable` from outside, its signatures, provenance and versions, and at what others say of the project (OpenSSF, the domain's registration and mail records, internet.nl) against the last values (`tests/published-state.json`) |
 | Thursdays, 03:23 | `test-system.yml` | Installs the published `testing` in virtual machines, one for each part of `tests/system`, for what the boot test has no time for: what each account may do and the web filter, a power cut, a full disk and a clock that jumps, what the computer contacts beside what the Privacy page tells, the apps opened by turns, two linked computers, other hardware, the end of a child's day, another version and back, the installer of the published ISO, the start of each window and the panel on each wallpaper. In the first week of the month, the settings that Fedora's security guide checks (OpenSCAP) as well. While its issue is open, the apps and the settings of the week when it opened run again, until they pass |
 | Fridays, 03:53 | `check-details.yml` | The spelling of the apps, the site and the guide in every language (on pull requests that change them too), secrets in the repository's history, and the protections of our programs in `testing` |
@@ -380,11 +380,15 @@ changes to COSMIC no longer fitting the new code:
     `/usr/libexec/sterenn-switch-user`). The open sessions are read again
     at each signal of logind, on one connection, and every 30 seconds.
 
-  `check-cosmic-patches.yml` tries this patch, `zbus.patch`, the applets'
-  one and the password dialog's one every Wednesday on the main branch of
-  COSMIC's code: its issue says which parts to adapt before the next release.
+  `check-cosmic-patches.yml` tries every change below on the main branch of
+  COSMIC's code each Wednesday: its issue says which parts to adapt before the
+  next release. When one patch cannot fit both the release that Fedora ships
+  and that code, the adapted one goes beside it as `user-switch.next.patch`:
+  the build takes it by itself once the other no longer applies, with a
+  warning, and it is then renamed to `user-switch.patch`.
 
-  To regenerate it against the new release:
+  To regenerate it against the new release (or against `master`, for the next
+  one):
   1. Clone `pop-os/cosmic-greeter` and check out the new release tag (for
      example `epoch-1.12.0`).
   2. Apply the old patch with fuzz (`patch -p1 --fuzz=3 <
@@ -420,13 +424,13 @@ changes to COSMIC no longer fitting the new code:
   (`10-sterenn-parental.rules`).
 - **COSMIC Store and Files** (`build_files/store/patch.py`,
   `build_files/filemanager/patch.py`). Each replacement must match exactly
-  once. The build log names the one that no longer matches: update its
-  "before" text to the new code.
+  once (`build_files/cosmic_source.py`). The build log names the one that no
+  longer matches: update its "before" text to the new code.
 - **"in English only"** in the log of the login screen, COSMIC Store or COSMIC
   Files: `build_files/english_only.py` found texts that COSMIC does not have
   in one of our languages. Add them to the patch of the program (`translate()`
   in the two `patch.py`). The build goes on without them.
-- **Compositor** (`build_files/compositor/build.sh`): five changes, the
+- **Compositor** (`build_files/compositor/patch.py`): five changes, the
   background color shown before the wallpaper (`CLEAR_COLOR`), two for
   screens drawn without a graphics card and two for virtual machines with 3D
   (virgl: window captures and apps' buffers). If one no longer matches,
