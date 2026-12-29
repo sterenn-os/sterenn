@@ -159,6 +159,17 @@ jobs:
       - name: Install ISO tools
         run: .github/scripts/apt-install.sh --no-install-recommends xorriso mtools fdisk ntfs-3g sbsigntool
 
+      - name: Look at the ISO
+        continue-on-error: true
+        run: |
+          .github/scripts/apt-install.sh --no-install-recommends squashfs-tools isomd5sum rpm attr libcap2-bin
+          sudo iso_files/container/look.sh output/sterenn-live.iso
+
+      - name: Start without UEFI
+        continue-on-error: true
+        timeout-minutes: 8
+        run: iso_files/container/bios-check.sh output/sterenn-live.iso
+
       # As the sterenn ISO is tested: a CD drive, an encrypted disk, 4 GB
       - name: Install test
         id: install-test
