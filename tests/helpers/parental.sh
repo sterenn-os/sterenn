@@ -217,6 +217,11 @@ INPUT="${T}/input" run sterenn-parental-helper set bob
 { [[ "${status}" == 1 && "${output}" == "bob has no rules." && ! -e "${T}/rules/bob.json" ]]; } \
     && ok || fail "set bob, no longer a child: ${output}"
 cp "${T}/bob.before" "${T}/rules/bob.json"
+# (rules read before that are not rules: nothing changes)
+{ jq -c '.phone = false' "${T}/bob.before"; echo '{"limit":3}'; } > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 1 ]] && cmp -s "${T}/rules/bob.json" "${T}/bob.before"; } \
+    && ok || fail "set bob from bad rules: ${output}"
 # Only a warning once the time is up
 printf '%s\n' '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"warn_only":true},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":false}' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
@@ -309,6 +314,12 @@ INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/ro
 [[ "$(grep -oE '^(useradd|sterenn-parental-daemon forget lea|sync) ?' "${LOG}" | uniq | xargs)" \
     == "useradd sterenn-parental-daemon forget lea sync" ]] \
     && ok || fail "add-child lea, after an older one: $(tr '\n' ';' < "${LOG}")"
+# What an older one left cannot be erased: in the journal, and the account is made
+rm -rf "${T}/created" "${T}/rules/lea.json"
+FAILING=forget INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa
+{ [[ "${status}" == 0 && -e "${T}/rules/lea.json" ]] \
+    && logged "logger -t sterenn-parental-helper -p warning -- lea may have the time used of an older account"; } \
+    && ok || fail "add-child with a failing forget: ${output}"
 # Without a picture, or with one that cannot be copied: the account is made
 # all the same, and the login screen's copy comes later
 rm -rf "${T}/created" "${T}/rules/lea.json" "${T}/icons" "${T}/accounts/lea"
