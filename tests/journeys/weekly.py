@@ -251,7 +251,8 @@ def nvidia_edition(person):
     """The edition with NVIDIA's driver, on a computer that has such a card
     in its list of devices."""
     screen, computer, t = person.screen, person.computer, person.t
-    computer.does("d=/run/journeys-pci/0000:07:00.0 && mkdir -p $d && echo 0x10de > $d/vendor && echo 0x030000 > $d/class"
+    computer.does("d=/run/journeys-pci/0000:07:00.0 && mkdir -p $d && echo 0x10de > $d/vendor"
+                  " && echo 0x030000 > $d/class && echo 0x2786 > $d/device"
                   " && mount --bind /run/journeys-pci /sys/bus/pci/devices")
     tool(person, t("NVIDIA driver"))
     screen.shot("nvidia")

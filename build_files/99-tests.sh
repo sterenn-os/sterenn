@@ -1652,6 +1652,13 @@ if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
     grep -q 'nvidia-drm' /tmp/initramfs.txt
     grep -q 'nvidia-drm.modeset=1' /usr/lib/bootc/kargs.d/00-nvidia.toml
     grep -q 'modprobe.blacklist=nouveau' /usr/lib/bootc/kargs.d/00-nvidia.toml
+    # The oldest card that is offered this edition (edition.rs) is the oldest
+    # of NVIDIA's list, and those that left the list are all older
+    oldest="$(cat /usr/share/sterenn/nvidia-oldest-card)"
+    jq -e --arg oldest "${oldest}" '[.chips[] | {id: (.devid | ascii_downcase), left: has("legacybranch")}]
+        | ([.[] | select(.left | not).id] | min) == $oldest and all(.[] | select(.left); .id < $oldest)' \
+        /usr/share/doc/nvidia-driver/supported-gpus.json \
+        || { echo "NVIDIA's driver does not start at the card ${oldest} (nvidia-oldest-card)"; exit 1; }
     systemctl is-enabled sterenn-nvidia-flatpak-gl.service
     # The NVIDIA repositories used for the install are disabled again
     if dnf5 repolist --enabled | grep -i nvidia; then

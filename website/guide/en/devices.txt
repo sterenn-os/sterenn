@@ -64,7 +64,7 @@ Spaces and accents become what a network accepts: *Léa's laptop* becomes `Leas-
 **What's inside**, on **Your computer**, shows what the computer is made of. On an ASUS laptop, it also offers **ROG Control Center**, which sets the fans, the keyboard lighting and the performance: click **Install** next to the model and type an administrator's password, then click **Open**.
 
 ## NVIDIA graphics cards {#nvidia | NVIDIA}
-With an NVIDIA card, games and graphics apps run better with NVIDIA's own driver, which comes with the NVIDIA edition of Sterenn OS.
+With an NVIDIA card (GTX 16xx, RTX 20xx and newer), games and graphics apps run better with NVIDIA's own driver, which comes with the NVIDIA edition of Sterenn OS. For an older card, the open driver is the right one: there is nothing to do.
 
 1. Open **Control Center**, then **NVIDIA driver** in **Your computer**, and click **Use it**. The NVIDIA edition downloads in the background. Your files and apps stay as they are.
 2. Restart when it is ready.

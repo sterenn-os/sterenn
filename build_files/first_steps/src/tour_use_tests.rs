@@ -22,12 +22,13 @@ fn a_laptop(host: &sterenn_apps::host::Host) {
     for name in ["comet", "rocket"] {
         picture(format!("{}/{name}.png", system::AVATARS), 8);
     }
-    for (device, class, vendor) in [
-        ("0000:01:00.0", "0x030000", "0x10de"),
-        ("0000:02:00.0", "0x028000", "0x8086"),
+    for (place, class, vendor, device) in [
+        ("0000:01:00.0", "0x030000", "0x10de", "0x2786"),
+        ("0000:02:00.0", "0x028000", "0x8086", "0x2725"),
     ] {
-        host.write(&format!("/sys/bus/pci/devices/{device}/class"), class);
-        host.write(&format!("/sys/bus/pci/devices/{device}/vendor"), vendor);
+        host.write(&format!("/sys/bus/pci/devices/{place}/class"), class);
+        host.write(&format!("/sys/bus/pci/devices/{place}/vendor"), vendor);
+        host.write(&format!("/sys/bus/pci/devices/{place}/device"), device);
     }
     host.write(system::UPDATES_HELPER, "");
     host.write(PARENTAL, "");

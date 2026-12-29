@@ -7,6 +7,7 @@
 // desktop watches them and applies a change at once (the same files that
 // COSMIC Settings and `ujust toggle-dark-mode` write).
 
+use crate::edition::NvidiaCard;
 use crate::host;
 use std::collections::BTreeSet;
 use std::os::unix::fs::MetadataExt;
@@ -582,8 +583,8 @@ pub fn preinstall_running() -> bool {
 pub struct Computer {
     /// Online (NetworkManager's connectivity check): None when unknown
     pub online: Option<bool>,
-    /// An NVIDIA graphics card, and whether this image has its driver
-    pub nvidia: Option<bool>,
+    /// The NVIDIA graphics card, None without one
+    pub nvidia: Option<NvidiaCard>,
     /// With the NVIDIA image, a blue screen asks to enroll its driver's key
     pub driver_key: bool,
     /// Firmware updates waiting (fwupd): device names. None when unknown

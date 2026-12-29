@@ -14,6 +14,7 @@ use crate::common::{
     state_icon, switch_row, two_lines,
 };
 use crate::devtools::{self, ToolKind};
+use crate::edition::NvidiaCard;
 use crate::failure::{self, Failed, Outcome};
 use crate::hardware::Boot;
 use crate::i18n::tr;
@@ -128,6 +129,7 @@ pub const TEXTS: &[&str] = &[
     "Follow the steps below on the blue screen.",
     "Linux’s own driver works with this card.",
     "No NVIDIA graphics card in this computer: its open driver is already the right one.",
+    "The right one for this card: NVIDIA’s own starts at the GTX 16 series.",
     "Storage",
     "{}, {} free",
     "Development tools",
@@ -943,14 +945,14 @@ impl Page {
             // (what it holds: the theme can be seen anyway)
             Part::Look => Summary::Unknown,
             Part::Nvidia => match (state.nvidia, state.driver_key) {
-                (None, _) => Summary::Hidden,
-                (Some(true), Some(DriverKey::Missing)) => {
+                (Some(NvidiaCard::InUse), Some(DriverKey::Missing)) => {
                     Summary::Warns(tr("Its driver waits for your OK.").to_owned())
                 }
-                // In use: nothing to do, so no row (the search still finds
-                // its page)
-                (Some(true), _) => Summary::Hidden,
-                (Some(false), _) => Summary::Says(tr("The open driver is in use.").to_owned()),
+                (Some(NvidiaCard::Offered), _) => {
+                    Summary::Says(tr("The open driver is in use.").to_owned())
+                }
+                // Nothing to do: no row (the search still finds its page)
+                (Some(NvidiaCard::InUse | NvidiaCard::Older) | None, _) => Summary::Hidden,
             },
             Part::Fonts => Summary::Says(
                 tr(if state.fonts {

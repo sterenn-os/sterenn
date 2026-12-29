@@ -64,7 +64,7 @@ Spacje i znaki diakrytyczne zmieniają się w to, co przyjmuje sieć: *Laptop Ł
 **Co jest w środku**, na stronie **Twój komputer**, pokazuje, z czego składa się komputer. Na laptopie ASUS proponuje też **ROG Control Center**, który ustawia wentylatory, podświetlenie klawiatury i wydajność: kliknij **Zainstaluj** obok modelu i wpisz hasło administratora, potem kliknij **Otwórz**.
 
 ## Karty graficzne NVIDIA {#nvidia | NVIDIA}
-Z kartą NVIDIA gry i aplikacje graficzne działają lepiej z własnym sterownikiem NVIDIA, który jest w edycji NVIDIA systemu Sterenn OS.
+Z kartą NVIDIA (GTX 16xx, RTX 20xx i nowsze) gry i aplikacje graficzne działają lepiej z własnym sterownikiem NVIDIA, który jest w edycji NVIDIA systemu Sterenn OS. Dla starszej karty właściwy jest otwarty sterownik: nie trzeba nic robić.
 
 1. Otwórz **Centrum sterowania**, potem **Sterownik NVIDIA** w sekcji **Twój komputer**, i kliknij **Użyj**. Edycja NVIDIA pobiera się w tle. Twoje pliki i aplikacje zostają takie, jakie są.
 2. Uruchom komputer ponownie, gdy będzie gotowa.
