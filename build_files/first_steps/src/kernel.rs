@@ -1,8 +1,9 @@
 // The calls to the kernel and the C library that Rust's standard library
 // does not have, with the values and structures of Linux's headers they
 // take. core/ is built without the libc crate, so it declares them here.
-// The downloads' engine has that crate: its tests compare the two
-// (kernel_tests.rs), but for struct cn_msg, which libc does not have.
+// The downloads' engine has that crate: its tests compare the values and the
+// structures (kernel_tests.rs), but for struct cn_msg, which libc does not
+// have. Nothing compares the functions.
 
 use std::ffi::{c_char, c_ulong, c_void};
 
@@ -79,7 +80,7 @@ pub struct Ucred {
 
 // The process events (linux/netlink.h, linux/connector.h, linux/cn_proc.h)
 pub const NETLINK_CONNECTOR: i32 = 11;
-/// Their connector, and its multicast group
+/// The two numbers of their connector. The first is also its multicast group
 pub const CN_IDX_PROC: u32 = 1;
 pub const CN_VAL_PROC: u32 = 1;
 pub const NLMSG_DONE: u16 = 3;

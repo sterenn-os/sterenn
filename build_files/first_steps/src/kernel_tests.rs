@@ -1,5 +1,5 @@
-// The kernel's values that core/ writes by hand (kernel.rs), against those
-// of the libc crate, which only the engine is built with.
+// The kernel's values and structures that core/ writes by hand (kernel.rs),
+// against those of the libc crate, which only the engine is built with.
 
 use sterenn_core::kernel::*;
 

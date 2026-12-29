@@ -407,8 +407,8 @@ mod calls {
     pub const CLONE: i64 = libc::SYS_clone;
     pub const CLONE3: i64 = libc::SYS_clone3;
     /// Refused outright: namespaces and mounts, tracing, the kernel's
-    /// keys, eBPF and its events, page faults, kexec, modules, io_uring, the
-    /// kernel's messages, accounting and restarts
+    /// keys, eBPF, performance events, page faults, kexec, modules, io_uring,
+    /// the kernel's messages, accounting and restarts
     pub const REFUSED: &[i64] = &[
         libc::SYS_unshare,
         libc::SYS_setns,

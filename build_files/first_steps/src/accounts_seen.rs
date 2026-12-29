@@ -58,8 +58,8 @@ impl Seen {
         self.uid == person.uid && self.home.is_some() && self.home == home_id(person)
     }
 
-    /// What will show that an account with this user id and another name is
-    /// still this one, noted as `user`
+    /// What to keep of this account, noted as `user`, to recognise it under
+    /// another name: its home folder and its names
     fn awaited_after(&self, user: &str) -> Option<Awaited> {
         let mut awaited = self.awaited.clone().or_else(|| {
             Some(Awaited {
