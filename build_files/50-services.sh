@@ -58,6 +58,9 @@ systemctl enable fwupd-refresh.timer
 # every network the computer joins (port 27500, announced over mDNS) once
 # fwupd has started it. The firmware lists still come from the LVFS.
 systemctl mask passim.service
+# Asks one of the Internet's root servers each day for the key that a DNS
+# server of our own would check answers with. There is none here
+systemctl disable unbound-anchor.timer
 
 # podman.socket: rootless Docker-compatible API, used by the docker CLI through
 # the "podman" context (user-setup hook 30-docker-podman.sh)

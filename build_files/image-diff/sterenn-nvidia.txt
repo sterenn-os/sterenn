@@ -680,6 +680,7 @@
 + user-unit ublue-user-setup.service # Universal Blue's first-login hooks
 + user-unit xdg-user-dirs.service # the home folders in the account's language
 - unit flatpak-add-fedora-repos.service # apps come from Flathub, not Fedora's remote
+- unit unbound-anchor.timer # keeps a key fresh for a DNS server, and there is none
 bluefin /etc/containers/policy.json e389eb189e5a
 bluefin /etc/containers/registries.d/projectbluefin.yaml 3a4b6386b3d9
 bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml b4c0de23b2a0
