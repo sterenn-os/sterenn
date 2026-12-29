@@ -15,17 +15,20 @@ pub use crate::parental_verdict::{Block, Grant, Verdict, load_extra, night_of, v
 pub use crate::parental_usage::{Day, Usage, day_number};
 
 /// The rules, `<user>.json`, set by a parent in the app (through
-/// sterenn-parental-helper), readable by the parents and by that child. In /var, shared by
-/// the versions installed: going back to the previous one keeps them.
+/// sterenn-parental-helper), readable by the parents and by that child. In
+/// /var, shared by the versions installed: going back to the previous one
+/// keeps them.
 pub const CONFIG_DIR: &str = "/var/lib/sterenn/parental-rules";
-/// What the service keeps: `<user>.json` (the time used today, written
-/// every few seconds, and the six days before, not readable by the other
-/// children), `<user>.history/<YYYY-MM>.json` (the days of a month,
-/// parental_days.rs), `<user>.extra` (more time granted by a parent, one
-/// "<unix time> <minutes> [bedtime|late] <date>" line per grant, as the
-/// time used), `<user>.refused` (the sites refused lately with "Only
-/// allowed sites") and `<user>.missions` (the explorer's missions done,
-/// missions_progress.rs), the last two readable by the parents only
+/// What the service keeps of each child:
+/// - `<user>.json`: the time used today, written every few seconds, and the
+///   six days before. The other children cannot read it.
+/// - `<user>.history/<YYYY-MM>.json`: the days of a month (parental_days.rs).
+/// - `<user>.extra`: the time given by a parent, a line each: "<unix time>
+///   <minutes> [bedtime|late] <date>". Read by the same accounts as the time
+///   used.
+/// - `<user>.refused`: the sites refused lately with "Only allowed sites".
+/// - `<user>.missions`: the explorer's missions done (missions_progress.rs).
+///   Only the parents read these last two.
 pub const STATE_DIR: &str = "/var/lib/sterenn/parental-controls";
 /// Days kept in the time used file, today included (the days before are
 /// in the history, parental_days.rs)

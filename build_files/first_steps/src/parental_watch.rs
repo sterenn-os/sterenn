@@ -7,6 +7,7 @@
 // browsers that run without their rules (parental_browsers.rs).
 
 use super::*;
+use sterenn_core::kernel::{SIGKILL, SIGTERM};
 use sterenn_core::notice;
 use sterenn_core::parental_browsers;
 use sterenn_core::parental_requests::Item;
@@ -433,9 +434,6 @@ impl Watcher {
         }
     }
 }
-
-const SIGKILL: i32 = 9;
-const SIGTERM: i32 = 15;
 
 fn unix_now() -> u64 {
     std::time::SystemTime::now()

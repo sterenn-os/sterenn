@@ -24,8 +24,8 @@ BOOTC=/usr/libexec/sterenn-bootc
 FAILED=2
 STEADY=15
 FIRST_MINUTE=60
-# Looks at the screen, one every 5 seconds: then someone works in a text
-# console. (not a time: a computer asleep is not looked at)
+# How many times it looks at the screen, every 5 seconds. After that, someone
+# works in a text console. (not a time: the computer can sleep meanwhile)
 ENOUGH=360
 
 # Writes a file, whole or not at all, on the disk before the next step
@@ -47,7 +47,8 @@ went_well() { [[ -n "$1" && -r "${GOOD}" ]] && grep -qxF -- "$1" "${GOOD}"; }
 ON_DISK="$(jq -r '.status | [.booted, .rollback, .staged, .otherDeployments[]?][].image | select(.imageDigest)
     | "\(.imageDigest) \(.version // "unknown")"' <<<"${STATUS}" 2>/dev/null)" || ON_DISK=""
 
-# The lines of a note whose version (the first word) is on the disk, but one
+# The lines of a note whose version (the first word) is on the disk, without
+# those of the version left out
 on_disk() { # file, digest left out
     awk -v out="$2" 'NR == FNR { if ($1 != out) there[$1]; next } $1 in there' \
         <(printf '%s\n' "${ON_DISK:-none}") "$1" 2>/dev/null || true
@@ -93,8 +94,8 @@ go_back() {
 
 # Turned off or restarted before the login screen: in the first minute, the
 # start is taken off the count. systemd sends its signal to every program of
-# the service, the ones started here too: without its first line, one stopped
-# halfway would give no time, and any start would be taken off
+# the service. The first line makes those started here ignore it: one cut
+# short would give no time, and any start would be taken off
 turned_off() {
     trap '' TERM
     if [[ "${counted}" == true ]] && (($(uptime) - began < FIRST_MINUTE)); then

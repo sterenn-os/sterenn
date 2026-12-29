@@ -7,6 +7,10 @@
 
 use std::ffi::{c_char, c_ulong, c_void};
 
+// Stopping a program (signal.h)
+pub const SIGKILL: i32 = 9;
+pub const SIGTERM: i32 = 15;
+
 // Opening a file (fcntl.h). O_NOFOLLOW has another value on ARM
 pub const O_NOCTTY: i32 = 0o400;
 pub const O_NONBLOCK: i32 = 0o4_000;

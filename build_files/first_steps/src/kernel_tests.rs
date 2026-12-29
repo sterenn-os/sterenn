@@ -26,6 +26,8 @@ macro_rules! same_layout {
 #[allow(clippy::unnecessary_cast)]
 fn values_are_the_systems() {
     same_values!(
+        SIGKILL,
+        SIGTERM,
         O_NOCTTY,
         O_NONBLOCK,
         O_NOFOLLOW,

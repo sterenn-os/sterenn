@@ -271,12 +271,12 @@ struct Applied {
 
 impl Applied {
     /// The sessions to lock for real: those on screen that say they are
-    /// locked, at every tick while the lock screen runs. A no-op for a
-    /// session the lock screen locked. One whose owner only set the
-    /// LockedHint, even again right after unlocking, gets the lock screen
-    /// within a tick. Each comes with whether it is newly seen, to log it
-    /// once. While the lock screen does not run (stopped), the time counts
-    /// (see counts) and they are seen anew once it runs again.
+    /// locked. A child can make a session say so (its LockedHint) without
+    /// locking it: it gets the lock screen within a tick. For one that the
+    /// lock screen holds, locking again does nothing, so all of them come at
+    /// every tick. Each comes with whether it is new, to log it once.
+    /// While the lock screen does not run, none comes: the time counts (see
+    /// counts), and they are new again once it runs.
     fn sessions_to_lock(&mut self, sessions: &[Session], locker: bool) -> Vec<(String, bool)> {
         let mut ids = Vec::new();
         for session in sessions.iter().filter(|s| s.shown && s.locked) {
@@ -385,9 +385,9 @@ fn run() {
     }
 }
 
-/// The other children do not read a child's screen time, history, rules
-/// nor the time given: files written before (open to the accounts outside the children's
-/// group) are written again, or given the parents' group
+/// The other children do not read a child's screen time, history, rules nor
+/// the time given: files written before (open to the accounts outside the
+/// children's group) are written again, or given the parents' group
 fn protect_usage() {
     use std::os::unix::fs::MetadataExt;
     let Some(group) = gid(ADMINS) else {

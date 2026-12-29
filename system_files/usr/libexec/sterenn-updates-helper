@@ -2,10 +2,11 @@
 # The changes the Updates app makes to the system, run as root through
 # pkexec after an administrator's password (polkit action
 # io.github.sterenn_os.updates.manage), and by `ujust switch-channel` and
-# `ujust toggle-updates`. Only the changes of --help. Switches go through
-# sterenn-bootc, which records the download progress for the app.
+# `ujust toggle-updates`. It makes only the changes that --help lists.
+# Switches go through sterenn-bootc, which records the download progress for
+# the app.
 set -euo pipefail
-# (pkexec keeps the one of the account that asks)
+# pkexec keeps the umask of the account that asks
 umask 022
 
 VENDOR="ghcr.io/sterenn-os/"
