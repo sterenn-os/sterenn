@@ -46,7 +46,7 @@ log "Preparing a copy of ${ISO##*/} with a serial console and SSH"
 mkdir -p "${WORK}/iso"
 # The menu in the ISO: titanoboa's places, or image-builder's
 menus=()
-for menu in /boot/grub/grub.cfg /boot/grub2/grub.cfg /EFI/BOOT/grub.cfg /EFI/BOOT/BOOT.conf; do
+for menu in /boot/grub/grub.cfg /boot/grub2/grub.cfg /EFI/fedora/grub.cfg /EFI/BOOT/grub.cfg /EFI/BOOT/BOOT.conf; do
     copy="${WORK}/iso${menu//\//-}"
     xorriso -osirrox on -indev "${ISO}" -extract "${menu}" "${copy}" 2>/dev/null || continue
     [[ -f "${copy}" ]] || continue
@@ -68,9 +68,9 @@ esp_start="$(sfdisk --json "${LIVE_ISO}" 2>/dev/null | jq -r \
     '.partitiontable.partitions[] | select(.type == "C12A7328-F81F-11D2-BA4B-00A0C93EC93B") | .start' | head -n 1)"
 [[ -n "${esp_start}" ]] || fail "No EFI partition in ${ISO##*/}"
 esp="${LIVE_ISO}@@$(( esp_start * 512 ))"
-for f in grub.cfg BOOT.conf; do
-    if mdir -i "${esp}" "::/EFI/BOOT/${f}" >/dev/null 2>&1; then
-        mcopy -o -i "${esp}" "${WORK}/iso/grub-test.cfg" "::/EFI/BOOT/${f}"
+for f in fedora/grub.cfg BOOT/grub.cfg BOOT/BOOT.conf; do
+    if mdir -i "${esp}" "::/EFI/${f}" >/dev/null 2>&1; then
+        mcopy -o -i "${esp}" "${WORK}/iso/grub-test.cfg" "::/EFI/${f}"
     fi
 done
 mcopy -n -i "${esp}" ::/EFI/BOOT/grub.cfg - | grep -q 'systemd.wants=sshd.service' \

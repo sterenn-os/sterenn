@@ -19,6 +19,7 @@ env:
   IMAGE_TAG: dev-4d7d8e3
   TITANOBOA_REPO: "https://github.com/ublue-os/titanoboa"
   TITANOBOA_REF: "840217d97bd0bc9a52466508c54d8dda5c5ba2fd"
+  TITANOBOA_NEW_REF: "cb43b4bd9a015fa70dd12a92668fb8d928128416"
   # ghcr.io/osbuild/image-builder-cli:v93.0.0
   BUILDER_DIGEST: sha256:f2e7b53ece78943f58afa15d6bae020f96643d7a51dce8e1bed2c463dbf094b8
 
@@ -38,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [titanoboa, stock, xz]
+        kind: [titanoboa, titanoboa-new, stock, xz]
         image: [sterenn]
     steps:
       - name: Maximize build space
@@ -58,7 +59,9 @@ jobs:
       - name: Get titanoboa
         run: |
           .github/scripts/retry.sh git clone --quiet "${TITANOBOA_REPO}" "${RUNNER_TEMP}/titanoboa"
+          cp -r "${RUNNER_TEMP}/titanoboa" "${RUNNER_TEMP}/titanoboa-new"
           git -C "${RUNNER_TEMP}/titanoboa" checkout --quiet "${TITANOBOA_REF}"
+          git -C "${RUNNER_TEMP}/titanoboa-new" checkout --quiet "${TITANOBOA_NEW_REF}"
 
       # The commands of build-live-iso.yml
       - name: Build the ISO with titanoboa
@@ -88,7 +91,7 @@ jobs:
             stat -c '%s bytes: %n' output/sterenn-live.iso
           } | tee output/times.txt
 
-      - name: Build the ISO with image-builder
+      - name: Build the ISO from the live image
         if: matrix.kind != 'titanoboa'
         env:
           IMAGE: ghcr.io/sterenn-os/${{ matrix.image }}
@@ -97,6 +100,7 @@ jobs:
           set -euo pipefail
           .github/scripts/retry.sh sudo podman pull --quiet "${IMAGE}:${IMAGE_TAG}"
           sudo env BUILDER_DIGEST="${BUILDER_DIGEST}" TITANOBOA="${RUNNER_TEMP}/titanoboa" \
+            TITANOBOA_NEW="${RUNNER_TEMP}/titanoboa-new" \
             iso_files/container/try-iso.sh "${IMAGE}:${IMAGE_TAG}" "${KIND}" output
 
       - name: Note the results
@@ -133,7 +137,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [titanoboa, stock, xz]
+        kind: [titanoboa, titanoboa-new, stock, xz]
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6

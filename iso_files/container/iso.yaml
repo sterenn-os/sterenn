@@ -4,8 +4,8 @@ grub2:
   timeout: 10
   entries:
     - name: "Sterenn OS Live ISO"
-      linux: "${kernelpath} ${root}"
-      initrd: "${initrdpath}"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Sterenn_OS enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"
     - name: "Sterenn OS Live ISO (Basic Graphics Mode)"
-      linux: "${kernelpath} ${root} nomodeset"
-      initrd: "${initrdpath}"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Sterenn_OS enforcing=0 rd.live.image nomodeset"
+      initrd: "/images/pxeboot/initrd.img"

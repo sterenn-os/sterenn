@@ -2,10 +2,12 @@
 # Trial: builds the live ISO with image-builder, beside build-live-iso.yml,
 # to compare the two. Nothing is published.
 #
-# Usage (root): try-iso.sh <image tag, in podman's storage> <stock|xz> <output directory>
+# Usage (root): try-iso.sh <image tag, in podman's storage> <stock|xz|titanoboa-new> <output directory>
 #   stock: the ISO as image-builder makes it
 #   xz: its live file system compressed with xz, which it has no option for:
 #       its manifest is edited before osbuild runs it
+#   titanoboa-new: titanoboa's version of 28 November 2026 (TITANOBOA_NEW),
+#       which takes the same live image, with xz too
 # TITANOBOA: a checkout of titanoboa at the commit that the current ISO uses
 # BUILD_ARGS: more arguments for podman build
 set -euo pipefail
@@ -42,6 +44,21 @@ arguments=(--bootc-ref localhost/sterenn-live --bootc-installer-payload-ref "${i
 if [[ "${kind}" == stock ]]; then
     image_builder "${builder}" build "${arguments[@]}" \
         --output-dir /output --output-name sterenn-live --with-manifest --with-metrics generic-iso
+elif [[ "${kind}" == titanoboa-new ]]; then
+    # It does not put the image in the ISO by itself. Podman cannot keep its
+    # images in a container's own layers, hence a plain folder.
+    root="${work}/rootfs"
+    mkdir "${root}"
+    container="$(podman create localhost/sterenn-live /usr/bin/bash)"
+    podman export "${container}" | tar --xattrs-include='*' -p -xf - -C "${root}"
+    podman rm "${container}" > /dev/null
+    podman run --rm --privileged --security-opt label=disable --tmpfs /tmp --tmpfs /run \
+        -v /var/lib/containers/storage:/host-storage:ro --rootfs "${root}" \
+        skopeo copy "containers-storage:[overlay@/host-storage+/run/host-storage]${image}" "containers-storage:${image}"
+    sed 's/-comp zstd -Xcompression-level 19/-comp xz -b 1M/' "${TITANOBOA_NEW:?}/build_iso.sh" > "${work}/build_iso.sh"
+    grep -q 'comp xz -b 1M' "${work}/build_iso.sh"
+    podman run --rm --privileged --security-opt label=disable -v "${work}/build_iso.sh:/src/build_iso.sh:ro" \
+        -v "${root}:/rootfs:ro" -v "${out}:/output" quay.io/fedora/fedora:latest bash /src/build_iso.sh
 else
     image_builder "${builder}" manifest "${arguments[@]}" generic-iso > "${work}/manifest.json"
     # The package database stays for iso-sbom.py, as in the current ISO. The

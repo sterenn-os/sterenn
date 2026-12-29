@@ -10,10 +10,14 @@ RUN --mount=type=tmpfs,target=/tmp \
         grub2-efi-x64-cdboot isomd5sum xorriso \
     && dnf clean all
 
-# The same session as the current ISO: its hook reads its files in /app
+# The same session as the current ISO: its hook reads its files in /app.
+# Flatpak's sandbox writes in /proc/sys.
 RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=app,target=/app \
-    /app/live-base.sh && /app/configure_live_iso.sh && dnf clean all
+    mount -o remount,rw /proc/sys \
+    && /app/live-base.sh && /app/configure_live_iso.sh && dnf clean all
 
+# The second place is the one titanoboa reads
 COPY iso.yaml /usr/lib/image-builder/bootc/iso.yaml
+COPY iso.yaml /usr/lib/bootc-image-builder/iso.yaml
 RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=app,target=/app \
     /app/boot-files.sh
