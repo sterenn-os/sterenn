@@ -889,7 +889,7 @@ a new Fedora release, a vulnerability report, and the "CI failure" issues.
 
 When a piece is lost:
 
-- The domain renews every year in December at Cloudflare Registrar, with
+- The domain's registration at Cloudflare Registrar ends in December, with
   auto-renew on: keep the account's payment method current. Cloudflare renews
   it a month before its end, and `check-site.yml` fails when 25 days are left.
   If it is lost, or must change: "Move to another domain", below.
@@ -947,7 +947,8 @@ gone, what starts with "Still ours" for one that is not.
    `build_files/99-tests.sh`. An installed add-on looks for its updates at
    the old address only. When this list changes, Firefox installs the image's
    add-ons again, those that a person removed too, and turns our theme on. In
-   the other browsers, people install the extension again from Downloads.
+   the other browsers based on Firefox, people install the extension again
+   from Downloads.
 3. Lost: until the new domain is ready, take the old one out of the
    repository's Pages settings. The website then answers at
    `https://sterenn-os.github.io/sterenn/`. For the ISOs, turn on the bucket's
@@ -969,7 +970,8 @@ gone, what starts with "Still ours" for one that is not.
    - Search Console, Bing Webmaster Tools, the project's entry on
      bestpractices.dev and the add-on's page in the Chrome Web Store.
 5. Promote a `stable` with the change at once, by hand. Its commit is also the
-   one the website is built from.
+   one the website is built from. Lost: once the website links to the new
+   address of the bucket, turn its r2.dev address off again.
 6. Say it at the top of the README, in the release notes and in a pinned
    discussion: a system opens the old address until it has updated. Lost: say
    there too who has to install the extension again.

@@ -17,6 +17,7 @@ Usage: tests/check-published-state.py, from the root of the repository
 """
 import contextlib
 import datetime
+import http.client
 import io
 import json
 import re
@@ -64,7 +65,7 @@ def read(address, headers=None, tries=4):
             request = urllib.request.Request(address, headers={**AGENT, **(headers or {})})
             with urllib.request.urlopen(request, timeout=60) as answer:
                 return answer.url, answer.read().decode("utf-8", "replace")
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, http.client.HTTPException) as error:
             if not left:
                 raise NoAnswer(f"{address}: {error}") from error
         time.sleep(20)
