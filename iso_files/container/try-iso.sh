@@ -8,6 +8,8 @@
 #       its manifest is edited before osbuild runs it
 #   titanoboa-new: titanoboa's version of 28 November 2026 (TITANOBOA_NEW),
 #       which takes the same live image, as it is
+#   both: as stock, with SECOND_IMAGE beside the first for the installer. It
+#       takes one image: the second is added to its manifest
 # TITANOBOA: a checkout of titanoboa at the commit that the current ISO uses
 # BUILD_ARGS: more arguments for podman build
 set -euo pipefail
@@ -57,6 +59,17 @@ elif [[ "${kind}" == titanoboa-new ]]; then
         skopeo copy "containers-storage:[overlay@/host-storage+/run/host-storage]${image}" "containers-storage:${image}"
     podman run --rm --privileged --security-opt label=disable -v "${TITANOBOA_NEW:?}/build_iso.sh:/src/build_iso.sh:ro" \
         -v "${root}:/rootfs:ro" -v "${out}:/output" quay.io/fedora/fedora:latest bash /src/build_iso.sh
+elif [[ "${kind}" == both ]]; then
+    image_builder "${builder}" manifest "${arguments[@]}" generic-iso > "${work}/manifest.json"
+    second="sha256:$(podman image inspect --format '{{.Id}}' "${SECOND_IMAGE:?}")"
+    jq --arg id "${second}" --arg name "${SECOND_IMAGE}" '
+        .sources["org.osbuild.containers-storage"].items[$id] = {}
+        | (.pipelines[].stages[]? | select(.type == "org.osbuild.skopeo").inputs.images.references[$id]) = {name: $name}' \
+        "${work}/manifest.json" > "${out}/manifest.json"
+    [[ "$(jq '[.pipelines[].stages[]? | select(.type == "org.osbuild.skopeo").inputs.images.references | length] | add' \
+        "${out}/manifest.json")" == 2 ]]
+    image_builder --entrypoint /usr/bin/osbuild "${builder}" --store /var/cache/image-builder/store \
+        --output-directory /output --export bootiso /output/manifest.json
 else
     image_builder "${builder}" manifest "${arguments[@]}" generic-iso > "${work}/manifest.json"
     # The package database stays for iso-sbom.py, as in the current ISO. The
