@@ -525,6 +525,48 @@ chmod 600 "${T}/docker-own/.docker/config.json"
 docker_has docker-own '. == {auths: {"registry.example": {}}, cliPluginsExtraDirs: ["/opt/plugins", $plugins]}' \
     "an account's own settings"
 
+# --- 20-framework.sh: Framework's tool and wallpapers, by the account that has
+# Homebrew, and the sound of the Framework Desktop in each one
+brew="${T}/linuxbrew/.linuxbrew"
+sed -e "s|^source .*|source ${T}/libsetup.sh|; s|/sys/devices/virtual/dmi/id/|${T}/dmi/|" \
+    -e "s|=/home/|=${T}/|; s|=/usr/share/|=${PWD}/system_files/usr/share/|" \
+    system_files/usr/share/ublue-os/user-setup.hooks.d/20-framework.sh > "${T}/framework.sh"
+mkdir -p "${T}/dmi" "${brew}/bin"
+printf '#!/usr/bin/bash\n%s\n' 'if [[ "$1" == shellenv ]]; then echo "export PATH=\"${0%/*}:${PATH}\""; exit; fi' \
+    'echo "brew $*" >> "${LOG}"' '[[ -z "${OFFLINE:-}" && -f "${2#--file=}" ]]' > "${brew}/bin/brew"
+chmod +x "${brew}/bin/brew"
+# Usage: framework <account> <what it is> <exit status> <what Homebrew installs>
+framework() {
+    mkdir -p "${T}/$1"
+    run HOME="${T}/$1" bash "${T}/framework.sh"
+    [[ "${status}" == "$3" && "$(cat "${LOG}")" == "$4" ]] && ok || fail "framework hook, $2: ${status}, ${output}, $(cat "${LOG}")"
+}
+sound() { [[ -f "${T}/$1/.config/wireplumber/wireplumber.conf.d/51-framework-desktop.conf" ]]; }
+bundle="brew bundle --file=${PWD}/system_files/usr/share/ublue-os/oem/Framework/packages.Brewfile"
+framework fw-other "no maker" 0 ""
+echo "Framework Desktop" > "${T}/dmi/product_name"
+echo LENOVO > "${T}/dmi/chassis_vendor"
+framework fw-other "another maker" 0 ""
+! sound fw-other && ok || fail "framework hook: another maker gets its sound"
+echo Framework > "${T}/dmi/chassis_vendor"
+OFFLINE=1 framework fw-owner "without a network" 1 "${bundle}"
+framework fw-owner "at the next login" 0 "${bundle}"
+sound fw-owner && ok || fail "framework hook: no sound setting for the Framework Desktop"
+framework fw-owner "once done" 0 ""
+echo "Laptop 13" > "${T}/dmi/product_name"
+framework fw-laptop "a laptop" 0 "${bundle}"
+! sound fw-laptop && ok || fail "framework hook: a laptop gets the Desktop's sound"
+# Root writes everywhere: only checked as someone else, as on GitHub
+if ((EUID != 0)); then
+    chmod a-w "${brew}"
+    framework fw-child "an account that does not have Homebrew" 0 ""
+    chmod u+w "${brew}"
+else
+    echo "framework hook: an account without Homebrew is not checked as root"
+fi
+mv "${brew}" "${brew}.aside"
+framework fw-child "before Homebrew is there" 0 ""
+
 # --- sterenn-games-folder: the Games folder, and the launchers sent there ----
 # xdg-user-dirs-update --set records a folder. Flatpak keeps in the app's
 # override the folders it must not see, as Flatpak does

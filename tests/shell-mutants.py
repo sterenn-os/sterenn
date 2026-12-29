@@ -251,19 +251,42 @@ def run(name, tests, limits, text, fault):
         return any(notices(Path(folder), test, limits.get(test, 300)) for test in tests)
 
 
+def code_of(file):
+    """A file without its lines of comments"""
+    return re.sub(r"^\s*#.*", "", file.read_text(encoding="utf-8", errors="replace"), flags=re.M)
+
+
+def sourced(script):
+    """The files of the image whose code a script runs as its own (`source`)"""
+    code = code_of(script)
+    for word in re.findall(r"^\s*(?:source|\.) +\"?([^\s\"]+)", code, re.M):
+        # (from a variable: the path it has unless a test gives another one)
+        if name := re.fullmatch(r"\$\{?(\w+)\}?", word):
+            value = re.search(rf"^{name[1]}=\"?(?:\$\{{{name[1]}:-)?(/[\w./-]+)", code, re.M)
+            word = value[1] if value else word
+        if not word.startswith("/"):
+            sys.exit(f"{script.relative_to(IMAGE)}: tests/shell-mutants.py cannot tell which file `source {word}` reads")
+        yield IMAGE / word.lstrip("/")
+
+
 def root_scripts():
     """The Shell scripts of the image that the system starts as root: through
-    pkexec, from a service or a device's rule, or at a start of the system"""
+    pkexec, from a service or a device's rule, or at a start of the system. And
+    the files these read as code"""
     started = set()
     for folder in ("polkit-1/actions", "dbus-1/system-services", "../lib/systemd/system", "../lib/udev/rules.d"):
         for file in (IMAGE / "usr/share" / folder).rglob("*"):
             if file.is_file():
-                lines = re.sub(r"^\s*#.*", "", file.read_text(encoding="utf-8"), flags=re.M)
-                started |= {IMAGE / script for script in re.findall(r"/(usr/(?:libexec|bin)/[\w.-]+)", lines)}
+                started |= {IMAGE / script for script in re.findall(r"/(usr/(?:libexec|bin)/[\w.-]+)", code_of(file))}
     for folder in ("lib/systemd/system-generators", "share/ublue-os/system-setup.hooks.d", "share/ublue-os/privileged-setup.hooks.d"):
         started |= set((IMAGE / "usr" / folder).glob("*"))
-    return sorted(str(script.relative_to(IMAGE)) for script in started if script.is_file()
-                  and re.match(r"#!.*\b(ba)?sh\b", script.read_text(encoding="utf-8", errors="replace")))
+    scripts, left = set(), started
+    while left:
+        left = {script for script in left - scripts if script.is_file()
+                and re.match(r"#!.*\b(ba)?sh\b", script.read_text(encoding="utf-8", errors="replace"))}
+        scripts |= left
+        left = {file for script in left for file in sourced(script)}
+    return sorted(str(script.relative_to(IMAGE)) for script in scripts)
 
 
 def check_scripts(config):

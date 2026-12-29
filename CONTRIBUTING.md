@@ -30,6 +30,7 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
    each screen of our apps with those of `main`
    ([docs/maintaining.md](docs/maintaining.md#what-a-pull-request-must-not-break)). Shell scripts, Python
    scripts and workflows are linted. A pull request is merged once this is green.
+   On a draft, the longest of these tests wait until it is ready for review.
 4. Pull requests are squash-merged: the title becomes the commit's subject
    on `main`, and that of one that changes the image a line of the release
    notes, which people who use Sterenn OS read. Write it as

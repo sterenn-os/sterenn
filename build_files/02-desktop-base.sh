@@ -304,6 +304,7 @@ packages+=(
     flatpak
     flatpak-spawn
     fuse # (AppImages)
+    generic-logos # (or Fedora's own come, licensed for Fedora's images alone)
     kmscon-freetype
     plymouth
     plymouth-system-theme

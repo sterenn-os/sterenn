@@ -482,7 +482,7 @@ fi
 # Each mutant that .cargo/mutants.toml excuses still exists: a line named
 # there may have moved. Lists them, builds none
 if command -v cargo-mutants >/dev/null; then
-    read -ra packages <<< "$(sed -n 's/^ *PACKAGES: //p' .github/workflows/test-measures.yml)"
+    read -ra packages <<< "$(sed -n 's/^ *packages=(\(-p .*\))$/\1/p' Justfile)"
     (cd build_files/first_steps && cargo mutants --list --no-config "${packages[@]}") \
         | python3 -I tests/mutants.py --exclusions
 fi

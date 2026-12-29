@@ -282,8 +282,7 @@ changed_rules() { # <user> <rules> <rules read before>
     # (a damaged file: nothing in it to keep)
     now="$(read_rules "$(cat "${file}")" 2>/dev/null)" || now="${read_before}"
     read_rules "$(jq -sc '
-        def over($before; $now):
-            . as $mine
+        def over($before; $now): . as $mine
             | if . == $before then $now
             elif type == "object" then
                 reduce ($now + . | keys[]) as $key ({}; .[$key] = ($mine[$key] | over($before[$key]; $now[$key])))

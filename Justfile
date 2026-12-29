@@ -491,10 +491,10 @@ coverage:
 # service: the small changes to it that no unit test notices, against a floor
 # of 90% noticed (needs cargo-mutants, more than an hour with 3 jobs,
 # .cargo/mutants.toml leaves out those no test can notice). With a commit or
-# a branch in `since`, only in what changed since then. Survivors:
-# build_files/first_steps/mutants.out/missed.txt. The crate's copies are in
-# output/, next to system_files, which some tests read.
-mutants jobs="3" since="":
+# a branch in `since`, only in what changed since their common commit. `more`
+# goes to cargo mutants. Survivors: build_files/first_steps/mutants.out/missed.txt.
+# The crate's copies are in output/, next to system_files, which some tests read.
+mutants jobs="3" since="" *more:
     #!/usr/bin/bash
     set -euo pipefail
     mkdir -p output
@@ -503,16 +503,20 @@ mutants jobs="3" since="":
     packages=(-p sterenn-core -p sterenn-family-keys -p sterenn-family-link -p sterenn-pam-parental)
     changed=()
     if [[ -n "{{ since }}" ]]; then
+        base="$(git merge-base HEAD "{{ since }}")"
         # A mutant's file is named from its package's folder (core/../src/...)
         for folder in core keys link pam; do
-            git diff --relative "{{ since }}" -- . | sed -E "s#^(---|\+\+\+) ([ab])/src/#\1 \2/${folder}/../src/#"
+            git diff --relative "${base}" -- . | sed -E "s#^(---|\+\+\+) ([ab])/src/#\1 \2/${folder}/../src/#"
         done > ../../output/since.diff
         changed=(--in-diff ../../output/since.diff)
     fi
     # A mutant that loops for ever fails at 4 GB, before the computer slows down
     ulimit -v 4194304
+    # (missed mutants make it end with 2, timeouts with 3)
+    status=0
     env -u CARGO_TARGET_DIR TMPDIR="{{ justfile_directory() }}/output" \
-        cargo mutants "${packages[@]}" "${changed[@]}" -j {{ jobs }} || true
+        cargo mutants "${packages[@]}" "${changed[@]}" -j {{ jobs }} {{ more }} || status=$?
+    [[ "${status}" == [023] ]] || exit "${status}"
     if [[ -f mutants.out/outcomes.json ]]; then
         python3 -I ../../tests/mutants.py mutants.out/outcomes.json
     else
