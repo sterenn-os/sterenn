@@ -259,16 +259,23 @@ for room in yes no; do
         && ok || fail "rollback with another channel waiting, room: ${room}: $(notes) ${output}"
     rm -rf "${T}/left" "${T}/hold/update-hold" "${T}/hold/update-dropped"
 done
-for failing in rollback none; do
+for case in rollback: ":by-itself"; do
     mkdir -p "${T}/left"
-    echo "sha256:previous 45.20261126" > "${T}/left/update-hold"
+    echo "sha256:previous 45.20261126 ${case#*:}" > "${T}/left/update-hold"
     echo "sha256:waited 45.20261128" > "${T}/left/update-dropped"
-    [[ "${failing}" == rollback ]] || echo "sha256:previous 45.20261126" > "${T}/hold/never-shown"
-    FAILING="${failing}" BOOTC_STATUS="${moved}" run sterenn-updates-helper rollback
+    FAILING="${case%:*}" BOOTC_STATUS="${moved}" run sterenn-updates-helper rollback
     [[ "${status}" == 1 && -z "$(notes)" && -s "${T}/left/update-hold" && -s "${T}/left/update-dropped" ]] \
-        && ok || fail "rollback that does not work, another channel waiting: $(notes) ${output}"
-    rm -rf "${T}/left" "${T}/hold/never-shown"
+        && ok || fail "rollback that does not work (${case}), another channel waiting: $(notes) ${output}"
 done
+# (nothing says whether it worked: Cancel brings them back)
+echo "sha256:previous 45.20261126" > "${T}/left/update-hold"
+HANGING="done" SILENT=1 BOOTC_STATUS="${moved}" run sterenn-updates-helper rollback
+rm "${T}/turned"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+[[ "${status}" == 0 && "$(notes)" == "sha256:previous 45.20261126 sha256:waited 45.20261128 " ]] \
+    && ok || fail "cancel-rollback, then the notes put aside: $(notes) ${output}"
+rm -rf "${T}/left" "${T}/hold/update-hold" "${T}/hold/update-dropped"
 
 # Go back while a new version waits for the restart: the rollback drops it,
 # so it is noted for sterenn-bootc. Cancel finds it again at once
