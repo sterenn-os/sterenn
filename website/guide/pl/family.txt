@@ -22,6 +22,15 @@ Na końcu przewodnika Pierwsze kroki rodzic widzi okno **Kto używa tego kompute
 
 Potem ta osoba może w tym samym miejscu zmienić swoje hasło, a swój obrazek w [Centrum sterowania](../look/#picture).
 
+## Usuń konto {#remove-account}
+Rodzic usuwa konto w tym samym miejscu: **Ustawienia**, potem **System i konta**, potem **Użytkownicy**. Razem z kontem znikają pliki tej osoby: najpierw skopiuj to, co chce zachować. Znikają też liściki zostawione dla niej na tablicy rodzinnej, a w przypadku dziecka zasady, czas ekranowy i historia.
+
+Co zostaje, tylko dla administratorów:
+
+- Kopie na dysku kopii zapasowej, dopóki dysk nie zostanie wymazany: zobacz [Odzyskaj plik](../files/#restore).
+- Nazwa konta, przez 180 dni, bo poprzednia wersja systemu może jeszcze mieć to konto. Wymienia ją też dziennik systemu, dopóki nie zastąpią jej nowsze wiersze.
+- Zaszyfrowane hasło, do następnej zmiany konta lub hasła. Poprzednia wersja systemu zachowuje je, dopóki nie zastąpi jej aktualizacja.
+
 ## Zmień lub zresetuj hasło {#password | Hasła}
 - **Twoje własne hasło**: otwórz **Ustawienia**, potem **System i konta**, potem **Użytkownicy**. Kliknij swoje imię, potem **Zmień hasło**.
 - **Ktoś zapomniał swojego**, dziecko lub dorosły: rodzic otwiera tę samą stronę na swoim koncie administratora, klika imię tej osoby, potem **Zmień hasło**, i wpisuje nowe.

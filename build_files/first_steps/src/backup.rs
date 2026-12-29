@@ -23,7 +23,7 @@ use sterenn_core::backup_files::{
     self, Config, DIR, DISKS, FAMILY, FAMILY_FOLDER, OTHERS, PASSWORD, State, valid_disk,
     valid_user,
 };
-use sterenn_core::{host, state_files};
+use sterenn_core::host;
 
 /// What the window is told when the drive has no room for the first copy
 /// (the bytes it needs on the output), when it already holds a copy with
@@ -323,10 +323,12 @@ fn size_lines() -> String {
     lines
 }
 
-/// Writes the set-up, with what a newer version of the system added to it
+/// Writes the set-up
 pub(crate) fn save_config(config: &Config) -> bool {
-    let text = state_files::with_unknown_keys(&host::file(backup_files::CONFIG), config.to_json());
-    write(backup_files::CONFIG, text.to_string().as_bytes(), 0o644)
+    config
+        .save()
+        .inspect_err(|error| eprintln!("The backup's set-up could not be written: {error}"))
+        .is_ok()
 }
 
 /// Who is in the copy, changed

@@ -132,7 +132,8 @@ parent = [
     "/run/sterenn-torrent-gate.sock", "/run/sterenn-video-tool.sock",
     # Everybody's temporary files, the family's folder and the family board
     "/tmp", "/tmp/.ICE-unix", "/tmp/.X11-unix", "/tmp/.XIM-unix", "/tmp/.font-unix", "/var/home/Family",
-    "/var/lib/sterenn/board/demo", "/var/lib/sterenn/board/lea", "/var/lib/sterenn/board/sam", "/var/tmp",
+    "/var/lib/sterenn/board/demo", "/var/lib/sterenn/board/lea", "/var/lib/sterenn/board/sam",
+    "/var/lib/sterenn/board/tom", "/var/tmp",
     # Sockets: each service answers by the rights of who asks
     "/run/.heim_org.h5l.kcm-socket", "/run/avahi-daemon/socket", "/run/cups/cups.sock",
     "/run/dbus/system_bus_socket", "/run/gssproxy.default.sock", "/run/gssproxy.sock", "/run/pcscd/pcscd.comm",
@@ -180,6 +181,9 @@ child = [
     "/var/lib/sterenn/browser-rules/floorp/policies/policies.json",
     "/var/lib/sterenn/browser-rules/zen/policies/policies.json", "/var/lib/sterenn/flatpark-off-done",
     "/var/lib/sterenn/starts/*",
+    # Whose family board a parent turned off, and since when: the others' boards
+    # do not offer to write to them. Not why, nor what was written
+    "/var/lib/sterenn/board-off/tom.N",
     # The account's own journal
     "/var/log/journal/ID/user-OWN.journal",
 ]
@@ -188,6 +192,8 @@ child = [
     "/var/lib/sterenn/parental-controls/lea.json", "/var/lib/sterenn/parental-rules/lea.json",
 ]
 parent = [
+    # The rules of the other child
+    "/var/lib/sterenn/parental-controls/tom.json", "/var/lib/sterenn/parental-rules/tom.json",
     # The accounts, and the journal of the system
     "/var/lib/sterenn/accounts.json", "/var/lib/sterenn/accounts.json.bak", "/var/log/journal/ID/system.journal",
     "/var/log/journal/ID/user-N.journal",

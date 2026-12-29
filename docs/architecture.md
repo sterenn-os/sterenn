@@ -291,8 +291,12 @@ first one is damaged. Both name accounts that are gone, so only
 administrators read them. What `/var` holds for an account of another
 version stays there until that version runs again, for half a year at most:
 a child's rules and times in `/var/lib/sterenn/parental-aside/<user>/`
-(`parental_aside.rs`), its box on the family board and its torrents where
-they are. A child's account that got a new name keeps its rules and times,
+(`parental_aside.rs`), its box on the family board, its torrents, its
+journal and the memory of its programs that crashed where they are. Once no
+version has the account any more, `sterenn-family-folder sync` removes these
+four: the torrents, the journal and the crashes are kept under a user id,
+and the next account made gets the same one. A child's account that got a
+new name keeps its rules and times,
 however many times it changes: after 15 to 30 seconds, the service gives
 them to the account with the same user id and the same home folder, even
 moved (`parental_who.rs`). `accounts.json` keeps that folder's number and
@@ -397,7 +401,7 @@ and can only open them.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, makes the family board's boxes and notes the accounts there are (`accounts_seen.rs`), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
+| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, makes the family board's boxes, notes the accounts there are (`accounts_seen.rs`) and removes what is left of those that are gone (their torrents, journal and crashes, their name among those left out of the family backup), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
 | `sterenn-family-folder session` | Each person (`sterenn-family-folder-session.service`, at login) | Adds the folder to the file manager's places once the computer has two accounts, and keeps the person's files there writable by the group |
 
 A file moved into the folder keeps the rights it had, so each session gives
@@ -768,7 +772,9 @@ under way after the restart.
 the copy stands (`state.json`), which everyone may read: the window, the
 row of The essentials and the parental check-up show them
 (`backup_status.rs`). The password, root's alone (`password`), is never
-asked again on this computer: it opens the copies on another one. The
+asked again on this computer: it opens the copies on another one. An
+account that is removed is no longer among those left out
+(`sterenn-family-folder sync`): a new one with its name is in the copy. The
 service may only read the homes, mount the drive and write in its own
 folders: no network, no new privileges (`sterenn-backup.service`).
 

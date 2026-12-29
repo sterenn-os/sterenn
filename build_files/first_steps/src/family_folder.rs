@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use sterenn_core::accounts_seen::Accounts;
+use sterenn_core::backup_files;
 use sterenn_core::family_board::{self, Person};
 use sterenn_core::host;
 use sterenn_core::parental_aside::{self, Aside};
@@ -32,6 +33,12 @@ const FOLDER: &str = "/var/home/Family";
 const GROUP: &str = "sterenn-family";
 /// Downloads' torrents, a folder per account's uid (sterenn-torrent@.service)
 const TORRENTS: &str = "/var/lib/sterenn-torrent";
+/// The journal: a folder per machine id, where each account may read the
+/// files of its uid
+const JOURNALS: &str = "/var/log/journal";
+/// The memory of programs that crashed, passwords included: each account may
+/// read the files of its uid
+const CORES: &str = "/var/lib/systemd/coredump";
 
 // (no libc crate here: Linux's values)
 const IN_CLOEXEC: i32 = 0o2_000_000;
@@ -101,7 +108,13 @@ fn sync() -> io::Result<()> {
         .filter(|person| Rules::load(&person.user).is_some_and(|rules| !rules.board))
         .map(|person| person.user.clone())
         .collect();
-    forget_torrents(&host::file(TORRENTS), &passwd, &seen);
+    let uids = known_uids(&passwd, &seen);
+    forget(&host::file(TORRENTS), &uids, torrents_of);
+    forget(&host::file(CORES), &uids, |name, _| core_of(name));
+    forget_journals(&uids);
+    if let Err(error) = backup_files::forget_left_out(|user| gone(user, &passwd, &seen)) {
+        eprintln!("The family backup's set-up could not be written: {error}");
+    }
     family_board::sync(
         &host::file(family_board::BOXES),
         &host::file(family_board::OFF),
@@ -176,29 +189,109 @@ fn unix_time() -> Option<i64> {
     i64::try_from(now.as_secs()).ok()
 }
 
-/// The torrents of a removed account: their folder goes, else the next
-/// account given the same uid would find them
-fn forget_torrents(root: &Path, passwd: &str, seen: &Accounts) {
-    let mut uids: BTreeSet<u32> = passwd
+/// The uids that are someone's: the accounts of the version that runs, and
+/// those of another one (accounts_seen.rs)
+fn known_uids(passwd: &str, seen: &Accounts) -> BTreeSet<u32> {
+    passwd
         .lines()
         .filter_map(|line| line.split(':').nth(2)?.parse().ok())
-        .collect();
-    uids.extend(seen.waiting().map(|(_, uid)| uid));
-    for entry in fs::read_dir(root).into_iter().flatten().flatten() {
+        .chain(seen.waiting().map(|(_, uid)| uid))
+        .collect()
+}
+
+/// Whether no account has this name, in no version
+fn gone(user: &str, passwd: &str, seen: &Accounts) -> bool {
+    !passwd
+        .lines()
+        .any(|line| line.split(':').next() == Some(user))
+        && !seen.waiting().any(|(waiting, _)| waiting == user)
+}
+
+/// Removes what `folder` holds for removed accounts, else the next account
+/// given the same uid would find it. `whose`: the uid that a file or a folder
+/// (true) of this name is for
+fn forget(folder: &Path, uids: &BTreeSet<u32>, whose: impl Fn(&str, bool) -> Option<u32>) {
+    for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
+        // (a link is no folder)
+        let is_folder = entry.file_type().is_ok_and(|kind| kind.is_dir());
         let name = entry.file_name();
-        let Some(uid) = name.to_str().and_then(|name| name.parse().ok()) else {
-            continue;
-        };
-        let folder = fs::symlink_metadata(entry.path()).is_ok_and(|data| data.is_dir());
-        if !folder || uids.contains(&uid) {
+        let uid = name.to_str().and_then(|name| whose(name, is_folder));
+        if uid.is_none_or(|uid| uids.contains(&uid)) {
             continue;
         }
         let path = entry.path();
-        match fs::remove_dir_all(&path) {
+        let removed = if is_folder {
+            fs::remove_dir_all(&path)
+        } else {
+            fs::remove_file(&path)
+        };
+        match removed {
             Ok(()) => println!("{}: removed, no account has this uid now", path.display()),
             Err(error) => eprintln!("{}: {error}", path.display()),
         }
     }
+}
+
+/// The uid whose torrents a folder holds
+fn torrents_of(name: &str, is_folder: bool) -> Option<u32> {
+    is_folder.then(|| name.parse().ok())?
+}
+
+/// The journal of a removed account goes. The system's own journal stays.
+fn forget_journals(uids: &BTreeSet<u32>) {
+    let machine = fs::read_to_string(host::file("/etc/machine-id")).unwrap_or_default();
+    let folder = host::file(JOURNALS).join(machine.trim());
+    // journald may have the current one open, and would write the next
+    // account's lines in it: archived first, an empty one takes its place
+    let current =
+        |name: &str| journal_of(name).is_some_and(|(uid, old)| !old && !uids.contains(&uid));
+    let lines_left = fs::read_dir(&folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .any(|entry| entry.file_name().to_str().is_some_and(current) && has_lines(&entry.path()));
+    if lines_left {
+        let rotated = host::program("journalctl").arg("--rotate").status();
+        if !rotated.is_ok_and(|status| status.success()) {
+            eprintln!("The journal of a removed account stays: journalctl --rotate failed");
+        }
+    }
+    forget(&folder, uids, |name, _| {
+        journal_of(name).and_then(|(uid, old)| old.then_some(uid))
+    });
+}
+
+/// A uid that a person's account can have
+fn person(uid: &str) -> Option<u32> {
+    uid.parse().ok().filter(|uid| (1000..60000).contains(uid))
+}
+
+/// The uid of the person whose journal a file is, and whether it is an
+/// archived one: user-<uid>.journal, user-<uid>@<when>.journal (or .journal~)
+fn journal_of(name: &str) -> Option<(u32, bool)> {
+    let name = name.strip_prefix("user-")?;
+    if let Some(uid) = name.strip_suffix(".journal").and_then(person) {
+        return Some((uid, false));
+    }
+    let (uid, when) = name.split_once('@')?;
+    let archived = when.ends_with(".journal") || when.ends_with(".journal~");
+    person(uid).filter(|_| archived).map(|uid| (uid, true))
+}
+
+/// The uid of the person whose program crashed, from the name of its memory's
+/// file (systemd-coredump): core.<program>.<uid>.<start>.<pid>.<when>.zst,
+/// where the program's name holds no dot
+fn core_of(name: &str) -> Option<u32> {
+    person(name.strip_prefix("core.")?.split('.').nth(1)?)
+}
+
+/// Whether a journal's file holds lines
+fn has_lines(journal: &Path) -> bool {
+    host::program("journalctl")
+        .args(["--quiet", "--lines=1", "--output=cat", "--file"])
+        .arg(journal)
+        .output()
+        .is_ok_and(|output| !output.stdout.is_empty())
 }
 
 /// The group's id and members, and the accounts that may write in the
