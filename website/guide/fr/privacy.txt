@@ -98,7 +98,8 @@ Les images du système sont signées aussi, et les systèmes installés refusent
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
-  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable > sbom.json
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable \
+  | jq '.payload | @base64d | fromjson | .predicate' > sbom.json
 ```
 GitHub garde aussi la provenance de chaque ISO et de chaque image : le workflow, le commit et la construction qui l'ont produite. Vérifiez-la avec la [CLI de GitHub](https://cli.github.com). Celle d'une ISO est aussi un fichier publié avec sa [version](https://github.com/sterenn-os/sterenn/releases), et se vérifie sans compte :
 ```

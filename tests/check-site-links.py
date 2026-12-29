@@ -196,7 +196,8 @@ def main():
                 errors.append(f"{name}: {page.tags[tag]} <{tag}>, {english.tags[tag]} on the English page")
         # (a sentence may give its commands in another order)
         here, there = (Counter(map(command, one.code)) for one in (page, english))
-        errors += [f"{name}: the command “{text}” is not on the English page" for text in here - there]
+        errors += [f"{name}: the command “{text}” is not on the English page (a translated example name goes in EXAMPLES, "
+                   "tests/check-site-links.py)" for text in here - there]
         errors += [f"{name}: no command “{text}”, which the English page has" for text in there - here]
         for part in sorted(english.ids - page.ids):
             errors.append(f"{name}: no part #{part}, which the English page has")
