@@ -5,10 +5,25 @@ name: Check COSMIC patches ahead
 # upstream code, which the next COSMIC release comes from. One issue lists
 # what no longer applies, and closes once everything does: it has to be
 # adapted before that release reaches Fedora (docs/maintaining.md, "COSMIC
-# updates"), as the image builds stop then.
+# updates"), as the image builds stop then. The keys and passwords of the
+# login and lock screens are tested on Fedora's code (tests/greeter), on pull
+# requests that change them as well.
 on:
   schedule:
     - cron: '23 5 * * 3'  # Wednesdays at 05:23 UTC
+  # TEMPORARY
+  push:
+    branches:
+      - claude/project-thread-jh6m6x
+    paths:
+      - '.github/workflows/check-cosmic-patches.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'build_files/greeter/**'
+      - 'tests/greeter/**'
+      - '.github/workflows/check-cosmic-patches.yml'
   workflow_dispatch:
 
 concurrency:
@@ -21,6 +36,7 @@ permissions: {}
 jobs:
   check:
     name: Apply on upstream main
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -101,3 +117,47 @@ jobs:
           else
             "${issues}" open "${title}" "${REPORT}.issue"
           fi
+
+  login-screen:
+    name: Tests of the login screen
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the patched login and lock screens
+        run: |
+          fedora="$(sed -n 's/^ARG BASE_TAG="\(.*\)"$/\1/p' Containerfile)"
+          image="registry.fedoraproject.org/fedora:${fedora}"
+          .github/scripts/retry.sh podman pull --quiet "${image}"
+          cp build_files/english_only.py build_files/greeter/
+          podman run --rm --volume "${PWD}:/repo:ro" "${image}" /repo/build_files/greeter/build.sh \
+            /repo/system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg /repo/tests/greeter
+
+  report:
+    name: Report the result
+    needs: login-screen
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ needs.login-screen.result }}

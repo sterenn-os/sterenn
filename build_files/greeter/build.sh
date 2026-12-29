@@ -10,7 +10,7 @@
 # The background: until a user has opened a session once, and on a screen
 # that user never used, the login screen has no saved wallpaper to show and
 # falls back to the image compiled into it.
-# Usage: build.sh <wallpaper.jpg>
+# Usage: build.sh <wallpaper.jpg> [tests/greeter]
 set -euox pipefail
 
 WALLPAPER="$1"
@@ -81,6 +81,17 @@ if "$(dirname "$0")/old-zbus.sh" "${src}/Cargo.lock"; then
 else
     grep -qx 'name = "zbus"' "${src}/Cargo.lock"
     echo "cosmic-greeter has zbus 6.9.0 or later: remove zbus.patch" >&2
+fi
+
+# The tests, each at the end of the source file of the same name: they run,
+# and nothing is built (check-cosmic-patches.yml)
+if [ -n "${2:-}" ]; then
+    for tests in "$2"/*.rs; do
+        cat "${tests}" >> "${src}/src/$(basename "${tests}")"
+    done
+    cd "${src}"
+    CARGO_PROFILE_DEV_DEBUG=0 cargo test --offline --locked --lib sterenn_tests
+    exit
 fi
 
 # Compiled crates kept from the previous build in CARGO_CACHE_DIR

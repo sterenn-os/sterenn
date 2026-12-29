@@ -42,6 +42,7 @@ if git grep -nE '#\[ignore\]' -- '*.rs'; then
     echo 'Say why the test is left out: #[ignore = "the reason"]'
     exit 1
 fi
+roots+=(tests/greeter/*.rs)
 echo "rustfmt: ${#roots[@]} crate roots"
 rustfmt --edition 2024 --check "${roots[@]}"
 # What runs as root (the parental service, the Family folder, the family
