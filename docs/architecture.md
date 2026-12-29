@@ -829,7 +829,7 @@ administrator's password. Each script accepts only the changes it lists
 
 | Helper | For | Changes |
 | --- | --- | --- |
-| `sterenn-updates-helper` | Update | Go back, the channel, an older version, the NVIDIA edition |
+| `sterenn-updates-helper` | Update, the NVIDIA page of Tools and of the first steps, `sterenn-start-watch`, `ujust switch-channel` and `ujust toggle-updates` | Go back, the channel, an older version, the NVIDIA edition, automatic updates on or off |
 | `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key, OpenTabletDriver and the ASUS laptop tools for every account |
 | `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the answer to a child's request, linking or unlinking another computer and answering its requests, the files shown on an account that is not a parent's |
 | `sterenn-parental-extend` | "More time", "Ask a parent" | More time today, or what a child asked for until midnight, asked with a password every time |
@@ -839,6 +839,21 @@ administrator's password. Each script accepts only the changes it lists
 
 `tests/check-helpers.sh` runs them against stubs (`tests/helpers/`) and checks
 that they refuse everything else.
+
+What asks for no password, outside these helpers (`tests/system/rights.toml`
+has the whole list, tried once a week):
+
+- Anyone in the session on screen starts "Check now" and "Download"
+  (`20-sterenn-update-check.rules`), and stops neither.
+- Anyone in the session on screen asks for another account's login screen
+  (`20-sterenn-switch-user.rules`), which asks for that account's password.
+- An administrator (the `wheel` group) runs
+  `sudo /usr/libexec/sterenn-bootc upgrade`, for `ujust update`
+  (`/etc/sudoers.d/001-bootc`). It installs only what the daily update would.
+- An administrator runs `ublue-privileged-setup`
+  (`20-privileged-user-setup.rules`), as the first login does. Its one hook,
+  `10-tailscale.sh`, runs once and makes that account Tailscale's operator:
+  `tailscale` then needs no `sudo`.
 
 Arduino, ESP32 and similar boards need neither a password nor the `dialout`
 group: a udev rule (`70-sterenn-boards.rules`) gives the person at the
@@ -869,7 +884,7 @@ section that describes it.
 
 | Unit | When | What |
 | --- | --- | --- |
-| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" (`/var/lib/sterenn/update-hold`), or any version before the restart that goes back, refuses on `stable` and `testing` a development build or a version over 30 days older than the newest one that ran here (`/var/lib/sterenn/update-newest`), drops a version recalled while it waited for the restart, downloads nothing while a new version has not shown its login screen yet (the earlier one would leave the disk), finds again a new version that Go back dropped while it waited for the restart (`/var/lib/sterenn/update-dropped`), and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and its row warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`, also `ujust check-update`), which notes the version found in `/run/sterenn/update-found.json`, or the last line of its error in `/run/sterenn/update-error` (a standard account cannot read the journal). Download then runs `uupd-manual.service` |
+| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. One change of version runs at a time (the lock `/run/sterenn-versions.lock`, which `bootc` run by hand does not take). "Go back" stops a daily update, or one started from Update, that still downloads. It waits, 4 minutes at most, for one that writes to the disk and for `ujust update`. `sterenn-bootc` keeps it from installing again a version left with "Go back" (`/var/lib/sterenn/update-hold`), or any version before the restart that goes back, refuses on `stable` and `testing` a development build or a version over 30 days older than the newest one that ran here (`/var/lib/sterenn/update-newest`), drops a version recalled while it waited for the restart, downloads nothing while a new version has not shown its login screen yet (the earlier one would leave the disk), finds again a new version that Go back dropped while it waited for the restart (`/var/lib/sterenn/update-dropped`), and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and its row warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`, also `ujust check-update`), which notes the version found in `/run/sterenn/update-found.json`, or the last line of its error in `/run/sterenn/update-error` (a standard account cannot read the journal). Download then runs `uupd-manual.service` |
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format, and the first steps tour to an account that comes from another system |
 | `sterenn-parental-controls.service` | Always, once a child account exists, or when the boot menu has a password (`/boot/grub2/user.cfg`): the service unlocks the menu if it locked it, and leaves a password an administrator chose | The parental rules (above) |
@@ -883,7 +898,7 @@ section that describes it.
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-start-watch.service` | At every start, with a desktop | Notes in `/var/lib/sterenn/starts` that the login screen showed. After two starts in a row where a new version never showed it, goes back to the earlier one as "Go back" does, and restarts. Only to a version whose login screen showed on this computer. A start turned off in its first minute does not count, nor one where `bootc` does not say which version runs (asked six times, and the journal says so). One that stops before the disk is mounted is not seen: the boot menu is there for that. "Go back" does not offer the version left this way, the boot menu still has it. Also writes GRUB's flag of a good start, which keeps the menu hidden, in mounts of its own where `/boot` is writable |
 | `sterenn-boot-names.service` | At every start, and at every stop once libostree has written an update to the disk | The versions' names in the boot menu, in the system's language: "current version" for the one that starts by itself, then "previous", "older" or "newer", with its day (`boot_names.rs`). Changes only the titles of `/boot/loader/entries`, on ext4 or btrfs, under libostree's lock, in mounts of its own where `/boot` and `/sysroot` are writable. On any failure the menu keeps the names libostree gave. The setup hooks run it too, with `--without <option>`, to take a kernel option away from the version that runs |
-| `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
+| `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing: the image followed is downloaded again, checked, and takes the place of the earlier system at the next restart. After "Go back", it waits for the next version |
 | `sterenn-boot-menu@.service` | Started by the parental service, `lock` with the first rules, `unlock` with the last | The boot menu's password. Installed systems mount `/boot` read-only: it becomes writable in the mounts of this unit only |
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
 | `sterenn-parental-rules-move.service` | At boot, while the old folder has rules | Moves the parental rules of older images from `/etc` to `/var/lib/sterenn` |
@@ -911,7 +926,7 @@ Scripts of `system_files/` that the tables above do not name:
 
 | Script | Run by | What |
 | --- | --- | --- |
-| `sterenn-bootc` | uupd, in place of bootc | bootc, but it installs neither a version left with "Go back" again nor one a channel cannot serve, and it copies the download's progress for Update |
+| `sterenn-bootc` | uupd, `ujust update` and the scripts above, in place of bootc | bootc, but it installs neither a version left with "Go back" again nor one a channel cannot serve, and it copies the download's progress for Update |
 | `sterenn-clean` | `ujust clean-system`, Tools' "Clean up" | Frees space nothing uses any more, nobody's files |
 | `sterenn-dev-containers` | Install apps, the tour and `ujust install-dev-tools` after a code editor, and once in each account (user-setup hook `40-dev-containers.sh`) | VS Code and Antigravity open development containers with `podman` instead of `docker`, unless their settings already name a command: only then may the container write in the project's folder |
 | `sterenn-dock-refresh` | The session | The right dock icon for an app installed after the session started |
@@ -988,8 +1003,16 @@ version" is also what a change of format may count on.
 
 `/var/lib/sterenn-video-tool` and `/var/lib/sterenn-torrent` belong to the
 services of Downloads. `/boot/grub2/user.cfg`, the boot menu's password, is
-the only file kept outside `/var` and the home folders. What is in
-`/run/sterenn` goes at each restart.
+the only file of ours kept outside `/var` and the home folders. What is in
+`/run/sterenn` goes at each restart. A change of channel, of edition or to an
+older version moves `update-hold` and `update-dropped` to `/run/sterenn/left`:
+they come back when that is undone before the restart, by a change of channel
+or by "Go back".
+
+bootupd notes in `/boot/bootupd-state.json` which GRUB and shim are on the EFI
+system partition. bootupd before 0.4 cannot read what 0.4 writes there: after
+"Go back" to such a version, `bootloader-update.service` fails at each start.
+The partition keeps the newer files, which start both versions.
 
 The files of an account carry the version of their format. A program that
 finds a newer one reads what it knows and does not write it again
@@ -1069,7 +1092,7 @@ service, with SELinux and the unit's sandbox
 | `Containerfile.helpers` | Image build | The apps' unit tests, some of which use the windows as a person does and press each of their controls (`use_check.rs`, `press_check.rs`), clippy, `--check` |
 | `tests/app-screens.py` | Every pull request that changes the apps ("Screens of our apps"), its examples in `just lint` | The screens the unit tests draw are those of `main`, to the pixel, but for the ones the description names ([maintaining.md](maintaining.md), The screens of our apps) |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
-| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows. For `sterenn-nvidia` and after a merge, it leaves out the desktop and the apps. `sterenn-nvidia` also starts on a graphics card that its driver does not take |
+| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows. For `sterenn-nvidia`, for a draft and after a merge, it leaves out the desktop and the apps. `sterenn-nvidia` also starts on a graphics card that its driver does not take |
 | `tests/check-fix-has-test.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | One whose Release note has a "Fix:" line changes a test too, or says why it cannot |
 | `tests/vm-update-test.sh`, `vm-family.sh` | After each `testing` build ("Test image updates", with an issue when it fails), before a stable promotion, and on every pull request that changes the image ("Update from stable", without what needs a signed image in the registry) | Updates from `stable` to the new image with the automatic update, reboots, opens the apps, and for `sterenn` rolls back. What a family set up and wrote must still be there (`tests/kept-files.py`), children's rules must still apply after each step, and the family's backup must open. The boot menu must name the versions rightly after each step. A version without a login screen must be left by itself |
 | `tests/vm-journeys-test.sh`, `tests/journeys/` | Every pull request that changes the image, every Monday on the published `testing`, and before a stable promotion | A family's use of the computer in a virtual machine, in French on a pull request, in English too on the published images: the words read on the screen (tesseract), clicks and keys, each result checked on the system. A journey that fails is tried once more from a kept state of the machine |

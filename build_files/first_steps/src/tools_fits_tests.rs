@@ -382,6 +382,14 @@ fn update_statuses() -> Vec<(&'static str, updates_status::Status)> {
             },
         ),
         (
+            "set aside by hand",
+            Status {
+                held: Some(newer.version.clone()),
+                previous: Some(newer),
+                ..usual.clone()
+            },
+        ),
+        (
             "failing",
             Status {
                 health: Health::Failing(None),

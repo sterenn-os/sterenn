@@ -70,10 +70,11 @@ Before `stable` moves, for each image:
 - An update test installs the current `stable` in a virtual machine (before
   the first stable release, the testing build before the new one), lets its
   automatic update (uupd) download the new image, reboots, checks the
-  desktop and, for `sterenn`, rolls back. A family's accounts, settings,
-  files and backup must still be there (`tests/vm-family.sh`), and three
-  children's parental rules (web filter, apps validated by a parent, screen
-  time, bedtime) must still apply after the update and after going back.
+  desktop and the EFI system partition and, for `sterenn`, rolls back. A
+  family's accounts, settings, files and backup must still be there
+  (`tests/vm-family.sh`), and three children's parental rules (web filter,
+  apps validated by a parent, screen time, bedtime) must still apply after the
+  update and after going back.
 - Its live ISO is built from the new image, installed in a virtual machine
   with the installer and started.
 
@@ -564,6 +565,8 @@ one aside.
   `never-shown` (the versions left by themselves, while they are on the
   disk: "Go back" does not return to them). In
   `/var/lib/sterenn/update-hold`, the version set aside, with `by-itself`.
+  (Nothing follows the version when a person went back, `again` once it is to
+  be used again at the next restart.)
 - **What happened**: `journalctl -u sterenn-start-watch`
   (with each time bootc did not answer), and
   `journalctl --list-boots` for the starts that failed (`-b -1`, `-b -2`).

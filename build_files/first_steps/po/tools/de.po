@@ -50,6 +50,12 @@ msgstr "Neu starten"
 msgid "Go back to it"
 msgstr "Zu dieser zurück"
 
+msgid "Changed your mind?"
+msgstr "Doch anders entschieden?"
+
+msgid "Use it again"
+msgstr "Wieder verwenden"
+
 msgid "To {}."
 msgstr "Zu {}."
 

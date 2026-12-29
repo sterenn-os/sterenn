@@ -1,11 +1,7 @@
 # What SELinux refuses at a start of the image, as the virtual machine tests
 # see it: the program, what it was refused, on what. After " # ", why it is
-# left so. vm_check_system (tests/vm-lib.sh) fails on any other. The domain of
-# bootupctl is permissive in Fedora's policy: noted, not refused.
+# left so. vm_check_system (tests/vm-lib.sh) fails on any other, but for what a
+# permissive domain does (bootupctl in Fedora's policy): noted, not refused.
 
-bootupctl { getattr } file # Reads what bootc wrote of the install (/sysroot/.bootc-aleph.json)
-bootupctl { open } file # The same file
-bootupctl { read } file # The same file
-bootupctl { unlink } file # At the first start after an update, when it looks at the boot loader
 chcon { mac_admin } capability2 # bootc, asked by tuned for the kernel's options, tries a label that no policy has to know what it may do
 systemd { getattr } netlink_kobject_uevent_socket # Rare, at the first start after an update: it looks at a socket of udev's events, and the start ends well

@@ -343,6 +343,9 @@ msgstr "Kopiëren"
 msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves about once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
 msgstr "Na de herstart zet Sterenn OS zelf de controle van de handtekening van zijn updates aan. Je accounts houden hun bestanden en, als je van het GNOME-bureaublad komt, de wachtwoorden die hun apps hebben bewaard. <code>stable</code> gaat ongeveer één keer per week vooruit. Stap over op <code>testing</code> voor elke dagelijkse build, of op <code>dev</code> voor elke wijziging zodra ze is samengevoegd."
 
+msgid "The first update, soon after the reboot, takes the place of the system you came from at the next restart. To keep that system in the boot menu, run <code>sudo ostree admin pin booted</code> before you switch."
+msgstr "De eerste update, kort na het herstarten, vervangt bij de volgende herstart het systeem waar je vandaan komt. Wil je dat systeem in het opstartmenu houden, voer dan <code>sudo ostree admin pin booted</code> uit voordat je overstapt."
+
 msgid "Before you switch"
 msgstr "Voor je overstapt"
 

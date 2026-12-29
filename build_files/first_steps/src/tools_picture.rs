@@ -197,7 +197,7 @@ impl Page {
             .collect();
         // The room of the two rows while they are read
         let rows = if self.pictures.is_empty() && !self.read {
-            widget::container(widget::progress_bar::indeterminate_circular())
+            widget::container(widget::progress_bar::indeterminate_circular().size(48.0))
                 .center_y(2 * style::PICTURE + style::PICTURE_GAP)
                 .into()
         } else {

@@ -55,8 +55,10 @@ printf '#!/usr/bin/bash\n[[ "$(readlink /proc/$$/fd/*)" != *.lock* ]] || echo "g
 chmod +x "${STUBS}/is-free" "${STUBS}/has-no-lock"
 # (SLOW: how long it takes, for two helpers at once)
 stub setfacl 'sleep "${SLOW:-0}"; [[ " ${FAILING:-} " != *" setfacl "* ]]'
-# A disk that opens already holds the file $HOLDS
-stub systemctl '[[ "$1" != start || -z "${HOLDS:-}" ]] || touch "${HOLDS}"
+# A disk that opens already holds the file $HOLDS. An update stopped lets go of
+# the versions: $HOLDER
+stub systemctl '[[ "$1 $2" != "stop uupd.service" || -z "${HOLDER:-}" ]] || kill "${HOLDER}"
+[[ "$1" != start || -z "${HOLDS:-}" ]] || touch "${HOLDS}"
 [[ "$*" != "start sterenn-parental-controls.service" ]] || is-free "${T}/rules.lock"
 [[ " ${FAILING:-} " != *" systemctl "* && " ${FAILING:-} " != *" $1 "* ]]'
 # (stubs that are given text read all of it, as the real programs do: a
@@ -132,14 +134,18 @@ stub bootc 'if [[ "$*" == *" --progress-fd 3"* ]]; then
     echo "{\"step\": 1}" >&3
     for _ in {1..50}; do [[ ! -s "${T}/progress/update-progress.jsonl" ]] || break; sleep 0.02; done
     { stat -c %a "${T}/progress/update-progress.jsonl"; cat "${T}/progress/update-progress.jsonl"; } > "${T}/shown"
+    [[ -z "${SLOW_DOWNLOAD:-}" ]] || sleep 30
 fi
 has-no-lock
+[[ "$1" != upgrade && "$1" != switch ]] || is-free "${T}/versions.lock"
 case "$1" in
     status)
         [[ -z "${BOOTC_AFTER:-}" ]] || ! grep -q "^bootc upgrade" "${LOG}" || BOOTC_STATUS="${BOOTC_AFTER}"
         printf "%s\n" "Waiting for sysroot lock..." "${BOOTC_STATUS}"
         [[ " ${FAILING:-} " != *" status "* ]] ;;
     rollback)
+        # AT_ROLLBACK: a note as it is by then
+        [[ -z "${AT_ROLLBACK:-}" ]] || echo "noted: $(cat "${AT_ROLLBACK}")" >> "${LOG}"
         # HANGING: the first one never ends, "done" once its work is done
         if [[ -n "${HANGING:-}" ]] && (($(grep -cx "bootc rollback" "${LOG}") == 1)); then
             [[ "${HANGING}" != done ]] || touch "${T}/turned"
@@ -153,11 +159,13 @@ case "$1" in
 esac'
 # The same answer through sterenn-bootc, with the versions the other way round
 # once a rollback did its work without ending, or none with SILENT=1
-# (FAILING="find": no answer about new versions)
-stub sterenn-bootc '[[ "$1" != upgrade ]] || is-free "${T}/versions.lock"
+# (FAILING="find": no answer about new versions, "switch": no download)
+stub sterenn-bootc '[[ "$1" == status ]] || is-free "${T}/versions.lock"
 has-no-lock
 [[ "$1" != upgrade || " ${FAILING:-} " != *" find "* ]] || exit 1
+[[ "$1" != "switch" || " ${FAILING:-} " != *" switch "* ]] || exit 1
 [[ "$1" == status ]] || exit 0
+[[ " ${FAILING:-} " != *" status "* ]] || exit 1
 [[ ! -e "${T}/turned" || "${SILENT:-0}" != 1 ]] || exit 1
 if [[ -e "${T}/turned" ]]; then jq ".status.rollbackQueued |= not" <<<"${BOOTC_STATUS}"; else printf "%s\n" "${BOOTC_STATUS}"; fi'
 # A disk: its columns from DISK_<column>, open in the folder $OPEN_AT, with
@@ -249,9 +257,12 @@ copy sterenn-updates-helper \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/hold/update-hold|" \
     -e "s|^DROPPED=/var/lib/sterenn/update-dropped$|DROPPED=${T}/hold/update-dropped|" \
     -e "s|^NEVER_SHOWN=/var/lib/sterenn/starts/never-shown$|NEVER_SHOWN=${T}/hold/never-shown|" \
+    -e "s|^LEFT=/run/sterenn/left$|LEFT=${T}/left|" \
+    -e "s|^PROGRESS=/run/sterenn/update-progress.jsonl$|PROGRESS=${T}/progress/update-progress.jsonl|" \
     -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|g" -e "s|^ROLLBACK_SECONDS=90$|ROLLBACK_SECONDS=1|" \
     -e "s|^LOCK=/run/sterenn-versions.lock$|LOCK=${T}/versions.lock|" -e "s|flock -w 240|flock -w \${LOCK_WAIT:-1}|" \
-    -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
+    -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|" \
+    -e "s|/usr/libexec/sterenn-tools-helper|${T}/sterenn-tools-helper|"
 copy sterenn-parental-helper \
     -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
@@ -288,6 +299,7 @@ copy sterenn-bootc \
     -e "s|^ERROR=/run/sterenn/update-error$|ERROR=${T}/progress/update-error|" \
     -e "s|^CHECKED=/var/lib/sterenn/update-checked$|CHECKED=${T}/checked/update-checked|" \
     -e "s|^NEWEST=/var/lib/sterenn/update-newest$|NEWEST=${T}/checked/update-newest|" \
+    -e "s|^LOCK=/run/sterenn-versions.lock$|LOCK=${T}/versions.lock|" \
     -e "s|=/var/lib/sterenn/starts/|=${T}/starts/|"
 touch "${T}/key.der"
 

@@ -27,7 +27,6 @@ ALLOWED = {
     "etc/ld.so.cache": "The list of the libraries",
     "etc/opt/chrome/policies/managed/zz-sterenn-child-*": "Browsers' rules, written again by the service",
     "etc/pki/ca-trust/extracted/*": "Made from the certificates by update-ca-trust",
-    "etc/sterenn/parental-controls/*": "Moved to /var, which the update test checks itself",
     "var/lib/sterenn/accounts.json*": "The accounts of each version",
     "var/lib/sterenn/backup/state.json": "Where the backup stands",
     "var/lib/sterenn/backup/ended": "Where the backup stands",
@@ -36,6 +35,13 @@ ALLOWED = {
     "var/lib/sterenn/parental-controls/*": "The time used, counted all along",
     "var/lib/sterenn/starts/*": "The starts of each version",
     "var/lib/sterenn/update-*": "The versions seen",
+}
+# What the system takes away by itself, and why
+GONE = {
+    "etc/sterenn/parental-controls/*": "Moved to /var, which the update test checks itself",
+    "var/lib/sterenn/starts/tried": "The version being tried, until its login screen shows",
+    "var/lib/sterenn/update-dropped": "The version not to install again, until a newer one",
+    "var/lib/sterenn/update-hold": "The version set aside, until a newer one",
 }
 
 
@@ -90,8 +96,8 @@ def compare(before, after, *folders):
         new = after.get(name)
         if new is not None and same(name, old, new):
             continue
-        what = "is gone" if new is None else "has changed"
-        why = next((why for pattern, why in ALLOWED.items() if fnmatch.fnmatchcase(name, pattern)), None)
+        what, expected = ("is gone", GONE) if new is None else ("has changed", ALLOWED)
+        why = next((why for pattern, why in expected.items() if fnmatch.fnmatchcase(name, pattern)), None)
         if why:
             allowed.append(f"{name} {what} ({why})")
             continue
@@ -105,23 +111,31 @@ def self_test():
         "etc/passwd-": b"a",
         "etc/passwd": b"marie\nlea",
         "etc/group": b"marie\nlea",
+        "etc/sterenn/parental-controls/lea.json": b"{}",
         "var/home/marie/letter.txt": b"kept",
         "var/home/marie/lost.txt": b"kept",
+        "var/lib/sterenn/parental-controls/lea/2026-12.json": b"{}",
+        "var/lib/sterenn/parental-controls/tom.json": b'{"today": 60}',
         "var/lib/sterenn/parental-rules/lea.json": b'{"limit": {"weekdays": 60}, "sites": ["a.org"]}',
         "var/lib/sterenn/parental-rules/tom.json": b'{"limit": {"weekdays": 60}}',
     }
     after = {
         "etc/hostname": b"sterenn",
+        "etc/passwd-": b"b",
         "etc/passwd": b"root\nmarie\nlea",
         "etc/group": b"root\nmarie",
         "var/home/marie/letter.txt": b"kept",
+        "var/lib/sterenn/parental-controls/tom.json": b'{"today": 90}',
         "var/lib/sterenn/parental-rules/lea.json": b'{"v": 2, "limit": {"weekdays": 60, "on": true}, "sites": ["b.org", "a.org"]}',
         "var/lib/sterenn/parental-rules/tom.json": b'{"limit": {"weekdays": 120}}',
     }
     errors, allowed = compare(before, after)
     assert [error.split()[0] for error in errors] == [
-        "etc/group", "etc/hostname", "var/home/marie/lost.txt", "var/lib/sterenn/parental-rules/tom.json"], errors
-    assert len(allowed) == 1 and allowed[0].startswith("etc/passwd- is gone"), allowed
+        "etc/group", "etc/hostname", "var/home/marie/lost.txt",
+        "var/lib/sterenn/parental-controls/lea/2026-12.json", "var/lib/sterenn/parental-rules/tom.json"], errors
+    assert [line.split(" (")[0] for line in allowed] == [
+        "etc/passwd- has changed", "etc/sterenn/parental-controls/lea.json is gone",
+        "var/lib/sterenn/parental-controls/tom.json has changed"], allowed
     assert [error.split()[0] for error in compare(before, after, "var/home/marie")[0]] == ["var/home/marie/lost.txt"]
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode="w:gz") as made:

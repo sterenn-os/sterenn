@@ -14,10 +14,20 @@
 set -euo pipefail
 
 VENDOR="ghcr.io/sterenn-os"
+LOCK=/run/sterenn-versions.lock
+HOLD=/var/lib/sterenn/update-hold
 dry_run=false
 [[ "${1:-}" == --dry-run ]] && dry_run=true
 
-spec="$(/usr/libexec/sterenn-bootc status --json | jq -c '.spec.image // {}')"
+# What bootc says is read, then the versions change: no "Go back" may come in
+# between (the lock of sterenn-bootc, which goes on under this one)
+if [[ "${dry_run}" == false && -z "${STERENN_VERSIONS_LOCKED:-}" ]] \
+    && (umask 077 && : >> "${LOCK}") 2>/dev/null; then
+    STERENN_VERSIONS_LOCKED=1 exec flock --close "${LOCK}" "$0" "$@"
+fi
+
+status="$(/usr/libexec/sterenn-bootc status --json)"
+spec="$(jq -c '.spec.image // {}' <<<"${status}")"
 image="$(jq -r '.image // empty' <<<"${spec}")"
 transport="$(jq -r '.transport // empty' <<<"${spec}")"
 signature="$(jq -r '.signature // empty' <<<"${spec}")"
@@ -28,6 +38,12 @@ if [[ "${transport}" != registry || "${image,,}" != "${VENDOR}/"* ]]; then
 fi
 if [[ -n "${signature}" ]]; then
     echo "${image}: signature check already on (${signature})"
+    exit 0
+fi
+# A new image would start in place of the version gone back to, or bring again
+# the one set aside: the next version ends that
+if [[ -s "${HOLD}" || "$(jq -r '.status.rollbackQueued' <<<"${status}")" == true ]]; then
+    echo "${image}: this computer went back from a version, the signature check waits for the next one"
     exit 0
 fi
 # The Sterenn OS key must be in the policy, or the switch would be refused
@@ -42,4 +58,4 @@ if [[ "${dry_run}" == true ]]; then
     exit 0
 fi
 echo "${image}: turning on the signature check"
-bootc switch --enforce-container-sigpolicy "${image}"
+/usr/libexec/sterenn-bootc switch --enforce-container-sigpolicy "${image}"

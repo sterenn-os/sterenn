@@ -48,6 +48,12 @@ msgstr "Uruchom ponownie"
 msgid "Go back to it"
 msgstr "Wróć do niej"
 
+msgid "Changed your mind?"
+msgstr "Zmiana zdania?"
+
+msgid "Use it again"
+msgstr "Użyj ponownie"
+
 msgid "To {}."
 msgstr "Do {}."
 

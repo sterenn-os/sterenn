@@ -1,12 +1,11 @@
 #!/usr/bin/bash
-# Tests of scripts, with the commands they call replaced by stubs that only
-# log them: nothing here touches the machine. By lint.sh.
+# Tests of scripts, with stubs in place of the commands they call. By lint.sh.
 # - sterenn-docs and sterenn-tips open a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
-# - sterenn-reset-password (live session) sets a forgotten password in each
-#   deployment of the installed system, and only that one.
+# - sterenn-reset-password (live session) sets a forgotten password only.
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
+# - ujust's update recipes go through sterenn-bootc and its helper.
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
@@ -994,6 +993,114 @@ run python3 -I build_files/english_only.py "${T}/i18n"
 run python3 -I build_files/english_only.py "${T}/none"
 [[ "${status}" == 1 ]] && ok || fail "COSMIC texts, folder missing: ${output}"
 
+# --- ujust: the recipes that change the system's versions ---
+# The body of a recipe, with its {{ argument }}
+recipe() { # file, recipe, argument
+    awk -v name="$2" '$0 ~ "^" name "[ :]" { body = 1; next } body && /^[^ ]/ { exit } body { sub(/^    /, ""); print }' \
+        "system_files/usr/share/ublue-os/just/$1.just" | sed "s|{{ [A-Za-z]* }}|${3:-}|" > "${T}/recipe"
+    [[ -s "${T}/recipe" ]] || fail "$1.just has no recipe $2"
+}
+bootc="/usr/libexec/sterenn-bootc upgrade"
+helper="/usr/libexec/sterenn-updates-helper"
+# (FAILING="bootc", "flatpak". $WORKING: a service at work, $LAYERED: packages
+# added to the image)
+stub sudo '[[ "$1" != */sterenn-bootc || " ${FAILING:-} " != *" bootc "* ]] || exit 7'
+stub systemctl 'case "$1" in
+    is-active) [[ "$2" == "${WORKING:-}" ]] && echo "${STATE:-activating}" || { echo inactive; exit 3; } ;;
+    is-enabled) exit "${TIMER_OFF:-0}" ;;
+esac'
+stub flatpak '[[ "$1" != remotes ]] || echo "flathub system,user"
+[[ "$1" != update || " ${FAILING:-} " != *" flatpak "* ]] || exit 9'
+stub rpm-ostree 'if [[ "$2" == --json ]]; then
+    printf "{\"deployments\": [{\"booted\": true, \"version\": \"45.20261127\", \"container-image-reference\": \"ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:%s\"}]}" "${TAG:-stable}"
+else echo "${LAYERED:-}"; fi'
+stub gum 'echo "${CHOICE:-Cancel}"'
+recipe update update
+update() { # what, exit status, the lines of the log that matter [VAR=value...]
+    run "${@:4}" bash "${T}/recipe"
+    [[ "${status}" == "$2" && "$(grep -E '^(sudo|flatpak update)' "${LOG}" | paste -sd,)" == "$3" ]] \
+        && ok || fail "ujust update, $1: exit ${status}, $(tr '\n' ';' < "${LOG}") ${output}"
+}
+apps="flatpak update -y,flatpak update --user -y"
+update "all of it" 0 "sudo ${bootc},${apps}"
+update "the system fails" 7 "sudo ${bootc},${apps}" FAILING=bootc
+update "the apps fail" 9 "sudo ${bootc},${apps}" FAILING=flatpak
+update "packages added to the image" 1 "${apps}" LAYERED="Layered packages: vim"
+# (a service that ends by itself is never "active" while it works)
+for service in uupd.service uupd-manual.service; do
+    update "${service} at work" 1 "" WORKING="${service}"
+    update "${service} active" 1 "" WORKING="${service}" STATE=active
+done
+for choice in enable:on disable:off; do
+    recipe apps toggle-updates "${choice%:*}"
+    run bash "${T}/recipe"
+    [[ "${status}" == 0 && "$(cat "${LOG}")" == "sudo ${helper} automatic ${choice#*:}" ]] \
+        && ok || fail "ujust toggle-updates ${choice%:*}: ${status} $(cat "${LOG}")"
+done
+recipe apps toggle-updates prompt
+run CHOICE=Disable TIMER_OFF=1 bash "${T}/recipe"
+{ [[ "${status}" == 0 && "${output}" == *"currently disabled"* ]] && logged "sudo ${helper} automatic off"; } \
+    && ok || fail "ujust toggle-updates, asked: ${status} ${output} $(cat "${LOG}")"
+run bash "${T}/recipe"
+{ [[ "${status}" == 0 && "${output}" == *"currently enabled"* ]] && ! grep -q "^sudo" "${LOG}"; } \
+    && ok || fail "ujust toggle-updates, canceled: ${status} ${output} $(cat "${LOG}")"
+for channel in stable:testing:testing stable:latest:testing testing:dev:dev stable-20261124:stable:stable; do
+    IFS=: read -r from asked to <<<"${channel}"
+    recipe 60-custom switch-channel "${asked}"
+    run TAG="${from}" bash "${T}/recipe"
+    { [[ "${status}" == 0 ]] && logged "sudo ${helper} channel ${to}"; } \
+        && ok || fail "ujust switch-channel ${asked}: ${status} ${output} $(cat "${LOG}")"
+done
+recipe 60-custom switch-channel stable
+run bash "${T}/recipe"
+{ [[ "${status}" == 0 && "${output}" == "Already on the stable channel"* ]] && ! grep -q "^sudo" "${LOG}"; } \
+    && ok || fail "ujust switch-channel to the same: ${status} ${output}"
+# The version set aside, until it is the one that starts next
+recipe 60-custom check-update
+sed -i -E "s#/(run|var/lib)/sterenn/#${T}/versions/#" "${T}/recipe"
+mkdir "${T}/versions"
+for note in "sha256:left 45.20261128:yes" "sha256:left 45.20261128 by-itself:yes" "sha256:left 45.20261128 again:no" \
+    "sha256:runs 45.20261127:no"; do
+    echo "${note%:*}" > "${T}/versions/update-hold"
+    want="You are up to date: F45.20261127."
+    [[ "${note##*:}" == no ]] || want+=$'\nVersion F45.20261128 stays set aside.'
+    run bash "${T}/recipe"
+    [[ "${status}" == 0 && "${output}" == *"system..."$'\n'"${want}" ]] \
+        && ok || fail "ujust check-update, ${note}: ${status} ${output}"
+done
+# Nothing else changes the versions, or a version left with "Go back" would
+# come back, or an update start instead of the version gone back to
+others="$(git grep -nE '(^|[ "/])bootc (upgrade|update|switch|rollback|edit)\b' -- system_files \
+    ':!system_files/usr/libexec/sterenn-bootc' ':!system_files/usr/libexec/sterenn-updates-helper' \
+    | grep -vE ':[0-9]+: *(#|//)' || true)"
+[[ -z "${others}" ]] && ok || fail "bootc is run without sterenn-bootc: ${others}"
+
+# --- 20-sterenn-update-check.rules: who may start an update ---
+cat > "${T}/polkit.js" <<'EOF'
+// (polkit's engine does not have it. 99-tests.sh runs the rules in that engine)
+delete Array.prototype.includes;
+const answers = [];
+const polkit = { Result: { YES: "yes", NOT_HANDLED: "" }, addRule: (rule) => answers.push(rule) };
+eval(require("fs").readFileSync(process.argv[2], "utf8"));
+const [unit, verb, local, active] = process.argv.slice(3);
+const action = { id: "org.freedesktop.systemd1.manage-units", lookup: (key) => ({ unit, verb })[key] };
+console.log(answers.map((rule) => rule(action, { local: local === "true", active: active === "true" })).join());
+EOF
+while read -r unit verb local active answer; do
+    said="$(node "${T}/polkit.js" "${PWD}/system_files/usr/share/polkit-1/rules.d/20-sterenn-update-check.rules" \
+        "${unit}" "${verb}" "${local}" "${active}")"
+    [[ "${said}" == "${answer:-}" ]] && ok || fail "polkit, ${verb} ${unit} (local ${local}, active ${active}): ${said:-no}"
+done <<'EOF'
+uupd-manual.service start true true yes
+sterenn-update-check.service start true true yes
+uupd-manual.service stop true true
+uupd-manual.service restart true true
+uupd-manual.service start true false
+uupd-manual.service start false true
+uupd.service start true true
+uupd.service stop true true
+EOF
+
 # --- stop-times.py: the services that a log out or a restart waits for ---
 stopping=de5b426a63be47a7b6ac3eaac82e2f6f stopped=9d1aaa27d60140bd96365438aad20286
 entry() { # seconds, message's id, field of the unit, unit, message
@@ -1141,8 +1248,8 @@ run "${PWD}/.github/scripts/pick-parts.sh" "looks loks"
 [[ "${status}" == 1 && "${output}" == *'no part "loks"'* ]] && ok || fail "pick-parts.sh, no such part: ${output}"
 
 # --- vm-lib.sh: an SELinux refusal nobody explained ---
-refusal() { # <program> <what> <on what>
-    echo "avc:  denied  { $2 } for  pid=812 comm=\"$1\" capability=33 scontext=system_u:system_r:a_t:s0 tcontext=b tclass=$3 permissive=0"
+refusal() { # <program> <what> <on what> [permissive]
+    echo "avc:  denied  { $2 } for  pid=812 comm=\"$1\" capability=33 scontext=system_u:system_r:a_t:s0 tcontext=b tclass=$3 permissive=${4:-0}"
 }
 unexplained() { # the refusals on the input
     # shellcheck source=/dev/null
@@ -1157,6 +1264,8 @@ for other in "chcon mac_admin capability" "bootupctl write file" "mandb read fil
     # shellcheck disable=SC2086
     [[ "${output}" == "$(refusal ${other})" ]] && ok || fail "SELinux: ${other} gives: ${output}"
 done
+output="$(refusal bootupctl write file 1 | unexplained)"
+[[ -z "${output}" ]] && ok || fail "SELinux: a permissive domain gives: ${output}"
 # (a program whose name has a space comes in hexadecimal, without quotes)
 output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
 [[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"

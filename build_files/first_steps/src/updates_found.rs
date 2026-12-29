@@ -27,8 +27,7 @@ pub(super) async fn check() -> Outcome {
 }
 
 /// The same update as the daily timer: the new version, downloaded for the
-/// next restart, then the apps. Allowed without a password by uupd's own
-/// polkit rule.
+/// next restart, then the apps. Without a password by the same rule.
 pub(super) async fn download() -> Outcome {
     run_unit("uupd-manual.service").await
 }
@@ -149,7 +148,7 @@ impl Page {
         let mut command = None;
         if self.progress.is_none() {
             row.push(if self.busy == Some(Busy::Downloading) {
-                widget::progress_bar::indeterminate_circular().into()
+                crate::style::button_at_work(tr("Download"))
             } else {
                 // The main action, unless a version already waits for its
                 // Restart
