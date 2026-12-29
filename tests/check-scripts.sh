@@ -769,6 +769,19 @@ installed "ch fr" "" fr_CH.UTF-8
 run REFUSED=marie "${T}/sterenn-user-defaults"
 [[ "${status}" == 0 && "${output}" == *"Account marie: could not apply"* && "$(layout "${U}/home/paul")" == '"ch" "fr" None ' ]] \
     && ok || fail "defaults, an account refused: ${output}"
+# An account cannot keep the login screen waiting: not with a pipe in place of
+# the file that is written, nor for ever in another way
+installed "ch fr" "" fr_CH.UTF-8
+mkdir -p "${U}/home/marie/${CLOCK}"
+mkfifo "${U}/home/marie/${CLOCK}/military_time.tmp"
+run timeout 5 "${T}/sterenn-user-defaults"
+defaults "a pipe" '"ch" "fr" None |true|0'
+stub runuser '[[ "$2" != "${WAITS:-}" ]] || exec tail -f /dev/null; shift 3; exec "$@"'
+installed "ch fr" "" fr_CH.UTF-8
+sed -i 's/timeout 30 /timeout 1 /' "${T}/sterenn-user-defaults"
+run WAITS=marie timeout 5 "${T}/sterenn-user-defaults"
+[[ "${status}" == 0 && "${output}" == *"Account marie: could not apply"* && "$(layout "${U}/home/paul")" == '"ch" "fr" None ' ]] \
+    && ok || fail "defaults, an account that never ends: ${status}, ${output}"
 
 # --- sterenn-clean: only what nothing uses, and the space freed --------------
 stub flatpak
