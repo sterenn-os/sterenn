@@ -225,7 +225,7 @@ restore_check() {
     log "The family backup, opened on another computer"
     uid="$(vm "id -u ${DEMO_USER}")"
     vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ~/Documents && echo from the living room > ~/Documents/letter.txt'"
-    backup_set_up "${uid}" || return
+    backup_set_up "${uid}" || { problem "no backup of the first computer"; return 0; }
     qmp '{"execute":"device_del","arguments":{"id":"backup"}}'
     sleep 5
     qmp '{"execute":"blockdev-del","arguments":{"node-name":"backup"}}'

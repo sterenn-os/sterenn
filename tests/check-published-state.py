@@ -14,6 +14,8 @@ Usage: tests/check-published-state.py, from the root of the repository
        (.github/workflows/check-site.yml, every week)
        tests/check-published-state.py --self-test
 """
+import contextlib
+import io
 import json
 import re
 import sys
@@ -73,13 +75,7 @@ def read_json(address, headers=None):
 def scorecard():
     result = read_json(SCORECARD)
     print(f"Scorecard of {result['date']}, commit {result['repo']['commit'][:7]}")
-    return marks(result)
-
-
-def marks(result):
-    """Each mark and the score. One of -1 could not be told, nor the score"""
-    checks = {check["name"]: check["score"] for check in result["checks"]}
-    return {"score": result["score"] if min(checks.values()) >= 0 else -1, **checks}
+    return {"score": result["score"], **{check["name"]: check["score"] for check in result["checks"]}}
 
 
 def best_practices():
@@ -128,12 +124,17 @@ def mail_records(resolve=answers):
 def compare(name, accepted, now):
     """What is lower than accepted, and what is higher."""
     lost, gained = [], []
+    # (-1: could not be told this time, and neither could the score)
+    untold = [key for key in accepted if now.get(key) == -1]
+    if untold:
+        print(f"::warning::{name}: could not be told this week: {', '.join(untold)}")
+        untold.append("score")
     for key, floor in accepted.items():
+        if key in untold:
+            continue
         value = now.get(key)
         if value is None:
             lost.append(f"{name}: {key} is gone (it was {floor})")
-        elif value == -1:
-            print(f"::warning::{name}: {key} could not be told this week")
         elif value < floor:
             lost.append(f"{name}: {key} went from {floor} down to {value}")
         elif value > floor:
@@ -147,8 +148,11 @@ def self_test():
     lost, gained = compare("S", accepted, {"score": 7.5, "SAST": 10})
     assert lost == ["S: score went from 7.6 down to 7.5", "S: Fuzzing is gone (it was 10)"] and not gained
     assert compare("S", accepted, dict(accepted, score=8.0))[1]
-    untold = marks({"score": 6.1, "checks": [{"name": "SAST", "score": -1}, {"name": "Fuzzing", "score": 10}]})
-    assert compare("S", accepted, untold) == ([], [])
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        assert compare("S", accepted, {"score": 6.1, "SAST": -1, "Fuzzing": 9})[0] == ["S: Fuzzing went from 10 down to 9"]
+    assert "could not be told this week: SAST" in said.getvalue()
+    # (one that never could be told, as Packaging, hides nothing)
+    assert compare("S", accepted, dict(accepted, score=6.1, Packaging=-1))[0] == ["S: score went from 7.6 down to 6.1"]
     good = {
         ("MX", DOMAIN): ["10 mail.protonmail.ch.", "20 mailsec.protonmail.ch."],
         ("TXT", DOMAIN): ["v=spf1 include:_spf.protonmail.ch ~all"],

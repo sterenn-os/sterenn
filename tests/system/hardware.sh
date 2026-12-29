@@ -132,7 +132,7 @@ memory_check() {
         close_app "^${app}( |\$)"
     done
     screenshot "${SHOTS}/memory"
-    # As a person who opens it again: ready within the second
+    # As a person who opens it again
     window_stays 30 0 /usr/libexec/sterenn-tools || true
     jq -e '.after <= 2' <<< "${WINDOW}" >/dev/null || problem "Control Center takes long to open with the others: ${WINDOW}"
     close_app /usr/libexec/sterenn-tools
@@ -147,7 +147,7 @@ restart() {
 }
 
 slow_disk_check() {
-    local start unit
+    local start unit failed
     log "A hard disk: 200 requests a second, 100 MB/s"
     restart
     qmp '{"execute":"block_set_io_throttle","arguments":{"device":"virtio0","bps":100000000,"bps_rd":0,"bps_wr":0,"iops":200,"iops_rd":0,"iops_wr":0}}'
@@ -163,7 +163,8 @@ slow_disk_check() {
     echo "400 requests take ${start} ms"
     (( start > 1000 )) || problem "the test did not slow the disk"
     # (mcelog: as in vm-lib.sh, the machine's processor)
-    for unit in $(vm 'systemctl --failed --no-legend --plain' | awk '$1 !~ /^mcelog/ { print $1 }'); do
+    failed="$(vm 'systemctl --failed --no-legend --plain')"
+    for unit in $(awk '$1 !~ /^mcelog/ { print $1 }' <<< "${failed}"); do
         problem "${unit} fails with a slow disk"
         vm "journalctl -b --no-pager -u ${unit} | tail -n 20" || true
     done
