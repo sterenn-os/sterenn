@@ -922,9 +922,6 @@ msgstr "Nauka pisania na klawiaturze przez zabawę"
 msgid "Arithmetic, as a game"
 msgstr "Liczenie przez zabawę"
 
-msgid "Kart racing"
-msgstr "Wyścigi gokartów"
-
 msgid "Installing the apps for children…"
 msgstr "Instalowanie aplikacji dla dzieci…"
 

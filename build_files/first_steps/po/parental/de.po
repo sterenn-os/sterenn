@@ -919,9 +919,6 @@ msgstr "Spielend tippen lernen"
 msgid "Arithmetic, as a game"
 msgstr "Spielend rechnen"
 
-msgid "Kart racing"
-msgstr "Kartrennen"
-
 msgid "Installing the apps for children…"
 msgstr "Apps für Kinder werden installiert…"
 

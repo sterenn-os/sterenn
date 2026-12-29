@@ -923,9 +923,6 @@ msgstr ""
 msgid "Arithmetic, as a game"
 msgstr ""
 
-msgid "Kart racing"
-msgstr ""
-
 msgid "Installing the apps for children…"
 msgstr ""
 

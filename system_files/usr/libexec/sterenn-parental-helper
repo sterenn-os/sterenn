@@ -17,7 +17,7 @@ KEYS=/usr/libexec/sterenn-family-keys
 # The apps for children a new account can get (KIDS_APPS in
 # build_files/first_steps/src/parental_kids.rs)
 KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.tuxtype
-    com.tux4kids.tuxmath net.supertuxkart.SuperTuxKart)
+    com.tux4kids.tuxmath)
 
 usage() {
     echo "Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]" \

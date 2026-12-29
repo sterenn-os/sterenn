@@ -10,6 +10,7 @@
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
+# - check-kids-apps.py (CI) refuses an app for children that is not for them.
 # - pick-parts.sh (CI) picks the parts of the system test for a change.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -1024,6 +1025,35 @@ rm "${K}/no-archive"
 touch "${K}/broken"
 kernel sterenn 7.3.8-300.fc45.x86_64
 [[ "${status}" != 0 && ! -e "${hook}" ]] && ok || fail "kernel: a failed install went unseen"
+
+# --- check-kids-apps.py: the apps for children, for children ---
+# Flathub's catalog, with the chat between players rated $1 in Tux Math
+kids_catalog() { # rating [app left out]
+    local app rating
+    {
+        echo '<components>'
+        while read -r app; do
+            [[ "${app}" != "${2:-}" ]] || continue
+            rating='<content_rating type="oars-1.1"/>'
+            [[ "${app}" != com.tux4kids.tuxmath ]] || rating="$1"
+            echo "<component type=\"desktop-application\"><id>${app}</id>${rating}</component>"
+        done < <(python3 -I -c 'import runpy; print(*runpy.run_path("tests/check-kids-apps.py")["kids_apps"](), sep="\n")')
+        echo '</components>'
+    } | gzip > "${T}/appstream.xml.gz"
+}
+chat() { echo "<content_rating type=\"oars-1.1\"><content_attribute id=\"social-chat\">$1</content_attribute></content_rating>"; }
+kids_apps() { # <exit status> <text> <what it is>
+    run python3 -I tests/check-kids-apps.py "${T}/appstream.xml.gz"
+    [[ "${status}" == "$1" && "${output}" == *"$2"* ]] && ok || fail "check-kids-apps.py, $3: ${output}"
+}
+kids_catalog "$(chat mild)"
+kids_apps 0 "com.tux4kids.tuxmath: 4+" "all for children"
+kids_catalog "$(chat intense)"
+kids_apps 1 "com.tux4kids.tuxmath is for 13 and over (social-chat)" "a chat"
+kids_catalog ""
+kids_apps 1 "com.tux4kids.tuxmath has no age rating" "not rated"
+kids_catalog "" com.tux4kids.tuxmath
+kids_apps 1 "Flathub has no com.tux4kids.tuxmath" "gone"
 
 # --- pick-parts.sh: the parts of the system test ---
 picks() { # <what it gives> argument...

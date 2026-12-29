@@ -53,7 +53,6 @@ const APPS: &[(&str, &str)] = &[
     ("org.libreoffice.LibreOffice", "Write and calculate"),
     ("com.tux4kids.tuxtype", "Learn to type"),
     ("com.tux4kids.tuxmath", "Play with numbers"),
-    ("net.supertuxkart.SuperTuxKart", "Race with Tux"),
     ("org.kiwix.desktop", "Learn without internet"),
     ("org.stellarium.Stellarium", "Look at the stars"),
     ("com.github.PintaProject.Pinta", "Touch up pictures"),

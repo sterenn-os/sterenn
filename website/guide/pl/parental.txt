@@ -25,7 +25,7 @@ Każde dziecko ma własne konto: swoje pliki, swoją tapetę i swoje zasady.
 
 !shot parental-add-child-rules | Dodaj konto dziecka, krok 2 z 2: czas ekranowy w dni szkolne i w weekend, pora snu, filtr stron, aplikacje zatwierdzone przez rodzica i aplikacje dla dzieci. | Zasady, z którymi konto startuje.
 
-Konto pojawia się na ekranie logowania, a jego strona się otwiera: każdą zasadę można tam potem zmienić. Pozostawione bez zmian zasady to 2 h dziennie (3 h w sobotę i niedzielę), bez komputera od 20:30 do 07:00 (21:30 w piątek i sobotę), zablokowane nieodpowiednie strony i tylko zwykłe aplikacje. **Aplikacje dla dzieci** proponuje darmowe aplikacje do zainstalowania i dopuszczenia razem z kontem: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math i SuperTuxKart. Zaznacz te, które chcesz: żadna nie jest zaznaczona z góry.
+Konto pojawia się na ekranie logowania, a jego strona się otwiera: każdą zasadę można tam potem zmienić. Pozostawione bez zmian zasady to 2 h dziennie (3 h w sobotę i niedzielę), bez komputera od 20:30 do 07:00 (21:30 w piątek i sobotę), zablokowane nieodpowiednie strony i tylko zwykłe aplikacje. **Aplikacje dla dzieci** proponuje darmowe aplikacje do zainstalowania i dopuszczenia razem z kontem: Scratch, GCompris, Tux Paint, Tux Typing i Tux Math. Zaznacz te, które chcesz: żadna nie jest zaznaczona z góry.
 
 > note: **Konto już istnieje?** W sekcji **Inne konta** kliknij **Ustaw limity** obok niego. Jego strona startuje ze wszystkimi zasadami wyłączonymi: włącz te, które chcesz, łącznie z filtrem stron i pozycją **Aplikacje zatwierdzone przez rodzica**. Ta osoba dowiaduje się o tym z powiadomienia. Aby dodać też dorosłych z domu, zobacz [Konto dla każdej osoby](../family/#accounts).
 

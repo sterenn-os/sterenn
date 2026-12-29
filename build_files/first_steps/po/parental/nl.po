@@ -919,9 +919,6 @@ msgstr "Leren typen, als een spel"
 msgid "Arithmetic, as a game"
 msgstr "Rekenen, als een spel"
 
-msgid "Kart racing"
-msgstr "Kartraces"
-
 msgid "Installing the apps for children…"
 msgstr "De apps voor kinderen installeren…"
 

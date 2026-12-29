@@ -19,7 +19,7 @@ refused sterenn-parental-helper install-apps
 refused sterenn-parental-helper install-apps org.evil.App
 refused sterenn-parental-helper install-apps edu.mit.Scratch "edu.mit.Scratch;id"
 refused sterenn-parental-helper install-apps edu.mit.Scratch --user
-refused sterenn-parental-helper install-apps "edu.mit.Scratch net.supertuxkart.SuperTuxKart"
+refused sterenn-parental-helper install-apps "edu.mit.Scratch com.tux4kids.tuxmath"
 refused sterenn-parental-helper set-code 1234
 refused sterenn-parental-helper remove-code now
 refused sterenn-parental-helper read bob
@@ -391,9 +391,9 @@ rm -rf "${T}/state" "${T}/secret" "${STUBS}/dd" "${T}/link"
 run sterenn-parental-helper install-apps org.tuxpaint.Tuxpaint
 { [[ "${status}" == 0 ]] && logged "flatpak install --system --noninteractive -y flathub org.tuxpaint.Tuxpaint"; } \
     && ok || fail "install-apps, one: ${output}"
-run sterenn-parental-helper install-apps edu.mit.Scratch net.supertuxkart.SuperTuxKart
+run sterenn-parental-helper install-apps edu.mit.Scratch com.tux4kids.tuxmath
 { [[ "${status}" == 0 ]] \
-    && logged "flatpak install --system --noninteractive -y flathub edu.mit.Scratch net.supertuxkart.SuperTuxKart"; } \
+    && logged "flatpak install --system --noninteractive -y flathub edu.mit.Scratch com.tux4kids.tuxmath"; } \
     && ok || fail "install-apps: ${output} ($(tr '\n' ';' < "${LOG}"))"
 # Only the apps that "Add a child account" offers (KIDS_APPS of
 # parental_kids.rs)

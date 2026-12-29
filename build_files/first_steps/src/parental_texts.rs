@@ -287,7 +287,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Drawing, with stamps and sounds",
     "Learning to type, as a game",
     "Arithmetic, as a game",
-    "Kart racing",
     "Installing the apps for children…",
     "Apps for children installed",
     // Once the screen time is used up: the applications and sites for school

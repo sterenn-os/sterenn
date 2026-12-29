@@ -25,7 +25,7 @@ Ogni bambino ha il suo account: i suoi file, il suo sfondo e le sue regole.
 
 !shot parental-add-child-rules | Aggiungi un account per un bambino, passo 2 di 2: il tempo di utilizzo nei giorni di scuola e nel fine settimana, l'ora di andare a letto, il filtro web, le app approvate da un genitore e le app per bambini. | Le regole con cui parte l'account.
 
-L'account compare nella schermata di accesso e si apre la sua pagina: lì tutte le regole si cambiano anche dopo. Lasciate così, sono 2 h al giorno (3 h il sabato e la domenica), niente computer dalle 20:30 alle 07:00 (21:30 il venerdì e il sabato), siti non adatti bloccati e solo le app abituali. **App per bambini** propone app libere da installare e consentire con l'account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Spunta quelle che vuoi: nessuna è spuntata in anticipo.
+L'account compare nella schermata di accesso e si apre la sua pagina: lì tutte le regole si cambiano anche dopo. Lasciate così, sono 2 h al giorno (3 h il sabato e la domenica), niente computer dalle 20:30 alle 07:00 (21:30 il venerdì e il sabato), siti non adatti bloccati e solo le app abituali. **App per bambini** propone app libere da installare e consentire con l'account: Scratch, GCompris, Tux Paint, Tux Typing e Tux Math. Spunta quelle che vuoi: nessuna è spuntata in anticipo.
 
 > note: **Un account che esiste già?** In **Altri account**, fai clic su **Imposta dei limiti** accanto a esso. La sua pagina parte con tutte le regole disattivate: attiva quelle che vuoi, anche il filtro web e **App approvate da un genitore**. Una notifica lo dice a quella persona. Per aggiungere anche gli adulti di casa, vedi [Un account per ogni persona](../family/#accounts).
 
