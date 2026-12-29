@@ -3,10 +3,8 @@
 # on Flathub and Homebrew: the install-* ujust recipes download too much to
 # run in the boot test, so an app gone would only show when a person runs one.
 #
-# Reads the image's files, not this checkout's (most install recipes and
-# Brewfiles come from projectbluefin/common and ublue-os/brew): the
-# first-boot apps, the Brewfiles, and the app ids, formulas and casks of the
-# ujust recipes. A Flatpak or its runtime at its end of life only warns.
+# Reads the image's files: the first-boot apps, the Brewfiles, and the app
+# ids, formulas and casks of the ujust recipes. A Flatpak or its runtime at its end of life only warns.
 #
 # Usage: tests/check-app-sources.sh <folder with the image's /usr/share>
 # Needs: flatpak with the flathub remote (--user), brew.
@@ -15,7 +13,7 @@ set -uo pipefail
 
 share="$1/usr/share"
 just_dir="${share}/ublue-os/just"
-brewfiles=("${share}"/ublue-os/homebrew/*.Brewfile "${share}"/ublue-os/homebrew/*/*.Brewfile)
+brewfiles=("${share}"/ublue-os/homebrew/*.Brewfile)
 problems=0
 problem() { echo "::error::$*"; problems=$((problems + 1)); }
 

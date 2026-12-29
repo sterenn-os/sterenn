@@ -145,6 +145,10 @@ dnf5 -y install --enablerepo=tailscale-stable tailscale
 # the COPR servers being up. Its units are enabled in 50-services.sh.
 cp -a /ctx/uupd/. /
 
+# uwelcome (the terminal's welcome banner), built the same way in the "uwelcome"
+# stage
+cp -a /ctx/uwelcome/. /
+
 # Nerd Font symbols (icons of fastfetch and Starship), the official
 # "Symbols Only" release (updated by Renovate) checked against the SHA-256
 # list published with that release, rather than from the che/nerd-fonts COPR.

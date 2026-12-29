@@ -1,10 +1,9 @@
 # What the sterenn image changes in its base (02-desktop-base.sh, base.txt), and
-# the files of Bluefin's shared trees that run, give rights or decide
-# what a new system gets, as build_files/99-tests.sh finds them: "+ " added,
-# "- " taken away, "bluefin " copied from projectbluefin/common or
-# ublue-os/brew (with the start of its hash). Lines: packages and their
-# signing keys, units started by themselves (system, user), setuid and setgid
-# files with their mode, file capabilities, polkit actions and rules, D-Bus
+# the files of ublue-os/brew, as build_files/99-tests.sh finds them: "+ " added,
+# "- " taken away, "brew " a file of Homebrew's image, with the start of its
+# hash. Lines: packages and their signing keys, units started by themselves
+# (system, user), setuid and setgid files with their mode, file capabilities,
+# polkit actions and rules, D-Bus
 # system services and policies, kernel arguments, Flatpak repository keys.
 # After " # ", the reason a line is there; "? " before a line: it may be
 # missing. A change fails the build until it has had a look and is written
@@ -590,7 +589,7 @@
 + polkit /usr/share/polkit-1/rules.d/uupd.rules # uupd's own rule: its two update units start without a password (Download in Updates runs uupd-manual.service)
 + setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
 + setuid /usr/libexec/utempter/utempter 2711
-+ unit brew-setup.service # Homebrew, from Bluefin's brew files
++ unit brew-setup.service # Homebrew, from its image
 + unit cosmic-greeter.service # the login screen
 + unit flatpak-appstream-refresh.timer # COSMIC Store's Flathub catalog kept fresh
 + unit flatpak-nuke-fedora.service # apps come from Flathub, not Fedora's remote
@@ -641,152 +640,13 @@
 + user-unit ublue-user-setup.service # Universal Blue's first-login hooks
 + user-unit xdg-user-dirs.service # the home folders in the account's language
 - unit flatpak-add-fedora-repos.service # apps come from Flathub, not Fedora's remote
-bluefin /etc/containers/policy.json e389eb189e5a
-bluefin /etc/containers/registries.d/projectbluefin.yaml 3a4b6386b3d9
-bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml b4c0de23b2a0
-bluefin /etc/containers/registries.d/ublue-os.yaml fcd907f2e40e
-bluefin /etc/profile.d/brew-bash-completion.sh 527f96a81a95
-bluefin /etc/profile.d/brew.sh abd69f09dd64
-bluefin /etc/profile.d/caffeinate.sh 21c6d155fb23
-bluefin /etc/profile.d/ublue-fastfetch.sh 599e28e4ddb3
-bluefin /etc/profile.d/uwelcome.sh 05316f14af47
-bluefin /etc/skel/.config/Code/User/settings.json 586c72d8dfd4
-bluefin /etc/skel/.config/ghostty/config.ghostty 1fc133db395d
-bluefin /etc/skel/.local/share/flatpak/overrides/com.google.Chrome 212820a82b38
-bluefin /etc/skel/.local/share/flatpak/overrides/com.visualstudio.code a5ee93b14a8f
-bluefin /etc/sudoers.d/001-bootc 2711c6f43f8d
-bluefin /etc/xdg/mimeapps.list 2dcadfb60ea3
-bluefin /usr/bin/brew-preinstall 22638cadaab7
-bluefin /usr/bin/ublue-bling 14544bbacab3
-bluefin /usr/bin/ublue-bling-fastfetch 5b0d258e5d4e
-bluefin /usr/bin/ublue-fastfetch 55ebe47b5060
-bluefin /usr/bin/ublue-firstboot-date b559f342cfac # writes the install date once the clock is set (no network)
-bluefin /usr/bin/ublue-image-info.sh 9b9ab427c2dd
-bluefin /usr/bin/ublue-privileged-setup 83867c49c459
-bluefin /usr/bin/ublue-system-setup 56d331e910d2
-bluefin /usr/bin/ublue-user-setup 3269aec9a104
-bluefin /usr/bin/ujust 1a5fcaa7fbd8
-bluefin /usr/bin/uwelcome 20c9cdad2e24
-bluefin /usr/lib/dracut/dracut.conf.d/90-passkeys-tpm.conf 270d414149af
-bluefin /usr/lib/modprobe.d/amd-legacy.conf d52a1d682333
-bluefin /usr/lib/modprobe.d/zz-nvidia-suspend.conf 66a4fcae7c32
-bluefin /usr/lib/systemd/system-preset/01-homebrew.preset 7036e0bb062f
-bluefin /usr/lib/systemd/system-preset/01-uupd.preset 4ec8c3f92ae9 # the daily update turned on
-bluefin /usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset 8f75cf54d81e
-bluefin /usr/lib/systemd/system-preset/04-ublue-booted-image.preset 5dad5fc18061 # writes the running image's name for unprivileged readers (no network)
-bluefin /usr/lib/systemd/system-preset/05-ublue-firstboot-date.preset 3b0c66a0bec3 # writes the install date once the clock is set (no network)
-bluefin /usr/lib/systemd/system/brew-setup.service fc4341cafce6
-bluefin /usr/lib/systemd/system/brew-update.service 42bfb2d0a455
-bluefin /usr/lib/systemd/system/brew-update.timer 1e864adc66d9
-bluefin /usr/lib/systemd/system/brew-upgrade.service b137176bb4d6
-bluefin /usr/lib/systemd/system/brew-upgrade.timer fb2b3633e0c9
-bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.service 32d521112ac0
-bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.timer e192edebac5a
-bluefin /usr/lib/systemd/system/flatpak-preinstall.service 4637a98fa74a
-bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-booted-image.service -> ../ublue-booted-image.service # writes the running image's name for unprivileged readers (no network)
-bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-firstboot-date.path -> ../ublue-firstboot-date.path # writes the install date once the clock is set (no network)
-bluefin /usr/lib/systemd/system/ublue-booted-image.service d58601963f64 # writes the running image's name for unprivileged readers (no network)
-bluefin /usr/lib/systemd/system/ublue-firstboot-date.path 63420428bf6c # writes the install date once the clock is set (no network)
-bluefin /usr/lib/systemd/system/ublue-firstboot-date.service 3236abb988a5 # writes the install date once the clock is set (no network)
-bluefin /usr/lib/systemd/system/ublue-system-setup.service 3724671e5c0e
-bluefin /usr/lib/systemd/system/uupd-manual.service 708a542df388 # the update Download in Updates starts
-bluefin /usr/lib/systemd/system/uupd-on-ac.service eacf8ca2165c # the update once a laptop is plugged in, when automatic updates are on
-bluefin /usr/lib/systemd/system/uupd-resume.timer 2d8cf43163f3 # the update 20 minutes after waking from sleep
-bluefin /usr/lib/systemd/system/uupd.service 758980d2e6b3 # the daily update (uupd.timer)
-bluefin /usr/lib/systemd/system/uupd.service.d/10-bluefin.conf 15a1b7ccb585 # the daily update only on mains power (Bluefin's setting)
-bluefin /usr/lib/systemd/system/uupd.timer 3d44757bbb65 # the daily update
-bluefin /usr/lib/systemd/user-preset/01-brew-preinstall.preset 7edb0fd62dae
-bluefin /usr/lib/systemd/user-preset/02-ublue-gtk3-theme-sync.preset 7fc23997b82d # older GTK3 apps follow the light or dark style
-bluefin /usr/lib/systemd/user/brew-preinstall.service 0b21387b37fb
-bluefin /usr/lib/systemd/user/ublue-gtk3-theme-sync.service b5c20f6cd2d7 # older GTK3 apps follow the light or dark style
-bluefin /usr/lib/systemd/user/ublue-user-setup.service 94125ee7ad3d
-bluefin /usr/lib/tmpfiles.d/firefox-flatpak.conf 3a9e99dbefb3
-bluefin /usr/lib/tmpfiles.d/nvidia-suspend.conf 15acb2332837
-bluefin /usr/lib/udev/rules.d/10-switch.rules 6d808244e984
-bluefin /usr/lib/udev/rules.d/50-framework16.rules 224f499cde75
-bluefin /usr/lib/udev/rules.d/50-steam-horipad-controller.rules 991b3de79dc7
-bluefin /usr/lib/udev/rules.d/50-usb-realtek-net.rules dd067d0b9e27
-bluefin /usr/lib/udev/rules.d/50-zsa.rules a0907465d38b
-bluefin /usr/lib/udev/rules.d/60-amd-s2idle-fixes.rules 71adcaa618a3
-bluefin /usr/lib/udev/rules.d/60-arduino-mbed.rules 1db3907507e5
-bluefin /usr/lib/udev/rules.d/70-titan-key.rules 3c0bf32b9b55
-bluefin /usr/lib/udev/rules.d/70-u2f.rules eb5ab4db095e
-bluefin /usr/lib/udev/rules.d/70-usb-printer-uaccess.rules 0b07802f7a58
-bluefin /usr/lib/udev/rules.d/70-viia.rules 67a66de24a69
-bluefin /usr/lib/udev/rules.d/70-wooting.rules 65c2673ba3f6
-bluefin /usr/lib/udev/rules.d/71-8bitdo-gdu.rules e48e973a533f
-bluefin /usr/lib/udev/rules.d/71-alpha_imaging_technology_co-gdu.rules 996ea3c3f94b
-bluefin /usr/lib/udev/rules.d/71-astro_gaming-gdu.rules 7cb7db5d13b9
-bluefin /usr/lib/udev/rules.d/71-betop-gdu.rules c9cfaaecf6dc
-bluefin /usr/lib/udev/rules.d/71-bigscreen-gdu.rules 92da3b11898b
-bluefin /usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules 749784266069
-bluefin /usr/lib/udev/rules.d/71-google-gdu.rules 7f5a375be50d
-bluefin /usr/lib/udev/rules.d/71-hori-gdu.rules eba1bcabf1a7
-bluefin /usr/lib/udev/rules.d/71-htc-gdu.rules 5e19844e8a7d
-bluefin /usr/lib/udev/rules.d/71-logitech-gdu.rules 1ff45a458e19
-bluefin /usr/lib/udev/rules.d/71-mad_catz-gdu.rules b903659ef447
-bluefin /usr/lib/udev/rules.d/71-microsoft-gdu.rules d28fd8a7660c
-bluefin /usr/lib/udev/rules.d/71-nacon-gdu.rules 3a8fc67400a4
-bluefin /usr/lib/udev/rules.d/71-nintendo-gdu.rules 3101166f9b04
-bluefin /usr/lib/udev/rules.d/71-nvidia-gdu.rules c2fb9df8927b
-bluefin /usr/lib/udev/rules.d/71-pdp-gdu.rules 8a771b73d3cd
-bluefin /usr/lib/udev/rules.d/71-personal_communication_systems_inc-gdu.rules 9ed2b3130a4b
-bluefin /usr/lib/udev/rules.d/71-pid_codes-gdu.rules b1b8aadc8484
-bluefin /usr/lib/udev/rules.d/71-powera-gdu.rules 4f230ea9cf4d
-bluefin /usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules f327d9d8f97d
-bluefin /usr/lib/udev/rules.d/71-razer-gdu.rules a28520e485cb
-bluefin /usr/lib/udev/rules.d/71-sony-gdu.rules a8a64b7edf4c
-bluefin /usr/lib/udev/rules.d/71-thrustmaster-gdu.rules ca4b097607f6
-bluefin /usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules 5183445ebd71
-bluefin /usr/lib/udev/rules.d/71-valve-gdu.rules 139f1b25429a
-bluefin /usr/lib/udev/rules.d/71-vkb_sim-gdu.rules a10746e36f24
-bluefin /usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules 4db215f77201
-bluefin /usr/lib/udev/rules.d/88-neutron_hifi_dac.rules ccb4e5e1aab2
-bluefin /usr/lib/udev/rules.d/90-apple-superdrive.rules 680e9f9c2d03
-bluefin /usr/lib/udev/rules.d/99-uupd-on-ac.rules b3c18d7a28c5
-bluefin /usr/libexec/brew-preinstall b25228042a5f
-bluefin /usr/libexec/ensure-libvirt-session-config 5d235f62cdf2
-bluefin /usr/libexec/ublue-booted-image a2a256648cf9 # reads the running image's name (bootc)
-bluefin /usr/libexec/ublue-booted-image-sync 6c624da366e9 # writes the running image's name for unprivileged readers (no network)
-bluefin /usr/libexec/ublue-gtk3-theme-sync 22e64193526e # older GTK3 apps follow the light or dark style (only while gtk-theme is adw-gtk3)
-bluefin /usr/libexec/ublue-image-repo 64fd38b7f4a1
-bluefin /usr/libexec/ublue-luks-tpm2-autounlock d5d9143dd3b9
-bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy b5dceb454793 # Universal Blue's first-login hooks (ublue-user-setup)
-bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules 20af054c0423 # Universal Blue's first-login hooks, without a password prompt
-bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules 17554ba6c1ec # smart cards and security keys (pcsc-lite)
-bluefin /usr/share/polkit-1/rules.d/uupd.rules 2508afbd0cee # uupd's own rule: its two update units start without a password for whoever is at the computer, or an admin (Download in Updates runs uupd-manual.service)
-bluefin /usr/share/ublue-os/bling/bash-preexec-rearm.sh 5b29c0d708ed
-bluefin /usr/share/ublue-os/bling/bling.fish f36058ac1df9
-bluefin /usr/share/ublue-os/bling/bling.sh e4f28bd5ca67
-bluefin /usr/share/ublue-os/bling/env.sh a3183df68507
-bluefin /usr/share/ublue-os/fastfetch.jsonc 536dc95f7adf
-bluefin /usr/share/ublue-os/goose/config.yaml 0e786ac52d4a
-bluefin /usr/share/ublue-os/homebrew/ai-tools.Brewfile 4e72bb9b7fb9
-bluefin /usr/share/ublue-os/homebrew/cli.Brewfile 71102191157e
-bluefin /usr/share/ublue-os/homebrew/cncf.Brewfile e3b258e6e2f6
-bluefin /usr/share/ublue-os/homebrew/experimental-ide.Brewfile 0807613c2d55
-bluefin /usr/share/ublue-os/homebrew/fonts-dev.Brewfile 15678b81fbdc
-bluefin /usr/share/ublue-os/homebrew/fonts.Brewfile a23cab477177
-bluefin /usr/share/ublue-os/homebrew/ide.Brewfile ed0bfb4b5d5d
-bluefin /usr/share/ublue-os/homebrew/k8s-tools.Brewfile cdf4ba2e433f
-bluefin /usr/share/ublue-os/homebrew/nsl.Brewfile d766a62ac535
-bluefin /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile a44471b1a768
-bluefin /usr/share/ublue-os/homebrew/swift.Brewfile d984f47c730c
-bluefin /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile af4fa667536f
-bluefin /usr/share/ublue-os/just/00-common.just 4cef199f3414
-bluefin /usr/share/ublue-os/just/00-entry.just b999b9f08ad8
-bluefin /usr/share/ublue-os/just/apps.just 480e0b946928
-bluefin /usr/share/ublue-os/just/default.just edc3d7f54039
-bluefin /usr/share/ublue-os/just/flutter.just b8f78f025400
-bluefin /usr/share/ublue-os/just/shared.just dd8468a341a2
-bluefin /usr/share/ublue-os/just/system.just 125521073de3
-bluefin /usr/share/ublue-os/just/ujust-flags ab2cd7d8d243
-bluefin /usr/share/ublue-os/just/update.just 9755df791033
-bluefin /usr/share/ublue-os/oem/ASUS/logo 8310a590208f
-bluefin /usr/share/ublue-os/oem/ASUS/packages.Brewfile 69c6f2d4901e
-bluefin /usr/share/ublue-os/oem/Framework/51-framework-desktop.conf a47b72c0f26e
-bluefin /usr/share/ublue-os/oem/Framework/logo b9ced4ad8db3
-bluefin /usr/share/ublue-os/oem/Framework/packages.Brewfile bad3f897e898
-bluefin /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh c90c1398b8f6
-bluefin /usr/share/ublue-os/system-setup.hooks.d/11-asus.sh c4952221f766
-bluefin /usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh d706569a849f
+brew /etc/profile.d/brew-bash-completion.sh 527f96a81a95
+brew /etc/profile.d/brew.sh abd69f09dd64
+brew /etc/security/limits.d/30-brew-limits.conf bcd5024743b8
+brew /usr/lib/systemd/system-preset/01-homebrew.preset 7036e0bb062f
+brew /usr/lib/systemd/system/brew-setup.service fc4341cafce6
+brew /usr/lib/systemd/system/brew-update.service 42bfb2d0a455
+brew /usr/lib/systemd/system/brew-update.timer 1e864adc66d9
+brew /usr/lib/systemd/system/brew-upgrade.service b137176bb4d6
+brew /usr/lib/systemd/system/brew-upgrade.timer fb2b3633e0c9
+brew /usr/share/fish/vendor_conf.d/ublue-brew.fish e863c3d73088

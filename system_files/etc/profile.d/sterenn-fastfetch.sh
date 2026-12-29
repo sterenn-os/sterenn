@@ -1,4 +1,3 @@
 # shellcheck shell=sh
-# Short alias for fastfetch (projectbluefin/common already aliases fastfetch
-# and neofetch to ublue-fastfetch)
+# Short alias for fastfetch (ublue-fastfetch.sh has the others)
 alias ff='ublue-fastfetch'

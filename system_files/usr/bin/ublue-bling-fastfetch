@@ -1,6 +1,5 @@
 #!/usr/bin/bash
-# Colors for ublue-fastfetch, from the COSMIC theme instead of GNOME's accent
-# color (projectbluefin/common's version reads GNOME settings).
+# Colors for ublue-fastfetch, from the COSMIC theme
 #   ublue-bling-fastfetch          the accent color, as "38;2;R;G;B"
 #   ublue-bling-fastfetch --mode   "dark" or "light"
 # FASTFETCH_FORCE_COLOR="#rrggbb" overrides the accent color.

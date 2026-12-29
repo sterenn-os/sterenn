@@ -4,23 +4,6 @@ set -euox pipefail
 # The checks leave the image as it is: no Python bytecode written into /usr
 export PYTHONDONTWRITEBYTECODE=1
 
-# Our files that take the place of one of Bluefin's, on purpose (our logos
-# aside): any other one would hide the later fixes of the file it replaces
-replaced="$(LC_ALL=C comm -12 \
-    <(cd /ctx/system_files && find common common-bluefin brew ! -type d | cut -d/ -f2- | LC_ALL=C sort -u) \
-    <(cd /ctx/system_files && find sterenn ! -type d | cut -d/ -f2- | LC_ALL=C sort) \
-    | grep -v '^usr/share/pixmaps/')"
-diff - <(printf '%s\n' "${replaced}") <<'EOT'
-etc/profile.d/brew.sh
-etc/profile.d/uwelcome.sh
-etc/uwelcome/config.toml
-etc/xdg/mimeapps.list
-usr/bin/luks-tpm2-autounlock
-usr/bin/ublue-bling-fastfetch
-usr/bin/ublue-fastfetch
-usr/share/ublue-os/fastfetch.jsonc
-usr/share/ublue-os/homebrew/system-flatpaks.Brewfile
-EOT
 # Framework laptops with an Intel processor keep hid_sensor_hub: without it
 # they turn off when the charger is unplugged
 test -x /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh
@@ -34,13 +17,10 @@ grep -q '^function version-script-commit()' /usr/lib/ublue/setup-services/libset
 # Universal Blue's images are checked: the NVIDIA modules come from them, and
 # a computer that was switched from one of them can go back to it
 jq -e '.transports.docker."ghcr.io/ublue-os"' /etc/containers/policy.json >/dev/null
-# No Bluefin wallpapers
-test ! -e /usr/share/backgrounds/bluefin
 # Profile pictures: the 22 Sterenn OS avatars only (512x512 PNG), and the
 # picture COSMIC Settings uses for accounts without one (pop-robot.png, a
 # Pop!_OS file) is the planet avatar
 faces=/usr/share/pixmaps/faces
-test ! -e "${faces}/bluefin"
 test "$(find "${faces}" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 22
 test "$(find "${faces}" -mindepth 1 -maxdepth 1 ! -name '*.png' | wc -l)" -eq 0
 test "$(readlink -f "${faces}/pop-robot.png")" = "${faces}/planet.png"
@@ -104,10 +84,8 @@ while IFS='|' read -r old new; do
     test -s "/usr/share/icons/${new}/index.theme"
 done < <(/usr/libexec/sterenn-migrate-defaults --replaced-icon-themes)
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-logo.svg
-# fastfetch: Sterenn OS logo and config instead of Bluefin's, a valid
-# config, keys in the accent color, and Nerd Font symbols for its icons
-test ! -e /usr/share/ublue-os/bluefin-logos
-test ! -e /etc/ublue-os/fastfetch.json
+# fastfetch: the logo, a valid config, keys in the accent color, and Nerd Font
+# symbols for its icons
 test -s /usr/share/ublue-os/fastfetch/sterenn-dark.txt
 test -s /usr/share/ublue-os/fastfetch/sterenn-light.txt
 grep -qF 'sterenn-$(ublue-bling-fastfetch --mode).txt' /usr/bin/ublue-fastfetch
@@ -115,9 +93,6 @@ grep -qF 'sterenn-$(ublue-bling-fastfetch --mode).txt' /usr/bin/ublue-fastfetch
 test "$(HOME=/tmp/fastfetch-test fastfetch --config /usr/share/ublue-os/fastfetch.jsonc \
     --logo none --pipe true | wc -l)" -gt 5
 sed '/^ *\/\//d' /usr/share/ublue-os/fastfetch.jsonc | jq empty
-if grep -qE 'fastfetch-user-count|bazaar' /usr/share/ublue-os/fastfetch.jsonc; then
-    echo "Bluefin fastfetch config left in place"; exit 1
-fi
 test "$(HOME=/tmp/fastfetch-test ublue-bling-fastfetch)" = "38;2;79;141;255"
 test "$(HOME=/tmp/fastfetch-test ublue-bling-fastfetch --mode)" = dark
 HOME=/tmp/fastfetch-test fastfetch --config /usr/share/ublue-os/fastfetch.jsonc \
@@ -132,10 +107,9 @@ if LC_ALL=C.UTF-8 grep -q '[▁▂▃▄▅▆▇█▏▎▍▌▋▊▉▐▖�
     echo "fastfetch logo uses glyphs that leave gaps in COSMIC Terminal"; exit 1
 fi
 grep -q "alias ff='ublue-fastfetch'" /etc/profile.d/sterenn-fastfetch.sh
-# Terminal welcome banner (uwelcome): Sterenn OS links and tips, no
-# Bluefin links, launchers or commands left
-# (uwelcome reads only config.toml, projectbluefin/common #1662)
-test ! -e /etc/uwelcome/config.json
+# Terminal welcome banner (uwelcome, built in Containerfile.helpers): it runs,
+# with Sterenn OS links and tips
+uwelcome version
 [[ "$(grep -E '^url = ' /etc/uwelcome/config.toml)" == 'url = "https://github.com/sterenn-os/sterenn/issues"
 url = "https://github.com/sterenn-os/sterenn/discussions"
 url = "https://sterenn-os.org/docs/"' ]]
@@ -157,12 +131,6 @@ for locale in en_US fr_FR de_DE es_ES it_IT nl_NL pl_PL pt_BR ja_JP; do
     [[ -f "${file}" ]] || file="${tips_dir}/en.txt"
     grep -qF -- "${tip%%(*}" "${file}" || { echo "sterenn-tips: ${locale} tip not from ${file}"; exit 1; }
 done
-if grep -rlE 'projectbluefin\.io|bluefin-cli|ujust report([^-]|$)' /etc/uwelcome \
-    || grep -rl 'projectbluefin\.io' /usr/share/ublue-os/just /usr/share/applications; then
-    echo "Bluefin links or commands left in the welcome banner, ujust or launchers"; exit 1
-fi
-test ! -e /usr/share/applications/discourse.desktop
-test ! -e /usr/share/applications/io.projectbluefin.Report.desktop
 grep -q '^Exec=/usr/bin/sterenn-docs$' /usr/share/applications/documentation.desktop
 grep -qx 'Icon=sterenn-docs' /usr/share/applications/documentation.desktop
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-docs.svg
@@ -171,15 +139,6 @@ for folder in en $(sed -n 's/.*folder="\([a-z-]*\)\/".*/\1/p' /usr/bin/sterenn-d
     grep -q '^</html>$' "/usr/share/sterenn/guide/${folder}.html"
     grep -q '^<article id="troubleshooting">$' "/usr/share/sterenn/guide/${folder}.html"
 done
-# No ChairLift (Bluefin's Control Center) or its helpers
-if compgen -G '/usr/share/applications/*chairlift*' >/dev/null \
-    || compgen -G '/usr/share/polkit-1/actions/*chairlift*' >/dev/null \
-    || compgen -G '/usr/share/glib-2.0/schemas/*chairlift*' >/dev/null \
-    || compgen -G '/usr/share/ublue-os/homebrew/preinstall.d/*chairlift*' >/dev/null; then
-    echo "ChairLift files left in the image"; exit 1
-fi
-test ! -e /usr/bin/chairlift-helper
-test ! -e /usr/libexec/bootc-update-stage
 # Dark theme by default (COSMIC and GTK)
 grep -qx true /usr/share/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark
 # The settings the tour and Tools write (build_files/first_steps/src/system.rs,
@@ -285,7 +244,7 @@ grep -q 'workspace_layout: Horizontal' /usr/share/cosmic/com.system76.CosmicComp
 # Files opens folders as a grid of icons (COSMIC's default is a list)
 grep -qx '    view: Grid,' /usr/share/cosmic/com.system76.CosmicFiles/v1/tab
 # Firefox defaults (policies), copied into the flatpak's systemconfig
-# extension at boot. Bluefin's prefs and copy hook are gone
+# extension at boot
 FIREFOX_POLICIES=/usr/share/sterenn/firefox/policies/policies.json
 jq -e '.policies.DisableTelemetry and .policies.DisableAppUpdate
     and .policies.HttpsOnlyMode == "enabled"
@@ -344,8 +303,6 @@ SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --remove --boot --root=/tmp/
 test "$(find /tmp/tmpfiles-root -name 'zz-sterenn-child-*')" = ""
 test "$(find /tmp/tmpfiles-root -name other.json | wc -l)" = 3
 rm -rf /tmp/tmpfiles-root
-test ! -e /usr/share/ublue-os/firefox-config
-test ! -e /usr/share/ublue-os/privileged-setup.hooks.d/99-flatpaks.sh
 # Terminal: the Sterenn OS color schemes are the defaults, dark and light
 TERM_CONFIG=/usr/share/cosmic/com.system76.CosmicTerm/v1
 for kind in dark light; do
@@ -467,8 +424,8 @@ fi
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/sterenn.plymouth' /tmp/initramfs.txt
-# TPM2 disk unlock (`ujust toggle-tpm2`): the recipe, our checks wrapping
-# common's script, and TPM2 support in the initramfs (systemd-cryptsetup token)
+# TPM2 disk unlock (`ujust toggle-tpm2`): the recipe, our checks, the script
+# that they run next, and TPM2 support in the initramfs (systemd-cryptsetup token)
 grep -q '^toggle-tpm2:' /usr/share/ublue-os/just/shared.just
 grep -q '/usr/bin/luks-tpm2-autounlock' /usr/share/ublue-os/just/shared.just
 cmp /ctx/system_files/sterenn/usr/bin/luks-tpm2-autounlock /usr/bin/luks-tpm2-autounlock
@@ -514,8 +471,7 @@ done
 test -x /usr/libexec/sterenn-system-info
 /usr/libexec/sterenn-system-info | grep "^Image: ${IMAGE_NAME} " >/dev/null
 
-test ! -e /usr/share/flatpak/preinstall.d/bazaar.preinstall
-# FlatPark (Bluefin's second Flatpak remote) is offered but off: not in
+# FlatPark (a second Flatpak remote) is offered but off: not in
 # remotes.d nor in the image's installation, its descriptor and filter (apps
 # also on Flathub only come from Flathub) ready for `ujust toggle-flatpark`
 test ! -e /usr/share/flatpak/remotes.d/flatpark.flatpakrepo
@@ -526,7 +482,6 @@ filter="$(sed -n 's/^Filter=//p' "${FLATPARK}")"
 test "${filter}" = /usr/share/flatpak/flatpark.filter
 grep -q '^deny ' "${filter}"
 grep -qw toggle-flatpark <<<"${recipes}"
-test ! -e /usr/lib/systemd/system/flatpark-filter-copy.path
 # GeForce NOW's repository (NVIDIA's): signed, kept aside until the app is
 # installed, its filter letting only that app come from it
 GFN=/usr/share/sterenn/flatpak/geforcenow.flatpakrepo
@@ -538,25 +493,8 @@ if flatpak remotes --system --columns=name | grep -qx GeForceNOW; then echo "GeF
 grep -q "${GFN}" /usr/libexec/sterenn-tools
 if grep -q flatpark /usr/lib/systemd/system-preset/*.preset; then exit 1; fi
 systemctl is-enabled --quiet sterenn-flatpark-off.service
-# Bluefin leftovers removed in 10-system-files.sh
-for path in /etc/bazaar \
-    /usr/lib/systemd/user/bazaar.service /usr/libexec/projectbluefin-countme \
-    /usr/lib/systemd/system/projectbluefin-countme.timer /usr/share/ublue-os/agent \
-    /usr/share/ublue-os/just/changelog.just \
-    /usr/share/ublue-os/homebrew/full-desktop.Brewfile; do
-    test ! -e "${path}"
-done
-for recipe in contribute bluespeed bluefin-apps bazaar-preview toggle-testing changelogs \
-              bluefin-cli; do
-    # (`! cmd` never stops a set -e script: use if ... exit 1)
-    if tr ' ' '\n' <<<"${recipes}" | grep -qx -- "${recipe}"; then echo "ujust ${recipe} left in place"; exit 1; fi
-done
-# Every listed command reads verb-object (build_files/10-system-files.sh
-# renames Bluefin's that do not), and every install-<thing> has its
-# remove-<thing>. The earlier names and Bluefin's own installers still run,
-# unlisted
-# Developer tools: Sterenn OS's own menu, Bluefin's developer mode is gone
-if grep -q '^toggle-devmode:' /usr/share/ublue-os/just/system.just; then echo "Bluefin's toggle-devmode left in place"; exit 1; fi
+# Every listed command reads verb-object, and every install-<thing> has its
+# remove-<thing>. The other names and the _setup-* installers still run, unlisted
 grep -q '"Antigravity|cask|antigravity-ide-linux"' /usr/share/ublue-os/just/60-custom.just
 for recipe in $(tr ' ' '\n' <<<"${recipes}" | grep '^install-'); do
     tr ' ' '\n' <<<"${recipes}" | grep -qx -- "remove-${recipe#install-}" \
@@ -572,13 +510,13 @@ for recipe in install-dev-tools install-vms install-lima reset-default-apps inst
 done
 for recipe in devmode toggle-devmode bug-report setup-vms setup-lima install-system-flatpaks cncf \
               bios bios-info logs-this-boot logs-last-boot benchmark check-sb-key powerwash \
-              jetbrains-toolbox toggle-user-motd device-info toggle-vms _bluefin-vms \
-              _bluefin-lima _bluefin-cncf-tools _bluefin-ai-tools _bluefin-jetbrains-toolbox \
+              jetbrains-toolbox toggle-user-motd device-info toggle-vms _setup-vms \
+              _setup-lima _setup-cncf-tools _setup-ai-tools _setup-jetbrains-toolbox \
               flutter install-flutter; do
     if tr ' ' '\n' <<<"${recipes}" | grep -qx -- "${recipe}"; then echo "ujust ${recipe} still listed"; exit 1; fi
     just --justfile /usr/share/ublue-os/just/00-entry.just --show "${recipe}" >/dev/null
 done
-# Bluefin's Flutter wizard, listed as what it does: it starts in the folder
+# The Flutter wizard, listed as what it does: it starts in the folder
 # the command is typed in, and its container takes the Wayland socket of
 # the session that opens it (COSMIC's is not GNOME's wayland-0)
 flutter="$(grep -B3 -x 'create-flutter-project:' /usr/share/ublue-os/just/flutter.just)"
@@ -602,15 +540,12 @@ while IFS='=' read -r type apps; do
         echo "mimeapps.list: ${type} opens in ${app}, which is not installed"; exit 1
     fi
 done < <(sed -n '/^\[Default Applications\]/,/^\[/{/^[a-z].*=/p}' /etc/xdg/mimeapps.list)
-test ! -e /usr/share/applications/system-update.desktop
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-update.svg
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-tour-store.svg
-test ! -e /usr/share/icons/hicolor/scalable/places/ublue-update.svg
 test -s /usr/share/icons/sterenn/layer/apps/system-software-update.svg
 for icon in help-browser org.gnome.Terminal cs-tiling; do
     test -s "/usr/share/icons/sterenn/layer/apps/${icon}.svg"
 done
-if grep -q Bazaar /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile; then exit 1; fi
 for remote in flathub cosmic; do
     grep -q '^\[Flatpak Repo\]' "/usr/share/flatpak/remotes.d/${remote}.flatpakrepo"
     flatpak remotes --system --columns=name | grep -qx "${remote}"
@@ -874,10 +809,6 @@ test -z "$(firewall-offline-cmd --zone=public --list-ports)"
 test "$(firewall-offline-cmd --zone=public --list-services | tr ' ' '\n' | sort | paste -sd ' ')" = "dhcpv6-client kdeconnect localsend mdns"
 test -s /usr/share/sterenn/localsend-qr.svg
 test -s /usr/share/sterenn/kdeconnect-qr.svg
-# No Bluefin GNOME dconf settings (the folder itself may come from Fedora)
-if compgen -G '/etc/dconf/db/distro.d/*bluefin*' >/dev/null; then
-    echo "Bluefin (GNOME) dconf settings present"; exit 1
-fi
 
 IMPORTANT_PACKAGES=(
     cosmic-session
@@ -968,8 +899,7 @@ grep -q '^Exec=system-config-printer' /usr/share/applications/system-config-prin
     || { echo "Print Settings is hidden from the app list"; exit 1; }
 rpm -ql papers-thumbnailer | grep '^/usr/share/thumbnailers/.*\.thumbnailer$' >/dev/null
 # Game controllers work for every app (Steam, Heroic, emulators, Flatpak or
-# not) without installing anything: the game-devices-udev rules come with
-# projectbluefin/common. Fail if a common update ever drops them.
+# not) without installing anything: the game-devices-udev rules
 rules=/usr/lib/udev/rules.d
 for vendor in valve sony microsoft nintendo 8bitdo; do
     test -s "${rules}/71-${vendor}-gdu.rules" \
@@ -1270,8 +1200,6 @@ for module in ntfs3 exfat; do
 done
 grep -q '/usr/libexec/sterenn-clean' /usr/share/ublue-os/just/60-custom.just
 grep -q '/usr/libexec/sterenn-report-bug open' /usr/share/ublue-os/just/60-custom.just
-# Only Sterenn OS's own `ujust clean-system` (Bluefin's is dropped)
-test "$(grep -h '^clean-system' /usr/share/ublue-os/just/*.just | wc -l)" -eq 1
 /usr/libexec/sterenn-report-bug url | grep -q '^https://github.com/sterenn-os/sterenn/issues/new?template=bug_report.yml&system-info=Image'
 test -x /usr/libexec/sterenn-updates-helper
 test -x /usr/libexec/sterenn-bootc
@@ -1746,8 +1674,8 @@ fi
 
 # Only Fedora's repositories stay enabled: a third-party repository left on
 # would feed `dnf` and `rpm-ostree install` on installed systems.
-# fedora-multimedia (negativo17) stays for the video formats and the graphics
-# drivers (02-desktop-base.sh), which an install there must match.
+# fedora-multimedia (negativo17), where the video formats and the graphics
+# drivers come from (02-desktop-base.sh), stays on for dnf alone.
 allowed_repos='^(fedora|updates|updates-archive|fedora-multimedia)$'
 enabled_repos="$(dnf5 repolist --enabled | awk 'NR > 1 { print $1 }')"
 if unexpected="$(grep -vE "${allowed_repos}" <<<"${enabled_repos}")"; then
@@ -1835,8 +1763,8 @@ grep -q "ConditionPathExists=!/run/ostree-booted" /usr/lib/systemd/system/system
 test -x /usr/libexec/sterenn-root-mount-options
 systemctl is-enabled sterenn-root-mount-options.service
 
-# System tuning (most of it comes from Fedora and projectbluefin/common,
-# tests/vm-lib.sh vm_check_tuning checks that it is active on a booted system)
+# System tuning (most of it comes from Fedora, tests/vm-lib.sh
+# vm_check_tuning checks that it is active on a booted system)
 # - weekly TRIM of the mounted filesystems, not of the fstab "/" line
 systemctl is-enabled fstrim.timer
 systemctl cat fstrim.service | grep -q -- '--listed-in /proc/self/mountinfo '
@@ -1856,7 +1784,7 @@ done
 systemctl is-enabled atomic-update-ca-trust.service sterenn-crypto-policies.service
 grep -q '^d /var/lib/systemd/coredump .* 5d$' /usr/lib/tmpfiles.d/coredump.conf
 # - zstd-compressed initramfs, with FIDO2 and PKCS#11 unlocking (passkeys,
-#   smart cards) next to TPM2 (projectbluefin/common dracut config)
+#   smart cards) next to TPM2 (90-passkeys-tpm.conf)
 [[ "$(/usr/lib/dracut/skipcpio "/usr/lib/modules/${KVER}/initramfs.img" | head -c 4 | od -An -tx1 | tr -d ' \n')" == 28b52ffd ]]
 grep -q 'libcryptsetup-token-systemd-fido2.so' /tmp/initramfs.txt
 # - the screen reader and its speech
@@ -1931,19 +1859,19 @@ if ! diff -u <(grep -v '^#' "${base_expected}" | sed -E 's/[[:space:]]+# .*$//' 
     exit 1
 fi
 
-# What the build changed in its base, and Bluefin's files that run or give
-# rights (02-desktop-base.sh, 10-system-files.sh): a change shows here and fails the
+# What the build changed in its base, and the files of Homebrew's image
+# (02-desktop-base.sh, 10-system-files.sh): a change shows here and fails the
 # build until it has had a look and image-diff/<image>.txt says so. The lines
 # to write there are printed below. With PACKAGE_DRIFT=warn (testing builds of
 # main), a change of package names alone only warns: the workflow lists it in
-# an issue and publishes the image. Units, rights, keys and Bluefin's files
+# an issue and publishes the image. Units, rights, keys and Homebrew's files
 # still fail.
 /ctx/build_files/image-state.sh > /tmp/image-state/now
 expected="/ctx/build_files/image-diff/${IMAGE_NAME}.txt"
 {
     LC_ALL=C comm -13 /tmp/image-state/base /tmp/image-state/now | sed 's/^/+ /'
     LC_ALL=C comm -23 /tmp/image-state/base /tmp/image-state/now | sed 's/^/- /'
-    cat /tmp/image-state/bluefin
+    cat /tmp/image-state/brew
 } > /tmp/image-state/changes
 # (" # " and what follows on a line is the reason it is there, "? " before a
 # line: it may be missing, so the comparison leaves it out on both sides)
@@ -1971,7 +1899,7 @@ if ! diff -u /tmp/image-state/required /tmp/image-state/found; then
             | sed 's/^/In the list, not in the image: /'
         echo "PACKAGE-DRIFT-END"
     else
-        echo "::error::The image changes its base or Bluefin's files otherwise than ${expected#/ctx/} says (diff above)."
+        echo "::error::The image changes its base or Homebrew's files otherwise than ${expected#/ctx/} says (diff above)."
     fi
     echo "Once checked, this is the list to write there:"
     cat /tmp/image-state/changes

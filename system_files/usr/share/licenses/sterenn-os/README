@@ -4,6 +4,15 @@ https://github.com/sterenn-os/sterenn
 Sterenn OS's own files (scripts, settings, artwork) are under the Apache
 License 2.0, in LICENSE.
 
+Some of these files were copied from other projects (a changed one says so):
+ujust and its commands, the setup of the first start, the settings of the
+shells and the Homebrew lists from https://github.com/projectbluefin/common
+(Apache License 2.0), the rules for game controllers from
+https://codeberg.org/fabiscafe/game-devices-udev (MIT license, in
+/usr/share/licenses/game-devices-udev), and 70-u2f.rules from
+https://github.com/Yubico/libfido2 (its license is in the file).
+build_files/copied-files.txt of the repository names each one.
+
 Its programs sterenn-apps (the apps sterenn-tour, sterenn-tools,
 sterenn-parental-controls, sterenn-sky, sterenn-capsule and
 sterenn-downloads, which are links to it), sterenn-parental-daemon,

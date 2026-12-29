@@ -1,11 +1,8 @@
 # shellcheck shell=sh
-# Terminal welcome banner (uwelcome). Replaces the profile.d/uwelcome.sh of
-# projectbluefin/common, which greets in every shell that sources
-# /etc/profile and exports UWELCOME_SHOWN so that a chained shell does not
-# greet twice. The COSMIC session itself is started through /etc/profile
-# (greetd sources it), so that export reached the whole desktop and every
-# terminal opened from it showed no banner. Here only interactive shells on
-# a terminal greet and set the guard.
+# Terminal welcome banner (uwelcome). UWELCOME_SHOWN keeps a chained shell from
+# greeting again. Only interactive shells on a terminal greet and set it: the
+# COSMIC session is started through /etc/profile too (greetd sources it), and
+# its terminals would all inherit it.
 
 if [ -e ~/.config/no-show-user-motd ]; then
 	mkdir -p ~/.config/uwelcome

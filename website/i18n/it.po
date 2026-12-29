@@ -57,8 +57,8 @@ msgstr "Scarica"
 msgid "Menu"
 msgstr "Menu"
 
-msgid "Simple, safe Linux for the whole family."
-msgstr "Linux semplice e sicuro, per tutta la famiglia."
+msgid "Simple, safe Linux for the whole family, with parental controls built in."
+msgstr "Linux semplice e sicuro per tutta la famiglia, con controllo parentale integrato."
 
 msgid "Discover"
 msgstr "Scopri"
@@ -154,8 +154,8 @@ msgstr "Zoom"
 msgid "Sterenn OS · Simple, safe Linux for the whole family"
 msgstr "Sterenn OS · Linux semplice e sicuro, per tutta la famiglia"
 
-msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built from Fedora’s official image."
-msgstr "Sterenn OS: Linux semplice e sicuro per tutta la famiglia. Immagine indipendente con il desktop COSMIC, costruita a partire dall’immagine ufficiale di Fedora."
+msgid "Sterenn OS: simple, safe Linux for the whole family, with parental controls built in."
+msgstr "Sterenn OS: Linux semplice e sicuro per tutta la famiglia, con controllo parentale integrato."
 
 msgid "Release notes"
 msgstr "Note di rilascio"
@@ -163,8 +163,8 @@ msgstr "Note di rilascio"
 msgid "Simple, safe Linux <span class=\"soft\">for the whole family</span>"
 msgstr "Linux semplice e sicuro, <span class=\"soft\">per tutta la famiglia</span>"
 
-msgid "Safe updates in the background, built-in parental controls and system tools that need no terminal. With the COSMIC desktop, on the Universal&nbsp;Blue base."
-msgstr "Aggiornamenti sicuri in background, controllo parentale integrato e strumenti di sistema senza terminale. Con il desktop COSMIC, sulla base di Universal&nbsp;Blue."
+msgid "Safe updates in the background, built-in parental controls and system tools that need no terminal. Built from Fedora’s official image, with the COSMIC desktop."
+msgstr "Aggiornamenti sicuri in background, controllo parentale integrato e strumenti di sistema senza terminale. Costruito a partire dall’immagine ufficiale di Fedora, con il desktop COSMIC."
 
 msgid "Free · AMD, Intel and NVIDIA · Try it without installing"
 msgstr "Gratuito · AMD, Intel e NVIDIA · Provalo senza installare"

@@ -212,7 +212,7 @@ writes the JPEG.
 ## fastfetch
 
 `fastfetch` (an alias of `ublue-fastfetch`) shows the mark as terminal art
-next to the system information, in place of Bluefin's dinosaurs:
+next to the system information:
 
 - `system_files/usr/share/ublue-os/fastfetch/sterenn-dark.txt` /
   `-light.txt`: the mark as text, 20 rows by 47 columns. Each cell holding

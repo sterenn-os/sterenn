@@ -110,7 +110,7 @@ build $target_image=image_name $tag=default_tag $version="":
 
 # Helper stages of Containerfile.helpers, in build order
 helper-stages:
-    @echo theme tour greeter compositor store filemanager applets osd plymouth icons cursors uupd
+    @echo theme tour greeter compositor store filemanager applets osd plymouth icons cursors uupd uwelcome
 
 # Build helper stages of Containerfile.helpers (all of them, or the ones
 # given) and write the output of each one to <dest>/<stage>, used by `just
@@ -152,14 +152,16 @@ helpers-keys:
 
     base_tag="$(just fedora-version)"
     fedora="registry.fedoraproject.org/fedora:${base_tag}"
-    # Fedora packages: source packages rebuilt, Plymouth spinner recolored,
-    # and cosmic-settings for the COSMIC version. Tried 3 times: a registry
-    # or mirror that fails once must not stop the build.
+    # Fedora packages: source packages rebuilt, Plymouth spinner recolored, Go,
+    # whose library is part of the programs it builds, and cosmic-settings for
+    # the COSMIC version. Tried 3 times: a registry or mirror that fails once
+    # must not stop the build.
     query() {
         podman run --rm --pull=newer "${fedora}" \
             dnf5 -q repoquery --enablerepo=fedora-source --enablerepo=updates-source \
             --latest-limit=1 --queryformat '%{full_nevra}\n' \
-            cosmic-applets cosmic-comp cosmic-files cosmic-greeter cosmic-osd cosmic-settings cosmic-store plymouth-theme-spinner
+            cosmic-applets cosmic-comp cosmic-files cosmic-greeter cosmic-osd cosmic-settings cosmic-store \
+            golang plymouth-theme-spinner
     }
     for try in 1 2 3; do
         packages="$(query | sort)" && [[ -n "${packages}" ]] && break
@@ -236,7 +238,11 @@ helpers-keys:
                 cursors)
                     files build_files/cursor_theme ;;
                 uupd)
-                    files build_files/uupd ;;
+                    files build_files/uupd
+                    package golang ;;
+                uwelcome)
+                    files build_files/uwelcome
+                    package golang ;;
                 *)
                     echo "No cache key inputs for the helper stage ${stage}" >&2
                     exit 1 ;;
@@ -311,10 +317,10 @@ fedora-version:
 # Checks the signatures of the images the build takes files from, so that a
 # registry or account compromise upstream cannot slip into Sterenn OS: brew is
 # signed with the Universal Blue key (.github/keys/ublue-os.pub, ublue-os/main
-# cosign.pub), projectbluefin/common keyless by its own workflows. Fedora does
-# not sign the base image, only the packages in it: see `just verify-base`. The
-# NVIDIA modules (35-nvidia.sh) are verified by skopeo during the build
-# (policy.json requires the Universal Blue signature for ghcr.io/ublue-os).
+# cosign.pub), the rechunker by its own workflows. Fedora does not sign the
+# base image, only the packages in it: see `just verify-base`. The NVIDIA
+# modules (35-nvidia.sh) are verified by skopeo during the build (policy.json
+# requires the Universal Blue signature for ghcr.io/ublue-os).
 [group('Utility')]
 verify-sources:
     #!/usr/bin/env bash
@@ -332,33 +338,15 @@ verify-sources:
     arg() {
         sed -n "s/^ARG $1=\"\(.*\)\"$/\1/p" Containerfile | grep .
     }
-    # keyless IMAGE IDENTITY-REGEXP: a signature made by a GitHub workflow.
-    # cosign reads the sigstore bundles attached to an image and, only when
-    # it has none, a signature in the earlier format (the ".sig" tag).
-    # projectbluefin/common has both: its signature in the earlier format,
-    # and bundles that are provenance and SBOM attestations, which cosign no
-    # longer takes for signatures since 3.1.6 ("no matching signatures
-    # exist"). So the earlier format is asked for when the bundles have none.
-    keyless() {
-        local issuer=https://token.actions.githubusercontent.com
-        cosign verify --certificate-oidc-issuer "${issuer}" \
-            --certificate-identity-regexp "$2" "$1" && return 0
-        echo "No signature among the bundles of $1: checking the earlier format" >&2
-        cosign verify --new-bundle-format=false --certificate-oidc-issuer "${issuer}" \
-            --certificate-identity-regexp "$2" "$1"
-    }
     key=.github/keys/ublue-os.pub
 
     brew="$(arg BREW_IMAGE)"
     retry cosign verify --key "${key}" "${brew}"
     echo "Signature OK: ${brew}"
 
-    common="$(arg COMMON_IMAGE)"
-    retry keyless "${common}" '^https://github\.com/projectbluefin/(common|actions)/\.github/workflows/'
-    echo "Signature OK: ${common}"
-
-    # chunkah (the rechunker): keyless, by its own CI
-    retry keyless "{{ chunkah_image }}" '^https://github\.com/coreos/chunkah/\.github/workflows/'
+    # chunkah (the rechunker): without a key, by its own GitHub workflows
+    retry cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+        --certificate-identity-regexp '^https://github\.com/coreos/chunkah/\.github/workflows/' "{{ chunkah_image }}"
     echo "Signature OK: {{ chunkah_image }}"
 
 # Checks the base image, which is followed by tag, before anything in it runs:

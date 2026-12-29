@@ -57,8 +57,8 @@ msgstr "Herunterladen"
 msgid "Menu"
 msgstr "Menü"
 
-msgid "Simple, safe Linux for the whole family."
-msgstr "Einfaches, sicheres Linux für die ganze Familie."
+msgid "Simple, safe Linux for the whole family, with parental controls built in."
+msgstr "Einfaches, sicheres Linux für die ganze Familie, mit integriertem Jugendschutz."
 
 msgid "Discover"
 msgstr "Entdecken"
@@ -154,8 +154,8 @@ msgstr "Zoom"
 msgid "Sterenn OS · Simple, safe Linux for the whole family"
 msgstr "Sterenn OS · Einfaches, sicheres Linux für die ganze Familie"
 
-msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built from Fedora’s official image."
-msgstr "Sterenn OS: einfaches, sicheres Linux für die ganze Familie. Unabhängiges Image mit dem COSMIC-Desktop, aufgebaut auf dem offiziellen Image von Fedora."
+msgid "Sterenn OS: simple, safe Linux for the whole family, with parental controls built in."
+msgstr "Sterenn OS: einfaches, sicheres Linux für die ganze Familie, mit integriertem Jugendschutz."
 
 msgid "Release notes"
 msgstr "Versionshinweise"
@@ -163,8 +163,8 @@ msgstr "Versionshinweise"
 msgid "Simple, safe Linux <span class=\"soft\">for the whole family</span>"
 msgstr "Einfaches, sicheres Linux <span class=\"soft\">für die ganze Familie</span>"
 
-msgid "Safe updates in the background, built-in parental controls and system tools that need no terminal. With the COSMIC desktop, on the Universal&nbsp;Blue base."
-msgstr "Sichere Updates im Hintergrund, integrierter Jugendschutz und Systemwerkzeuge ganz ohne Terminal. Mit dem COSMIC-Desktop, auf der Basis von Universal&nbsp;Blue."
+msgid "Safe updates in the background, built-in parental controls and system tools that need no terminal. Built from Fedora’s official image, with the COSMIC desktop."
+msgstr "Sichere Updates im Hintergrund, integrierter Jugendschutz und Systemwerkzeuge ganz ohne Terminal. Aufgebaut auf dem offiziellen Image von Fedora, mit dem COSMIC-Desktop."
 
 msgid "Free · AMD, Intel and NVIDIA · Try it without installing"
 msgstr "Kostenlos · AMD, Intel und NVIDIA · Ohne Installation testen"

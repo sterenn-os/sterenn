@@ -1,23 +1,15 @@
-# ujust recipes that projectbluefin/common no longer has (Bluefin offers
-# them in its ChairLift app, GNOME only). Copied as they are at
-# projectbluefin/common b7df009: its apps.just, then setup-lima (system.just),
-# powerwash (shared.just), toggle-updates (update.just), device-info
-# (default.just), and install-system-flatpaks (system.just at 17d6005).
-# build_files/10-system-files.sh renames them like the rest of Bluefin's
-# recipes; Sterenn OS's install-* commands in 60-custom.just and the Tools
-# app run them. Not copied: install-asus and
-# install-opentabletdriver, which 60-custom.just replaces (for every account).
-
 # vim: set ft=make :
+# From projectbluefin/common, changed (build_files/copied-files.txt)
 
-# alias for install-jetbrains-toolbox
+# A short name of install-jetbrains-toolbox
 [group('Apps')]
+[private]
 jetbrains-toolbox:
     @ujust install-jetbrains-toolbox
 
 # Install JetBrains Toolbox | https://www.jetbrains.com/toolbox-app/
 [group('Apps')]
-install-jetbrains-toolbox:
+_setup-jetbrains-toolbox:
     #!/usr/bin/env bash
     brew tap ublue-os/tap 2>/dev/null || true
     brew trust ublue-os/tap 2>/dev/null || true
@@ -25,14 +17,14 @@ install-jetbrains-toolbox:
 
 # Install CNCF tools from curated Brewfile
 [group('Apps')]
-cncf:
+_setup-cncf-tools:
     #!/usr/bin/env bash
     brew bundle --file=/usr/share/ublue-os/homebrew/cncf.Brewfile
     [[ -t 0 ]] && ujust --choose || true
 
 # Install Goose and configure the read-only Linux diagnostics MCP server.
 [group('Apps')]
-install-ai-tools:
+_setup-ai-tools:
     #!/usr/bin/env bash
     set -euo pipefail
     brew bundle --file=/usr/share/ublue-os/homebrew/ai-tools.Brewfile
@@ -53,7 +45,7 @@ install-ai-tools:
 
 # Set up Lima Ubuntu VM (WSL/container machine equivalent)
 [group('System')]
-setup-lima:
+_setup-lima:
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -77,7 +69,7 @@ setup-lima:
             if gum confirm "Added to kvm group. A reboot is required for group changes to take effect. Reboot now?"; then
                 systemctl reboot
             else
-                echo "Please reboot your system and re-run 'ujust setup-lima'."
+                echo "Please reboot your system and re-run 'ujust install-lima'."
             fi
             exit 0
         else
@@ -89,7 +81,7 @@ setup-lima:
     # 2. brew install lima (pulls qemu automatically as a dependency)
     brew install lima
 
-    # 3. Wire ~/.ssh/config — prepend "Include ~/.lima/*/ssh.config" before any Host or Match blocks; chmod 700 ~/.ssh, chmod 600 ~/.ssh/config
+    # 3. Wire ~/.ssh/config — prepend "Include ~/.lima/*/ssh.config" before any Host or Match blocks, chmod 700 ~/.ssh, chmod 600 ~/.ssh/config
     mkdir -p "${HOME}/.ssh"
     chmod 700 "${HOME}/.ssh"
     SSH_CONFIG="${HOME}/.ssh/config"
@@ -139,9 +131,9 @@ setup-lima:
     echo "  3. Open your project folder (\$HOME is mounted writable inside the VM)."
     echo "  4. In projects with devcontainers, VS Code will offer 'Reopen in Container'."
 
-# Factory reset this device (experimental)
+# Factory reset: erases everything (experimental)
 [group('System')]
-powerwash:
+reset-system:
     #!/usr/bin/bash
     FIRST_CONFIRMATION=$(gum choose --header='Warning: This is an experimental feature that will reset this device to its factory state.' "No" "Yes - wipe this machine")
     if [[ "$FIRST_CONFIRMATION" != "Yes - wipe this machine" ]]; then
@@ -156,7 +148,8 @@ powerwash:
     sudo bootc install reset --experimental
 
 alias auto-update := toggle-updates
-# ACTION="prompt" keeps the interactive prompt.
+# Turn automatic updates on or off
+[group('System')]
 toggle-updates ACTION="prompt":
     #!/usr/bin/bash
     ACTION_VALUE="{{ ACTION }}"
@@ -203,6 +196,7 @@ toggle-updates ACTION="prompt":
     fi
 
 # Gather device info to a pastebin
+[private]
 device-info:
     #!/usr/bin/bash
     if ! gum confirm "Submit information to the CentOS pastebin?" ; then
@@ -220,9 +214,9 @@ device-info:
 
     cat /tmp/deviceinfo-out | fpaste
 
-# Install system flatpaks
-[group('System')]
-install-system-flatpaks $confirm="1":
+# Reinstall the default apps
+[group('Apps')]
+reset-default-apps $confirm="1":
     #!/usr/bin/env bash
     if [ "$confirm" != 0 ] ; then
         gum confirm "Install system flatpaks?" || exit 0

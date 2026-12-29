@@ -1,8 +1,8 @@
 <p align="center"><img src="branding/logo/sterenn-readme-banner.svg" alt="Sterenn OS" width="720"></p>
 
-Simple, safe Linux for the whole family: built-in parental controls, a guided
-tour at first login, safe updates and system tools that need no terminal, on
-the [COSMIC](https://system76.com/cosmic) desktop.
+Simple, safe Linux for the whole family, with parental controls built in. A
+guided tour at first login, safe updates and system tools that need no
+terminal, on the [COSMIC](https://system76.com/cosmic) desktop.
 
 [![The Sterenn OS desktop with its welcome tour](https://sterenn-os.org/img/screenshots/first-steps-1.webp?v=45.20261227.2)](https://sterenn-os.org/screenshots/)
 
@@ -79,10 +79,10 @@ guide: [Updates](https://sterenn-os.org/docs/updates/),
 
 Sterenn OS is an independent image, built from the
 [bootable image](https://quay.io/repository/fedora/fedora-bootc) and the
-packages of [Fedora](https://fedoraproject.org/). It also reuses files of
-[Bluefin](https://github.com/projectbluefin/common), and the updater, the
-NVIDIA modules and the
-[image template](https://github.com/ublue-os/image-template) of
+packages of [Fedora](https://fedoraproject.org/). Some of its files were
+copied from [Bluefin](https://github.com/projectbluefin/common)
+([the list](build_files/copied-files.txt)), and the updater, the NVIDIA modules
+and the [image template](https://github.com/ublue-os/image-template) come from
 [Universal Blue](https://github.com/ublue-os). It is not part of, affiliated
 with or endorsed by the Fedora Project, Universal Blue, Bluefin or
 [COSMIC™](https://github.com/pop-os/cosmic-epoch). Other names and logos,

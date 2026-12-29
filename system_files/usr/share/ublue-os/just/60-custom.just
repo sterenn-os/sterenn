@@ -1,8 +1,8 @@
 # vim: set ft=make :
 # Sterenn OS commands, listed by `ujust` under "Desktop", "Apps" and "System".
 # Names are verb-object: install-<thing> and remove-<thing>, toggle-<thing>
-# (on/off), reset-, export-, switch-, report-, enroll-, and for Bluefin's
-# (build_files/10-system-files.sh) check-, show-, run-, reboot-, clean-.
+# (on/off), reset-, export-, switch-, report-, enroll-, check-, show-, run-,
+# reboot-, clean-.
 #
 # COSMIC reads each setting from ~/.config/cosmic first and falls back to the
 # image defaults in /usr/share/cosmic. Resetting a setting therefore means
@@ -273,9 +273,8 @@ remove-cli-tools: (_cli-tools "remove")
 _cli-tools action:
     #!/usr/bin/bash
     set -euo pipefail
-    # The tools of Bluefin's cli.Brewfile (`ujust bluefin-cli` too), plus
-    # its shell shortcuts ("bling"), added to the shell's startup file between
-    # the same markers so either command can turn them off again.
+    # The tools of cli.Brewfile, and shell shortcuts ("bling"), added to the
+    # shell's startup file between markers that remove-cli-tools looks for
     brewfile=/usr/share/ublue-os/homebrew/cli.Brewfile
     bling_dir=/usr/share/ublue-os/bling
     case "$(basename "${SHELL}")" in
@@ -384,10 +383,8 @@ _gaming action:
             ;;
     esac
 
-# Developer tools are Sterenn OS's own list. Then Bluefin's installers
-# (projectbluefin/common), renamed _bluefin-* at build time
-# (build_files/10-system-files.sh): the commands below run them to install,
-# and add the removal they lack (remove-*). Removing never deletes your own files
+# The commands below install with the _setup-* recipes of apps.just and
+# system.just where there is one. Removing never deletes your own files
 # (projects, virtual machine disks are only removed after a question).
 
 # Install developer tools from a menu: Docker, VS Code...
@@ -520,7 +517,7 @@ _dev-tools action:
             flatpak install --system --noninteractive flathub "${flatpaks[@]}" || failed=1
         fi
         if [[ "${lima}" -eq 1 ]]; then
-            ujust _bluefin-lima || failed=1
+            ujust _setup-lima || failed=1
         fi
         if [[ "${failed}" -eq 1 ]]; then
             echo "Some tools could not be installed: see the messages above." >&2
@@ -557,7 +554,7 @@ _dev-tools action:
             ujust) ujust "remove-${names}" ;;
         esac
     done
-    # Bluefin's developer mode marker, from earlier installs
+    # The mark that developer mode was on, from a Bluefin install
     if [[ "${#installed[@]}" -eq "$(grep -c . <<<"${chosen}")" ]]; then
         rm -f "${HOME}/.config/bluefin/devmode"
     fi
@@ -576,7 +573,7 @@ _vms action:
     #!/usr/bin/bash
     set -euo pipefail
     case "{{ action }}" in
-        install) exec ujust _bluefin-vms ;;
+        install) exec ujust _setup-vms ;;
         remove)
             if ! flatpak info --system org.virt_manager.virt-manager >/dev/null 2>&1; then
                 echo "Virtual machines (virt-manager) are not installed."
@@ -606,7 +603,7 @@ _lima action:
     #!/usr/bin/bash
     set -euo pipefail
     case "{{ action }}" in
-        install) exec ujust _bluefin-lima ;;
+        install) exec ujust _setup-lima ;;
         remove)
             if ! command -v limactl >/dev/null; then
                 echo "Lima is not installed."
@@ -644,7 +641,7 @@ _cncf-tools action:
     set -euo pipefail
     brewfile=/usr/share/ublue-os/homebrew/cncf.Brewfile
     case "{{ action }}" in
-        install) exec ujust _bluefin-cncf-tools ;;
+        install) exec ujust _setup-cncf-tools ;;
         remove)
             removed=0
             if command -v brew >/dev/null; then
@@ -675,7 +672,7 @@ _ai-tools action:
     set -euo pipefail
     brewfile=/usr/share/ublue-os/homebrew/ai-tools.Brewfile
     case "{{ action }}" in
-        install) exec ujust _bluefin-ai-tools ;;
+        install) exec ujust _setup-ai-tools ;;
         remove)
             if ! command -v goose >/dev/null && [[ ! -f "${XDG_CONFIG_HOME:-${HOME}/.config}/goose/config.yaml" ]]; then
                 echo "Goose is not installed."
@@ -763,7 +760,7 @@ _jetbrains-toolbox action:
     #!/usr/bin/bash
     set -euo pipefail
     case "{{ action }}" in
-        install) exec ujust _bluefin-jetbrains-toolbox ;;
+        install) exec ujust _setup-jetbrains-toolbox ;;
         remove)
             if ! command -v brew >/dev/null || ! brew list --cask jetbrains-toolbox-linux >/dev/null 2>&1; then
                 echo "JetBrains Toolbox is not installed."
@@ -1094,8 +1091,7 @@ toggle-battery-limit mode="toggle":
         echo "Battery limit off: the battery charges to 100%."
     fi
 
-# Earlier names (Sterenn OS's and Bluefin's, renamed in build_files/10-system-files.sh),
-# still accepted but not listed
+# Other names of these commands, accepted but not listed
 [private]
 alias bug-report := report-bug
 

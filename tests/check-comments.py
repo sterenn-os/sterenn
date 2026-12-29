@@ -11,6 +11,7 @@ a semicolon, there and in the documentation (*.md).
 Usage: tests/check-comments.py, from the root of the repository (tests/lint.sh)
 """
 import ast
+import hashlib
 import re
 import subprocess
 import sys
@@ -27,12 +28,19 @@ HISTORY = re.compile(r"\b(formerly|previously|the former|until now|used to be|in
 # A semicolon of a sentence, not of an HTML entity nor of `code`
 SEMICOLON = re.compile(r"(?<!\s)(?<!&nbsp)(?<!&lt)(?<!&gt)(?<!&amp);(?=\s|$)")
 CODE = re.compile(r"`[^`]*`?")
-# Files reused from Bluefin, and what Mozilla signs: a change there is a new
-# version to sign
-KEPT = ("build_files/bluefin-just/", "branding/firefox-theme/", "build_files/downloads_extension/")
+# What Mozilla signs: a change there is a new version to sign
+KEPT = ("branding/firefox-theme/", "build_files/downloads_extension/")
 # Not code: translations, pages, pictures, data
 SKIPPED = (".po", ".pot", ".patch", ".md", ".html", ".css", ".svg", ".json",
            ".lock", ".txt", ".list", ".ftl", ".xml", ".policy")
+
+
+def originals():
+    """The files that another project wrote (build_files/copied-files.txt):
+    {our path: the start of the hash of the original}"""
+    with open("build_files/copied-files.txt", encoding="utf-8") as listed:
+        lines = [line.split() for line in listed if line.strip() and not line.startswith("#")]
+    return {f"system_files/{line[-1]}": line[0] for line in lines}
 
 
 def comment_start(path):
@@ -105,6 +113,7 @@ def semicolons(path, first, lines):
 def main():
     files = subprocess.run(["git", "ls-files"], capture_output=True, text=True,
                            check=True).stdout.splitlines()
+    copied = originals()
     problems = 0
     for path in files:
         if path.endswith(".md") and not path.startswith(KEPT):
@@ -114,9 +123,13 @@ def main():
         if path.endswith(SKIPPED):
             continue
         try:
-            with open(path, encoding="utf-8") as source:
-                text = source.read()
+            with open(path, "rb") as source:
+                data = source.read()
+            text = data.decode("utf-8")
         except (UnicodeDecodeError, OSError):
+            continue
+        # Still as its project wrote it: its changes stay easy to follow
+        if hashlib.sha256(data).hexdigest().startswith(copied.get(path, "none")):
             continue
         for first, block in [*blocks(path, text.split("\n")), *docstrings(path, text)]:
             if len(block) > LIMIT and not any(MARK in line for line in block):

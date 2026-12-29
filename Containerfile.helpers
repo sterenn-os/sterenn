@@ -225,3 +225,11 @@ COPY build_files/uupd/build.sh /build.sh
 RUN /build.sh
 FROM scratch AS uupd
 COPY --from=uupd-build /out /
+
+# uwelcome, the welcome banner of a terminal, built from its source at a pinned
+# release (see build_files/uwelcome/build.sh)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS uwelcome-build
+COPY build_files/uwelcome/build.sh /build.sh
+RUN /build.sh
+FROM scratch AS uwelcome
+COPY --from=uwelcome-build /out /
