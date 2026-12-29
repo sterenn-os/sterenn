@@ -531,9 +531,15 @@ does most of its work there, right after `ostree-finalize-staged.service`.
   step. A `.conf.new` file left there is read by nothing, and goes with the
   next update.
 - **What happened**: `journalctl -u sterenn-boot-names`, with each name
-  written. "The boot menu keeps its names" comes with its reason.
+  written. "The boot menu stays as it is" comes with its reason.
 - **To have libostree's names back**: `sudo systemctl disable --now
   sterenn-boot-names`. They come with the next update.
+- **A kernel option to take away**: `sterenn-boot-names --without <option>`
+  takes it from the version that runs, in the same way and for good: the next
+  updates take their options from that version. The hooks that run at start
+  (`system-setup.hooks.d`) use it, in `unshare --mount`. `rpm-ostree kargs`
+  would write the version that runs a second time, and the earlier one would
+  leave the disk, with "Go back". The image's tests refuse it in a hook.
 
 ### The return to the earlier version
 

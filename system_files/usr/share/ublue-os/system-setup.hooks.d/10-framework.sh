@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# From projectbluefin/common, changed (build_files/copied-files.txt)
 
 # shellcheck disable=SC1090,SC1091
 LIBSETUP="${LIBSETUP:-/usr/lib/ublue/setup-services/libsetup.sh}"
@@ -6,7 +7,7 @@ LIBSETUP="${LIBSETUP:-/usr/lib/ublue/setup-services/libsetup.sh}"
 SYSROOT="${SYSROOT:-}"
 source "${LIBSETUP}"
 
-version-script-check framework system 4 || exit 0
+version-script-check framework system 5 || exit 0
 
 set -xe
 
@@ -15,31 +16,13 @@ VEN_ID="$(cat "${SYSROOT}/sys/devices/virtual/dmi/id/chassis_vendor" 2>/dev/null
 BIOS_VERSION="$(cat "${SYSROOT}/sys/devices/virtual/dmi/id/bios_version" 2>/dev/null || true)"
 SYS_ID="$(cat "${SYSROOT}/sys/devices/virtual/dmi/id/product_name" 2>/dev/null || true)"
 
-# Intel Framework hid_sensor_hub karg is obsolete on kernel 6.8+ (brightness keys work natively).
-# Blacklisting hid_sensor_hub breaks ambient light sensor (ALS) and causes shutdown on AC unplug.
-# Clean up any previously applied karg from rpm-ostree.
-if [[ ":Framework:" =~ :$VEN_ID: ]]; then
-	if [[ "GenuineIntel" == "$CPU_VENDOR" ]]; then
-		if command -v rpm-ostree >/dev/null 2>&1; then
-			OSTREE_KARGS=$(rpm-ostree kargs 2>/dev/null || true)
-			if [[ $OSTREE_KARGS =~ "module_blacklist=hid_sensor_hub" ]]; then
-				echo "Removing obsolete hid_sensor_hub karg via rpm-ostree"
-				rpm-ostree kargs --delete-if-present=module_blacklist=hid_sensor_hub || true
-			fi
-		fi
-	fi
-fi
-
 # FRAMEWORK 13 FIXES
 if [[ "$VEN_ID" == "Framework" && "$SYS_ID" == "Laptop 13 ("* ]]; then
     echo "Framework Laptop 13 detected"
 
-    # 3.5mm audio jack fix: obsolete on modern kernels (native ALC295 quirks
-    # are upstream and current Framework docs no longer recommend alsa.conf).
-    # The forced index=1,0 slot order collides with other sound cards (e.g.
-    # snd_pcsp on dakota takes slot 0), causing snd_hda_intel to fail probing.
-    # Remove the file only if it holds the line a previous version of this
-    # script wrote; leave a hand-written alsa.conf alone.
+    # The headphone jack works without this line of an earlier version, which
+    # stops the sound when another sound card takes the first place. A person's
+    # own alsa.conf stays.
     if [[ "AuthenticAMD" == "$CPU_VENDOR" ]]; then
         if grep -qxF 'options snd-hda-intel index=1,0 model=auto,dell-headset-multi' "${SYSROOT}/etc/modprobe.d/alsa.conf" 2>/dev/null; then
             echo "Removing obsolete 3.5mm audio jack fix"
@@ -68,6 +51,22 @@ if [[ "$VEN_ID" == "Framework" && "$SYS_ID" == "Laptop 13 ("* ]]; then
     fi
 fi
 
+# Version 2 of this script blacklisted hid_sensor_hub on Intel Framework, for
+# the brightness keys. Since kernel 6.8 they work without it, and it breaks the
+# ambient light sensor (ALS) and causes shutdown on AC unplug. Taken away in
+# place: "Go back" keeps the version that ran before this one.
+if [[ "$VEN_ID" == "Framework" && "$CPU_VENDOR" == "GenuineIntel" ]]; then
+    KARG=module_blacklist=hid_sensor_hub
+    # In "Basic Graphics Mode", version 2 passed its two changes as one word,
+    # which did neither: nomodeset is still there, and this one never came.
+    # Version 4 left it there.
+    if ! { version-script-check framework system 2 && version-script-check framework system 4; } \
+        && [[ " $(< "${SYSROOT}/proc/cmdline") " != *" ${KARG} "* ]]; then
+        KARG=nomodeset
+    fi
+    unshare --mount /usr/libexec/sterenn-boot-names --without "$KARG"
+fi
+
 # Record success only after the body ran, so a failing first-boot hook retries
 # next boot instead of being permanently skipped.
-version-script-commit framework system 4
+version-script-commit framework system 5

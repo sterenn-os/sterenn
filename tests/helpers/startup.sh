@@ -258,10 +258,11 @@ opens "rescue emergency" "emergency rescue"
 # --- The setup hooks, each run once ------------------------------------------
 # $DONE: the versions recorded already. Those recorded by the hook go in the log
 hook() { # name, its path
-    sed "s|^source /usr/lib/ublue/setup-services/libsetup.sh$|source ${T}/libsetup.sh|" \
+    sed -e "s|^source /usr/lib/ublue/setup-services/libsetup.sh$|source ${T}/libsetup.sh|" \
+        -e "s|/usr/libexec/sterenn-boot-names|sterenn-boot-names|" \
         "system_files/usr/share/ublue-os/$2" > "${T}/$1"
     chmod +x "${T}/$1"
-    grep -qx "source ${T}/libsetup.sh" "${T}/$1" || fail "$1: not the library of this test"
+    grep -qxE "source (${T}/libsetup.sh|\"\\$\{LIBSETUP\}\")" "${T}/$1" || fail "$1: not the library of this test"
 }
 cat > "${T}/libsetup.sh" <<'EOT'
 version-script-check() { [[ "|${DONE:-}|" != *"|$*|"* ]]; }
@@ -271,20 +272,22 @@ EOT
 # "Basic Graphics Mode" does not outlive the installation
 hook basic-graphics system-setup.hooks.d/05-basic-graphics.sh
 stub plymouth '[[ " ${FAILING:-} " != *" plymouth "* ]]'
-stub rpm-ostree '[[ "$*" != kargs ]] || echo "${OPTIONS:-}"
-[[ " ${FAILING:-} " != *" $* "* && ( "$2" != --delete* || " ${FAILING:-} " != *" delete "* ) ]]'
-hooks="^(rpm-ostree|recorded|systemctl)"
-away="rpm-ostree kargs
-rpm-ostree kargs --delete-if-present=nomodeset"
+# The boot menu's program says what it took away from $OPTIONS, if anything
+stub unshare 'shift; exec "$@"'
+stub sterenn-boot-names '[[ " ${FAILING:-} " != *" boot-names "* ]] || exit 1
+[[ " ${OPTIONS:-} " != *" $2 "* ]] || echo "Without $2"'
+# (in mounts of its own, where /boot can be written)
+without() { printf 'unshare --mount sterenn-boot-names --without %s\nsterenn-boot-names --without %s\n' "$1" "$1"; }
+away="$(without nomodeset)"
 for failing in "" plymouth; do
     FAILING="${failing}" OPTIONS="root=UUID=1 nomodeset quiet" run basic-graphics
-    { [[ "${status}" == 0 ]] && ran "${hooks}" "${away}
+    { [[ "${status}" == 0 ]] && ran "" "${away}
 recorded basic-graphics system 1
-systemctl reboot" && logged "plymouth display-message --text=Finishing the installation"; } \
-        && ok || fail "basic graphics ${failing}: ${output}"
+plymouth display-message --text=Finishing the installation
+systemctl reboot"; } && ok || fail "basic graphics ${failing}: ${output}"
 done
 OPTIONS="root=UUID=1 quiet nomodeset2" run basic-graphics
-{ quiet && ran "" "rpm-ostree kargs
+{ quiet && ran "" "${away}
 recorded basic-graphics system 1"; } && ok || fail "no basic graphics: ${output}"
 # Put there later, on purpose: it stays
 DONE="basic-graphics system 1" OPTIONS=nomodeset run basic-graphics
@@ -292,12 +295,10 @@ DONE="basic-graphics system 1" OPTIONS=nomodeset run basic-graphics
 DONE="framework system 2" OPTIONS=nomodeset run basic-graphics
 { quiet && ran "" "recorded basic-graphics system 1"; } && ok || fail "basic graphics, an older computer: ${output}"
 # Tried again at the next start when it failed, without a restart
-FAILING=kargs run basic-graphics
-{ [[ "${status}" != 0 ]] && ran "" "rpm-ostree kargs"; } && ok || fail "basic graphics, options not read: ${output}"
-FAILING=delete OPTIONS=nomodeset run basic-graphics
-{ [[ "${status}" != 0 ]] && ran "${hooks}" "${away}"; } && ok || fail "basic graphics, options not written: ${output}"
-FAILING=record OPTIONS=nomodeset run basic-graphics
-{ [[ "${status}" != 0 ]] && ran "${hooks}" "${away}"; } && ok || fail "basic graphics, not recorded: ${output}"
+for failing in boot-names record; do
+    FAILING="${failing}" OPTIONS=nomodeset run basic-graphics
+    { [[ "${status}" != 0 ]] && ran "" "${away}"; } && ok || fail "basic graphics, ${failing} fails: ${output}"
+done
 
 # The first account may use Tailscale without a password
 hook tailscale-hook privileged-setup.hooks.d/10-tailscale.sh
@@ -310,9 +311,7 @@ DONE="tailscale privileged 1" PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
 # --- The hooks of some computers, and what runs the hooks --------------------
 # (their own ways to a test's folder: $SYSROOT, $LIBSETUP, $HOOKRUNNER)
 export SYSROOT="${T}/pc" LIBSETUP="${T}/libsetup.sh"
-for name in 10-framework 11-asus; do
-    cp "system_files/usr/share/ublue-os/system-setup.hooks.d/${name}.sh" "${T}/${name#*-}-hook"
-done
+for name in 10-framework 11-asus; do hook "${name#*-}-hook" "system-setup.hooks.d/${name}.sh"; done
 mkdir -p "${SYSROOT}"/{proc,sys/devices/virtual/dmi/id,etc/modprobe.d,etc/udev/rules.d}
 dmi() { printf '%s\n' "$2" > "${SYSROOT}/sys/devices/virtual/dmi/id/$1"; }
 pc() { # chassis vendor, product, BIOS, processor
@@ -324,26 +323,38 @@ pc() { # chassis vendor, product, BIOS, processor
 framework() { # what it is, commands expected, words expected
     run framework-hook
     { [[ "${status}" == 0 ]] && says "${3:-}" && ran "" "${2:+$2
-}recorded framework system 4"; } && ok || fail "framework, $1: ${output}, ran: $(cat "${LOG}")"
+}recorded framework system 5"; } && ok || fail "framework, $1: ${output}, ran: $(cat "${LOG}")"
 }
 sleep_rule="${SYSROOT}/etc/udev/rules.d/20-suspend-fixes.rules"
 sound="${SYSROOT}/etc/modprobe.d/alsa.conf"
 has() { [[ -f "$1" ]] && ok || fail "framework, $2: $(basename "$1") is not there"; }
 has_not() { [[ ! -e "$1" ]] && ok || fail "framework, $2: $(basename "$1") is there"; }
 
-# A kernel option that is no longer needed, on Framework's Intel computers
-old_option="rpm-ostree kargs
-rpm-ostree kargs --delete-if-present=module_blacklist=hid_sensor_hub"
+# A kernel option that is no longer needed, on Framework's Intel computers. The
+# version that runs loses it where it is: writing it again would push the
+# earlier one off the disk
+option=module_blacklist=hid_sensor_hub
+starts_with() { echo "root=UUID=1 $* quiet" > "${SYSROOT}/proc/cmdline"; }
 pc Framework "Laptop 13 (12th Gen Intel Core)" 03.08 GenuineIntel
-OPTIONS="quiet module_blacklist=hid_sensor_hub" framework "Intel, the old option" "${old_option}" "Removing obsolete hid_sensor_hub"
-OPTIONS="quiet module_blacklist=hid_sensor_hub" FAILING=delete framework "Intel, the option stays" "${old_option}"
-OPTIONS=quiet framework "Intel" "rpm-ostree kargs" "Framework Laptop 13 detected"
-FAILING=kargs framework "Intel, options not read" "rpm-ostree kargs"
+starts_with "${option}"
+DONE="framework system 2" OPTIONS="quiet ${option}" framework "Intel, the old option" "$(without "${option}")" "Without ${option}"
+# Installed in "Basic Graphics Mode": the versions before did not put it right
+starts_with nomodeset
+for before in 2 4; do
+    DONE="framework system ${before}" OPTIONS="quiet nomodeset" \
+        framework "Intel, basic graphics, after version ${before}" "${away}" "Without nomodeset"
+done
+# Asked for by a person, on a computer that had none of this
+framework "Intel, a new computer" "$(without "${option}")" "Framework Laptop 13 detected"
+# Tried again at the next start
+FAILING=boot-names run framework-hook
+{ [[ "${status}" != 0 ]] && ran "" "$(without "${option}")"; } && ok || fail "framework, the option stays: ${output}"
+starts_with "${option}"
 pc Framework "Laptop 16 (AMD Ryzen 7040 Series)" 03.08 AuthenticAMD
-OPTIONS="module_blacklist=hid_sensor_hub" framework "AMD"
+framework "AMD"
 has_not "${sleep_rule}" "a Laptop 16"
 pc Other "Laptop 13 (AMD Ryzen 7040Series)" 03.05 GenuineIntel
-OPTIONS="module_blacklist=hid_sensor_hub" framework "another maker"
+framework "another maker"
 has_not "${sleep_rule}" "another maker"
 # The sound setting that an earlier version wrote goes, not a person's own
 pc Framework "Laptop 13 (AMD Ryzen AI 300 Series)" 03.05 AuthenticAMD
@@ -372,7 +383,7 @@ has_not "${sleep_rule}" "Ryzen AI 300"
 # A virtual machine without these descriptions
 rm "${SYSROOT}"/sys/devices/virtual/dmi/id/*
 framework "no description"
-DONE="framework system 4" run framework-hook
+DONE="framework system 5" run framework-hook
 { [[ "${status}" == 0 && ! -s "${LOG}" ]]; } && ok || fail "framework, a second time: ${output}"
 
 # ASUS laptops: the service that a person installed starts by itself

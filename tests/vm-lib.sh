@@ -477,10 +477,11 @@ vm_check_tuning() {
     for unit in systemd-oomd.service fstrim.timer tuned.service uupd.timer; do
         vm "systemctl is-active --quiet ${unit}" || problems+=("${unit} is not active")
     done
-    # Of the images on Fedora's base only (99-tests.sh: every new one has them)
+    # Of the images on Fedora's base only (99-tests.sh: every new one has them).
+    # They run at the first start of a new system, which may not be this one
     for unit in atomic-update-ca-trust.service sterenn-crypto-policies.service; do
         ! in_image "/usr/lib/systemd/system/${unit}" \
-            || vm "systemctl is-active --quiet ${unit}" || problems+=("${unit} is not active")
+            || vm "journalctl -u ${unit} -g '^Finished '" >/dev/null || problems+=("${unit} never ran")
     done
     # TRIM now rather than waiting a week: it must succeed and go through the
     # mount table, not the "/" line that the installer writes to fstab

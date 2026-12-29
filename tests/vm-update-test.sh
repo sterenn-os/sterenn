@@ -253,6 +253,13 @@ family_set_up
 # Problems of the old image are already known: warnings only
 children_rules_hold "before the update" warning || true
 
+# 2c. A kernel option that an older image put there on Intel Framework laptops:
+# the update comes with it, as it does with all of them
+old_option=module_blacklist=hid_sensor_hub
+vm "unshare --mount sh -c 'mount -o remount,rw /boot \
+        && sed -i \"s/^options .*/& ${old_option}/\" /boot/loader/entries/ostree-*.conf'" \
+    || fail "The boot menu's entry could not be changed"
+
 # 3. The update, then a reboot into it
 log "Updating to ${TO}"
 if [[ "${built}" == true ]]; then
@@ -286,6 +293,26 @@ names_hold() { # after what
         || { echo "::error::The boot menu does not name the versions rightly $1 (above)"; errors=1; }
 }
 names_hold "after the update"
+# The hook of those laptops takes the option away from the version that runs
+# alone. The one before the update stays on the disk, to go back to.
+framework=10-framework.sh hooks=/usr/share/ublue-os/system-setup.hooks.d
+if vm "grep -q sterenn-boot-names ${hooks}/${framework}"; then
+    vm "grep -qw ${old_option} /proc/cmdline" \
+        || { echo "::error::The update did not come with the kernel options of ${FROM}"; errors=1; }
+    vm "mkdir -p /run/pc/proc /run/pc/sys/devices/virtual/dmi/id && cd /run/pc \
+            && cp /proc/cmdline proc/ && echo 'vendor_id : GenuineIntel' > proc/cpuinfo \
+            && echo Framework > sys/devices/virtual/dmi/id/chassis_vendor \
+            && SYSROOT=/run/pc SETUP_CHECKER_FILE=/run/pc/done.json ${hooks}/${framework}" \
+        || { echo "::error::${framework} failed on an Intel Framework laptop"; errors=1; }
+    with_option="$(vm 'for entry in $(ls -rv /boot/loader/entries/ostree-*.conf); do
+        grep "^options " "${entry}"; done' | sed -n "/ ${old_option}\\b/=" | xargs)"
+    others="$(vm_status | jq -r '.status | "\(.staged) \(.rollback.image.imageDigest)"')"
+    [[ "${with_option}" == 2 && "${others}" == "null ${from_digest}" ]] \
+        || { echo "::error::${framework} did not change the version that runs alone (option in entry: ${with_option}, waiting and earlier versions: ${others})"; errors=1; }
+else
+    log "${TO} has an older ${framework}: not checked"
+    framework=""
+fi
 # The boot partition got the GRUB and the shim of the new image
 if ! vm 'systemctl is-active --quiet bootloader-update.service && bootupctl validate' \
     || [[ -n "$(vm 'bootupctl status --print-if-available')" ]]; then
@@ -392,6 +419,8 @@ if vm 'grep -aq sterenn/parental-aside /usr/libexec/sterenn-parental-daemon'; th
     [[ "$(vm_booted_digest)" == "${to_digest}" ]] \
         || { echo "::error::The system did not boot ${to_digest} again"; errors=1; }
     names_hold "in the updated system again"
+    [[ -z "${framework}" ]] || vm "! grep -qw ${old_option} /proc/cmdline" \
+        || { echo "::error::The kernel option that ${framework} took away came back"; errors=1; }
     children_rules_hold "in the updated system again" || errors=1
     nina="$(vm '/usr/libexec/sterenn-parental-daemon status | grep ^nina:')" || nina="no rules"
     [[ "${nina}" == *"blocked bedtime"* ]] \

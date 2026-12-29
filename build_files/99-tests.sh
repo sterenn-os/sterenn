@@ -11,6 +11,9 @@ test -x /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh
 ! grep -rE '^[^#]*hid_sensor_hub' /usr/lib/bootc/kargs.d || exit 1
 # The first start takes away the installer's "Basic Graphics Mode"
 test -x /usr/share/ublue-os/system-setup.hooks.d/05-basic-graphics.sh
+# No setup hook writes the version that runs a second time, as `rpm-ostree
+# kargs` does: the earlier one would leave the disk, and "Go back" with it
+! grep -rnE '^[^#]*\b(rpm-ostree|bootc|ostree)\b' /usr/share/ublue-os/*-setup.hooks.d || exit 1
 grep -q '^function version-script-check()' /usr/lib/ublue/setup-services/libsetup.sh
 grep -q '^function version-script-commit()' /usr/lib/ublue/setup-services/libsetup.sh
 
