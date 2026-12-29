@@ -18,6 +18,9 @@ use crate::{
 /// drive took it
 const SETTING_UP: &str = "/run/sterenn-backup/set-up";
 const NEW_PASSWORD: &str = "/var/lib/sterenn/backup/password.new-set-up";
+/// Where a new folder of copies is made on the drive, before it takes its
+/// place
+const NEW: &str = ".sterenn-backup-new";
 
 /// The drive mounted at `at` (made root's alone first). None when it could
 /// not be. A drive already mounted there is used as it is. Its links are
@@ -256,7 +259,8 @@ fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> Result<String,
         println!("{needed}");
         return Err(NO_ROOM);
     }
-    start_again(at, key, crate::caller().1).ok_or(1)
+    // (its id is kept once all is ready: see set_up)
+    start_again(at, key, crate::caller().1, |_| true).ok_or(1)
 }
 
 /// A new backup on the same drive, its copies being damaged: a new folder of
@@ -283,9 +287,9 @@ pub(crate) fn renew(uid: u32) -> u8 {
         return 1;
     };
     let password = config.protected.then(|| host::file(PASSWORD));
-    let made = start_again(&at, password.as_deref(), uid);
+    let made = start_again(&at, password.as_deref(), uid, remember);
     unmount(&setting_up);
-    if !made.is_some_and(|id| remember(&id)) {
+    if made.is_none() {
         eprintln!("No new backup could be made on the drive");
         return 1;
     }
@@ -300,32 +304,54 @@ pub(crate) fn renew(uid: u32) -> u8 {
     crate::start_copy()
 }
 
-/// A new folder of copies on the drive mounted at `at`, and its id. The one
-/// there is set aside first (renamed: nothing is deleted, and `uid`, who
-/// asked, may delete it), and put back when no new one could be made.
-fn start_again(at: &Path, key: Option<&Path>, uid: u32) -> Option<String> {
+/// A new folder of copies on the drive mounted at `at`, and its id once
+/// `keep` kept it. The copies there stay in their place until then, and are
+/// set aside (renamed: nothing is deleted, and `uid`, who asked, may delete
+/// them).
+fn start_again(
+    at: &Path,
+    key: Option<&Path>,
+    uid: u32,
+    keep: impl Fn(&str) -> bool,
+) -> Option<String> {
     let folder = at.join(backup_files::FOLDER);
+    let apart = at.join(NEW);
+    // (one cut short)
+    let _ = std::fs::remove_dir_all(&apart);
+    std::fs::create_dir(&apart).ok()?;
+    let made = init(&apart, key)
+        .filter(|id| keep(id) && replace(at, &apart.join(backup_files::FOLDER), &folder, uid));
+    let _ = std::fs::remove_dir_all(&apart);
+    if made.is_some() {
+        read_me(at);
+    }
+    made
+}
+
+/// Puts the `new` folder of copies in its place, the one there set aside
+fn replace(at: &Path, new: &Path, folder: &Path, uid: u32) -> bool {
     // (a link in its place is set aside as it is)
     if folder.symlink_metadata().is_err() {
-        return init(at, key);
+        return std::fs::rename(new, folder).is_ok();
     }
-    let aside = name_aside(at)?;
-    std::fs::rename(&folder, &aside).ok()?;
-    let made = init(at, key);
-    if made.is_some() {
-        // (on a Linux drive, root's files: theirs to delete now)
-        let _ = host::program("chown")
-            .args(["-R", "--no-dereference", &uid.to_string()])
-            .arg(&aside)
-            .status();
-        return made;
+    let Some(aside) = name_aside(at) else {
+        return false;
+    };
+    if std::fs::rename(folder, &aside).is_err() {
+        return false;
     }
-    // (what a drive that is full let restic write)
-    let _ = std::fs::remove_dir_all(&folder);
-    if let Err(error) = std::fs::rename(&aside, &folder) {
-        eprintln!("The copies stay in {}: {error}", aside.display());
+    if std::fs::rename(new, folder).is_err() {
+        if let Err(error) = std::fs::rename(&aside, folder) {
+            eprintln!("The copies stay in {}: {error}", aside.display());
+        }
+        return false;
     }
-    None
+    // (on a Linux drive, root's files: theirs to delete now)
+    let _ = host::program("chown")
+        .args(["-R", "--no-dereference", &uid.to_string()])
+        .arg(&aside)
+        .status();
+    true
 }
 
 /// A name for the folder of copies set aside today, that nothing has
@@ -351,11 +377,7 @@ fn init(at: &Path, key: Option<&Path>) -> Option<String> {
         .stdout(Stdio::null())
         .status()
         .is_ok_and(|status| status.success());
-    if !made {
-        return None;
-    }
-    read_me(at);
-    repository(at, key).ok()
+    made.then(|| repository(at, key).ok())?
 }
 
 /// The id of the copies on the drive mounted at `at`, opened with the

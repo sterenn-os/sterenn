@@ -471,6 +471,37 @@ fn a_new_backup_sets_the_damaged_copies_aside() {
     assert!(third.symlink_metadata().unwrap().file_type().is_symlink());
 }
 
+/// Nothing of the copies there moves until the new folder is ready and its
+/// id kept: the next copies go on with them
+#[test]
+fn a_new_backup_that_fails_leaves_the_copies_there() {
+    let host = backup_host("renew-fails");
+    set_up_backup(&host, false);
+    let at = host.path(SETTING_UP);
+    let folder = at.join(backup_files::FOLDER);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("config"), "the old one").unwrap();
+    let on_the_drive = || std::fs::read_dir(&at).unwrap().count();
+    let old = || std::fs::read_to_string(folder.join("config")).unwrap() == "the old one";
+    // (a full drive: restic wrote a part)
+    host.write("/restic/init.sh", r#"rm "$repo/config"; exit 1"#);
+    assert_eq!(renew(1000), 1);
+    assert!(old() && on_the_drive() == 1);
+    std::fs::remove_file(host.path("/restic/init.sh")).unwrap();
+    // The id cannot be written
+    let id = host.path(REPOSITORY);
+    std::fs::remove_file(&id).unwrap();
+    std::fs::create_dir_all(id.join("in the way")).unwrap();
+    assert_eq!(renew(1000), 1);
+    assert!(old() && on_the_drive() == 1);
+    std::fs::remove_dir_all(&id).unwrap();
+    // The computer went off while the new one was made
+    std::fs::create_dir_all(at.join(NEW).join("keys")).unwrap();
+    assert_eq!(renew(1000), 0);
+    assert!(!old() && !at.join(NEW).exists());
+    assert_eq!(std::fs::read_to_string(id).unwrap().trim(), ID);
+}
+
 #[test]
 fn a_new_backup_waits_for_the_drive_and_the_copy() {
     let host = backup_host("renew-refused");
