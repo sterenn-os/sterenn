@@ -8,8 +8,7 @@ use super::*;
 use crate::i18n::tr_n;
 
 /// The parent's window: high enough for the first page of a family of
-/// three children. The child's page is in tabs so that it fits. As narrow as a third of a 1920-pixel screen: the five tabs still fit, the
-/// widest being German's chosen first one
+/// three children. The child's page is in tabs so that it fits
 pub(super) const SIZE: (f32, f32) = (760.0, 800.0);
 /// The narrowest it gets: the whole width of its pages (style::page_frame)
 /// and a margin on each side

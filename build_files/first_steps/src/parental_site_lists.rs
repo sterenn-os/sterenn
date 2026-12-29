@@ -62,7 +62,8 @@ fn typed(text: &str) -> Option<String> {
 /// of other alphabets can look the same and be another site's
 pub(super) fn readable(site: &str) -> String {
     let (name, read) = idna::domain_to_unicode(site);
-    let known = |c: char| c.is_ascii() || matches!(c, 'ß'..='ž');
+    // (the letters without a mark there are i and k once more)
+    let known = |c: char| c.is_ascii() || matches!(c, 'ß'..='ž') && !matches!(c, 'ı' | 'ĸ');
     if read.is_ok() && name.chars().all(known) {
         name
     } else {
@@ -295,8 +296,14 @@ mod tests {
             assert_eq!(typed(text).as_deref(), Some(site));
             assert_eq!(readable(site), shown);
         }
-        // Letters of another alphabet that read "apple.com"
-        assert_eq!(readable("xn--80ak6aa92e.com"), "xn--80ak6aa92e.com");
+        // Letters that read "apple.com", "wikipedia.org" and "facebook.com"
+        for site in [
+            "xn--80ak6aa92e.com",
+            "xn--wkpedia-rfbb.org",
+            "xn--faceboo-jhb.com",
+        ] {
+            assert_eq!(readable(site), site);
+        }
         assert_eq!(readable("xn--a.com"), "xn--a.com");
         for text in ["gogle.con", "index.html", "roblox", "1.2.3.4", "a b.fr", ""] {
             assert_eq!(typed(text), None, "{text}");

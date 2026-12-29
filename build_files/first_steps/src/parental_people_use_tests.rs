@@ -555,7 +555,7 @@ fn a_finger_scrolls_again_at_once() {
         use_check::gives_all(host);
         tom(host);
         let scrolled = |times: u64| {
-            let mut lea = Person::<App>::opens(PARENT, (760.0, 420.0));
+            let mut lea = Person::<App>::opens(PARENT, (760.0, 400.0));
             lea.clicks("Tom");
             let top = lea.sees("Limit screen time").at.y;
             // (on the words of a row, which its switch takes)

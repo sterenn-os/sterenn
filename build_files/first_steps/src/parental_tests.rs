@@ -487,6 +487,87 @@ fn a_change_outlives_the_accounts_read_before_it() {
     );
 }
 
+/// Each change goes with the rules it was made from: the helper then keeps
+/// what another parent changed since
+#[test]
+fn a_change_says_what_it_was_made_from() {
+    let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+    app.accounts = ["lea", "tom", "zoe"]
+        .map(|user| Account {
+            user: user.to_owned(),
+            damaged: user == "zoe",
+            rules: Some(Rules::default()),
+            ..account((user, false))
+        })
+        .into();
+    let first = Rules::default();
+    let warned = Rules {
+        warn_only: true,
+        ..Rules::default()
+    };
+    let changes = |app: &mut App, user: &str, change: fn(&mut Rules)| {
+        app.page = Page::Child(user.to_owned());
+        let mut rules = app.shown_rules().expect("rules");
+        change(&mut rules);
+        let _ = app.update(Message::Rules(rules));
+    };
+    let from = |app: &App, user: &str| app.changed[user].from.clone();
+    changes(&mut app, "tom", |rules| rules.warn_only = true);
+    // Two that wait for Tom's count as one
+    changes(&mut app, "lea", |rules| rules.warn_only = true);
+    changes(&mut app, "lea", |rules| rules.web_filter = false);
+    assert_eq!(from(&app, "lea"), Some(first.clone()));
+    // Turned back while the first change is saved: from what that one saves
+    changes(&mut app, "tom", |rules| rules.warn_only = false);
+    let saved = |user: &str, rules| Message::Saved(user.to_owned(), rules, Some(Ok(Vec::new())));
+    let _ = app.update(saved("tom", warned.clone()));
+    assert_eq!(from(&app, "tom"), Some(warned));
+    assert!(app.changed["tom"].saved.is_none());
+    // Damaged rules are no start: these take their place whole
+    changes(&mut app, "zoe", |rules| rules.warn_only = true);
+    assert_eq!(from(&app, "zoe"), None);
+    // The window locked meanwhile: each is saved once
+    app.accounts.clear();
+    for user in ["lea", "tom", "zoe"] {
+        let rules = app.changed[user].rules.clone();
+        let _ = app.update(saved(user, rules));
+    }
+    assert!(!app.saving);
+}
+
+/// A site removed comes back with Undo, unless it never left the list or the
+/// list has no more room
+#[test]
+fn undo_puts_back_what_was_removed() {
+    let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+    let site = |n: usize| format!("site{n}.example");
+    let with = |sites: std::ops::Range<usize>| {
+        vec![Account {
+            user: "tom".to_owned(),
+            rules: Some(Rules {
+                blocked_sites: sites.map(site).collect(),
+                ..Rules::default()
+            }),
+            ..account(("Tom", false))
+        }]
+    };
+    for (sites, saves) in [
+        (1..3, true),
+        (0..3, false),
+        (1..parental_sites::MAX_SITES + 1, false),
+    ] {
+        app.accounts = with(sites);
+        app.saving = false;
+        let before = Before::Site(SiteList::Blocked, site(0));
+        let _ = app.update(Message::Undo(
+            widget::ToastId::default(),
+            "tom".to_owned(),
+            before,
+        ));
+        assert_eq!(app.saving, saves);
+    }
+}
+
 /// As the build of the image checks (`--check`)
 #[test]
 fn every_text_is_translated() {

@@ -17,7 +17,7 @@ pub(super) enum AccessMessage {
     Unlock,
     /// What the helper handed over, asked for then (None: no password was
     /// given)
-    Given(Instant, Option<Result<Vec<u8>, failure::Failure>>),
+    Given(Instant, failure::Printed),
     /// The window back in front, unlocked: whether polkit still remembers
     /// the password
     Remembered(bool),
@@ -52,9 +52,9 @@ pub(super) struct Change {
     /// The rules they were made from, as they were read: what another parent
     /// or a linked computer changes meanwhile stays. None: there were none,
     /// or they were damaged
-    from: Option<Rules>,
+    pub(super) from: Option<Rules>,
     /// None until then
-    saved: Option<Instant>,
+    pub(super) saved: Option<Instant>,
 }
 
 /// Saves a child's rules (pkexec asks for a parent's password)
@@ -172,7 +172,7 @@ impl App {
         &mut self,
         user: String,
         rules: Rules,
-        result: Option<Result<Vec<u8>, failure::Failure>>,
+        result: failure::Printed,
     ) -> Task<Message> {
         self.saving = false;
         if let Some(Ok(written)) = &result {
@@ -180,11 +180,16 @@ impl App {
             let written = Rules::from_json(&written).unwrap_or_else(|| rules.clone());
             // Read as saved from now on
             parental_files::update(&parental_rules::config_path(&user), written.to_json());
-            let account = self.accounts.iter_mut().find(|a| a.user == user);
-            if let (Some(account), Some(change)) = (account, self.changed.get_mut(&user)) {
+            // (locked meanwhile, the window has no account any more)
+            let mut account = self.accounts.iter_mut().find(|a| a.user == user);
+            if let Some(account) = &mut account {
                 account.damaged = false;
+            }
+            if let Some(change) = self.changed.get_mut(&user) {
                 if change.rules == rules {
-                    account.rules = Some(written.clone());
+                    if let Some(account) = account {
+                        account.rules = Some(written.clone());
+                    }
                     change.rules = written;
                     change.saved = Some(Instant::now());
                 } else {
@@ -213,6 +218,8 @@ impl App {
                 failure,
                 Retry::Save(user, Box::new(change)),
             );
+            // (another parent may have removed the rules)
+            return self.reload();
         }
         load()
     }

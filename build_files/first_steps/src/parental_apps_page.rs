@@ -427,10 +427,10 @@ impl App {
             Before::Apps(allowed) => rules.allowed_apps = allowed,
             Before::Site(list, site) => {
                 let sites = list_mut(&mut rules, list);
-                if is_full(sites) {
+                // (never removed: the password was refused)
+                if is_full(sites) || !sites.insert(site) {
                     return Task::none();
                 }
-                sites.insert(site);
             }
         }
         let change = self.change(user, rules);

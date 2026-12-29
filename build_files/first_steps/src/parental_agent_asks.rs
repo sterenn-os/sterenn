@@ -154,7 +154,7 @@ pub(super) fn child(user: &str) {
 fn tell_refused(item: &Item, lang: &str) {
     let (title, body) = match item.kind {
         Kind::Site => (
-            fill(tr("The site {} is not allowed"), &item.name),
+            fill(tr("The site {} is not allowed"), &label(item, &[])),
             tr("This account only opens the sites a parent allowed."),
         ),
         // (more time is asked for in the More time window)
@@ -343,6 +343,12 @@ pub(super) fn parent() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_site_is_named_as_people_write_it() {
+        let site = Item::new("site", "xn--cole-9oa.fr").unwrap();
+        assert_eq!(label(&site, &[]), "école.fr");
+    }
 
     #[test]
     fn tells_the_child_and_names_the_parent() {

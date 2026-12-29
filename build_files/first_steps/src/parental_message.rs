@@ -34,7 +34,7 @@ pub(super) enum Message {
     Rules(Rules),
     /// End of saving these rules: those written, as the helper prints them
     /// (None: canceled)
-    Saved(String, Rules, Option<Result<Vec<u8>, failure::Failure>>),
+    Saved(String, Rules, failure::Printed),
     Name(String),
     Password(String),
     TogglePassword,
