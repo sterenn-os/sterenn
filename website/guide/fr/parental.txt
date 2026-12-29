@@ -61,7 +61,7 @@ L'onglet **Internet** règle ce que l'enfant peut ouvrir, dans tous les navigate
 - **Autres sites bloqués** ajoute vos propres sites, comme les jeux d'argent ou les discussions avec une IA, que le filtre ne couvre pas. Un message prévient l'enfant quand il essaie d'ouvrir un site que vous avez bloqué.
 - **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur.
 - **Vidéos et torrents**, désactivé au départ : **Modifier…** permet à l'enfant d'enregistrer les vidéos des sites qu'il peut ouvrir, et de télécharger des torrents, avec **Téléchargements**. Le filtre web ne peut pas vérifier les torrents, qui viennent des ordinateurs d'autres personnes : ils restent désactivés avec **Seulement les sites autorisés**.
-- **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste, réglée dans **Sites autorisés** juste en dessous. Les sites **Bloqués récemment** s'y ajoutent d'un clic. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas. Ce guide s'ouvre toujours. Un message prévient l'enfant quand un autre site n'est pas dans votre liste.
+- **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste, réglée dans **Sites autorisés** juste en dessous. Les sites **Bloqués récemment** s'y ajoutent d'un clic. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas. Ce guide s'ouvre toujours, et les pages de votre liste chargent encore les polices et les outils que beaucoup de sites partagent. Un message prévient l'enfant quand un autre site n'est pas dans votre liste.
 
 !shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Bloquer les réseaux sociaux, Bloquer les VPN des navigateurs, Autres sites bloqués, Exceptions au filtre, Vidéos et torrents et, pour les plus jeunes, Seulement les sites autorisés. | L'onglet Internet d'un enfant.
 
@@ -76,7 +76,7 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 
 !shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis sous Le compte de Léa, Dossier Famille, Relier un téléphone, Tableau de la famille et Missions de l’explorateur. | L'onglet Applications d'un enfant.
 
-Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
+Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant, ni un programme réglé pour charger du code depuis les fichiers de l'enfant.
 
 À côté de certaines applications, un âge comme 15+ est l'âge conseillé par le magasin d'applications (Flathub), d'après ce que l'application déclare montrer : violence, achats, discussions avec des inconnus… Il décrit son contenu, pas ce qu'elle permet d'ouvrir : un navigateur web n'a pas d'âge, et pourtant il ouvre n'importe quel site.
 
@@ -208,9 +208,10 @@ Le compte devient un compte standard, sans limite de temps, sans filtre et sans 
 Aucun contrôle parental ne remplace le dialogue avec votre enfant. Voici ce que couvre le contrôle parental de Sterenn OS, et ce qu'il ne couvre pas.
 
 - Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent. Si l'ordinateur démarre avec une horloge en retard (pile vide), le temps déjà utilisé reste compté, et aucun nouveau jour ne commence avant 12 heures.
-- Le filtre refuse les contournements habituels : autres serveurs DNS, DNS chiffré vers les résolveurs publics les plus connus, et VPN qu'un enfant ajouterait. Si le filtre ne répond pas, seules les exceptions au filtre s'ouvrent.
+- Le filtre refuse les contournements les plus courants : autres serveurs DNS, DNS chiffré vers les résolveurs publics les plus connus, et VPN qu'un enfant ajouterait. Il n'arrête pas le DNS chiffré vers un serveur peu connu, ni un site ouvert par son numéro (adresse IP) au lieu de son nom : **Seulement les sites autorisés** arrête les deux. Si le filtre ne répond pas, seules les exceptions au filtre s'ouvrent.
 - Une application qui déguise son trafic en navigation web ordinaire, comme Tor Browser ou un VPN dans Opera, Vivaldi, Edge, LibreWolf ou Waterfox, passe le filtre. **Seulement les sites autorisés** les arrête toutes. **Applications validées par un parent** les empêche de s'ouvrir : ne cochez pas ces navigateurs.
 - Une application autorisée peut ouvrir elle-même d'autres programmes : Steam ouvre ses jeux, un terminal lance les commandes qu'on y tape. N'autorisez ces applications que si ce qu'elles ouvrent convient à votre enfant.
+- Un adolescent qui programme peut encore faire tourner du code à lui dans une application autorisée. Le temps d'écran, l'heure du coucher et le filtre web s'y appliquent quand même.
 - Une console texte ([[Ctrl]] + [[Alt]] + [[F3]]) suit les mêmes horaires, et ne s'ouvre que pour un enfant qui a droit à un terminal.
 - Quelqu'un qui a l'ordinateur en main peut le démarrer depuis une clé USB, avec un autre système.
 - Dans les réglages de démarrage de l'ordinateur (BIOS, UEFI), on peut changer la date : tant que l'ordinateur reste hors ligne, chaque date plus tardive compte comme un nouveau jour. Une fois l'ordinateur en ligne et son horloge remise à l'heure, le bilan de la famille signale la mauvaise date, avec le temps utilisé sous cette date.

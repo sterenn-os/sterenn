@@ -61,7 +61,7 @@ The **Internet** tab sets what the child can open, in every browser and every ap
 - **Other blocked sites** adds sites of your own, such as gambling or chats with an AI, which the filter does not cover. A message tells the child when they try to open a site you blocked.
 - **Filter exceptions** lets through a site the filter blocks by mistake.
 - **Videos and torrents**, off from the start: **Change…** lets the child save the videos of the sites they can open, and download torrents, with **Downloads**. The website filter cannot check torrents, which come from other people's computers: they stay off with **Only allowed sites**.
-- **Only allowed sites**, for the youngest: the child opens only the sites of your list, set in **Allowed sites** just below. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. This guide always opens. A message tells the child when another site is not on your list.
+- **Only allowed sites**, for the youngest: the child opens only the sites of your list, set in **Allowed sites** just below. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. This guide always opens, and the pages of your list still load the fonts and tools that many sites share. A message tells the child when another site is not on your list.
 
 !shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then Block social networks, Block browser VPNs, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites. | A child's Internet tab.
 
@@ -76,7 +76,7 @@ With **Apps validated by a parent**, the child only uses the apps you ticked. It
 
 !shot parental-apps | Léa's Apps tab: apps validated by a parent, with Choose…, then, under Léa's account, Family folder, Link a phone, Family board and Explorer’s missions. | A child's Apps tab.
 
-An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
+An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account, nor does a program set to load code from the child's files.
 
 Next to some apps, an age such as 15+ is the age suggested by the app store (Flathub), from what the app declares it shows: violence, purchases, chatting with strangers… It describes the app's content, not what it lets the child open: a web browser has no age, yet opens any site.
 
@@ -208,9 +208,10 @@ The account becomes a standard account, with no time limit, no filter and no app
 No parental control replaces talking with your child. Here is what Sterenn OS's parental controls cover, and what they do not.
 
 - Screen time, bedtime and the allowed apps work without the internet: the computer checks them itself. A child cannot change the clock or the time zone without a parent's password. If the computer starts with its clock behind (a flat battery), the time already used stays counted, and no new day starts for 12 hours.
-- The filter refuses the usual ways around it: other DNS servers, encrypted DNS to the best-known public resolvers, and VPNs a child would add. If the filter does not answer, only the filter exceptions open.
+- The filter refuses the most common ways around it: other DNS servers, encrypted DNS to the best-known public resolvers, and VPNs a child would add. It does not stop encrypted DNS to a little-known server, nor a site opened by its number (IP address) instead of its name: **Only allowed sites** does. If the filter does not answer, only the filter exceptions open.
 - An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN in Opera, Vivaldi, Edge, LibreWolf or Waterfox, gets past the filter. **Only allowed sites** stops them all. **Apps validated by a parent** keeps them from running: do not tick these browsers.
 - An allowed app can open other programs itself: Steam opens its games, a terminal runs the commands typed in it. Allow such apps only if what they open suits your child.
+- A teenager who programs can still get code of their own to run inside an allowed app. Screen time, bedtime and the web filter apply to it all the same.
 - A text console ([[Ctrl]] + [[Alt]] + [[F3]]) follows the same hours, and only opens for a child who may use a terminal.
 - Someone with the computer in hand can start it from a USB stick, with another system.
 - In the computer's startup settings (BIOS, UEFI), someone can change the date: as long as the computer stays offline, each later date counts as a new day. Once the computer is back online and its clock set right, the family check-up shows the wrong date, with the time used under it.

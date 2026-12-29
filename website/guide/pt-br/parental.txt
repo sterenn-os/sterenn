@@ -61,7 +61,7 @@ A aba **Internet** define o que a criança pode abrir, em todos os navegadores e
 - **Outros sites bloqueados** adiciona sites de sua escolha, como apostas ou conversas com uma IA, que o filtro não cobre. Uma mensagem avisa a criança quando ela tenta abrir um site que você bloqueou.
 - **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano.
 - **Vídeos e torrents**, desligado no início: **Alterar…** deixa a criança salvar os vídeos dos sites que ela pode abrir, e baixar torrents, com o **Downloads**. O filtro da web não consegue verificar torrents, que vêm dos computadores de outras pessoas: eles ficam desligados com **Só sites permitidos**.
-- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista, definida em **Sites permitidos** logo abaixo. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Este guia sempre se abre. Uma mensagem avisa a criança quando outro site não está na sua lista.
+- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista, definida em **Sites permitidos** logo abaixo. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Este guia sempre se abre, e as páginas da sua lista ainda carregam as fontes e ferramentas que muitos sites compartilham. Uma mensagem avisa a criança quando outro site não está na sua lista.
 
 !shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Bloquear as redes sociais, Bloquear as VPNs dos navegadores, Outros sites bloqueados, Exceções ao filtro, Vídeos e torrents e, para os menores, Só sites permitidos. | A aba Internet de uma criança.
 
@@ -76,7 +76,7 @@ Com **Aplicativos aprovados por um responsável**, a criança só usa os aplicat
 
 !shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois em A conta de Léa, Pasta Família, Conectar um celular, Mural da família e Missões do explorador. | A aba Aplicativos de uma criança.
 
-Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança.
+Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança, nem um programa configurado para carregar código dos arquivos da criança.
 
 Ao lado de alguns aplicativos, uma idade como 15+ é a idade recomendada pela loja de aplicativos (Flathub), de acordo com o que o aplicativo declara mostrar: violência, compras, conversas com desconhecidos… Ela descreve o conteúdo dele, não o que ele permite abrir: um navegador não tem idade e, mesmo assim, abre qualquer site.
 
@@ -208,9 +208,10 @@ A conta vira uma conta padrão, sem limite de tempo, sem filtro e sem aplicativo
 Nenhum controle parental substitui a conversa com seu filho. Veja o que o controle parental do Sterenn OS cobre, e o que não cobre.
 
 - O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável. Se o computador ligar com o relógio atrasado (bateria descarregada), o tempo já usado continua contado, e nenhum dia novo começa antes de 12 horas.
-- O filtro recusa os jeitos comuns de contorná-lo: outros servidores DNS, DNS criptografado para os resolvedores públicos mais conhecidos e VPNs que uma criança adicionaria. Se o filtro não responde, só as exceções ao filtro abrem.
+- O filtro recusa os jeitos mais comuns de contorná-lo: outros servidores DNS, DNS criptografado para os resolvedores públicos mais conhecidos e VPNs que uma criança adicionaria. Ele não barra o DNS criptografado para um servidor pouco conhecido, nem um site aberto pelo número (endereço IP) em vez do nome: **Só sites permitidos** barra os dois. Se o filtro não responde, só as exceções ao filtro abrem.
 - Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma VPN no Opera, Vivaldi, Edge, LibreWolf ou Waterfox, passa pelo filtro. **Só sites permitidos** impede todos. **Aplicativos aprovados por um responsável** impede que eles abram: não marque esses navegadores.
 - Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.
+- Um adolescente que programa ainda pode rodar código próprio dentro de um aplicativo permitido. O tempo de tela, a hora de dormir e o filtro da web valem do mesmo jeito.
 - Um console de texto ([[Ctrl]] + [[Alt]] + [[F3]]) segue os mesmos horários, e só abre para uma criança que pode usar um terminal.
 - Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.
 - Nas configurações de inicialização do computador (BIOS, UEFI), dá para mudar a data: enquanto o computador ficar sem internet, cada data posterior conta como um novo dia. Quando o computador volta a ficar online e o relógio é acertado, a verificação da família mostra a data errada, com o tempo usado com ela.
