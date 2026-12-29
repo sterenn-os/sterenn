@@ -509,9 +509,20 @@ fn second_of_day(line: &str) -> Option<u32> {
 /// child tried to open
 const NEAR_SECONDS: u32 = 5;
 
-/// Allowed sites that say nothing of what is near them: Firefox's add-ons ask
-/// for them on their own as it starts (our Downloads, uBlock Origin)
+/// Sites that say nothing of what is near them: Firefox's add-ons ask for
+/// them on their own as it starts (our Downloads, uBlock Origin)
 const ADD_ONS: &[&str] = &["sterenn-os.org", "cdn.jsdelivr.net"];
+
+/// The same: the address bar asks a search engine for suggestions as the
+/// address of another site is typed
+const SEARCHES: &[&str] = &[
+    "google.com",
+    "duckduckgo.com",
+    "bing.com",
+    "qwant.com",
+    "ecosia.org",
+    "startpage.com",
+];
 
 fn among(name: &str, sites: &[&str]) -> bool {
     sites.iter().any(|site| under(name, site))
@@ -523,7 +534,9 @@ pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>
     let allowed: Vec<u32> = queries
         .iter()
         .filter(|(_, name)| {
-            !among(name, ADD_ONS) && reachable.iter().any(|domain| under(name, domain))
+            !among(name, ADD_ONS)
+                && !among(name, SEARCHES)
+                && reachable.iter().any(|domain| under(name, domain))
         })
         .filter_map(|(when, _)| *when)
         .collect();
@@ -541,6 +554,9 @@ pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>
             sites.push(site);
         }
     }
+    if sites.iter().any(|site| !among(site, SEARCHES)) {
+        sites.retain(|site| !among(site, SEARCHES));
+    }
     sites
 }
 
@@ -551,7 +567,12 @@ pub fn asked_blocked(queries: &[(Option<u32>, String)], blocked: &BTreeSet<Strin
     let is_blocked = |name: &str| blocked.iter().any(|domain| under(name, domain));
     let others: Vec<u32> = queries
         .iter()
-        .filter(|(_, name)| !is_blocked(name) && !among(name, BACKGROUND) && !among(name, ADD_ONS))
+        .filter(|(_, name)| {
+            !is_blocked(name)
+                && ![BACKGROUND, ADD_ONS, SEARCHES]
+                    .iter()
+                    .any(|sites| among(name, sites))
+        })
         .filter_map(|(when, _)| *when)
         .collect();
     let mut sites: Vec<String> = Vec::new();
@@ -806,14 +827,16 @@ mod tests {
     #[test]
     fn blocked_asked() {
         // A blocked site typed alone. A blocked part of another page. Two
-        // next to the lookups of the browser and of its add-ons only
+        // next to the lookups of the browser, of its add-ons and of its
+        // address bar only
         let log = "Dec  6 10:00:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
             Dec  6 10:00:00 dnsmasq[812]: config www.roblox.com is NXDOMAIN\n\
             Dec  6 10:05:00 dnsmasq[812]: query[A] www.lemonde.fr from 127.0.0.1\n\
             Dec  6 10:05:01 dnsmasq[812]: query[A] connect.facebook.net from 127.0.0.1\n\
             Dec  6 10:06:00 dnsmasq[812]: query[A] firefox.settings.services.mozilla.com from 127.0.0.1\n\
             Dec  6 10:06:01 dnsmasq[812]: query[AAAA] www.tiktok.com from 127.0.0.1\n\
-            Dec  6 10:07:00 dnsmasq[812]: query[A] cdn.jsdelivr.net from 127.0.0.1\n\
+            Dec  6 10:06:59 dnsmasq[812]: query[A] cdn.jsdelivr.net from 127.0.0.1\n\
+            Dec  6 10:07:00 dnsmasq[812]: query[A] www.google.com from 127.0.0.1\n\
             Dec  6 10:07:00 dnsmasq[812]: query[A] www.twitch.tv from 127.0.0.1\n\
             Dec  6 10:08:00 dnsmasq[812]: query[A] roblox.com from 127.0.0.1";
         let blocked: BTreeSet<String> = ["roblox.com", "facebook.net", "tiktok.com", "twitch.tv"]
@@ -953,5 +976,16 @@ mod tests {
         // told about
         let asked = asked_for(&queries, &reachable);
         assert_eq!(asked, ["roblox.com", "youtube.com"]);
+        // What the address bar asks as an address is typed hides nothing,
+        // and is told alone only, once the child searches for something
+        let typed = |names: &[&str], allowed: &str| {
+            let names = names.iter().map(|name| (Some(60_121), (*name).to_owned()));
+            let reachable = BTreeSet::from([allowed.to_owned()]);
+            asked_for(&names.collect::<Vec<_>>(), &reachable)
+        };
+        let names = ["www.google.com", "www.roblox.com"];
+        assert_eq!(typed(&names, "vikidia.org"), ["roblox.com"]);
+        assert_eq!(typed(&names, "google.com"), ["roblox.com"]);
+        assert_eq!(typed(&names[..1], "vikidia.org"), ["google.com"]);
     }
 }
