@@ -4,7 +4,7 @@ name: All checks
 # the rule on main requires, since the other workflows run only when their
 # files change. It also needs CodeQL's result (.github/scripts/codeql-result.sh),
 # and a description that names the screens of our apps the pull request
-# changes (.github/scripts/changed-screens.sh).
+# changes (.github/scripts/changed-screens.sh). The first failure ends it.
 # - On every pull request to main.
 # - Started by check-cosmic-version.yml and release-notes.yml on the branch
 #   they push with the workflow token, which starts no workflow by itself
@@ -15,7 +15,7 @@ on:
   pull_request:
     branches:
       - main
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   workflow_dispatch:
 
 concurrency:
@@ -26,8 +26,11 @@ concurrency:
 permissions: {}
 
 jobs:
+  # The long tests of a draft wait until it is ready for review: its check has
+  # a name that the rule does not count. Never an `if` here: the rule counts a
+  # job left out as passed
   wait:
-    name: All checks
+    name: ${{ github.event.pull_request.draft && 'Checks of the draft' || 'All checks' }}
     runs-on: ubuntu-26.04
     # Longer than the longest pull request run (image or live ISO build and test)
     timeout-minutes: 355
@@ -44,30 +47,24 @@ jobs:
             .github/scripts
             tests
 
-      # GitHub does not analyze the pull requests of forks
-      - name: Wait for CodeQL
-        if: >-
-          github.event_name == 'workflow_dispatch'
-          || github.event.pull_request.head.repo.full_name == github.repository
+      # Side by side: the first that fails ends the wait. GitHub does not
+      # analyze the pull requests of forks. The description comes from the
+      # event: an edit starts this workflow again, and nothing else
+      - name: Wait for the other workflows and CodeQL
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: .github/scripts/codeql-result.sh "${SHA}"
-
-      - name: Wait for the other workflows
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: .github/scripts/all-checks.sh "${SHA}"
-
-      # Read from the event: an edit of the description starts this workflow
-      # again, and nothing else
-      - name: Check that the description names the changed screens
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: .github/scripts/changed-screens.sh "${SHA}"
+          DRAFT: ${{ github.event.pull_request.draft }}
+          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          trap 'kill "${waits[@]}" 2>/dev/null || true' EXIT
+          .github/scripts/all-checks.sh "${SHA}" &
+          waits=("$!")
+          if [[ "${FORK}" != true ]]; then
+            .github/scripts/codeql-result.sh "${SHA}" &
+            waits+=("$!")
+          fi
+          for _ in "${waits[@]}"; do wait -n; done
 
       - name: Set the status the rule counts
         if: github.event_name == 'workflow_dispatch'

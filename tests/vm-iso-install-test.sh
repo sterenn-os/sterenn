@@ -5,11 +5,11 @@
 # see: clean boot, updates followed, btrfs, time zone, keyboard, clock, login.
 # Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
 #   <image ref>: the image installed systems should follow (e.g. ...:stable)
-#   EXPECTED_VERSION: the version of the image in the ISO, when known
+#   EXPECTED_VERSION: the version of the image in the ISO
 #   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the layout
 #     chosen in the installer. With 4 GB of memory and 2 processors
-#   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone, a
-#     clock in local time, and the ISO on a USB stick (else in a CD drive)
+#   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone, the
+#     clock in local time, the ISO on a USB stick and "Basic Graphics Mode"
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -17,6 +17,7 @@ trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 ISO="$(realpath "$1")"
 IMAGE_REF="$2"
 OUT="$(realpath -m "$3")"
+: "${EXPECTED_VERSION:?The version of the image in the ISO is not given}"
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
 
@@ -232,7 +233,7 @@ user --name=${DEMO_USER} --password=${DEMO_PASSWORD} --plaintext --groups=wheel 
 # Only for the test: SSH for the checks (the key reaches root through a
 # systemd credential at boot, see step 3), boot messages on the serial log
 services --enabled=sshd
-bootloader --append="console=tty0 console=ttyS0,115200"
+bootloader --append="console=tty0 console=ttyS0,115200${WINDOWS:+ nomodeset}"
 # A text-mode install would make the system boot to a text console. The
 # graphical installer a person uses boots it to the login screen
 xconfig --startxonboot
@@ -369,6 +370,14 @@ if [[ -n "${ENCRYPT:-}" ]]; then
         fail "The encrypted disk was not unlocked at start: no passphrase prompt, or it refused the passphrase (typed in the layout chosen in the installer)"; }
 fi
 vm_wait_ssh no-ssh-installed
+# The first start takes nomodeset away and restarts by itself, once
+if [[ -n "${WINDOWS:-}" ]]; then
+    if ! wait_for 300 "! grep -qw nomodeset /proc/cmdline"; then
+        error "\"Basic Graphics Mode\" outlives the installation"
+    elif ! vm "journalctl -k -b -1 -g 'Command line:.* nomodeset'" >/dev/null; then
+        error "The first start had no nomodeset: \"Basic Graphics Mode\" is not tried"
+    fi
+fi
 echo "Kernel command line: $(vm 'cat /proc/cmdline' || true)"
 vm 'cp -r /var/log/anaconda /tmp/anaconda-logs && chmod -R a+rX /tmp/anaconda-logs' || true
 mkdir -p "${OUT}/anaconda"
@@ -385,17 +394,16 @@ fi
 booted="$(vm_status | jq -r '.status.booted.image.image | "\(.transport) \(.image)"')"
 [[ "${booted}" == "registry ${IMAGE_REF}" ]] \
     || error "The installed system follows '${booted}', not 'registry ${IMAGE_REF}': updates would not come from GHCR"
-if [[ -n "${EXPECTED_VERSION:-}" ]]; then
-    version="$(vm_status | jq -r '.status.booted.image.version // empty')"
-    [[ "${version}" == "${EXPECTED_VERSION}" ]] \
-        || error "The installed system runs version '${version}', not ${EXPECTED_VERSION} (the image in the ISO)"
-fi
+version="$(vm_status | jq -r '.status.booted.image.version // empty')"
+[[ "${version}" == "${EXPECTED_VERSION}" ]] \
+    || error "The installed system runs version '${version}', not ${EXPECTED_VERSION} (the image in the ISO)"
 vm_check_system installed || errors=1
 vm_check_tuning installed || errors=1
 
 # The dock's flatpaks are there from the first login: copied from the ISO,
 # not installed by the first boot (flatpak-preinstall.service), which can
-# end after the login and leave blank icons in the dock until then
+# end after the login and leave blank icons in the dock until then. (with
+# WINDOWS=1 this is the second start, and only ENCRYPT=1 tells the first one)
 if [[ -n "${live_flatpaks}" ]]; then
     btime="$(vm "awk '/^btime/ { print \$2 }' /proc/stat")"
     for app in ${live_flatpaks}; do

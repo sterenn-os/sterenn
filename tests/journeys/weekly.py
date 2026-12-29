@@ -56,6 +56,7 @@ def blocked_site(person):
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
     # (what its filter is asked is erased as soon as it is read)
     computer.does("systemd-run --quiet --unit=asked sh -c 'exec tail -q -F /run/sterenn/parental-dns/*.log > /run/asked 2>&1'")
+    person.opens("org.mozilla.firefox")
     person.goes_to(BLOCKED_SITE)
     # (letters told from what is around them: beside the browser's dark page,
     # those of the notification are lost)
@@ -89,6 +90,7 @@ def blocked_site(person):
     person.switches_user()
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
     screen.shot("child-told")
+    person.opens("org.mozilla.firefox")
     person.goes_to(BLOCKED_SITE)
     screen.see("Example Domain", within=60)
     screen.shot("site-opens")

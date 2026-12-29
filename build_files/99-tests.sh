@@ -11,6 +11,9 @@ test -x /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh
 ! grep -rE '^[^#]*hid_sensor_hub' /usr/lib/bootc/kargs.d || exit 1
 # The first start takes away the installer's "Basic Graphics Mode"
 test -x /usr/share/ublue-os/system-setup.hooks.d/05-basic-graphics.sh
+# No setup hook writes the version that runs a second time, as `rpm-ostree
+# kargs` does: the earlier one would leave the disk, and "Go back" with it
+! grep -rnE '^[^#]*\b(rpm-ostree|bootc|ostree)\b' /usr/share/ublue-os/*-setup.hooks.d || exit 1
 grep -q '^function version-script-check()' /usr/lib/ublue/setup-services/libsetup.sh
 grep -q '^function version-script-commit()' /usr/lib/ublue/setup-services/libsetup.sh
 
@@ -341,7 +344,9 @@ test "$(find /usr/share/backgrounds -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_
 test ! -e /usr/share/backgrounds/cosmic
 test -z "$(find /usr/share/backgrounds -type f -exec sha256sum {} + | cut -d' ' -f1 | sort | uniq -d)"
 grep -q '^LOGO=sterenn-logo$' /usr/lib/os-release
-# Sterenn OS's logo, not Fedora's, behind the logo files programs ask for
+# Sterenn OS's logo, not Fedora's, behind the logo files programs ask for.
+# Fedora's license only allows its logos in what the Fedora Project approves
+! rpm -q fedora-logos || exit 1
 for logo in fedora-gdm-logo fedora-logo-icon fedora-logo-small fedora-logo-sprite \
     fedora-logo fedora_logo_med fedora_whitelogo_med system-logo-white; do
     cmp "/ctx/system_files/sterenn/usr/share/pixmaps/${logo}.png" "/usr/share/pixmaps/${logo}.png"

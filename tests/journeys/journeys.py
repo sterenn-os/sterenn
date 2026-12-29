@@ -124,11 +124,7 @@ def other_apps(person):
     screen.shot("settings")
     person.closes_everything()
     person.opens_from_library("org.mozilla.firefox")
-    screen.still(20)
-    time.sleep(5)
-    screen.press("ctrl", "l")
-    screen.type(f"{SITE}/index.html")
-    screen.press("ret")
+    person.goes_to(f"{SITE}/index.html")
     screen.see("A page of the test", within=60)
     screen.shot("firefox")
 

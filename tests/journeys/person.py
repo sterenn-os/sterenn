@@ -14,6 +14,10 @@ OURS = "io.github.sterenn_os"
 SITE = "127.0.0.1:8000"
 NOTE = "dinner is at seven"
 LETTER = "a letter to keep"
+# Firefox's first page: its name in each language, or in English when the page
+# opens before its translation
+NEW_TAB = ("New Tab", "Neuer Tab", "Nueva pestaña", "Nouvel onglet", "Nuova scheda", "Nieuw tabblad",
+           "Nowa karta", "Nova aba")
 
 
 def start(phrase):
@@ -85,10 +89,9 @@ class Person:
                 raise Wrong(f"the window of “{title}” stays light in the dark theme")
 
     def goes_to(self, site):
-        """A site, in the browser (in English: no journey needs it in the
-        other languages)."""
-        self.opens("org.mozilla.firefox")
-        self.screen.see("New Tab", within=90)
+        """A site, in Firefox that was just opened (what is typed before its
+        window shows is lost)."""
+        self.screen.see(*NEW_TAB, within=90)
         self.screen.still(30)
         self.screen.press("ctrl", "l")
         self.screen.type(site)
