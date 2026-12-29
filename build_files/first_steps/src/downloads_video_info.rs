@@ -111,7 +111,8 @@ pub fn sizes(formats: &[Format]) -> Vec<Option<u64>> {
             if picture.audio {
                 picture.size
             } else {
-                Some(picture.size? + sound(formats).and_then(|f| f.size).unwrap_or(0))
+                let sound = sound(formats).and_then(|f| f.size).unwrap_or(0);
+                Some(picture.size?.saturating_add(sound))
             }
         })
         .collect()
@@ -370,6 +371,12 @@ mod tests {
         let read = super::formats(&info);
         assert_eq!(read.len(), 2);
         assert_eq!(sizes(&read)[2], Some(3_302_500 + 160_000));
+        // Whatever sizes a site claims
+        let huge = [
+            format(Some(720), true, false, true, u64::MAX),
+            format(None, false, true, false, 1),
+        ];
+        assert_eq!(sizes(&huge)[2], Some(u64::MAX));
     }
 
     #[test]

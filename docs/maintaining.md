@@ -759,7 +759,8 @@ its reason. The lint fails when a line of that file names no mutant any more.
 
 The code that reads what another person or computer wrote (a linked
 computer's messages, list and answers, the parental controls' files and
-filter log, the links given to Downloads) is fuzzed as well:
+filter log, the links given to Downloads, what browsers and the video tool
+tell it) is fuzzed as well:
 [tests/fuzz](../tests/fuzz/README.md) tells how to run a target and replay a
 failure.
 
