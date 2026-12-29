@@ -1652,6 +1652,12 @@ if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
     grep -q 'nvidia-drm' /tmp/initramfs.txt
     grep -q 'nvidia-drm.modeset=1' /usr/lib/bootc/kargs.d/00-nvidia.toml
     grep -q 'modprobe.blacklist=nouveau' /usr/lib/bootc/kargs.d/00-nvidia.toml
+    # ... until a card is left without a driver (35-nvidia.sh)
+    udevadm verify --no-style /usr/lib/udev/rules.d/85-sterenn-nouveau.rules
+    grep -q 'usr/lib/udev/rules.d/85-sterenn-nouveau.rules' /tmp/initramfs.txt
+    grep -q '/nouveau.ko' /tmp/initramfs.txt
+    # (its Vulkan driver, which also does the OpenGL of the newer cards)
+    test -s /usr/share/vulkan/icd.d/nouveau_icd.x86_64.json
     # The oldest card that is offered this edition (edition.rs) is the oldest
     # of NVIDIA's list, and those that left the list are all older
     oldest="$(cat /usr/share/sterenn/nvidia-oldest-card)"
