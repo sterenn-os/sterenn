@@ -100,7 +100,7 @@ ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Flatpak runtime, whose libraries are not ours. SOURCE_DATE_EPOCH: the date
 # rust-embed gives the texts it builds in, or two builds would differ.
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
-        libxcrypt-devel libcurl-devel glibc-static python3 \
+        libxcrypt-devel libcurl-devel pam-devel glibc-static python3 \
     && export SOURCE_DATE_EPOCH=1 \
     && cd /tour && find . -type f -exec touch {} + \
     && gcc -shared -fPIC -O2 -Wall -Wextra -Werror -o "${STERENN_SCREENS_CLOCK}" fixed_clock.c \

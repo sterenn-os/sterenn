@@ -1325,9 +1325,9 @@ done
 grep -rq 'user.cfg' /usr/lib/bootupd/grub2-static
 command -v grub2-setpassword >/dev/null
 systemd-analyze verify sterenn-boot-menu@lock.service sterenn-boot-menu@unlock.service
-# The login screen's PAM module loads (no symbol missing from libpam: a
-# module that does not load refuses every login)
-python3 -c "import ctypes; ctypes.CDLL('libpam.so.0', mode=ctypes.RTLD_GLOBAL); ctypes.CDLL('/usr/lib64/security/pam_sterenn_parental.so').pam_sm_acct_mgmt" \
+# The login screen's PAM module loads, also in a program that keeps libpam to
+# itself, as systemd does: a module that does not load refuses every login
+python3 -c "import ctypes, os; ctypes.CDLL('/usr/lib64/security/pam_sterenn_parental.so', mode=os.RTLD_NOW).pam_sm_acct_mgmt" \
     || { echo "pam_sterenn_parental.so does not load"; exit 1; }
 /usr/libexec/sterenn-parental-daemon refusal | grep -q .
 PAM_USER=root /usr/libexec/sterenn-parental-daemon login-check \
