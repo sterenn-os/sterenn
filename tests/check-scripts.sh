@@ -289,7 +289,8 @@ run HOME="${T}/empty" bash -c "source '${T}/wallpapers.sh'; replace_wallpapers"
 [[ "${status}" == 0 && -z "${output}" ]] && ok || fail "wallpapers without settings: ${output}"
 
 # --- sterenn-report-bug: no account or person's name in the report ---------
-sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|; s|/var/lib/sterenn/family-link|${T}/family-link|" \
+# (no /etc/hostname, as on a computer that has no name yet)
+sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|; s|/var/lib/sterenn/family-link|${T}/family-link|; s|/etc/hostname|${T}/hostname|" \
     "${LIBEXEC}/sterenn-report-bug" > "${T}/sterenn-report-bug"
 mkdir -p "${T}/family-link/remote"
 echo '{"name": "Salon Dupond", "children": [{"user": "zoe", "name": "Zoé"}, {"user": "max", "name": "Max"}]}' \
@@ -308,6 +309,20 @@ report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.a
     && [[ "${report}" == *"https://files.example.org/r.pdf"* ]] \
     && ! grep -qiE "lea|léa|marie|dupon|\btom\b|zo[eé]|salon|attic|secret|pw@" <<<"${report}"; } \
     && ok || fail "report-bug keeps a name or a token: ${report}"
+run HOME=/home/marie STERENN_REPORT_ERROR="cp: '/home/marie/Documents/Fiche de paie.pdf': No space left
+/run/media/marie/Clé de Mamie Jeanne/photos: Read-only
+/var/home/lea/Musique/chanson.mp3: gone, /home/marie/.config/cosmic/theme: Permission denied
+/home/marie/Lettre d'Amélie.pdf: gone, '/home/marie/L’été.odt': gone" "${T}/sterenn-report-bug" url
+report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]).split("Error:\n")[1])' "${output}")"
+[[ "${report}" == "cp: '~/…': No space left
+/run/media/<user>/…: Read-only
+/var/home/<user>/…: gone, ~/.config/cosmic/theme: Permission denied
+~/…: gone, '~/…': gone"* ]] \
+    && ok || fail "report-bug keeps the name of a file or a drive: ${report}"
+# (a home folder that starts like another one)
+run HOME=/home/a STERENN_REPORT_ERROR="/home/alex/Notes.txt: gone" "${T}/sterenn-report-bug" url
+[[ "$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${output}")" == *$'\n/home/alex/…: gone'* ]] \
+    && ok || fail "report-bug takes a home folder for another one: ${output}"
 
 # --- sterenn-system-info: a unit's name can hold an account's or a drive's --
 mkdir -p "${T}/units/system" "${T}/units/user"
@@ -320,6 +335,13 @@ run bash "${T}/sterenn-system-info"
     && grep -qxF "Failed user services: none" <<<"${output}"; } \
     && ok || fail "system-info: $(grep Failed <<<"${output}")"
 stub systemctl
+# A real computer: the program says "none", and fails
+stub systemd-detect-virt 'echo "${VIRT:-none}"; [[ -n "${VIRT:-}" ]]'
+for virtual in "" kvm; do
+    run VIRT="${virtual}" bash "${T}/sterenn-system-info"
+    [[ "$(grep -A1 "^Virtual machine" <<<"${output}" | head -n 2 | cut -d, -f1)" == "Virtual machine: ${virtual:-no}
+Firmware: "* ]] && ok || fail "system-info, virtual machine: ${output}"
+done
 
 # --- sterenn-ai-assistant: the AI assistant, in the account only -----------
 # Homebrew in a folder of its own. Llmman's API answers through curl's stub:
