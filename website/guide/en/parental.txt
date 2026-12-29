@@ -82,7 +82,7 @@ Next to some apps, an age such as 15+ is the age suggested by the app store (Fla
 
 !shot parental-apps-list | Léa's apps: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones. | A child's apps, with the age the app store suggests.
 
-> warn: **Important.** A terminal can run commands that the rules do not check. When one is allowed, the page tells you: click **Block it** if the child does not need it. If their session then closes as soon as it opens, one of their files loads code that the rules stop: allow the terminal again until it is removed.
+> warn: **Important.** A terminal can run commands that the rules do not check. When one is allowed, the page tells you: click **Block it** if the child does not need it. If their session then closes as soon as it opens, one of their files loads code that the rules stop: allow the terminal again until that file is removed.
 
 The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).
 
