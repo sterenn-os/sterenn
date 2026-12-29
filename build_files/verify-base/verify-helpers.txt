@@ -18,8 +18,9 @@ file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /usr/lib/s
 file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /usr/lib/sysimage/rpm/.keyring.lock
 file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /usr/lib/sysimage/rpm/.rpm.lock
 link /var/lib/rpm ../../usr/lib/sysimage/rpm
-written /etc/pki/ca-trust/extracted/**
-written /etc/pki/tls/certs/*.0
+certificates /etc/pki/ca-trust/extracted/pem/**
+written /etc/pki/ca-trust/extracted/[!p]*/*
+links /etc/pki/tls/certs/[0-9a-f]{8}\.\d /etc/pki/ca-trust/extracted/pem/directory-hash/[^/]+
 link /etc/pki/ca-trust/source/ca-bundle.legacy.crt /usr/share/pki/ca-trust-legacy/ca-bundle.legacy.default.crt
 written /var/lib/alternatives/*
 link /etc/alternatives/libnssckbi.so.x86_64 /usr/lib64/pkcs11/p11-kit-trust.so

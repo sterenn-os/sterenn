@@ -3,6 +3,7 @@
 #   config NAME VALUE   a setting of the image's configuration, in JSON
 #   written PATTERN     made from the packages when the image is built, as are
 #                       the links to a file of the image (** crosses folders)
+#   certificates PATTERN  the same, with the certificates of ca-certificates
 #   folders PATH        settings of systemd-tmpfiles, for folders of /var alone
 #   file SHA256 PATH    a file that runs or that has settings, as it was read
 #   link PATH TARGET    a link, as it was read
@@ -22,7 +23,8 @@ written /usr/lib/locale/locale-archive
 written /usr/lib64/gconv/gconv-modules.cache
 written /usr/lib64/gio/modules/giomodule.cache
 written /usr/share/glib-2.0/schemas/gschemas.compiled
-written /usr/share/mime/**
+written /usr/share/mime/*
+written /usr/share/mime/[!p]*/*
 # The list of the kernel's modules and its initramfs: 06-kernel.sh and
 # 60-initramfs.sh make them again
 written /usr/lib/modules/*/modules.*
@@ -59,9 +61,10 @@ written /etc/selinux/targeted/contexts/files/file_contexts*
 written /etc/selinux/targeted/policy/policy.*
 # 02-desktop-base.sh makes these again, from the packages, from their presets
 # or from its own files
-written /etc/pki/ca-trust/extracted/**
-written /etc/pki/tls/certs/*.0
-written /etc/systemd/system/*.wants/*
+certificates /etc/pki/ca-trust/extracted/pem/**
+written /etc/pki/ca-trust/extracted/[!p]*/*
+links /etc/pki/tls/certs/[0-9a-f]{8}\.\d /etc/pki/ca-trust/extracted/pem/directory-hash/[^/]+
+links /etc/systemd/system/[^/]+\.wants/[^/ ]+ /usr/lib/systemd/system/[^/]+
 written /usr/lib64/python3.*/**/*.pyc
 written /usr/share/crypto-policies/python/**/*.pyc
 written /etc/group
@@ -73,7 +76,7 @@ written /usr/lib/dracut/dracut.conf.d/30-bootc-standard.conf
 written /usr/lib/dracut/dracut.conf.d/50-bootc-clevis.conf
 written /usr/lib/systemd/system-preset/86-bootc-standard.preset
 written /usr/lib/systemd/system/bootc-generic-growpart.service
-written /usr/lib/systemd/system/local-fs.target.wants/bootc-generic-growpart.service
+link /usr/lib/systemd/system/local-fs.target.wants/bootc-generic-growpart.service ../bootc-generic-growpart.service
 written /usr/lib/tmpfiles.d/konflux-buildinfo-contentsets.conf
 written /usr/libexec/bootc-base-imagectl
 written /usr/libexec/bootc-generic-growpart

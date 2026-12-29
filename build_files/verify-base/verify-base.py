@@ -12,6 +12,7 @@ verify-base.py ROOT KEY LIST CONFIG (as root: some files are root's alone)
 """
 import base64
 import concurrent.futures
+import functools
 import glob
 import hashlib
 import json
@@ -25,6 +26,8 @@ import sys
 import tempfile
 
 ROOT, KEY, LIST, CONFIG = sys.argv[1:5]
+# The certificates to trust, from the package ca-certificates
+CERTIFICATES = "usr/share/pki/ca-trust-source/ca-bundle.trust.p11-kit"
 MAGIC = bytes.fromhex("8eade80100000000")
 
 # rpm's tags (rpmtag.h)
@@ -231,13 +234,13 @@ def main():
 
 def read_list():
     """The image's list: its lines by their first word."""
-    known = {"config": {}, "written": [], "missing": [], "links": [], "folders": set(), "file": set(), "link": set()}
+    known = {"config": {}, "written": [], "certificates": [], "missing": [], "links": [], "folders": set(), "file": set(), "link": set()}
     with open(LIST, encoding="utf-8") as file:
         for line in file:
             kind, *rest = line.split("#")[0].split() or [""]
             if kind == "config":
                 known[kind][rest[0]] = json.loads(" ".join(rest[1:]))
-            elif kind in ("written", "missing"):
+            elif kind in ("written", "certificates", "missing"):
                 known[kind].append(re.compile(glob.translate(rest[0], recursive=True, include_hidden=True)))
             elif kind == "links":
                 known[kind].append(re.compile(" ".join(rest)))
@@ -276,6 +279,8 @@ def problem(path, owned, links, known):
         return None if claims or path not in owned else f"a folder in place of a package's file: /{path}"
     if not stat.S_ISREG(kind):
         return f"neither a file, a folder nor a link: /{path}"
+    if listed("/" + path, known["certificates"]) and certificates(path):
+        return None if certificates(path) <= certificates(CERTIFICATES) else f"a certificate that no package has: /{path}"
     if listed("/" + path, known["written"]):
         return None
     if "/" + path in known["folders"]:
@@ -286,6 +291,13 @@ def problem(path, owned, links, known):
     if digest in {claim[1] for claim in claims} or (digest, "/" + path) in known["file"]:
         return None
     return f"unknown content: file {digest} /{path}"
+
+
+@functools.cache
+def certificates(path):
+    """The certificates of a file of the image, with the kind of each."""
+    with open(os.path.join(ROOT, path), "rb") as file:
+        return {(kind, b"".join(one.split())) for kind, one in re.findall(b"-----BEGIN (.+?)-----(.+?)-----END", file.read(), re.S)}
 
 
 def rights(path, info):

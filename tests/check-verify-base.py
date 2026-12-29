@@ -254,6 +254,13 @@ missing /run/**
               config='{"config": {"OnBuild": ["RUN evil"]}, ' + configured(command)[1:])
 
         # The lists of Fedora's two images, next to the one of the small image
+        def pem(*names):
+            return b"".join(b"# %b\n-----BEGIN CERTIFICATE-----\n%b\n-----END CERTIFICATE-----\n" % (name, name) for name in names)
+
+        authorities, bundle = "/usr/share/pki/ca-trust-source/ca-bundle.trust.p11-kit", "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"
+        write(good, authorities, pem(b"AAAA", b"BBBB"))
+        write(good, bundle, pem(b"BBBB"))
+        lines += f"file {hashlib.sha256(pem(b'AAAA', b'BBBB')).hexdigest()} {authorities}\n"
         for name in ("base", "helpers"):
             with open(f"{FOLDER}/verify-{name}.txt", encoding="utf-8") as file:
                 listed = file.read()
@@ -270,6 +277,19 @@ missing /run/**
                                     "../hello.service"), **real)
             check(f"{name}: a setting taken away", "missing /etc/hello.conf",
                   lambda root: os.remove(root + "/etc/hello.conf"), **real)
+            check(f"{name}: a certificate to trust", "/etc/pki/tls/certs/0a1b2c3d.0",
+                  lambda root: write(root, "/etc/pki/tls/certs/0a1b2c3d.0", pem(b"EVIL")), **real)
+            for what, content in (("a certificate more", pem(b"BBBB", b"EVIL")),
+                                  ("another kind of certificate", pem(b"BBBB").replace(b"CERTIFICATE", b"TRUSTED CERTIFICATE"))):
+                check(f"{name}: {what}", "a certificate that no package has",
+                      lambda root, content=content: write(root, bundle, content), **real)
+            check(f"{name}: a link in place of the certificates", f"link {bundle}",
+                  lambda root: (write(root, "/etc/pki/ca-trust/extracted/openssl/ca-bundle.trust.crt", pem(b"EVIL")),
+                                link(root, bundle, "../openssl/ca-bundle.trust.crt")), **real)
+            check(f"{name}: a service that is not a link", "/etc/systemd/system/multi-user.target.wants/evil.service",
+                  lambda root: write(root, "/etc/systemd/system/multi-user.target.wants/evil.service", b"[Service]\n"), **real)
+            check(f"{name}: a kind of file added", "/usr/share/mime/packages/evil.xml",
+                  lambda root: write(root, "/usr/share/mime/packages/evil.xml", b"<mime-info/>"), **real)
             check(f"{name}: an environment", "config Env",
                   config=configured({**command, "Env": ["PATH=/evil"]}), listed=listed)
     return failed
