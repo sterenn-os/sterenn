@@ -1,6 +1,7 @@
 """The journeys that only run once a week (tests/system/evening.sh and
 versions.sh)."""
 import json
+import time
 
 from computer import STATUS, Wrong
 from person import CHILD, CHILD_NAME, CHILD_PASSWORD, OURS, PARENT, PARENT_NAME, PARENT_PASSWORD, start
@@ -210,18 +211,17 @@ def allows_the_driver(person):
     # (its menu waits: there is no time to miss)
     screen.see("Enroll MOK", within=180)
     screen.shot("driver-key")
-    screen.press("down")
-    screen.press("ret")
-    screen.see("Continue")
-    screen.press("down")
-    screen.press("ret")
-    screen.see("Enroll the key")
-    screen.press("down")
-    screen.press("ret")
-    screen.see("Password")
+    # (its small boxes are not read) "Enroll MOK", then "Continue" after the
+    # one key, then "Yes"
+    for _ in range(3):
+        screen.press("down")
+        screen.press("ret")
+        time.sleep(3)
+        screen.shot("driver-key")
     screen.type("sterennos")
     screen.press("ret")
-    screen.see("Reboot")
+    # "Reboot" comes first in the last menu
+    screen.see("Perform MOK management")
     screen.shot("driver-key-accepted")
     screen.press("ret")
 

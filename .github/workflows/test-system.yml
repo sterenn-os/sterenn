@@ -102,7 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           AS_OF: ${{ steps.week.outputs.as-of }}
-          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'apps evening hardware installer network two-machines' || '' }}  # TEMPORARY
+          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'versions' || '' }}  # TEMPORARY
         run: |
           set -euo pipefail
           given=("${ASKED}")

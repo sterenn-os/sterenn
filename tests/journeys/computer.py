@@ -2,6 +2,7 @@
 window did, its states kept, and the words its programs show in the language
 of the test."""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -59,8 +60,10 @@ class Computer:
             time.sleep(1)
 
     def reaches(self, site):
-        """Whether a site on the internet answers it."""
-        return self.run(f"curl -fsSL -m 20 --retry 2 -o /dev/null '{site}'")[0]
+        """Whether a site on the internet answers here, whatever became of
+        the computer."""
+        return subprocess.run(["curl", "-fsSL", "-m", "20", "--retry", "2", "-o", os.devnull, site],
+                              check=False).returncode == 0
 
     def calls(self, function, *words):
         """A function of the shell script that runs the journeys: whether it
