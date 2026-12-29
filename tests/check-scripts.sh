@@ -3,7 +3,7 @@
 # log them: nothing here touches the machine. By lint.sh.
 # - sterenn-docs and sterenn-tips open a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
-# - sterenn-reset-password (live session) sets that password and no other.
+# - sterenn-reset-password (live session) sets a forgotten password only.
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
