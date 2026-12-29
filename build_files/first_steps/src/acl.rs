@@ -1,7 +1,7 @@
 // Rights to one more account on a file of root's: an access control list, as
 // the kernel keeps it and as `setfacl` writes it.
 
-/// Where the kernel keeps a file's
+/// The extended attribute where the kernel keeps a file's list
 pub const NAME: &str = "system.posix_acl_access";
 
 /// The list of a file of `mode` that the account `uid` has `rights` on too

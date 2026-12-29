@@ -76,7 +76,7 @@ exclude_re = [
     'family_folder\.rs:\d+:\d+: replace & with [|^] in (make_folder|fix)$',
     'family_board\.rs:\d+:\d+: replace & with [|^] in (folder|sync)$',
     # ... nor a day put aside left at the date just taken out of them
-    'parental_usage\.rs:(325:31|333:46): replace > with >= in Usage::roll$',
+    'parental_usage\.rs:(324:31|332:46): replace > with >= in Usage::roll$',
     # Cases that the code before leaves out: another error than a missing
     # folder (creating it fails the same way), what is neither a file nor a
     # folder (fix() leaves it alone), a file created (scan() fixes it as

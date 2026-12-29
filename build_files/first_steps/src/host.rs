@@ -73,7 +73,7 @@ mod real {
         std::os::unix::fs::chown(path, uid, gid)
     }
 
-    /// The same for an open file, whatever its name leads to since
+    /// The same for an open file: its name may lead to another one by now
     pub fn fchown(file: &std::fs::File, uid: Option<u32>, gid: Option<u32>) -> std::io::Result<()> {
         std::os::unix::fs::fchown(file, uid, gid)
     }
@@ -100,8 +100,8 @@ mod real {
         }
     }
 
-    /// An extended attribute of a file, at most the kernel's 64 KiB (None:
-    /// it has no such one)
+    /// An extended attribute of a file, at most the kernel's 64 KiB. None
+    /// when the file does not have it
     pub fn xattr(path: &Path, name: &str) -> Option<Vec<u8>> {
         use std::os::unix::ffi::OsStrExt;
         let path = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
@@ -185,7 +185,7 @@ mod real {
         }
     }
 
-    /// What a call that answers 0 when it went well says
+    /// The result of a call that answers 0 when it went well
     fn done(answer: i32) -> std::io::Result<()> {
         if answer == 0 {
             Ok(())
@@ -380,7 +380,7 @@ mod stand_in {
         }
     }
 
-    /// Noted, "lock", and taken like the real one: a test's file can be
+    /// Noted as "lock". The lock is really taken, on the test's own file
     pub fn try_lock(file: &std::fs::File) -> std::io::Result<bool> {
         if let Some(root) = root() {
             note_unless_refused(&root, "lock")?;

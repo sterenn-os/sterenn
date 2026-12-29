@@ -670,7 +670,6 @@ fn watch(shared: &Arc<Shared>, mut stream: UnixStream) {
     WATCHERS.fetch_sub(1, Ordering::Relaxed);
 }
 
-/// The newest line's number, before a request adds some
 /// "Always ask where to save files": the folder Add links picked
 fn picked(request: &Value) -> Option<&str> {
     request.get("folder").and_then(Value::as_str)

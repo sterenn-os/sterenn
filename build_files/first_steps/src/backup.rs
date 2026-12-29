@@ -40,7 +40,7 @@ const USAGE: &str = "Usage: sterenn-backup run | due | ended | closed UID | size
     | dates WHO | open WHO ID | close";
 
 fn main() -> ExitCode {
-    // (pkexec keeps the one of the account that asks)
+    // pkexec keeps the umask of the account that asks
     // SAFETY: umask() takes a plain number and always succeeds
     unsafe { kernel::umask(0o022) };
     let args: Vec<String> = std::env::args().skip(1).collect();

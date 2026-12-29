@@ -58,8 +58,8 @@ impl Seen {
         self.uid == person.uid && self.home.is_some() && self.home == home_id(person)
     }
 
-    /// What tells that the account that has the user id of this one, called
-    /// `user`, is still this one
+    /// What will show that the account with this user id, now called
+    /// `user`, is still the same one
     fn awaited_after(&self, user: &str) -> Option<Awaited> {
         let mut awaited = self.awaited.clone().or_else(|| {
             Some(Awaited {
@@ -119,8 +119,8 @@ fn path() -> PathBuf {
     host::file(FILE)
 }
 
-/// The same again, read when the first one is damaged: what an account
-/// that waits has left would be erased without them
+/// A second copy, read when the first one is damaged. Without either, what
+/// an account that waits left behind would be erased
 fn copy() -> PathBuf {
     path().with_extension("json.bak")
 }

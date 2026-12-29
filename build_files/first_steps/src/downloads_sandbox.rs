@@ -144,9 +144,9 @@ pub struct Ended {
     pub stopped: bool,
 }
 
-/// Runs the tool on a link to its end: each JSON line it prints goes to `line`, the
-/// rest is kept for the end. `stop` is asked three times a second, and the
-/// run stops after `seconds` whatever it does
+/// Runs the tool on a link to its end: each JSON line it prints goes to
+/// `line`, the rest is kept for the end. `stop` is asked three times a
+/// second, and the run stops after `seconds` whatever it does
 pub fn drive(
     sandbox: &Sandbox,
     link: &str,
