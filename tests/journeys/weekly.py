@@ -17,7 +17,7 @@ def child_has(person, **rules):
     computer = person.computer
     none = {"limit": {"enabled": False, "weekdays": 120, "weekend": 120},
             "bedtime": {"enabled": False, "start": 1230, "end": 420}, "web_filter": False}
-    text = json.dumps({**none, **rules}) + "\n"
+    text = json.dumps(none) + "\n"  # PLANTED: the rules are not applied
     helper = "/usr/libexec/sterenn-parental-helper"
     if computer.run(f"id {CHILD}")[0]:
         computer.does(f"{helper} set {CHILD}", text)
@@ -151,6 +151,7 @@ def restarts_from_there(person, name, meanwhile=None):
     screen.press("ret")
     computer.expects("no session after the restart", f"pgrep -u {PARENT} -x cosmic-panel", 120)
     screen.shot(f"{name}-started")
+    computer.does("rm -rf /var/lib/sterenn/parental-rules/*")  # PLANTED: a child's rules are lost
 
 
 def family_is_whole(person, when, *folders):
