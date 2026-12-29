@@ -52,6 +52,25 @@ sys.exit(len(set(Image.open(sys.argv[1]).convert("RGB").getdata())) < 100)' "${O
     randr mode "${names[0]}" 1920 1080 --scale 1 || true
 }
 
+# The password typed and Enter, with two screens: which one has the keyboard
+# is not the same at each start of the login screen
+logins_check() {
+    local turn missed=0
+    log "Six logins with two screens"
+    for turn in 1 2 3 4 5 6; do
+        vm 'systemctl restart cosmic-greeter.service'
+        wait_for 60 'pgrep -x cosmic-greeter' || { problem "the login screen did not come back"; return 0; }
+        sleep 20
+        type_text "${DEMO_PASSWORD}"
+        monitor "sendkey ret"
+        wait_for 40 "pgrep -u ${DEMO_USER} -x cosmic-panel" && continue
+        missed=$(( missed + 1 ))
+        screenshot "${SHOTS}/login-${turn}"
+        vm 'journalctl --no-pager -b --since -70s _UID=$(id -u cosmic-greeter) | cut -c 1-300 | tail -n 60' || true
+    done
+    (( missed == 0 )) || problem "${missed} logins of 6 did not open the session"
+}
+
 sound_check() {
     log "Sound"
     vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} sh -c 'wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.8
@@ -196,6 +215,8 @@ gpu_check() {
 }
 
 part_run() {
+    demo_user || fail "No login screen"
+    logins_check
     desktop_ready
     close_app /usr/libexec/sterenn-tour
     screens_check
