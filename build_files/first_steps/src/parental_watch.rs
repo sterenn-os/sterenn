@@ -232,7 +232,8 @@ type Told = (String, parental_apps::Stop, bool);
 /// for the child's session to link to them (parental_agent.rs)
 const RULES_WITHIN: Duration = Duration::from_secs(30);
 
-/// An application asked to quit has this long to save and close
+/// What a child has open has this long in all to save and close, once asked
+/// to quit
 const QUIT_WITHIN: Duration = Duration::from_secs(10);
 
 #[derive(Debug, PartialEq)]
@@ -338,6 +339,7 @@ impl Watcher {
         }
         self.told
             .retain(|_, at| at.elapsed() < Duration::from_secs(60));
+        // (after the look, which can come late)
         self.quitting
             .retain(|_, asked| asked.seen.elapsed() < QUIT_WITHIN);
     }
@@ -413,7 +415,7 @@ impl Watcher {
         Some((how, Some((user, stop, school))))
     }
 
-    /// Asks a process to quit, once, and stops it when its time is over
+    /// Whether to ask a process to quit (once), leave it its time, or stop it
     fn quit(&mut self, whose: (u32, bool), pid: u32) -> How {
         let now = Instant::now();
         let asked = self.quitting.entry(whose).or_insert_with(|| Quitting {

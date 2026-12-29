@@ -109,8 +109,7 @@ fn a_child_is_told_once_what_was_stopped() {
     );
     assert_eq!(watcher.decide(1001, &game, false), Some((How::Wait, None)));
     let long_ago = Instant::now().checked_sub(QUIT_WITHIN).unwrap();
-    let asked = watcher.quitting.values_mut();
-    asked.for_each(|asked| asked.first = long_ago);
+    watcher.quitting.get_mut(&(1001, false)).unwrap().first = long_ago;
     assert_eq!(watcher.decide(1001, &game, false), Some((How::Kill, None)));
     // (under another name too)
     let renamed = parental_apps::Process {
@@ -284,8 +283,9 @@ fn watches_no_one_without_children() {
             .unwrap();
     }
     let mut watching = Watching::new("en".to_owned());
+    watching.watcher.quit((1001, false), 4244);
     watching.turn();
-    assert!(watching.watcher.children.is_empty());
+    assert!(watching.watcher.children.is_empty() && watching.watcher.quitting.is_empty());
     assert!(!host.calls().iter().any(|call| call.starts_with("kill")));
 }
 
@@ -486,8 +486,9 @@ fn a_browser_without_its_rules_is_closed() {
     watching.turn();
     assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 0));
     let long_ago = Instant::now().checked_sub(QUIT_WITHIN).unwrap();
-    let asked = watching.watcher.quitting.values_mut();
-    asked.for_each(|asked| asked.first = long_ago);
+    // (a look that comes late too)
+    let asked = watching.watcher.quitting.get_mut(&(me, true)).unwrap();
+    (asked.first, asked.seen) = (long_ago, long_ago);
     watching.turn();
     assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 1));
     // At its start
