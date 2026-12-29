@@ -372,12 +372,13 @@ selinux_kinds() {
     sed -nE 's/.*denied +(\{[^}]*\}).* comm="([^"]*)".* tclass=([^ ]*).*/\2 \1 \3/p'
 }
 
-# Those on the input that tests/selinux-refusals.txt gives no reason for
+# Those on the input that tests/selinux-refusals.txt gives no reason for. What
+# a permissive domain does is noted (permissive=1), not refused.
 selinux_unknown() {
     local refusal kind known
     known="$(sed -n 's/^\([^#].*\) # .*/\1/p' "${TESTS_DIR}/selinux-refusals.txt")"
     while IFS= read -r refusal; do
-        [[ "${refusal}" == *denied* ]] || continue
+        [[ "${refusal}" == *denied* && "${refusal}" != *" permissive=1"* ]] || continue
         kind="$(selinux_kinds <<< "${refusal}")"
         grep -qxF -- "${kind:-no program}" <<< "${known}" || echo "${refusal}"
     done

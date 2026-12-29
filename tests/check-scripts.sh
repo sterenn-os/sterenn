@@ -1233,8 +1233,8 @@ run "${PWD}/.github/scripts/pick-parts.sh" "looks loks"
 [[ "${status}" == 1 && "${output}" == *'no part "loks"'* ]] && ok || fail "pick-parts.sh, no such part: ${output}"
 
 # --- vm-lib.sh: an SELinux refusal nobody explained ---
-refusal() { # <program> <what> <on what>
-    echo "avc:  denied  { $2 } for  pid=812 comm=\"$1\" capability=33 scontext=system_u:system_r:a_t:s0 tcontext=b tclass=$3 permissive=0"
+refusal() { # <program> <what> <on what> [permissive]
+    echo "avc:  denied  { $2 } for  pid=812 comm=\"$1\" capability=33 scontext=system_u:system_r:a_t:s0 tcontext=b tclass=$3 permissive=${4:-0}"
 }
 unexplained() { # the refusals on the input
     # shellcheck source=/dev/null
@@ -1249,6 +1249,8 @@ for other in "chcon mac_admin capability" "bootupctl write file" "mandb read fil
     # shellcheck disable=SC2086
     [[ "${output}" == "$(refusal ${other})" ]] && ok || fail "SELinux: ${other} gives: ${output}"
 done
+output="$(refusal bootupctl write file 1 | unexplained)"
+[[ -z "${output}" ]] && ok || fail "SELinux: a permissive domain gives: ${output}"
 # (a program whose name has a space comes in hexadecimal, without quotes)
 output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
 [[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"
