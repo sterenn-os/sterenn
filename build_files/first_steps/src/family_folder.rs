@@ -134,9 +134,7 @@ fn follow(passwd: &str) -> io::Result<()> {
     // (before they are noted: a uid given again is told from there)
     open_homes(&people);
     close_homes(&gone, exists);
-    // (not while the homes are out of reach: whose each one is would be lost)
-    let homes = host::file(HOMES).is_dir();
-    if homes && now.is_some_and(|now| note_accounts(&before, &seen, &people, now)) {
+    if now.is_some_and(|now| note_accounts(&before, &seen, &people, now)) {
         // (the rules that came back say whether their child may write there)
         shared = share();
     }

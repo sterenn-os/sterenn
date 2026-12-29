@@ -661,20 +661,24 @@ fn a_problem_with_the_folder_keeps_nothing_open() {
     assert!(!host.exists(&core));
 }
 
-/// The homes are out of reach while Léa's account is removed: hers can
-/// still be told, and closed, once they are back
+/// The homes are out of reach, on a disk that is not there, and Léa's
+/// account is removed meanwhile: hers is still told once they are back
 #[test]
 fn homes_out_of_reach_are_still_told() {
     let host = family_host("family-homes-away");
     assert_eq!(command(Some("sync")), 0);
-    let noted = Accounts::load();
     fs::rename(host.path(HOMES), host.path("/away")).unwrap();
-    host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
-    assert_eq!(command(Some("sync")), 1);
-    assert_eq!(Accounts::load(), noted);
-    fs::rename(host.path("/away"), host.path(HOMES)).unwrap();
+    fs::create_dir(host.path(HOMES)).unwrap();
     assert_eq!(command(Some("sync")), 0);
-    assert_ne!(Accounts::load(), noted);
+    let others = &PASSWD[..PASSWD.find("lea:").unwrap()];
+    host.write("/passwd", others);
+    assert_eq!(command(Some("sync")), 0);
+    fs::remove_dir_all(host.path(HOMES)).unwrap();
+    fs::rename(host.path("/away"), host.path(HOMES)).unwrap();
+    let noted = Accounts::load();
+    let gone = noted.gone(&family_board::people(others), &noted);
+    let home = host.path("/var/home/lea");
+    assert!(gone.iter().any(|gone| gone.lived_in(&home)));
 }
 
 /// The accounts change each time they are read: three rounds and no more,

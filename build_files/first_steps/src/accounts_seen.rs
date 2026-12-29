@@ -280,7 +280,8 @@ impl Accounts {
                 version: version.clone(),
                 missing: None,
                 since,
-                home,
+                // (out of reach, on a disk that is not there: still its own)
+                home: home.or_else(|| known?.home.clone()),
                 was,
                 awaited,
             };
