@@ -3,8 +3,8 @@
 # log them: nothing here touches the machine. By lint.sh.
 # - sterenn-docs and sterenn-tips open a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
-# - sterenn-reset-password (live session) sets a forgotten password in each
-#   deployment of the installed system, and only that one.
+# - sterenn-live-start always reaches the desktop, and sterenn-reset-password
+#   sets one forgotten password in each installed deployment (live session).
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
@@ -266,6 +266,35 @@ reset_password $'a\nb\nc' PASSPHRASE=secret
 reset_password $'secret\n2\none\ntwo\nthree\nthree' PASSPHRASE=secret
 { [[ "${status}" == 0 ]] && grep -q "not the same" <<<"${output}" \
     && grep -q "Done: lea" <<<"${output}"; } && ok || fail "reset password, two passwords: ${output}"
+
+# --- sterenn-live-start: the language screen, then the desktop --------------
+# (the compositor's stub stays once its program has ended, as cosmic-comp can)
+sed "s|/usr/libexec/sterenn-tour|${STUBS}/sterenn-tour|g; s|/etc/locale.conf|${T}/locale.conf|g" \
+    iso_files/live/sterenn-live-start.sh > "${T}/live-start"
+echo 'LANG=en_US.UTF-8' > "${T}/locale.conf"
+stub cosmic-comp '"$@" & wait; exec /usr/bin/sleep 5'
+stub start-cosmic 'echo "desktop in ${LANG}" >> "${LOG}"'
+stub systemctl
+stub dbus-update-activation-environment
+live_start() { # name, the screen's program, the desktop's language, what is said
+    rm -rf "${T}/live-home"
+    stub sterenn-tour "$2"
+    run HOME="${T}/live-home" timeout 3 bash "${T}/live-start"
+    # (this machine may not have the language)
+    output="$(grep -v "setlocale" <<< "${output}" || true)"
+    { [[ "${status}" == 0 && "${output}" == "$4" ]] && logged "sterenn-tour --live-start" \
+        && logged "desktop in $3"; } && ok || fail "live-start, $1: ${status} ${output} ($(cat "${LOG}"))"
+}
+keeps='mkdir -p "${HOME}/.config/sterenn"; echo fr_CH.UTF-8 > "${HOME}/.config/sterenn/live-language"'
+live_start "a language chosen" "${keeps}" fr_CH.UTF-8 ""
+live_start "the screen fails" "exit 3" en_US.UTF-8 \
+    "The language screen ended with an error: the desktop starts as it is"
+# Chosen before (sterenn-live-restart): no screen
+mkdir -p "${T}/live-home/.config/sterenn"
+echo de_DE.UTF-8 > "${T}/live-home/.config/sterenn/live-language"
+run HOME="${T}/live-home" timeout 3 bash "${T}/live-start"
+{ [[ "${status}" == 0 ]] && ! grep -q "^cosmic-comp" "${LOG}" \
+    && logged "desktop in de_DE.UTF-8"; } && ok || fail "live-start, chosen before: ${output} ($(cat "${LOG}"))"
 
 # --- sterenn-migrate-defaults: an account moves off a wallpaper taken out ---
 H="${T}/home"
