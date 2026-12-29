@@ -661,6 +661,22 @@ fn a_problem_with_the_folder_keeps_nothing_open() {
     assert!(!host.exists(&core));
 }
 
+/// The homes are out of reach while Léa's account is removed: hers can
+/// still be told, and closed, once they are back
+#[test]
+fn homes_out_of_reach_are_still_told() {
+    let host = family_host("family-homes-away");
+    assert_eq!(command(Some("sync")), 0);
+    let noted = Accounts::load();
+    fs::rename(host.path(HOMES), host.path("/away")).unwrap();
+    host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
+    assert_eq!(command(Some("sync")), 1);
+    assert_eq!(Accounts::load(), noted);
+    fs::rename(host.path("/away"), host.path(HOMES)).unwrap();
+    assert_eq!(command(Some("sync")), 0);
+    assert_ne!(Accounts::load(), noted);
+}
+
 /// The accounts change each time they are read: three rounds and no more,
 /// the login screen waits
 #[test]
@@ -778,6 +794,13 @@ fn sync_says_what_it_cannot_do() {
     // Something else where the folder goes
     let host = family_host("family-not-a-folder");
     host.write("/var/home/Family", "");
+    assert_eq!(command(Some("sync")), 1);
+    // (also before the first account is made)
+    host.write("/passwd", "");
+    assert_eq!(command(Some("sync")), 1);
+    // Something else where the family board's boxes go
+    let host = family_host("family-no-board");
+    host.write(family_board::BOXES, "");
     assert_eq!(command(Some("sync")), 1);
     assert_eq!(command(Some("help")), 2);
     assert_eq!(command(None), 2);
