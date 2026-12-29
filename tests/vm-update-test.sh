@@ -220,7 +220,7 @@ MOUNT
     } | vm 'bash -s'
 }
 
-# Most updates bring the same GRUB and shim: one file of the boot partition,
+# Most updates bring the same GRUB and shim: one file of the EFI partition,
 # which the start does not need, is made older with bootupd's note of it, so
 # that the update has something to write there
 boot_file_older() {
@@ -235,7 +235,7 @@ unshare --mount sh -c "mount -o remount,rw /boot && cat /run/bootupd-state.json 
 OLDER
 }
 
-# The boot partition holds the GRUB and the shim of the image, file by file
+# The EFI partition holds the GRUB and the shim of the image, file by file
 boot_files_updated() {
     with_esp <<'FILES'
 failed=0 files=0
@@ -243,7 +243,7 @@ while IFS= read -r -d '' file; do
     files=$((files + 1))
     cmp "${file}" "/run/esp/EFI/${file#*/EFI/}" || failed=1
 done < <(find /usr/lib/efi -path '*/EFI/*' -type f -print0)
-echo "${files} files of the boot partition compared with the image's"
+echo "${files} files of the EFI partition compared with the image's"
 ((files > 0 && failed == 0))
 FILES
 }
@@ -312,7 +312,7 @@ staged="$(vm_status | jq -r '.status.staged.image.imageDigest // empty')"
 # automounts (2 minutes) have expired: wait as long before rebooting
 [[ "${built}" == true ]] || sleep 180
 family_files family-before
-boot_file_older || fail "The boot partition could not be made older than the update's"
+boot_file_older || fail "The EFI partition could not be made older than the update's"
 vm_reboot
 
 # 4. Checks of the updated system
@@ -333,10 +333,10 @@ names_hold() { # after what
         || { echo "::error::The boot menu does not name the versions rightly $1 (above)"; errors=1; }
 }
 names_hold "after the update"
-# The boot partition got the GRUB and the shim of the new image
+# The EFI partition got the GRUB and the shim of the new image
 if ! vm 'systemctl is-active --quiet bootloader-update.service && bootupctl validate' \
     || [[ -n "$(vm 'bootupctl status --print-if-available')" ]] || ! boot_files_updated; then
-    echo "::error::The boot partition was not updated with the system"
+    echo "::error::The EFI partition was not updated with the system"
     vm 'bootupctl status; journalctl -b --no-pager -u bootloader-update.service' || true
     errors=1
 fi

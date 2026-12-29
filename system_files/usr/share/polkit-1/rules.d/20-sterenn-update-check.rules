@@ -3,7 +3,7 @@
 // the session on screen. Stopping an update takes an administrator.
 polkit.addRule(function (action, subject) {
     if (action.id === "org.freedesktop.systemd1.manage-units"
-            && ["sterenn-update-check.service", "uupd-manual.service"].includes(action.lookup("unit"))
+            && ["sterenn-update-check.service", "uupd-manual.service"].indexOf(action.lookup("unit")) >= 0
             && action.lookup("verb") === "start"
             && subject.local && subject.active) {
         return polkit.Result.YES;

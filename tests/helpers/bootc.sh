@@ -49,6 +49,7 @@ for command in "upgrade --quiet" "upgrade --check" "switch --quiet ghcr.io/stere
     { [[ "${status}" == 0 ]] && logged "held: ${T}/versions.lock" && ! logged "given the lock"; } \
         && ok || fail "bootc ${command} without the lock: ${output} $(cat "${LOG}")"
 done
+[[ "$(/usr/bin/stat -c %a "${T}/versions.lock")" == 600 ]] && ok || fail "the versions' lock is open to others"
 FAILING=upgrade run sterenn-bootc upgrade --quiet
 [[ "${status}" == 1 ]] && ok || fail "bootc download failed, with the lock: ${status}"
 exec {held}>"${T}/versions.lock"
@@ -137,6 +138,10 @@ BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:previous)" run stere
     && jq -e '. == {version: "45.20261129", digest: "sha256:waiting"}' "${T}/progress/update-found.json" >/dev/null; } \
     && ok || fail "bootc check after going back, a version was waiting: ${output}"
 echo "sha256:left 45.20261128" > "${T}/bootc-hold"
+# (another image leaves both notes to sterenn-updates-helper)
+run sterenn-bootc switch --quiet ghcr.io/sterenn-os/sterenn:testing
+[[ "${status}" == 0 && -s "${T}/bootc-hold" && -s "${T}/bootc-dropped" ]] \
+    && ok || fail "bootc switch, a version was waiting: ${output}"
 BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:previous)" run sterenn-bootc upgrade --quiet
 { [[ "${status}" == 0 && ! -e "${T}/bootc-hold" && ! -e "${T}/bootc-dropped" ]] \
     && logged "bootc upgrade --quiet --progress-fd 3"; } \

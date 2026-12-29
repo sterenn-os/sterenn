@@ -41,9 +41,13 @@ const TODAY: &str = r#"
     exec /usr/bin/date -u -d '2026-12-26 14:05' "$@""#;
 
 fn computer(host: &Host) {
+    computer_of(host, "lea wheel");
+}
+
+fn computer_of(host: &Host, groups: &str) {
     i18n::init(&i18n::TOOLS);
     use_check::gives_all(host);
-    gives(host, "id", "echo lea wheel");
+    gives(host, "id", &format!("echo {groups}"));
     gives(host, "date", TODAY);
     gives(host, "rpm-ostree", r#"cat "$ROOT/status""#);
     gives(host, "pkexec", CHANGES);
@@ -60,6 +64,20 @@ fn on(tool: Tool) -> Person<App> {
         then: None,
     };
     Person::opens(start, SIZE)
+}
+
+/// Go back to it: the row waits in its place, and nothing moves under it
+fn goes_back(lea: &mut Person<App>, host: &Host) {
+    let under = lea.sees("How it works").at;
+    let waits = host.write("/waits", "");
+    lea.clicks("Go back to it");
+    lea.until(|lea| {
+        let mut all = lea.all_controls().into_iter();
+        all.any(|control| control.words == "Go back to it" && control.disabled)
+    });
+    assert_eq!(lea.sees("How it works").at, under);
+    std::fs::remove_file(waits).expect("a file");
+    lea.sees("Going back at the next restart");
 }
 
 const OLD: &str = "45.20261215";
@@ -127,17 +145,7 @@ fn a_version_comes_and_is_left() {
         );
         let hold = format!("sha256:{NEW} {NEW}");
         host.write("/var/lib/sterenn/update-hold", &hold);
-        // The row waits in its place, and nothing moves under it
-        let under = lea.sees("How it works").at;
-        let waits = host.write("/waits", "");
-        lea.clicks("Go back to it");
-        lea.until(|lea| {
-            let mut all = lea.all_controls().into_iter();
-            all.any(|control| control.words == "Go back to it" && control.disabled)
-        });
-        assert_eq!(lea.sees("How it works").at, under);
-        std::fs::remove_file(waits).expect("a file");
-        lea.sees("Going back at the next restart");
+        goes_back(&mut lea, host);
         lea.sees("To the version of December 15.");
         // Not after all, then yes
         host.write(
@@ -176,6 +184,44 @@ fn a_version_comes_and_is_left() {
         );
         lea.clicks("Try again");
         lea.sees("To the version of December 22.");
+        drop(lea);
+
+        // The new one runs again: the old one can be gone back to
+        host.write(
+            "/status",
+            &versions(&[(NEW, "stable", "booted"), (OLD, "stable", "")]),
+        );
+        let mut lea = on(Tool::Rollback);
+        lea.sees("Version of December 15 (F45.20261215)");
+        assert!(!lea.shows("Changed your mind?"));
+        assert!(!lea.shows("You went back from it: it will not be installed again."));
+        host.write(
+            "/next",
+            &versions(&[(OLD, "stable", ""), (NEW, "stable", "booted")]),
+        );
+        host.write("/var/lib/sterenn/update-hold", &hold);
+        goes_back(&mut lea, host);
+    });
+}
+
+/// On an account that is not an administrator's: the padlock and the line
+/// that explains it stay while the row waits
+#[test]
+fn an_account_without_rights_goes_back() {
+    let test = "updates_page::use_tests::an_account_without_rights_goes_back";
+    on_a_new_account(test, |host| {
+        computer_of(host, "lea");
+        host.write(
+            "/status",
+            &versions(&[(NEW, "stable", "booted"), (OLD, "stable", "")]),
+        );
+        host.write(
+            "/next",
+            &versions(&[(OLD, "stable", ""), (NEW, "stable", "booted")]),
+        );
+        let hold = format!("sha256:{NEW} {NEW}");
+        host.write("/var/lib/sterenn/update-hold", &hold);
+        goes_back(&mut on(Tool::Rollback), host);
     });
 }
 

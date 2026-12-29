@@ -42,9 +42,10 @@ stub logger 'echo "$*" >&2'
 # ($NAP: how long the pause between two looks at the screen lasts)
 stub sleep 'exec /usr/bin/sleep "${NAP:-0.05}"'
 # "Go back", which sets the version running aside
-# ($FAILING: helper, or unknown when nothing says whether it went back)
+# ($FAILING: helper, unknown when nothing says whether it went back, or full
+# when the note finds no room)
 stub helper '[[ "${FAILING:-}" != helper ]] || exit 1
-echo "sha256:new 45.20261127${2:+ $2}" > "${HOLD}"
+[[ "${FAILING:-}" == full ]] || echo "sha256:new 45.20261127${2:+ $2}" > "${HOLD}"
 [[ "${FAILING:-}" != unknown ]] || exit 1'
 
 export HOLD="${T}/update-hold"
@@ -197,6 +198,15 @@ check "noted once there is room" never_shown "sha256:new 45.20261126"
 missed
 BOOTC_STATUS="$(status_json sha256:old "")" start
 check "a version that is gone is not noted" test ! -e "${T}/starts/never-shown"
+missed
+printf 'sha256:old\nsha256:new\n' > "${T}/starts/good"
+BOOTC_STATUS="${back}" start
+check "a version that went well in the end is not noted" test ! -e "${T}/starts/never-shown"
+echo "sha256:old" > "${T}/starts/good"
+missed
+rm -f "${HOLD}"
+FAILING=full BOOTC_STATUS="$(status_json sha256:new sha256:old)" start
+check "noted when it could not be set aside" never_shown "sha256:new 45.20261127"
 
 # Noted as long as it is on the disk, the next one left by itself too
 echo "sha256:gone 45.20261120" >> "${T}/starts/never-shown"

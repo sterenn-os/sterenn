@@ -1096,6 +1096,8 @@ others="$(git grep -nE '(^|[ "/])bootc (upgrade|update|switch|rollback|edit)\b' 
 
 # --- 20-sterenn-update-check.rules: who may start an update ---
 cat > "${T}/polkit.js" <<'EOF'
+// (polkit's engine does not have it. 99-tests.sh runs the rules in that engine)
+delete Array.prototype.includes;
 const answers = [];
 const polkit = { Result: { YES: "yes", NOT_HANDLED: "" }, addRule: (rule) => answers.push(rule) };
 eval(require("fs").readFileSync(process.argv[2], "utf8"));

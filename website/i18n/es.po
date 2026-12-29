@@ -343,8 +343,8 @@ msgstr "Copiar"
 msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves about once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
 msgstr "Tras el reinicio, Sterenn OS activa por sí solo la comprobación de firma de sus actualizaciones. Tus cuentas conservan sus archivos y, si vienes del escritorio GNOME, las contraseñas guardadas por sus aplicaciones. <code>stable</code> avanza aproximadamente una vez por semana. Cambia a <code>testing</code> para recibir cada versión diaria, o a <code>dev</code> para cada cambio en cuanto se fusiona."
 
-msgid "The first update, soon after that, takes the place of the system you came from. To keep that system in the boot menu, run <code>sudo ostree admin pin booted</code> before you switch."
-msgstr "La primera actualización, poco después, sustituye al sistema del que vienes. Para conservarlo en el menú de arranque, ejecuta <code>sudo ostree admin pin booted</code> antes de cambiar."
+msgid "The first update, soon after the reboot, takes the place of the system you came from at the next restart. To keep that system in the boot menu, run <code>sudo ostree admin pin booted</code> before you switch."
+msgstr "La primera actualización, poco después del reinicio, sustituye en el siguiente reinicio al sistema del que vienes. Para conservarlo en el menú de arranque, ejecuta <code>sudo ostree admin pin booted</code> antes de cambiar."
 
 msgid "Before you switch"
 msgstr "Antes de cambiar"

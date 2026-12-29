@@ -108,8 +108,8 @@ read -r tried starts _ 2>/dev/null < "${TRIED}" || true
 [[ "${starts:-}" =~ ^[0-9]+$ ]] || starts=0
 if [[ -n "${running}" && "${tried:-}" != "${running}" ]]; then
     # This computer left that version, and could not note it (a power cut, a
-    # full disk)
-    if ((starts >= FAILED)) && [[ "${queued}" == false ]]; then
+    # full disk). Not one whose login screen showed in the end
+    if ((starts >= FAILED)) && [[ "${queued}" == false ]] && ! went_well "${tried}"; then
         never_shown "${tried}" || true
     fi
     starts=0

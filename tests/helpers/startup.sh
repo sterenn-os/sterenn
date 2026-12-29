@@ -52,6 +52,11 @@ for args in "ghcr.io/sterenn-os-evil/sterenn:stable" "quay.io/other/image:latest
     { [[ "${status}" == 0 ]] && says "nothing to do" && ran "bootc switch"; } \
         && ok || fail "signed-updates, ${args}: ${output}"
 done
+# ... nor while a "Go back" waits for the restart: the new image would start
+follows ghcr.io/sterenn-os/sterenn:stable
+BOOTC_STATUS="$(jq '.status.rollbackQueued = true' <<<"${BOOTC_STATUS}")" run sterenn-signed-updates
+{ [[ "${status}" == 0 ]] && says "the previous version starts at the next restart" && ran "bootc switch"; } \
+    && ok || fail "signed-updates, going back: ${output}"
 BOOTC_STATUS='{"spec": {}}' run sterenn-signed-updates
 { [[ "${status}" == 0 && "${output}" == *"(none:none): nothing to do" ]] && ran "bootc switch"; } \
     && ok || fail "signed-updates, no image followed: ${output}"

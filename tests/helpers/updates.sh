@@ -227,7 +227,8 @@ rm -f "${T}/hold/update-hold"
 waiting="$(jq -n '{spec: {image: {image: "ghcr.io/sterenn-os/sterenn:stable"}}, status: {
     booted: {image: {imageDigest: "sha256:booted", version: "45.20261127"}},
     staged: {image: {imageDigest: "sha256:waiting", version: "45.20261129"}},
-    rollback: {image: {imageDigest: "sha256:previous", version: "45.20261126"}}, rollbackQueued: false}}')"
+    rollback: {image: {imageDigest: "sha256:previous", version: "45.20261126"}}, rollbackQueued: false}}
+    | (.status.booted, .status.staged).image.image = .spec.image')"
 BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
 { logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" \
     && "$(cat "${T}/hold/update-dropped")" == "sha256:waiting 45.20261129" ]]; } \
@@ -250,6 +251,12 @@ FAILING=rollback BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
 BOOTC_STATUS="$(jq '.status.staged.image.imageDigest = "sha256:booted"' <<<"${waiting}")" run sterenn-updates-helper rollback
 { [[ "${status}" == 0 && -s "${T}/hold/update-hold" && ! -e "${T}/hold/update-dropped" ]]; } \
     && ok || fail "rollback, the same version waiting: ${output}"
+# One of another channel is not to be found again
+rm -f "${T}/hold/update-hold"
+BOOTC_STATUS="$(jq '.status.staged.image.image.image = "ghcr.io/sterenn-os/sterenn:testing"' <<<"${waiting}")" \
+    run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 && -s "${T}/hold/update-hold" && ! -e "${T}/hold/update-dropped" ]]; } \
+    && ok || fail "rollback, another channel waiting: ${output}"
 # Neither note can be written: going back works all the same, and a rollback
 # that fails too leaves no note of the version that waited
 rm -f "${T}/hold/update-hold"

@@ -872,18 +872,16 @@ impl Page {
         if status.channel()? != Channel::Pinned {
             return None;
         }
-        let button: Element<'a, Message> = if self.downloading() {
+        let button = crate::common::admin_only(if self.downloading() {
             crate::style::button_at_work(tr("Resume updates"))
         } else {
-            crate::common::admin_only(
-                widget::button::standard(tr("Resume updates"))
-                    .on_press_maybe(
-                        (self.busy.is_none() && !status.rollback_queued)
-                            .then_some(Message::Early(false)),
-                    )
-                    .into(),
-            )
-        };
+            widget::button::standard(tr("Resume updates"))
+                .on_press_maybe(
+                    (self.busy.is_none() && !status.rollback_queued)
+                        .then_some(Message::Early(false)),
+                )
+                .into()
+        });
         let mut rows = vec![
             settings::item_row(vec![
                 state_icon("media-playback-pause-symbolic", false),

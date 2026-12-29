@@ -48,9 +48,9 @@ sudo systemctl reboot
 After the reboot, Sterenn OS turns on the signature check of its updates by
 itself (`bootc switch --enforce-container-sigpolicy`).
 
-The first update, soon after that, takes the place of the system you came
-from. To keep that system in the boot menu, run `sudo ostree admin pin booted`
-before you switch.
+The first update, soon after the reboot, takes the place of the system you
+came from at the next restart. To keep that system in the boot menu, run
+`sudo ostree admin pin booted` before you switch.
 
 `stable` moves every Tuesday to a `testing` build at least 3 days old, once it
 has passed its tests in virtual machines: the update from the current `stable`,

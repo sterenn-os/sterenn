@@ -310,7 +310,7 @@ fn write(changes: &[Change], kind: host::FileSystem) -> std::io::Result<()> {
         Ok(())
     });
     if exchanged.is_err() {
-        // All of them or none: two could be the current version otherwise
+        // All of them or none: some new names among the earlier ones mislead
         for change in &changes[..named] {
             let _ = host::exchange(&change.aside(), &change.path);
         }

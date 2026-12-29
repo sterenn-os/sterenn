@@ -114,14 +114,13 @@ impl Page {
     /// A row's button that an administrator presses, at work while the
     /// change it starts is under way
     pub(super) fn admin_button<'a>(&self, label: &'static str, job: Job) -> Element<'a, Message> {
-        if self.busy == Some(job.busy()) {
-            return crate::style::button_at_work(label);
-        }
-        crate::common::admin_only(
+        crate::common::admin_only(if self.busy == Some(job.busy()) {
+            crate::style::button_at_work(label)
+        } else {
             widget::button::standard(label)
                 .on_press_maybe(self.busy.is_none().then(|| job.message()))
-                .into(),
-        )
+                .into()
+        })
     }
 
     /// Going back: the version that starts at the next restart, the one

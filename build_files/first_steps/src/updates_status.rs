@@ -333,9 +333,13 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     let held = hold.next().map(str::to_owned);
     let running = held.as_deref() == Some(booted.version.as_str());
     let started_by_hand = rollback_queued && !running;
+    let by_itself = hold.next() == Some("by-itself");
     // The one running, which stays: nothing is set aside (sterenn-bootc
-    // removes the note at its next check)
-    let held = held.filter(|_| rollback_queued || !running);
+    // removes the note at its next check). Nor an earlier one, left to use a
+    // newer one again: no update brings it back
+    let held = held.filter(|held| {
+        rollback_queued || !(running || (!by_itself && is_before(held, &booted.version)))
+    });
     Ok(Status {
         staged: deployments.iter().find(|d| d.staged).cloned(),
         previous: deployments.iter().find(|d| !d.booted && !d.staged).cloned(),
@@ -343,7 +347,7 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
         rollback_queued,
         started_by_hand,
         held,
-        held_by_itself: hold.next() == Some("by-itself"),
+        held_by_itself: by_itself,
         health: Default::default(),
         metered: false,
         found: None,
@@ -414,6 +418,7 @@ const TAG_PAGES: usize = 50;
 /// `</v2/.../tags/list?last=...&n=...>; rel="next"`
 fn next_page(link: &str) -> Option<String> {
     let (page, kind) = link.trim().strip_prefix('<')?.split_once('>')?;
+    let page = page.strip_prefix("https://ghcr.io").unwrap_or(page);
     (page.starts_with("/v2/") && kind.contains("rel=\"next\"")).then(|| page.to_owned())
 }
 
@@ -425,6 +430,7 @@ fn older_stable<'a>(tags: impl Iterator<Item = &'a str>) -> Vec<String> {
         .map(str::to_owned)
         .collect();
     tags.sort_unstable_by(|a, b| b.cmp(a));
+    tags.dedup();
     tags.into_iter().skip(1).take(8).collect()
 }
 
@@ -480,9 +486,14 @@ mod tests {
             next_page(&format!("<{page}>; rel=\"next\"\r\n")).as_deref(),
             Some(page)
         );
+        assert_eq!(
+            next_page(&format!("<https://ghcr.io{page}>; rel=\"next\"")).as_deref(),
+            Some(page)
+        );
         for link in [
             "",
             "<https://example.org/v2/tags>; rel=\"next\"",
+            "<https://ghcr.io.example.org/v2/tags>; rel=\"next\"",
             "</v2/tags>; rel=\"prev\"",
             "/v2/tags",
         ] {
@@ -637,6 +648,20 @@ mod tests {
         .unwrap();
         assert_eq!(status.held, None);
         assert_eq!(status.back_to(), status.previous.as_ref());
+
+        // The newer one used again: the earlier one left for it is one to go
+        // back to, not one set aside. Unless it never showed its login screen
+        // (an earlier version comes by a recall)
+        let again = json(&[
+            ("45.20261128.1", &stable, true, false),
+            ("45.20261126", &stable, false, false),
+        ]);
+        let status = parse_status(&again, Some("sha256:1234 45.20261126\n")).unwrap();
+        assert_eq!(status.held, None);
+        assert_eq!(status.back_to(), status.previous.as_ref());
+        let status = parse_status(&again, Some("sha256:1234 45.20261126 by-itself\n")).unwrap();
+        assert_eq!(status.held.as_deref(), Some("45.20261126"));
+        assert_eq!(status.back_to(), None);
 
         // A first installation: nothing to go back to
         let status = parse_status(&json(&[("45.20261128.1", &stable, true, false)]), None).unwrap();
@@ -862,6 +887,9 @@ mod tests {
         assert_eq!(older[0], "stable-20261111");
         assert_eq!(older[7], "stable-20261104");
         assert!(older_stable(["stable-20261126"].into_iter()).is_empty());
+        // (a page of the registry given twice)
+        let twice = ["stable-20261126", "stable-20261119"].repeat(2);
+        assert_eq!(older_stable(twice.into_iter()), ["stable-20261119"]);
         assert!(older_stable(std::iter::empty()).is_empty());
     }
 }

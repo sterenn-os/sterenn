@@ -1207,8 +1207,64 @@ grep -qx 'ExecStart=/usr/libexec/sterenn-bootc upgrade --check' \
     /usr/lib/systemd/system/sterenn-update-check.service
 systemd-analyze verify sterenn-update-check.service
 # Any account may start both, and nothing more: uupd's own rule is left out
-grep -q '"sterenn-update-check.service", "uupd-manual.service"' /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules
 test ! -e /usr/share/polkit-1/rules.d/uupd.rules
+# ... as every rule says in polkit's own JavaScript engine, which lacks parts
+# of the language. Once a rule fails there, polkit refuses all it is asked
+python3 -I - "$(ldd /usr/lib/polkit-1/polkitd | awk '/duktape/ { print $3 }')" <<'PY'
+import ctypes
+import json
+import re
+import sys
+from pathlib import Path
+
+engine = ctypes.CDLL(sys.argv[1])
+engine.duk_create_heap.restype = ctypes.c_void_p
+engine.duk_create_heap.argtypes = [ctypes.c_void_p] * 5
+engine.duk_eval_raw.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint]
+engine.duk_safe_to_lstring.restype = ctypes.c_char_p
+engine.duk_safe_to_lstring.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p]
+heap = ctypes.c_void_p(engine.duk_create_heap(*[None] * 5))
+
+
+def run(what, code):
+    # The flags of duk_peval_lstring: evaluate, catch what fails, no copy, no file name
+    failed = engine.duk_eval_raw(heap, code.encode(), len(code.encode()), 1 << 3 | 1 << 7 | 1 << 9 | 1 << 11)
+    said = engine.duk_safe_to_lstring(heap, -1, None).decode()
+    if failed:
+        raise SystemExit(f"polkit cannot run {what}: {said}")
+    return said
+
+
+run("the test", """var rules = [];
+var polkit = { Result: { NO: "no", YES: "yes", AUTH_SELF: "auth_self", AUTH_SELF_KEEP: "auth_self_keep",
+        AUTH_ADMIN: "auth_admin", AUTH_ADMIN_KEEP: "auth_admin_keep", NOT_HANDLED: null },
+    addRule: function (rule) { rules.push(rule); }, addAdminRule: function () {}, log: function () {} };
+function answer(id, details, group, here) {
+    var action = { id: id, lookup: function (key) { return details[key]; } };
+    var subject = { user: "lea", local: here, active: here, isInGroup: function (name) { return name === group; } };
+    for (var i = 0; i < rules.length; i++) {
+        var said = rules[i](action, subject);
+        if (said) return said;
+    }
+    return "";
+}""")
+files = [path for folder in ("/etc", "/usr/share") for path in Path(folder, "polkit-1/rules.d").glob("*.rules")]
+for path in sorted(files, key=lambda path: path.name):
+    run(path, path.read_text())
+UNITS = "org.freedesktop.systemd1.manage-units"
+actions = {UNITS, *re.findall(r'"([a-z0-9-]+(?:\.[A-Za-z0-9_-]+){2,})"', " ".join(path.read_text() for path in files))}
+for group in ("", "wheel", "sterenn-children"):
+    for here in ("true", "false"):
+        for action in sorted(actions):
+            run(f"the rules for {action}", f'answer("{action}", {{}}, "{group}", {here})')
+        for unit, verb in (("sterenn-update-check", "start"), ("uupd-manual", "start"), ("uupd-manual", "stop"),
+                           ("uupd", "start"), ("uupd", "stop"), ("sshd", "start")):
+            details = json.dumps({"unit": f"{unit}.service", "verb": verb})
+            said = run(f"the rules for {unit}", f'answer("{UNITS}", {details}, "{group}", {here})')
+            allowed = here == "true" and verb == "start" and unit in ("sterenn-update-check", "uupd-manual")
+            if (said == "yes") != allowed:
+                raise SystemExit(f"polkit: {verb} {unit} by {group or 'anyone'}, at the computer {here}: {said}")
+PY
 # Wrong arguments are refused before anything runs
 if /usr/libexec/sterenn-updates-helper channel next 2>/dev/null; then
     echo "sterenn-updates-helper accepted an unknown channel"; exit 1

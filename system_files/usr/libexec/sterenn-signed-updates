@@ -17,7 +17,8 @@ VENDOR="ghcr.io/sterenn-os"
 dry_run=false
 [[ "${1:-}" == --dry-run ]] && dry_run=true
 
-spec="$(/usr/libexec/sterenn-bootc status --json | jq -c '.spec.image // {}')"
+status="$(/usr/libexec/sterenn-bootc status --json)"
+spec="$(jq -c '.spec.image // {}' <<<"${status}")"
 image="$(jq -r '.image // empty' <<<"${spec}")"
 transport="$(jq -r '.transport // empty' <<<"${spec}")"
 signature="$(jq -r '.signature // empty' <<<"${spec}")"
@@ -28,6 +29,11 @@ if [[ "${transport}" != registry || "${image,,}" != "${VENDOR}/"* ]]; then
 fi
 if [[ -n "${signature}" ]]; then
     echo "${image}: signature check already on (${signature})"
+    exit 0
+fi
+# A new image would start in place of the version gone back to
+if [[ "$(jq -r '.status.rollbackQueued' <<<"${status}")" == true ]]; then
+    echo "${image}: the previous version starts at the next restart, the signature check waits"
     exit 0
 fi
 # The Sterenn OS key must be in the policy, or the switch would be refused

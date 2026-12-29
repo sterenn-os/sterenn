@@ -51,7 +51,7 @@ msgid "Go back to it"
 msgstr "Torna a questa"
 
 msgid "Changed your mind?"
-msgstr "Cambiato idea?"
+msgstr "Hai cambiato idea?"
 
 msgid "Use it again"
 msgstr "Usala di nuovo"

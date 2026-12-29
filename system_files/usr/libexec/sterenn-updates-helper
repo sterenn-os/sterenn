@@ -16,8 +16,8 @@ DROPPED=/var/lib/sterenn/update-dropped
 # The versions this computer went back from by itself (sterenn-start-watch),
 # which stay there once HOLD names no version any more
 NEVER_SHOWN=/var/lib/sterenn/starts/never-shown
-# The first two, once another image is followed: they come back when that
-# choice is turned back before the restart
+# The first two, once another image is followed: they come back when a change
+# of channel is turned back before the restart
 LEFT=/run/sterenn/left
 # The download under way (sterenn-bootc)
 PROGRESS=/run/sterenn/update-progress.jsonl
@@ -163,8 +163,10 @@ rollback_and_hold() { # digest version [by-itself]
     local before="" waiting aside=false code=0
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
     if [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2${3:+ $3}"; then aside=true; fi
-    # A new version waiting for the restart is dropped by the rollback
-    waiting="$(jq -r '.status.staged.image // empty | "\(.imageDigest // "") \(.version // "")"' <<<"${status}")"
+    # A new version waiting for the restart is dropped by the rollback. One of
+    # another channel or edition is not to be found again
+    waiting="$(jq -r '.status | .booted.image.image.image as $image | .staged.image // empty
+        | select(.image.image == $image) | "\(.imageDigest // "") \(.version // "")"' <<<"${status}")"
     [[ "${waiting%% *}" == "" || "${waiting%% *}" == "$1" ]] || write_note "${DROPPED}" "${waiting}" || true
     turn_back || code=$?
     ((code != 2)) || exit 1
