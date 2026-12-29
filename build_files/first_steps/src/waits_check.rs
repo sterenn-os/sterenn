@@ -173,11 +173,12 @@ where
             if !first.left() {
                 tells("the window does not close".to_owned());
             }
-            // (what is chosen already may do nothing)
-            let others = now
-                .1
-                .iter()
-                .filter(|it| !it.field && !it.disabled && chosen(&it.words).is_none());
+            // (what is chosen already may do nothing, and the window's own
+            // buttons, without a name at its top, are the toolkit's)
+            let others = now.1.iter().filter(|it| {
+                let own = it.around && it.words.starts_with("? ");
+                !it.field && !it.disabled && !own && chosen(&it.words).is_none()
+            });
             for other in others {
                 tried += 1;
                 let dead = || {
