@@ -77,6 +77,46 @@ fn a_key_not_kept_is_refused_during_the_handshake() {
     });
 }
 
+/// A key that is no longer known cannot take up an earlier connection, which
+/// would finish the handshake without a look at the key
+#[test]
+fn a_key_forgotten_is_refused_whatever_it_connected_before() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let _host = Host::new("link-forgotten");
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let (b_tls, b_key) = side(&[]);
+        let (a_tls, a_key) = side(&[]);
+        *b_tls.known.keys.write().unwrap() = [(a_key, "a".to_owned())].into();
+        let (listener, address) = loopback().await;
+        // (one connector: it keeps what the server gives it to come back)
+        let connector = a_tls.connector(Some(b_key)).unwrap();
+        let connect = async || {
+            let server = async {
+                let (tcp, _) = listener.accept().await.unwrap();
+                match b_tls.acceptor.accept(tcp).await {
+                    Ok(mut stream) => stream.write_all(b"x").await.is_ok(),
+                    Err(_) => false,
+                }
+            };
+            let client = async {
+                let tcp = TcpStream::connect(address).await.unwrap();
+                match connector.connect(server_name(), tcp).await {
+                    Ok(mut stream) => stream.read_u8().await.is_ok(),
+                    Err(_) => false,
+                }
+            };
+            tokio::join!(server, client)
+        };
+        assert_eq!(connect().await, (true, true));
+        b_tls.known.keys.write().unwrap().clear();
+        assert_eq!(connect().await, (false, false));
+    });
+}
+
 #[test]
 fn the_service_s_key_is_made_once() {
     let host = Host::new("link-key");

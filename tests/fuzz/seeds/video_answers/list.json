@@ -1,0 +1,1 @@
+{"_type": "playlist", "title": "Sky nights", "entries": [{"url": "https://videos.example.org/a", "title": "A", "duration": 60.0}, {"url": "javascript:alert(1)", "title": "B"}, {"webpage_url": "https://videos.example.org/c", "title": "C"}]}

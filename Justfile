@@ -212,6 +212,7 @@ helpers-keys:
                         system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom \
                         system_files/usr/lib/systemd/system/sterenn-family-link.service \
                         system_files/usr/share/sterenn/firefox/policies/policies.json \
+                        system_files/usr/share/sterenn/nvidia-oldest-card \
                         'website/guide/*/start.txt'
                     echo "week $(date -u +%G-W%V)" ;;
                 greeter)

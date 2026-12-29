@@ -1,0 +1,8 @@
+{"type": "hello", "n": 1, "version": 2, "private": false}
+{"type": "mirror", "items": [{"id": 1, "link": "https://files.example.org/a.zip", "file": "/home/lea/Downloads/a.zip", "started": 1797704760000, "state": "in_progress", "got": 100, "size": 4000, "mime": "application/zip"}, {"id": 2, "link": "blob:x", "file": "/home/lea/Downloads/b.pdf", "started": 1797704761000, "ended": 1797704762000, "state": "complete", "got": 5, "size": 5}]}
+{"type": "mirror", "items": [{"id": 1, "link": "https://files.example.org/a.zip", "file": "/home/lea/Downloads/a.zip", "started": 1797704760000, "state": "interrupted", "error": "NETWORK_FAILED", "retry": true, "got": 2000, "size": 4000}]}
+{"type": "take", "n": 2, "id": 3, "link": "https://files.example.org/film.mkv", "name": "film.mkv", "folder": "/home/lea/Downloads", "size": 4000000000}
+{"type": "released", "id": 3}
+{"type": "untake", "id": 3}
+{"type": "erased", "ids": [1, 2]}
+{"type": "bye"}

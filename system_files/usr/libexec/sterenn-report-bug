@@ -28,13 +28,19 @@ if [[ -n "${STERENN_REPORT_ERROR:-}" ]]; then
     # name among them: hide every person's account and name, this computer's
     # name, and those a linked computer sent. The report is public. Names of
     # 2 letters or more, as whole words in any case ("Jo", not the "jo" of
-    # "jobs")
+    # "jobs"). The names of files and drives say a lot too, but for those of
+    # the settings: a path stops at the home folder or the drive, up to ":"
+    # or the closing quote.
     export LC_ALL=C.UTF-8
-    error="${STERENN_REPORT_ERROR//"${HOME:-/nonexistent}"/'~'}"
+    error="${STERENN_REPORT_ERROR//"${HOME:-/nonexistent}/"/'~/'}"
     # An address keeps only where it leads: a user in it, or what follows
     # "?" or "#", can be a password or a token
+    # shellcheck disable=SC1112 # (the quotes a message may hold)
     error="$(sed -E -e 's|(://)[^/[:space:]@]*@|\1|g' \
-        -e 's|(://[^[:space:]?#]*)[?#][^[:space:]]*|\1|g' <<<"${error}")"
+        -e 's|(://[^[:space:]?#]*)[?#][^[:space:]]*|\1|g' \
+        -e 's#(~|/home/[^/[:space:]]+)/\.config/#\1\x01#g' \
+        -e 's#(~|/(home|run/media)/[^/[:space:]]+|/(mnt|media))/([^\x27"’”»:]|[\x27’][[:alnum:]])*#\1/…#g' \
+        -e 's#\x01#/.config/#g' <<<"${error}")"
     declare -A hidden=()
     hide() { # what to show instead, then names
         local word shown="$1" names="${*:2}"
@@ -48,7 +54,8 @@ if [[ -n "${STERENN_REPORT_ERROR:-}" ]]; then
         # (the system's own names, that a computer has until it gets one)
         [[ "${name,,}" =~ ^(sterenn|fedora|localhost)$ ]] || hide "<name>" "${name}"
     done < <(uname -n
-        cat /etc/hostname 2>/dev/null
+        # (not there until the computer has a name)
+        cat /etc/hostname 2>/dev/null || true
         # (only parents can read these lists)
         jq -r '.name, (.children[]? | .user, .name) | strings' /var/lib/sterenn/family-link/remote/*.json 2>/dev/null)
     while IFS=: read -r name _ uid _ gecos _; do

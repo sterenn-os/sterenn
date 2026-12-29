@@ -1783,6 +1783,9 @@ msgstr "Z tą kartą działa sterownik wbudowany w Linuksa."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "W tym komputerze nie ma karty graficznej NVIDIA: jego otwarty sterownik jest już właściwy."
 
+msgid "The right one for this card: NVIDIA’s own starts at the GTX 16 series."
+msgstr "Właściwy dla tej karty: własny sterownik NVIDIA jest od serii GTX 16."
+
 msgid "That’s all"
 msgstr "To wszystko"
 

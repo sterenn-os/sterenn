@@ -68,6 +68,8 @@ write_missing() { # config_dir key value
     local file="$1/$2"
     [[ -n "$3" && ! -s "${file}" && ! -L "${file}" ]] || return 0
     install -d -m 0755 "$(dirname "${file}")"
+    # (a pipe there would keep the login screen waiting)
+    rm -rf "${file}.tmp"
     printf '%s' "$3" >"${file}.tmp"
     mv -f "${file}.tmp" "${file}"
 }
@@ -124,11 +126,12 @@ fi
 # Future users
 configure /etc/skel
 
-# Existing users (regular UIDs, home under /home), each with its own rights
+# Existing users (regular UIDs, home under /home), each with its own rights.
+# 30 seconds at most, far more than a slow disk takes: the login screen waits
 while IFS=: read -r name _ uid _ _ home _; do
     if (( uid >= 1000 && uid < 60000 )) && [[ "${home}" == /home/* || "${home}" == /var/home/* ]] \
         && [[ -d "${home}" ]]; then
-        runuser -u "${name}" -- env -i HOME="${home}" USER="${name}" LOGNAME="${name}" \
+        timeout 30 runuser -u "${name}" -- env -i HOME="${home}" USER="${name}" LOGNAME="${name}" \
             PATH=/usr/bin:/usr/sbin "$0" --user ||
             echo "Account ${name}: could not apply the installer settings"
     fi

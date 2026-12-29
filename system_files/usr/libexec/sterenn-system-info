@@ -88,9 +88,12 @@ if [[ -r /sys/module/nvidia/version ]]; then
 fi
 # /var holds the home folders and the apps, on the same disk as the system
 line "Free disk space" "$(df -h --output=avail /var 2>/dev/null | tail -n 1)"
-line "Virtual machine" "$(systemd-detect-virt 2>/dev/null || echo no)"
+# (on a real computer it says "none", and fails)
+virtual="$(systemd-detect-virt 2>/dev/null)" || virtual=no
+line "Virtual machine" "${virtual}"
 if [[ -d /sys/firmware/efi ]]; then
-    line "Firmware" "UEFI, $(mokutil --sb-state 2>/dev/null | head -n 1 || echo 'Secure Boot state unknown')"
+    secure_boot="$(mokutil --sb-state 2>/dev/null | head -n 1)" || true
+    line "Firmware" "UEFI, ${secure_boot:-Secure Boot state unknown}"
 else
     line "Firmware" "BIOS (legacy)"
 fi

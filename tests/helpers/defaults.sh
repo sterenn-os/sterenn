@@ -29,6 +29,7 @@ put() { # file, what it holds
     mkdir -p "${1%/*}"
     printf '%s' "$2" > "$1"
 }
+put "${HOME}/.config/dconf/user" ""
 image() { put "${T}/share/cosmic/$1" "$2"; } # setting, value
 account() { put "${CONFIG}/$1" "$2"; }
 manifest() {
@@ -193,5 +194,35 @@ run sterenn-migrate-defaults
 [[ "${status}" == 0 && "${output}" == "Account marie:
 ${changed}
 Account paul:" ]] && ok || fail "defaults, every account: ${output}"
+
+# An account cannot keep the login screen waiting: not with a pipe in place of
+# a file that is read or written, nor for ever in another way. One whose files
+# are only slow to read has its turn
+move_dock() {
+    put "${CONFIG}/${DOCK}" $'[\n    "org.mozilla.firefox",\n    "io.github.sterenn_os.Tools",\n]'
+    rm -rf "${STATE}/moved-favorites" "${CONFIG}/${DOCK}.tmp" "${STATE}/defaults.list" "${STATE}/defaults.list.tmp"
+}
+for pipe in "${STATE}/moved-favorites" "${CONFIG}/${DOCK}.tmp" "${STATE}/defaults.list" "${STATE}/defaults.list.tmp"; do
+    move_dock
+    mkfifo "${pipe}"
+    status=0
+    output="$(timeout 5 "${T}/sterenn-migrate-defaults" --user 2>&1)" || status=$?
+    [[ "${status}" == 0 && "$(sed -n 2p "${CONFIG}/${DOCK}")" == *Tools* && -f "${STATE}/moved-favorites" && -f "${STATE}/defaults.list" ]] \
+        && ok || fail "defaults, a pipe in place of ${pipe##*/}: ${status}, ${output}"
+done
+# (its own settings of GTK are in a pipe: none are read)
+rm "${STATE}/defaults.list" "${HOME}/.config/dconf/user"
+mkfifo "${HOME}/.config/dconf/user"
+ICONS=Adwaita run sterenn-migrate-defaults --user
+{ [[ "${status}" == 0 ]] && ! grep -q "^dconf" "${LOG}"; } && ok || fail "defaults, a pipe in place of GTK's settings: ${output}"
+stub runuser 'sleep "$([[ "$2" == "${WAITS}" ]] && echo "${SECONDS_LONG}" || echo 0)"; shift 3; exec "$@"'
+sed -i 's/timeout 30 /timeout 2 /' "${T}/sterenn-migrate-defaults"
+WAITS=marie SECONDS_LONG=60 run sterenn-migrate-defaults
+[[ "${status}" == 0 && "${output}" == "Account marie:
+Account marie: could not apply the new defaults
+Account paul:" ]] && ok || fail "defaults, an account that never ends: ${output}"
+WAITS=marie SECONDS_LONG=1 run sterenn-migrate-defaults
+[[ "${status}" == 0 && "${output}" == "Account marie:
+Account paul:" ]] && ok || fail "defaults, a slow account: ${output}"
 
 finish
