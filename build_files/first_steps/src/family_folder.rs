@@ -268,7 +268,11 @@ fn share() -> io::Result<()> {
 /// gives a child back the rules set aside while another version ran:
 /// whether one got them
 fn note_accounts(before: &Accounts, seen: &Accounts, people: &[Person], now: i64) -> bool {
-    if let Err(error) = seen.save(before) {
+    // (a home folder tells whose account it is: not while they are out of
+    // reach)
+    if host::file(HOMES).is_dir()
+        && let Err(error) = seen.save(before)
+    {
         eprintln!("The accounts could not be noted: {error}");
     }
     let uid = |user: &str| people.iter().find(|p| p.user == user).map(|p| p.uid);

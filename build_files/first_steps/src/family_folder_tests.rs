@@ -661,24 +661,33 @@ fn a_problem_with_the_folder_keeps_nothing_open() {
     assert!(!host.exists(&core));
 }
 
-/// The homes are out of reach, on a disk that is not there, and Léa's
-/// account is removed meanwhile: hers is still told once they are back
+/// The homes are out of reach, on a disk that is not there, when Max gets
+/// the uid of Léa, removed: what she left goes once they are back. Paul's
+/// rules, set aside, do not wait for them
 #[test]
 fn homes_out_of_reach_are_still_told() {
     let host = family_host("family-homes-away");
+    host.program("systemctl", "exit 0");
+    rules(&host, "paul", true, true);
     assert_eq!(command(Some("sync")), 0);
-    fs::rename(host.path(HOMES), host.path("/away")).unwrap();
-    fs::create_dir(host.path(HOMES)).unwrap();
-    assert_eq!(command(Some("sync")), 0);
-    let others = &PASSWD[..PASSWD.find("lea:").unwrap()];
-    host.write("/passwd", others);
-    assert_eq!(command(Some("sync")), 0);
-    fs::remove_dir_all(host.path(HOMES)).unwrap();
-    fs::rename(host.path("/away"), host.path(HOMES)).unwrap();
+    parental_aside::set_aside("paul", Some(1001), unix_time().unwrap()).unwrap();
+    let core = format!("{CORES}/core.firefox.1002.5f1c2ab8.42.1796575212000000.zst");
+    host.write(&core, "");
     let noted = Accounts::load();
-    let gone = noted.gone(&family_board::people(others), &noted);
+    fs::rename(host.path(HOMES), host.path("/away")).unwrap();
+    assert_eq!(command(Some("sync")), 1);
+    assert!(host.exists("/var/lib/sterenn/parental-rules/paul.json"));
+    let max = PASSWD.replace("lea", "max");
+    host.write("/passwd", &max);
+    assert_eq!(command(Some("sync")), 1);
+    assert_eq!(Accounts::load(), noted);
+    fs::rename(host.path("/away"), host.path(HOMES)).unwrap();
+    fs::create_dir(host.path("/var/home/max")).unwrap();
+    let gone = noted.gone(&family_board::people(&max), &noted);
     let home = host.path("/var/home/lea");
-    assert!(gone.iter().any(|gone| gone.lived_in(&home)));
+    assert!(gone.iter().any(|gone| gone.taken && gone.lived_in(&home)));
+    assert_eq!(command(Some("sync")), 0);
+    assert!(!host.exists(&core));
 }
 
 /// The accounts change each time they are read: three rounds and no more,
