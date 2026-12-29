@@ -22,7 +22,8 @@ RECIPE = re.compile(r"^@?([a-z][a-z0-9_-]*)(?: .*)?:(?!=)", re.M)
 ALIAS = re.compile(r"^alias ([a-z0-9-]+) :=", re.M)
 # Base images as a sentence names them, each with the address it has
 BASES = {re.compile(r"Universal\s+Blue('s)?\s+base"): "ghcr.io/ublue-os/",
-         re.compile(r"Fedora's\s+(own\s+)?bootable\s+image"): "quay.io/fedora/"}
+         re.compile(r"Fedora's\s+(own\s+)?bootable\s+image|quay\.io/repository/fedora/fedora-bootc"):
+             "quay.io/fedora/"}
 
 
 def anchor(title):

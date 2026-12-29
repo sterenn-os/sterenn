@@ -381,7 +381,7 @@ python3 -I tests/check-doc-names.py
 awk '
     /^#/ { comment++; next }
     /^\[/ { told = told || /^\[(doc\(|private\])/; next }
-    /^[a-z][a-z0-9_-]*( [^:]*)?:( |$)/ && !told && comment != 1 {
+    /^@?[a-z][a-z0-9_-]*( ([^":]|"[^"]*")*)?:( |$)/ && !told && comment != 1 {
         print FILENAME ":" FNR ": say in one line what the recipe does, in [doc(\"...\")] below a longer comment"
         wrong = 1
     }

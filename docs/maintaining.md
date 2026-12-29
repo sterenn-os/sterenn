@@ -919,25 +919,35 @@ When a piece is lost:
 
 A domain that lapsed can be bought by anyone, who then receives what goes to
 the old address: people who open the guide from an installed system, the mail
-to the project, the update requests of the two Firefox add-ons. For 30 days
-after its end the registrar can still restore it, maybe for a fee: try that first.
+to the project, the update requests of the two Firefox add-ons. For at least
+30 days after its end the registrar can still restore it, maybe for a fee:
+try that first.
 
-1. In one pull request, take out what a stranger could use:
+A domain that is still ours stays renewed beside the new one, as systems that
+have not updated ask for it. The steps that start with "Lost" are only for
+one that is gone.
+
+1. In one pull request, change the address everywhere that
+   `git grep -nE 'sterenn-os\\?\.org'` finds it: the apps, scripts and polkit
+   policies, the website, the workflows and the tests. Check first what a
+   stranger could use:
    - The contact address: `SECURITY.md`, `website/templates/`,
      `website/i18n/` and `website/guide/*/privacy.txt`.
    - `update_url` of the two add-ons (`build_files/downloads_extension/manifest.json`
      and `branding/firefox-theme/build.py`): raise their versions and have
-     them signed ("Signing and secrets"). An installed add-on learns the new
-     address from the old one only, so publish them while it still answers.
-     Firefox refuses an update that Mozilla did not sign for the same add-on.
+     them signed ("Signing and secrets").
    - The sites always open to a child, `TECHNICAL` and `ADD_ONS` in
      `build_files/first_steps/src/parental_sites.rs`.
-2. In the same pull request, change the address everywhere else that `git grep
-   -n sterenn-os.org` finds it: the apps, scripts and polkit policies, the
-   website, the workflows and the tests.
-3. Meanwhile, take the custom domain out of the repository's Pages settings:
-   the website then answers at `https://sterenn-os.github.io/sterenn/`. For
-   the ISOs, turn on the bucket's r2.dev address and put it in `ISO_BASE_URL`.
+2. Lost: in the same pull request, change the order of the add-ons in
+   `Extensions.Install`, in
+   `system_files/usr/share/sterenn/firefox/policies/policies.json` and
+   `build_files/99-tests.sh`. An installed add-on looks for its updates at
+   the old address only. When this list changes, Firefox installs the image's
+   add-ons again, those that a person removed too.
+3. Lost: until the new domain is ready, take the old one out of the
+   repository's Pages settings. The website then answers at
+   `https://sterenn-os.github.io/sterenn/`. For the ISOs, turn on the bucket's
+   r2.dev address, put it in `ISO_BASE_URL` and run the website workflow.
 4. Set up the new domain: import the exported DNS zone with the new name, then
    change what is set outside the repository:
    - On GitHub: the custom domain in the Pages settings, the variable
@@ -948,6 +958,9 @@ after its end the registrar can still restore it, maybe for a fee: try that firs
    - At Proton Mail: the domain and its address.
    - Search Console, Bing Webmaster Tools, the project's entry on
      bestpractices.dev and the add-on's page in the Chrome Web Store.
+   - If the old domain is still ours: a redirect rule on Cloudflare from each
+     of its pages to the same page of the new one, which the installed
+     add-ons follow too. Its mail and its address of the bucket stay.
 5. Promote a `stable` with the change at once, by hand. Its commit is also the
    one the website is built from.
 6. Say it at the top of the README, in the release notes and in a pinned

@@ -78,9 +78,9 @@ guide: [Updates](https://sterenn-os.org/docs/updates/),
 ## Credits
 
 Sterenn OS is an independent image, built from the
-[bootable image](https://quay.io/repository/fedora/fedora-bootc) (since
-F45.20261229) and the packages of [Fedora](https://fedoraproject.org/). Some of
-its files were copied from [Bluefin](https://github.com/projectbluefin/common)
+[bootable image](https://quay.io/repository/fedora/fedora-bootc) and the
+packages of [Fedora](https://fedoraproject.org/). Some of its files were copied
+from [Bluefin](https://github.com/projectbluefin/common)
 ([the list](build_files/copied-files.txt)), and the updater, the NVIDIA modules
 and the [image template](https://github.com/ublue-os/image-template) come from
 [Universal Blue](https://github.com/ublue-os). It is not part of, affiliated

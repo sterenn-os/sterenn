@@ -192,15 +192,18 @@ boots the image in a virtual machine: what the apps change on the system
 the same on your computer, with Fedora:
 
 ```bash
-sudo dnf install podman qemu-system-x86 qemu-img edk2-ovmf socat openssh-clients python3-pillow
+sudo dnf install podman qemu-system-x86 qemu-img edk2-ovmf socat openssh-clients \
+    python3-pillow tesseract jq just
 sudo just build sterenn testing
 BOOT_TEST=short tests/vm-boot-test.sh localhost/sterenn:testing output/boot-test
 ```
 
 - As root, because the test installs the image from root's podman storage.
 - The first build takes two to three hours on four cores, as it compiles the
-  programs of `Containerfile.helpers`. Podman keeps them for the next ones,
-  which take about ten minutes.
+  programs of `Containerfile.helpers`. Podman keeps each one until what it is
+  made from changes: the next build takes about ten minutes, twenty more after
+  a change in our apps, and as long as the first one when Fedora has renewed
+  the image they are compiled on, every few days.
 - The short test takes about 15 minutes, the whole one (without
   `BOOT_TEST=short`) about 45. `output/boot-test` then holds the logs and the
   screenshots.
