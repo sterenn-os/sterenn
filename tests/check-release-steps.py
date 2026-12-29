@@ -115,8 +115,12 @@ if name == "gh":
                  for i in state["issues"] if i["user"] == "bot" and i["state"] == "open"])
         if "/compare/" in where:
             end({"status": state["compare"]})
-        if "/actions/runs?" in where or "/build.yml/runs?" in where:
-            end({"workflow_runs": state["runs"]})
+        if "/actions/runs?" in where:
+            now = state["runs"]
+            # What GitHub lists the next times, if it changes
+            if state["next_runs"]:
+                state["runs"] = state["next_runs"].pop(0)
+            end({"workflow_runs": now})
         if "/check-runs?" in where:
             end({"check_runs": state["codeql"]})
         if "/actions/artifacts?" in where:
@@ -158,7 +162,7 @@ if name == "gh":
     if what == "run list":
         end([{"databaseId": 7, "createdAt": "2999-01-01T00:00:00Z"}])
     if what == "run download" and option("-n") == "changed-screens":
-        if state["screens"] is None:
+        if state["screens"] is None or not args[2].isdigit():
             end("no artifact matches any of the names or patterns provided", 1)
         os.mkdir(option("-D"))
         open(option("-D") + "/changed.txt", "w").write(state["screens"])
@@ -206,7 +210,7 @@ class World:
         for name in ("gh", "skopeo", "cosign", "sleep"):
             (bin_dir / name).write_text(STAND_IN)
             (bin_dir / name).chmod(0o755)
-        self.state = {"calls": [], "signed": [], "issues": [], "runs": [], "pulls": [], "unknown_people": [],
+        self.state = {"calls": [], "signed": [], "issues": [], "runs": [], "next_runs": [], "pulls": [], "unknown_people": [],
                       "down": [], "artifacts": [], "screens": None, "files": "", "event": "schedule",
                       "compare": "ahead", "all_checks": "success", "images": {}, "manifests": {}, "tags": {STD: {}, NV: {}},
                       "releases": [{"tagName": "stable-20261220", "body": "old notes",
@@ -693,14 +697,18 @@ def all_checks_of_a_pull_request(world):
     by_hand = later | {"event": "workflow_dispatch"}
     named, other = "## Screens\n\n- `tools/Backup`: one more button\n", "tools/Backup\ntools/Update\n"
     for what, says, runs, draft, screens, body in (
-            ("its lint", "passed", [lint], False, None, ""),
+            ("its lint, and itself", "passed", [lint, a_run("all-checks", None)], False, None, ""),
             ("no lint", "Did not start", [a_run("fuzz", "success")], False, None, ""),
             ("no run at all", "Did not start", [], False, None, ""),
             ("a failure while the build goes on", "lint.yml did not pass", [a_run("lint", "failure"), going], False, None, ""),
             ("a failure, then a run by hand", "fuzz.yml did not pass",
              [lint, a_run("fuzz", "failure"), a_run("fuzz", "success", **by_hand)], False, None, ""),
-            ("a run by hand while its own goes on", "fuzz.yml did not pass",
-             [lint, going, a_run("fuzz", "failure", **by_hand)], False, None, ""),
+            ("a failure of a run by hand after its own", "fuzz.yml did not pass",
+             [lint, a_run("fuzz", "success"), a_run("fuzz", "failure", **by_hand)], False, None, ""),
+            ("a failure of a run by hand before its own", "passed",
+             [lint, a_run("fuzz", "failure", event="workflow_dispatch"), a_run("fuzz", "success", **later)], False, None, ""),
+            ("a run by hand stopped after its own", "passed",
+             [lint, a_run("fuzz", "success"), a_run("fuzz", "cancelled", **by_hand)], False, None, ""),
             ("a draft", "passed", [lint, a_run("build", "success", title=SHORT)], True, "", ""),
             ("a draft's short tests once it is ready", "Did not start",
              [lint, a_run("build", "success", title=SHORT)], False, "", ""),
@@ -719,6 +727,18 @@ def all_checks_of_a_pull_request(world):
         status, text, _ = world.run(ALL_CHECKS, {"GH_TOKEN": "t", "GITHUB_EVENT_NAME": "pull_request",
                                                  "GITHUB_EVENT_PATH": str(event), "DRAFT": str(draft).lower()})
         check(f"All checks of a pull request, {what}", (status == 0) == (says == "passed") and says in text, text)
+    # What GitHub lists a little later
+    short, late = a_run("build", "success", title=SHORT), a_run("lint", "cancelled")
+    for what, says, *lists in (
+            ("a run that starts late", "fuzz.yml did not pass", [lint], [lint, a_run("fuzz", "failure")]),
+            ("a run stopped, then the newer one", "passed", [late], [late, a_run("lint", "success", **later)]),
+            ("the long tests of a ready draft", "passed", [lint, short], [lint, short, a_run("build", None, **later)],
+             [lint, short, a_run("build", "success", **later)])):
+        world.state |= {"runs": lists[0], "next_runs": lists[1:], "screens": ""}
+        world.write()
+        status, text, _ = world.run(ALL_CHECKS, {"GH_TOKEN": "t", "GITHUB_EVENT_NAME": "pull_request",
+                                                 "GITHUB_EVENT_PATH": str(event)})
+        check(f"All checks of a pull request, {what}", (status == 0) == (says == "passed") and says in text, text)
     # The screens of a build by hand are not compared with the same main
     world.state |= {"runs": [lint, passed, a_run("build", "success", **by_hand)], "screens": "", "calls": []}
     world.write()
@@ -730,7 +750,7 @@ def all_checks_of_a_pull_request(world):
 def all_checks_and_codeql(world):
     """Side by side: the first of them that fails ends the wait."""
     lint, going = a_run("lint", "success"), a_run("build", None)
-    analyzed = a_run("codeql", "success") | {"path": "dynamic/github-code-scanning/codeql"}
+    analyzed = a_run("codeql", "success", event="dynamic") | {"path": "dynamic/github-code-scanning/codeql"}
     for what, says, runs, result, fork in (
             ("both pass", "passed", [lint, analyzed], "success", "false"),
             ("a problem that CodeQL found while the build goes on", "CodeQL did not pass",
@@ -832,12 +852,14 @@ def mutants_total(world):
             ("all of them, none tested", False, ("", [], [])),
             ("all of them, no outcome", False, ("",)),
             ("those of a change", True, ("origin/main", caught)),
-            ("those of a change, one missed", False, ("origin/main", missed)),
-            ("those of a change, one missed in the second job", False, ("origin/main", ["Unviable"], missed)),
             ("a change with none that builds", True, ("origin/main", ["Unviable"])),
             ("a change without any", True, ("origin/main",))):
         status, text = total(*seen)
         check(f"mutants, {what}", (status == 0) == passes, text)
+    # Named, without a floor: one job has them, or two
+    for shards in ([missed], [["Unviable"], missed]):
+        status, text = total("origin/main", *shards)
+        check("mutants, one missed in a change", status == 0 and "missed: a.rs:0:1" in text and "0.00 %" in text, text)
 
 
 def mutants_recipe(world):

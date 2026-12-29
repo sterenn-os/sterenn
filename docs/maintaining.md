@@ -760,8 +760,10 @@ is missing there.
 (`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
 [test measures](../.github/workflows/test-measures.yml) run, which opens an
 issue when a measure falls below its floor. Started by hand on a branch, that
-run takes only the mutants of the code that the branch changes, or all of them
-with `all_mutants`. After a change to a root program, `just mutants 3 main`
+run opens no issue. Of the mutants, it takes those of the code that the branch
+changes, and names the ones missed, without a floor. With `all_mutants`, it
+takes them all, with their floor. The lines covered and the scripts always
+keep theirs. After a change to a root program, `just mutants 3 main`
 shows what its tests miss in what changed since `main`, and after one to a
 script, `just shell-mutants <script>`. A
 mutant of the programs that no test can notice (only what is logged changes,

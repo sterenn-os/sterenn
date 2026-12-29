@@ -7,8 +7,8 @@ name: Test measures
 # (tests/shell-mutants.py), and those scripts started twice at once, many
 # times. Thousands of random days against the screen time rules. A shortfall
 # fails the run, which opens a "CI failure" issue. Never on pull requests:
-# the unit tests themselves run in the image build. By hand on a branch, only
-# the mutants of the code that the branch changes, or all of them if asked.
+# the unit tests themselves run in the image build. By hand on a branch, the
+# mutants of the code that it changes, without a floor, or all of them if asked.
 on:
   schedule:
     - cron: '23 2 * * 0'
@@ -149,7 +149,10 @@ jobs:
         run: |
           # (a single artifact comes without a folder of its own)
           shopt -s nullglob globstar
-          python3 -I tests/mutants.py --check ${SINCE:+--change} "${RUNNER_TEMP}"/mutants/**/outcomes.json
+          # The floor is that of the whole code: a change has few mutants
+          floor=(--check)
+          [[ -z "${SINCE}" ]] || floor=()
+          python3 -I tests/mutants.py "${floor[@]}" "${RUNNER_TEMP}"/mutants/**/outcomes.json
 
   # The scripts that run as root, each fault in a copy of its own, with stubs
   # for what changes the system. Most of a test's time is waiting, hence more

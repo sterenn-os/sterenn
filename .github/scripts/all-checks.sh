@@ -1,11 +1,12 @@
 #!/usr/bin/bash
 # Waits until every other workflow run of a commit has finished, and fails
-# as soon as one did not pass. Only the newest run of each workflow counts,
-# for each event: a run canceled by a newer one, or started again, is not a
-# failure. Runs of the same second (a push and an edit of the pull request)
-# have no order: a canceled one counts only when all of them were canceled.
-# The held runs of a pull request opened with the workflow token do not
-# count: the workflow that opened it starts the checks it needs.
+# as soon as one did not pass. Only the newest run of each workflow counts: a
+# run canceled by a newer one, or started again, is not a failure. Beside a
+# newer one started by hand, the pull request's own counts too. Runs of the
+# same second (a push and an edit of the pull request) have no order, so a
+# canceled one counts only when every run of its workflow was canceled. The
+# held runs of a pull request opened with the workflow token do not count: the
+# workflow that opened it starts the checks it needs.
 #
 # Usage: all-checks.sh <commit>
 # Needs GH_TOKEN (actions: read), GITHUB_REPOSITORY, GITHUB_EVENT_NAME, DRAFT
@@ -13,18 +14,18 @@
 set -uo pipefail
 
 sha="$1"
-newest='[.workflow_runs[] | select(.path != ".github/workflows/all-checks.yml")
-    | select((.conclusion == "action_required" and .actor.login == "github-actions[bot]") | not)]
-  | group_by([.workflow_id, .event])
-  | map(max_by([.conclusion != "cancelled", .created_at, .id]))'
-
-# Gives each run the name of its workflow's file: `name` can be its title.
-# The runs of a draft that left the long tests out say so in their title
+# Each run with the name of its workflow's file (`name` can be its title). The
+# runs of a draft that left the long tests out say so in their title
 # (build.yml, test-update.yml). Once it is ready for review, they do not
 # count: those that this starts are awaited
-marked='map(.file = (.path | split("/")[-1])
-    | if env.DRAFT != "true" and ((.display_title // "") | startswith("Without the long tests: "))
-      then .status = "awaited" | .conclusion = null else . end)'
+counted='[.workflow_runs[] | .file = (.path | split("/")[-1])
+    | select(.file != "all-checks.yml")
+    | select((.conclusion == "action_required" and .actor.login == "github-actions[bot]") | not)]
+  | [(., map(select(.event == "pull_request"))) | group_by(.workflow_id)[]
+    | max_by([.conclusion != "cancelled", .created_at, .id])]
+  | unique
+  | map(if env.DRAFT != "true" and ((.display_title // "") | startswith("Without the long tests: "))
+        then .status = "awaited" | .conclusion = null else . end)'
 
 # The runs that ended in another way than those given
 ended_otherwise() {
@@ -43,7 +44,7 @@ screens=unknown
 [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] || screens=none
 while true; do
     if ! runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${sha}&per_page=100" \
-        --jq "${newest}" 2>/dev/null)"; then
+        --jq "${counted}" 2>/dev/null)"; then
         # GitHub's API can fail for a moment: give up only after 10 in a row
         errors=$((errors + 1))
         if (( errors >= 10 )); then
@@ -54,7 +55,6 @@ while true; do
         continue
     fi
     errors=0
-    runs="$(jq -c "${marked}" <<< "${runs}")"
 
     # A run canceled may have a newer one that is not listed yet
     failed="$(ended_otherwise success skipped neutral cancelled action_required)"
