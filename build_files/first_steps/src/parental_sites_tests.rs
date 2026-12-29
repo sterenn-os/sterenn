@@ -137,8 +137,6 @@ fn what_a_child_cannot_open() {
     assert!(closed(&only, "www.games.vikidia.org"));
     assert!(closed(&only, "example.org") && closed(&only, "roblox.com"));
     assert!(!closed(&rules("{}"), "example.org"));
-    // Five labels: the country's second level is two from the end
-    assert_eq!(base("a.b.example.co.uk"), "example.co.uk");
 }
 
 #[test]

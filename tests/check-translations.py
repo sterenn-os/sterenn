@@ -194,6 +194,18 @@ def said(source):
                 yield start.start(), text
 
 
+for _source, _texts in {
+    'tr("One")': ["One"],
+    'tr(if day == "one" { "Two" } else { &f("Three") })': ["Two", "Three"],
+    'tr(match step { "one" | "two" => "Three", "four" if x => "Five", _ => "Six (6)" })':
+        ["Three", "Five", "Six (6)"],
+    'tr(name) + "One"': [],
+    'tr_n("One", "Two", n)': ["One", "Two"],
+}.items():
+    if [text for _, text in said(_source)] != _texts:
+        sys.exit(f"said() does not read {_source}")
+
+
 def unescape(text):
     return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), text)
 

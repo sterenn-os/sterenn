@@ -146,7 +146,8 @@ fn rules_follow_every_new_name() {
 
 /// An account deleted and made again between two ticks, with the same name
 /// and number: not the rules of the one before, nor its time. The same home
-/// folder, or rules written since (a child added again), stay
+/// folder, one moved while the account stays, or rules written since (a child
+/// added again): they stay
 #[test]
 fn a_name_given_again_at_once() {
     let host = family("who-again");
@@ -169,18 +170,22 @@ fn a_name_given_again_at_once() {
     let rules = || host.exists("/var/lib/sterenn/parental-rules/tom.json");
     let extra = || host.exists("/var/lib/sterenn/parental-controls/tom.extra");
     let home = host.path("/home/tom");
-    // Usage: again <home folder made again> <seconds since the rules were
-    // written>: whether they are still there
-    let again = |new_home: bool, ago: u64| {
+    // Whether the rules are still there, for a name free meanwhile or not, a
+    // home folder made again, and rules written this many seconds ago
+    let clock = std::cell::Cell::new(0);
+    let again = |free: bool, new_home: bool, ago: u64| {
+        clock.set(clock.get() + 1000);
         set_rules(&host, "tom", &Rules::default());
         host.write("/var/lib/sterenn/parental-controls/tom.extra", "1 30 late");
         std::fs::create_dir_all(&home).unwrap();
         let mut applied = Applied::default();
-        note(&people(&["tom"]), 100);
+        note(&people(&["tom"]), clock.get());
         tick(&now(), 15, &mut applied);
         // The tick may come while it is not there
-        note(&people(&[]), 200);
-        tick(&now(), 15, &mut applied);
+        if free {
+            note(&people(&[]), clock.get() + 100);
+            tick(&now(), 15, &mut applied);
+        }
         assert!(rules() && extra());
         if new_home {
             // (its number is not the one just freed)
@@ -190,13 +195,15 @@ fn a_name_given_again_at_once() {
             std::fs::remove_dir_all(&old).unwrap();
         }
         written(ago);
-        note(&people(&["tom"]), 300);
+        note(&people(&["tom"]), clock.get() + 200);
         tick(&now(), 15, &mut applied);
         assert_eq!(rules(), extra());
         rules()
     };
-    assert!(!again(true, 3600));
-    assert!(again(true, 0) && again(false, 3600));
+    assert!(!again(true, true, 3600));
+    assert!(again(true, true, 0));
+    assert!(again(true, false, 3600));
+    assert!(again(false, true, 3600));
 }
 
 /// What was being written about a child at the moment its rules were erased

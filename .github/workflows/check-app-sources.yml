@@ -19,6 +19,8 @@ on:
     paths:
       - 'tests/check-app-sources.sh'
       - 'tests/check-kids-apps.py'
+      - 'build_files/first_steps/src/parental_ages.rs'
+      - 'build_files/first_steps/src/parental_kids.rs'
       - 'tests/check-ai-assistant.sh'
       - 'system_files/usr/libexec/sterenn-ai-assistant'
       - '.github/workflows/check-app-sources.yml'
