@@ -122,7 +122,7 @@ How they are tracked:
 | --- | --- | --- |
 | COSMIC settings | `system_files/usr/share/cosmic/`, the theme computed by `build_files/theme` | `tests/check-cosmic-config.sh` holds the version of each program's settings. `sterenn-migrate-defaults` brings existing accounts to a new default |
 | Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies. None is locked but the new tab's first shortcuts (none), which Firefox only reads locked: a person still adds their own. `sterenn-firefox.conf` (tmpfiles.d) copies them to `/var`, where the Flatpak reads them, at each boot |
-| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`). The same list is in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
+| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`). What they reach beyond their own folders, and why: `tests/app-permissions.txt`. The same list is in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
 | The cards offered the NVIDIA edition | `system_files/usr/share/sterenn/nvidia-oldest-card` | The oldest card (its PCI id) that NVIDIA's driver supports. The tour and Tools offer the edition from that card on (`edition.rs`). The build of the NVIDIA image compares it with the list that comes with the driver |
 
 What the Firefox policies set: uBlock Origin, the Sterenn theme and the
