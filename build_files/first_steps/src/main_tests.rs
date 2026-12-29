@@ -96,7 +96,7 @@ fn everything_fits() {
             "Language and keyboard",
         );
         let (mut sheet, _) = App::<ShortcutsApp>::init(Core::default(), Mode::Shortcuts);
-        fits_check::look_first(&mut wrong, &sheet, SHORTCUTS_SIZE, "Keyboard shortcuts");
+        fits_check::look_first_at_width(&mut wrong, &sheet, SHORTCUTS_SIZE, "Keyboard shortcuts");
         // Its narrowest window, then the narrowest with two columns
         for width in [480.0, 2.0 * shortcuts::COLUMN] {
             sheet.width = width;

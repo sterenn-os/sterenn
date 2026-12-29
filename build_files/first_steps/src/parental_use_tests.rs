@@ -197,7 +197,7 @@ fn a_child_is_added() {
 
         lea.clicks("Only warn");
         lea.sees("Only a warning. The extra time shows in the history.");
-        assert!(rules().warn_only);
+        lea.until(|_| rules().warn_only);
 
         lea.clicks("More time…");
         lea.clicks("1 h");
@@ -233,10 +233,10 @@ fn a_parent_allows_the_vpns_of_browsers() {
         lea.sees("Built-in VPN and VPN extensions. Other extensions stay allowed.");
         lea.clicks(vpns);
         lea.sees("Off: a VPN gets around the web filter.");
-        assert!(rules().browser_vpns);
+        lea.until(|_| rules().browser_vpns);
         lea.clicks(vpns);
         lea.sees("Built-in VPN and VPN extensions. Other extensions stay allowed.");
-        assert!(!rules().browser_vpns);
+        lea.until(|_| !rules().browser_vpns);
 
         // With the filter, with only a list of sites, without any of them
         for (web_filter, only_allowed) in [(true, false), (true, true), (false, false)] {

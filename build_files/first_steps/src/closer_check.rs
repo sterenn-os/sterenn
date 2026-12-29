@@ -292,9 +292,9 @@ fn beside(picture: &Picture, part: Rectangle<usize>, behind: Pixel) -> Option<us
     let drawn = |x: &usize| picture.drawn(*x, lines.clone(), behind);
     let first = (part.x..part.x + part.width).find(drawn)?;
     let from = first.checked_sub(BESIDE * scale)?;
-    // (the tail of a J starts before its place)
+    // (the tail of a J starts before its place, more so in a title)
     let tail = (from..first).rev().find(|x| !drawn(x))?;
-    let start = if first - tail <= 2 * scale {
+    let start = if first - tail <= part.height / 8 {
         tail
     } else {
         first

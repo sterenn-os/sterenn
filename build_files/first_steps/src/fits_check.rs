@@ -361,6 +361,17 @@ pub fn unfit<A: cosmic::Application>(app: &A, width: f32, height: f32) -> Vec<St
 /// The same for the screen `what`, with its picture for who wants it. Once a
 /// week, looks closer at it too (closer_check.rs)
 fn screen<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) -> Find {
+    let mut find = as_it_is(app, width, height, what);
+    if closer::looks() {
+        let size = Size::new(width.min(closer::SMALL.0), height.min(closer::SMALL.1));
+        let lines = unfit_narrow(app, size);
+        find.wrong
+            .extend(lines.iter().map(|line| format!("little room: {line}")));
+    }
+    find
+}
+
+fn as_it_is<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) -> Find {
     // libcosmic closes the side menu of a narrow window, which leaves room for
     // the border on that side. A window that no one resized does not know yet
     // that it is narrow.
@@ -369,20 +380,7 @@ fn screen<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) 
     } else {
         0.0
     };
-    let mut find = laid_out(app.view_main(), width - border, height, Kind::Whole(what));
-    if closer::looks() {
-        let room = Size::new(width.min(closer::SMALL.0), height.min(closer::SMALL.1));
-        let small = laid_out(
-            app.view_main(),
-            room.width - border,
-            room.height,
-            Kind::Small,
-        );
-        let lines = small.wrong.into_iter().chain(small.away);
-        find.wrong
-            .extend(lines.map(|line| format!("little room: {line}")));
-    }
-    find
+    laid_out(app.view_main(), width - border, height, Kind::Whole(what))
 }
 
 /// What is cut or out of reach in a window that knows it is narrow
@@ -544,6 +542,18 @@ pub fn look_first<A: cosmic::Application>(
     }
 }
 
+/// The same for a page laid out for the width that its test gave it: the
+/// little room is another call
+pub fn look_first_at_width<A: cosmic::Application>(
+    wrong: &mut Vec<String>,
+    app: &A,
+    (width, height): (f32, f32),
+    what: &str,
+) {
+    let lines = as_it_is(app, width, height, what).wrong;
+    wrong.extend(lines.iter().map(|line| format!("{what}: {line}")));
+}
+
 fn look_at<A: cosmic::Application>(
     wrong: &mut Vec<String>,
     app: &A,
@@ -648,6 +658,7 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
                         " is the key ",
                         " way back above ",
                         " px down, ",
+                        " is split",
                         " is out of reach ",
                         " has a contrast ",
                         " touches a ",

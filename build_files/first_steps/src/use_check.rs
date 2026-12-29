@@ -608,6 +608,11 @@ where
         }
     }
 
+    /// How many things the window has under way in the background
+    pub fn under_way(&self) -> usize {
+        Arc::strong_count(&self.work) - 1
+    }
+
     /// Lets the window work until it has nothing left to do, or only what
     /// lasts, such as the time a toast shows
     fn settles(&mut self) {
@@ -624,7 +629,7 @@ where
                 self.acts(action);
                 continue;
             }
-            let working = Arc::strong_count(&self.work) - 1;
+            let working = self.under_way();
             if working <= self.lasting || start.elapsed() > LASTS {
                 self.lasting = working;
                 return;

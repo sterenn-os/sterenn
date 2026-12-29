@@ -11,7 +11,7 @@ use cosmic::iced::Size;
 use std::collections::HashSet;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use sterenn_apps::{host::Host, i18n};
 
 /// Half of a screen of 1920 × 1080 at 150 %, under the panel
@@ -20,6 +20,9 @@ const NARROW: Size = Size::new(640.0, 600.0);
 /// How long the one who does not wait stays, the screens near the first one
 /// first
 const STAYS_WAITING: Duration = Duration::from_secs(400);
+
+/// How long the answers can take, on a busy computer
+const SETTLES: Duration = Duration::from_secs(20);
 
 /// Every page still shows all it has in a narrow window, by scrolling
 pub fn in_a_narrow_place<A: Application>(open: &impl Fn() -> Person<A>) -> Vec<String>
@@ -74,18 +77,21 @@ where
     person.left() || person.pixels() != still
 }
 
-/// Until nothing starts any more
+/// Until nothing is under way and nothing starts any more. What lasts, such
+/// as the time a toast shows, is not waited for
 fn settles<A: Application>(host: &Host, person: &mut Person<A>)
 where
     A::Message: Send + 'static,
 {
     let (mut calls, mut quiet) = (host.calls().len(), 0);
-    for _ in 0..use_check::LATE {
+    let start = Instant::now();
+    while start.elapsed() < SETTLES {
         person.waits::<()>();
         let now = host.calls().len();
         quiet = if now == calls { quiet + 1 } else { 0 };
         calls = now;
-        if quiet == 10 {
+        let enough = if person.under_way() == 0 { 10 } else { 200 };
+        if person.left() || quiet >= enough {
             return;
         }
     }
@@ -173,6 +179,16 @@ where
             if !first.left() {
                 tells("the window does not close".to_owned());
             }
+            // The page once all is there. None: the window went away with the
+            // answer, which leaves nothing to press or to come back to
+            let answered = || {
+                let_go();
+                let mut to = way.to_vec();
+                to.push(name.clone());
+                let mut person = goes(open, &to)?;
+                settles(host, &mut person);
+                (!person.left()).then_some(person)
+            };
             // (what is chosen already may do nothing, and the window's own
             // buttons, without a name at its top, are the toolkit's)
             let others = now.1.iter().filter(|it| {
@@ -188,20 +204,17 @@ where
                     }
                     // The same once all is there: "nothing" may be right, as
                     // for the tab that shows already
-                    let_go();
-                    let mut to = way.to_vec();
-                    to.push(name.clone());
-                    let there = goes(open, &to).and_then(|mut person| {
-                        settles(host, &mut person);
-                        let all = person.all_controls();
-                        // (what is chosen already, once that is read, may do nothing)
-                        if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
-                            return Some(false);
-                        }
-                        let same = all.iter().find(|it| it.words == other.words)?;
-                        Some(same.disabled || does_something(host, &mut person, &other.words))
+                    let mut person = answered()?;
+                    let all = person.all_controls();
+                    // (what is chosen already, once that is read, may do nothing)
+                    if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
+                        return None;
+                    }
+                    let same = all.iter().find(|it| it.words == other.words);
+                    let nothing = same.is_some_and(|same| {
+                        !same.disabled && !does_something(host, &mut person, &other.words)
                     });
-                    (there != Some(false)).then(|| format!("then {}: does nothing", other.words))
+                    (!nothing).then(|| format!("then {}: does nothing", other.words))
                 };
                 twice(dead).map(&mut tells);
             }
@@ -225,7 +238,9 @@ where
                         person.waits::<()>();
                     }
                     if person.left() {
-                        return Some(format!("then {out}: the window closes with the answer"));
+                        let stays = answered().is_some();
+                        return stays
+                            .then(|| format!("then {out}: the window closes with the answer"));
                     }
                     let now = place(&mut person);
                     (now != went)
