@@ -37,20 +37,41 @@ fn checks_only_the_children_it_should() {
 #[test]
 fn an_app_open_when_the_time_ran_out_is_asked_to_quit_first() {
     // (an editor too, which runs any code)
-    for app in [
-        Stop::App("Minecraft".to_owned()),
-        Stop::Code("vim".to_owned()),
-    ] {
-        assert_eq!(how(&app, true, false, None), How::Quit);
-        let soon = Duration::from_secs(4);
-        assert_eq!(how(&app, true, false, Some((soon, true))), How::Wait);
-        // (another of its processes)
-        assert_eq!(how(&app, true, false, Some((soon, false))), How::Quit);
-        for asked in [true, false] {
-            let asked = Some((QUIT_WITHIN, asked));
-            assert_eq!(how(&app, true, false, asked), How::Kill);
+    assert!(asked_first(&Stop::App("Minecraft".to_owned()), true, false));
+    assert!(asked_first(&Stop::Code("vim".to_owned()), true, false));
+}
+
+/// The time to quit is the child's: a program that starts itself again, or
+/// takes another name, has no more
+#[test]
+fn what_is_asked_to_quit_has_ten_seconds_in_all() {
+    let _host = crate::tests::family("watch-quit");
+    let mut watcher = Watcher::default();
+    let lea = (1001, false);
+    let later = |watcher: &mut Watcher, seconds| {
+        for asked in watcher.quitting.values_mut() {
+            for at in [&mut asked.first, &mut asked.seen] {
+                *at = at.checked_sub(Duration::from_secs(seconds)).unwrap();
+            }
         }
+        watcher.scan();
+    };
+    assert_eq!(watcher.quit(lea, 1), How::Quit);
+    assert_eq!(watcher.quit(lea, 1), How::Wait);
+    later(&mut watcher, 8);
+    assert_eq!(watcher.quit(lea, 1), How::Wait);
+    assert_eq!(watcher.quit(lea, 2), How::Quit);
+    // As long as it comes back
+    for pid in 2..20 {
+        later(&mut watcher, 2);
+        assert_eq!(watcher.quit(lea, pid), How::Kill);
     }
+    // Not another child's, nor its browsers
+    assert_eq!(watcher.quit((1002, false), 1), How::Quit);
+    assert_eq!(watcher.quit((1001, true), 1), How::Quit);
+    // Gone, then opened again another day
+    later(&mut watcher, 10);
+    assert_eq!(watcher.quit(lea, 1), How::Quit);
 }
 
 #[test]
@@ -62,14 +83,13 @@ fn a_child_is_told_once_what_was_stopped() {
             ..Watcher::default()
         }
     };
-    let process = |pid| parental_apps::Process {
-        pid,
+    let game = parental_apps::Process {
+        pid: 4242,
         cgroup: "0::/user.slice/user-1001.slice/user@1001.service/app.slice/\
                  app-flatpak-org.example.Game-1234.scope"
             .to_owned(),
         ..Default::default()
     };
-    let game = process(4242);
     let told = |user: &str, school| Some((user.to_owned(), Stop::App("Game".to_owned()), school));
     // Not allowed: stopped at once, the child told once
     let mut watcher = lea(false);
@@ -88,18 +108,17 @@ fn a_child_is_told_once_what_was_stopped() {
         Some((How::Quit, told("lea", true)))
     );
     assert_eq!(watcher.decide(1001, &game, false), Some((How::Wait, None)));
-    // (its other processes too, with no more time than the first)
-    let other = process(4243);
-    assert_eq!(watcher.decide(1001, &other, false), Some((How::Quit, None)));
-    assert_eq!(watcher.decide(1001, &other, false), Some((How::Wait, None)));
     let long_ago = Instant::now().checked_sub(QUIT_WITHIN).unwrap();
-    watcher
-        .quitting
-        .values_mut()
-        .for_each(|(at, _)| *at = long_ago);
+    let asked = watcher.quitting.values_mut();
+    asked.for_each(|asked| asked.first = long_ago);
     assert_eq!(watcher.decide(1001, &game, false), Some((How::Kill, None)));
-    let again = watcher.decide(1001, &process(4244), false);
-    assert_eq!(again, Some((How::Kill, None)));
+    // (under another name too)
+    let renamed = parental_apps::Process {
+        cgroup: game.cgroup.replace("Game", "Notes"),
+        ..Default::default()
+    };
+    let (how, _) = watcher.decide(1001, &renamed, false).unwrap();
+    assert_eq!(how, How::Kill);
     // Once the message is old, told again
     watcher.told.values_mut().for_each(|at| *at = long_ago);
     assert_eq!(
@@ -112,18 +131,16 @@ fn a_child_is_told_once_what_was_stopped() {
 fn what_should_not_run_at_all_is_stopped_at_once() {
     let app = Stop::App("Minecraft".to_owned());
     // Not allowed by a parent, whatever the time
-    assert_eq!(how(&app, false, false, None), How::Kill);
+    assert!(!asked_first(&app, false, false));
     // Started once the time is up
-    assert_eq!(how(&app, true, true, None), How::Kill);
+    assert!(!asked_first(&app, true, true));
     let vim = Stop::Code("vim".to_owned());
-    assert_eq!(how(&vim, false, false, None), How::Kill);
-    assert_eq!(how(&vim, true, true, None), How::Kill);
+    assert!(!asked_first(&vim, false, false));
+    assert!(!asked_first(&vim, true, true));
     // A downloaded program, even while only the applications for school are
     // left
-    assert_eq!(
-        how(&Stop::Downloaded("game".to_owned()), true, false, None),
-        How::Kill
-    );
+    let game = Stop::Downloaded("game".to_owned());
+    assert!(!asked_first(&game, true, false));
 }
 
 /// A process of the tests' /proc, owned by the tests' user (Léa): its
@@ -272,10 +289,9 @@ fn watches_no_one_without_children() {
     assert!(!host.calls().iter().any(|call| call.starts_with("kill")));
 }
 
-/// What it told a child is forgotten after a minute, and what it asked to
-/// quit once it was stopped
+/// What it told a child is forgotten after a minute
 #[test]
-fn forgets_what_is_over() {
+fn forgets_after_a_minute() {
     let _host = crate::tests::family("watch-forget");
     let ago = |seconds| {
         Instant::now()
@@ -289,16 +305,9 @@ fn forgets_what_is_over() {
     watcher
         .told
         .insert((1001, Stop::App("New".to_owned())), ago(50));
-    for (uid, at) in [(1001, ago(21)), (1002, ago(15))] {
-        let asked = (at, BTreeSet::from([4242]));
-        let game = Stop::App("Game".to_owned());
-        watcher.quitting.insert((uid, game), asked);
-    }
     watcher.scan();
     let told: Vec<_> = watcher.told.keys().map(|(_, stop)| stop.clone()).collect();
     assert_eq!(told, [Stop::App("New".to_owned())]);
-    let quitting: Vec<_> = watcher.quitting.keys().map(|(uid, _)| *uid).collect();
-    assert_eq!(quitting, [1002]);
 }
 
 /// A process is a child's when the child's ids own it
@@ -478,7 +487,7 @@ fn a_browser_without_its_rules_is_closed() {
     assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 0));
     let long_ago = Instant::now().checked_sub(QUIT_WITHIN).unwrap();
     let asked = watching.watcher.quitting.values_mut();
-    asked.for_each(|(at, _)| *at = long_ago);
+    asked.for_each(|asked| asked.first = long_ago);
     watching.turn();
     assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 1));
     // At its start
@@ -530,6 +539,6 @@ fn school_time_brings_no_rules_to_a_browser() {
     assert!(Rules::default().for_school().blocks_browser_vpns());
     // Only what was open before gets the time to quit
     let browser = Stop::Browser("Firefox".to_owned());
-    assert_eq!(how(&browser, false, false, None), How::Quit);
-    assert_eq!(how(&browser, false, true, None), How::Kill);
+    assert!(asked_first(&browser, false, false));
+    assert!(!asked_first(&browser, false, true));
 }

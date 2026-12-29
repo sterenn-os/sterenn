@@ -115,8 +115,7 @@ impl Watching {
             })
             .collect();
         if children.is_empty() {
-            self.watcher.children.clear();
-            self.watcher.browsing.clear();
+            self.watcher = Watcher::default();
             return;
         }
         // (asked first: one that comes meanwhile is seen at the next turn)
@@ -218,9 +217,9 @@ struct Watcher {
     browsing: BTreeMap<u32, Instant>,
     /// Last message per child and reason, not to repeat it every 2 s
     told: BTreeMap<(u32, parental_apps::Stop), Instant>,
-    /// What was asked to quit (see how): since when, and which processes. One
-    /// that starts itself again as another gets no more time
-    quitting: BTreeMap<(u32, parental_apps::Stop), (Instant, BTreeSet<u32>)>,
+    /// What was asked to quit, by child, its browsers apart: their rules can
+    /// come at any time
+    quitting: BTreeMap<(u32, bool), Quitting>,
     /// The last look at every program
     scanned: Option<Instant>,
 }
@@ -246,32 +245,30 @@ enum How {
     Kill,
 }
 
-/// How a program that may not run is stopped. An application that was open
-/// when the time ran out (`school`: only the applications for school are
-/// left) is asked to quit first: it was allowed until then, and may hold
-/// homework that is not saved. So is what runs code (an editor), and a
-/// browser open when its rules came.
+/// The programs of a child asked to quit
+struct Quitting {
+    /// When the first one was: they all have until 10 s later, also one that
+    /// starts itself again or changes its name
+    first: Instant,
+    /// When one still ran, for the last time
+    seen: Instant,
+    /// Those asked
+    pids: BTreeSet<u32>,
+}
+
+/// Whether a program that may not run is asked to quit first. An application
+/// that was open when the time ran out (`school`: only the applications for
+/// school are left) is: it was allowed until then, and may hold homework that
+/// is not saved. So is what runs code (an editor), and a browser open when
+/// its rules came.
 /// Anything else should not run at all, as what starts once the time is up.
-/// `asked`: how long ago it was first asked, and whether this process was.
-fn how(
-    stop: &parental_apps::Stop,
-    school: bool,
-    at_start: bool,
-    asked: Option<(Duration, bool)>,
-) -> How {
+fn asked_first(stop: &parental_apps::Stop, school: bool, at_start: bool) -> bool {
     let was_allowed = match stop {
         parental_apps::Stop::App(_) | parental_apps::Stop::Code(_) => school,
         parental_apps::Stop::Browser(_) => true,
-        _ => false,
+        parental_apps::Stop::Downloaded(_) => false,
     };
-    if at_start || !was_allowed {
-        return How::Kill;
-    }
-    match asked {
-        Some((since, _)) if since >= QUIT_WITHIN => How::Kill,
-        Some((_, true)) => How::Wait,
-        _ => How::Quit,
-    }
+    was_allowed && !at_start
 }
 
 impl Watcher {
@@ -341,9 +338,8 @@ impl Watcher {
         }
         self.told
             .retain(|_, at| at.elapsed() < Duration::from_secs(60));
-        // (what still ran was stopped since: opened later, it is asked again)
         self.quitting
-            .retain(|_, (at, _)| at.elapsed() < 2 * QUIT_WITHIN);
+            .retain(|_, asked| asked.seen.elapsed() < QUIT_WITHIN);
     }
 
     fn check(&mut self, uid: u32, process: &parental_apps::Process, at_start: bool) {
@@ -396,19 +392,16 @@ impl Watcher {
             .check(process, &|file| process.place(file))
             .or_else(|| self.browser(uid, process))?;
         let (user, school) = (user.clone(), *school);
-        let key = (uid, stop.clone());
-        let asked = self.quitting.get(&key);
-        let asked = asked.map(|(at, pids)| (at.elapsed(), pids.contains(&process.pid)));
-        let how = how(&stop, school, at_start, asked);
-        match how {
-            How::Quit => {
-                let first = || (Instant::now(), BTreeSet::new());
-                let (_, pids) = self.quitting.entry(key.clone()).or_insert_with(first);
-                pids.insert(process.pid);
-            }
-            How::Wait => return Some((how, None)),
-            How::Kill => {}
+        let how = if asked_first(&stop, school, at_start) {
+            let browser = matches!(stop, parental_apps::Stop::Browser(_));
+            self.quit((uid, browser), process.pid)
+        } else {
+            How::Kill
+        };
+        if how == How::Wait {
+            return Some((how, None));
         }
+        let key = (uid, stop.clone());
         if self
             .told
             .get(&key)
@@ -418,6 +411,24 @@ impl Watcher {
         }
         self.told.insert(key, Instant::now());
         Some((how, Some((user, stop, school))))
+    }
+
+    /// Asks a process to quit, once, and stops it when its time is over
+    fn quit(&mut self, whose: (u32, bool), pid: u32) -> How {
+        let now = Instant::now();
+        let asked = self.quitting.entry(whose).or_insert_with(|| Quitting {
+            first: now,
+            seen: now,
+            pids: BTreeSet::new(),
+        });
+        asked.seen = now;
+        if now - asked.first >= QUIT_WITHIN {
+            How::Kill
+        } else if asked.pids.insert(pid) {
+            How::Quit
+        } else {
+            How::Wait
+        }
     }
 }
 

@@ -286,8 +286,8 @@ impl App {
                 if let Some(age) = age {
                     row.push(pill_text(format!("{age}+"), false));
                 }
-                // (in a row of its own: with a screen reader, the window closes
-                // when the age of another app takes the place of a box)
+                // (in a row of its own: at the place of a box, the age of another
+                // app would close the window with a screen reader)
                 let tick =
                     widget::checkbox(allowed).on_toggle(move |on| Message::Allow(id.clone(), on));
                 row.push(widget::row::with_capacity(1).push(tick).into());
