@@ -145,7 +145,7 @@ ujust toggle-updates
 ## Le pilote NVIDIA ne se charge pas {#nvidia | NVIDIA}
 Sur un ordinateur avec Secure Boot, le pilote NVIDIA ne se charge qu'une fois autorisé. Ouvrez le **Centre de contrôle**, puis **Pilote NVIDIA** dans **Votre ordinateur** : la page montre quoi faire, étape par étape. Voir [Cartes graphiques NVIDIA](../devices/#nvidia).
 
-Vous avez installé l'édition standard sur un ordinateur avec une carte NVIDIA ? La même page propose l'édition NVIDIA : cliquez sur **L'utiliser**.
+Vous avez installé l'édition standard sur un ordinateur avec une carte NVIDIA (GTX 16xx, RTX 20xx et plus récentes) ? La même page propose l'édition NVIDIA : cliquez sur **L'utiliser**.
 
 ## Se faire aider par un proche {#remote-help | Aide d'un proche}
 Une personne de confiance peut voir votre écran à distance et vous guider, le temps d'un appel, avec RustDesk, une application libre et gratuite. Rien ne tourne en dehors de l'aide : la page démarre RustDesk, et l'arrête.

@@ -366,6 +366,37 @@ vm_wait_ssh() {
 vm_status() { vm 'timeout 60 bootc status --json' | sed -n '/^{/,$p'; }
 vm_booted_digest() { vm_status | jq -r '.status.booted.image.imageDigest'; }
 
+# The SELinux refusals on the input ("avc: denied …"), each as its kind: the
+# program, what it was refused, on what
+selinux_kinds() {
+    sed -nE 's/.*denied +(\{[^}]*\}).* comm="([^"]*)".* tclass=([^ ]*).*/\2 \1 \3/p'
+}
+
+# Those on the input that tests/selinux-refusals.txt gives no reason for
+selinux_unknown() {
+    local refusal kind known
+    known="$(sed -n 's/^\([^#].*\) # .*/\1/p' "${TESTS_DIR}/selinux-refusals.txt")"
+    while IFS= read -r refusal; do
+        [[ "${refusal}" == *denied* ]] || continue
+        kind="$(selinux_kinds <<< "${refusal}")"
+        grep -qxF -- "${kind:-no program}" <<< "${known}" || echo "${refusal}"
+    done
+}
+
+# The units that failed, without those that fail because of the CI machine:
+# - EXTRA_IGNORED_UNITS (e.g. "nvidia-persistenced|nvidia-cdi-refresh"): units
+#   that need hardware the virtual machine lacks, such as an NVIDIA GPU
+#   (nvidia-cdi-refresh.path fails with its service)
+# - mcelog on AMD's processors, in an image published without its drop-in
+#   (goes once stable has it)
+# Returns 1 if the machine does not answer.
+vm_failed_units() {
+    local failed ignored="${EXTRA_IGNORED_UNITS:-none}"
+    failed="$(vm 'systemctl --failed --no-legend --plain')" || return 1
+    vm 'test -e /usr/lib/systemd/system/mcelog.service.d/10-sterenn-virtual.conf' || ignored+="|mcelog"
+    grep -vE "^((${ignored})\\.(service|path) |$)" <<< "${failed}" || true
+}
+
 # Checks that the system started cleanly and the login screen is up.
 # Usage: vm_check_system <label>
 #   Logs go to OUT with the label in their name. Returns 1 if a check failed.
@@ -390,14 +421,9 @@ vm_check_system() {
     vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true
     cat "${OUT}/bootc-status-${label}.txt"
 
-    # Units that fail because of the CI machine, not the image:
-    # - mcelog: "AMD Processor family 26: mcelog does not support this processor"
-    # - EXTRA_IGNORED_UNITS (e.g. "nvidia-persistenced|nvidia-cdi-refresh"):
-    #   units that need hardware the virtual machine lacks, such as an NVIDIA
-    #   GPU (nvidia-cdi-refresh.path fails with its service)
-    local ignored="^(mcelog${EXTRA_IGNORED_UNITS:+|${EXTRA_IGNORED_UNITS}})\\.(service|path) "
     all_failed="$(vm 'systemctl --failed --no-legend --plain' || true)"
-    failed="$(grep -vE "${ignored}" <<< "${all_failed}" | grep -v '^$' || true)"
+    failed="$(vm_failed_units)" \
+        || { echo "::${level}::${label}: no list of the failed units"; errors=1; }
     if [[ -n "${all_failed}" ]]; then
         echo "Failed units (including the ignored ones):"
         echo "${all_failed}"
@@ -419,14 +445,19 @@ vm_check_system() {
     vm_check_secure_boot "${label}" || errors=1
 
     # SELinux as Fedora sets it, and what it refused since the start
-    local selinux denials
+    local selinux denials unknown
     selinux="$(vm 'getenforce')" || selinux=""
     [[ "${selinux}" == Enforcing ]] \
         || { echo "::${level}::${label}: SELinux is '${selinux}', not Enforcing"; errors=1; }
     denials="$(vm "journalctl -b -q --no-pager -o cat -g 'avc: +denied'" || true)"
     log "${label}: SELinux ${selinux:-unknown}, $(grep -c . <<< "${denials}" || true) refusals since the start"
-    sed -nE 's/.*denied +(\{[^}]*\}).* comm="([^"]*)".* tclass=([^ ]*).*/  \2 \1 \3/p' <<< "${denials}" \
-        | sort | uniq -c | sort -rn | head -n 10
+    selinux_kinds <<< "${denials}" | sort | uniq -c | sort -rn
+    unknown="$(selinux_unknown <<< "${denials}")"
+    if [[ -n "${unknown}" ]]; then
+        echo "::${level}::${label}: SELinux refused what tests/selinux-refusals.txt does not explain:"
+        echo "${unknown}"
+        errors=1
+    fi
 
     vm 'systemctl is-active cosmic-greeter.service' \
         || { echo "::${level}::${label}: cosmic-greeter.service is not active"; errors=1; }
@@ -462,6 +493,38 @@ vm_check_system() {
     done
     vm 'journalctl -b -p warning --no-pager' > "${OUT}/journal-warnings-${label}.log" || true
     return "${errors}"
+}
+
+# NVIDIA image: a card that NVIDIA's driver does not take (older than those it
+# supports, or its key not allowed yet with Secure Boot on) still gets a
+# picture. The kernel's own driver, kept away for NVIDIA's, takes it
+# (35-nvidia.sh). QEMU has no NVIDIA card: its standard one stands in, its
+# driver kept away the same way, with the image's rule written for it, added to
+# the initramfs (the kernel reads an archive that is not compressed only from a
+# multiple of 4 bytes). Restarts the virtual machine. Returns 1 if the login
+# screen does not show.
+no_nvidia_driver_checks() {
+    log "A graphics card that NVIDIA's driver does not take"
+    vm 'mount -o remount,rw /boot && cd "$(mktemp -d)" && mkdir -p usr/lib/udev/rules.d \
+        && sed "s/0x10de/0x1234/; s/nouveau/bochs/" /usr/lib/udev/rules.d/85-sterenn-nouveau.rules \
+            > usr/lib/udev/rules.d/85-stand-in.rules \
+        && for initramfs in /boot/ostree/*/initramfs-*.img; do
+            truncate -s %4 "${initramfs}"
+            find usr | cpio --quiet -o -H newc >> "${initramfs}"
+        done
+        sed -i "/^options /s/$/ rd.driver.blacklist=bochs modprobe.blacklist=bochs/" /boot/loader/entries/*.conf
+        systemctl poweroff' || true
+    for _ in $(seq 60); do vm_running || break; sleep 2; done
+    VM_GPU=VGA VM_SERIAL=serial-no-nvidia-driver.log vm_start
+    vm_wait_ssh no-nvidia-driver
+    if ! wait_for 120 'grep -q modprobe.blacklist=bochs /proc/cmdline && pgrep -x cosmic-greeter'; then
+        echo "::error::No login screen with a graphics card that NVIDIA's driver does not take"
+        vm 'cat /proc/cmdline; ls /dev/dri; journalctl -b --no-pager -u cosmic-greeter.service | tail -n 20' || true
+        screenshot no-nvidia-driver
+        return 1
+    fi
+    sleep 5
+    screenshot no-nvidia-driver
 }
 
 # Usage: vm_check_tuning <label>

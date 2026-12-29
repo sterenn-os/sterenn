@@ -76,7 +76,6 @@ twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helpe
 twice "sterenn-parental-extend bob 15" "sterenn-parental-extend bob 45"
 twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 2222-BBBB=off"
 twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 1111-AAAA=off"
-twice "sterenn-login-pictures" "sterenn-login-pictures"
 
 # Going back while an update is under way, at each of its steps: the earlier
 # version starts next, and the update puts nothing before it. The versions as
@@ -113,5 +112,7 @@ for delay in 0 0.2 0.5 0.8 1.2 1.6 2; do
         && if logged staged; then [[ "$(cat "${T}/hold/update-dropped")" == "sha256:newer 45.20261129" ]]; fi; } \
         && ok || fail "rollback ${delay} s after the start of an update: ${output} $(jq -c .status "${versions}") $(cat "${LOG}")"
 done
+
+twice "sterenn-login-pictures" "sterenn-login-pictures"
 
 finish

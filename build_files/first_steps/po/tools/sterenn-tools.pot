@@ -1791,6 +1791,9 @@ msgstr ""
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr ""
 
+msgid "The right one for this card: NVIDIA’s own starts at the GTX 16 series."
+msgstr ""
+
 
 
 

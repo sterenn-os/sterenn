@@ -316,6 +316,7 @@ touchpad
 TPM
 trackers
 trackpad
+TUF
 Tux
 Typing
 uBlock

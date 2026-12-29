@@ -1789,6 +1789,9 @@ msgstr "Il driver di Linux funziona con questa scheda."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Nessuna scheda grafica NVIDIA in questo computer: il suo driver libero è già quello giusto."
 
+msgid "The right one for this card: NVIDIA’s own starts at the GTX 16 series."
+msgstr "Quello giusto per questa scheda: il driver di NVIDIA parte dalla serie GTX 16."
+
 
 
 

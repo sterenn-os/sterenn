@@ -198,7 +198,7 @@ fn running(items: &[Item]) -> usize {
         .count()
 }
 
-fn heard(
+pub fn heard(
     shared: &Arc<Shared>,
     writer: &Writer,
     browser: &str,

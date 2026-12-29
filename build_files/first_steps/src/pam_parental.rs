@@ -29,8 +29,10 @@ const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
 /// A refusal whose message did not come (the check's own text, untranslated)
 const REFUSED: &str = "Parental controls do not allow logging in now. Ask a parent.";
 
-// From libpam, which loads this module (no link: the symbols are the ones of
-// the libpam of the program that logs in)
+// From libpam, which loads this module. Its name goes in the module: a program
+// that opens libpam for itself alone (systemd) finds the functions too. The
+// fuzz target has a libpam of its own
+#[cfg_attr(not(fuzzing), link(name = "pam"))]
 unsafe extern "C" {
     fn pam_get_user(pamh: *mut c_void, user: *mut *const c_char, prompt: *const c_char) -> c_int;
     fn pam_get_item(pamh: *const c_void, item: c_int, value: *mut *const c_void) -> c_int;

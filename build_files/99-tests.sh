@@ -496,7 +496,7 @@ grep -qx 'allow app/com.nvidia.geforcenow' /usr/share/sterenn/flatpak/geforcenow
 grep -qx 'deny \*' /usr/share/sterenn/flatpak/geforcenow.filter
 if flatpak remotes --system --columns=name | grep -qx GeForceNOW; then echo "GeForce NOW's repository is on"; exit 1; fi
 grep -q "${GFN}" /usr/libexec/sterenn-tools
-if grep -q flatpark /usr/lib/systemd/system-preset/*.preset; then exit 1; fi
+if grep -q '^enable flatpark' /usr/lib/systemd/system-preset/*.preset; then exit 1; fi
 systemctl is-enabled --quiet sterenn-flatpark-off.service
 # Every listed command reads verb-object, and every install-<thing> has its
 # remove-<thing>. The other names and the _setup-* installers still run, unlisted
@@ -1373,8 +1373,16 @@ dnsmasq --version | grep -qw nftset || { echo "dnsmasq has no nftset support"; e
 # ... and SELinux lets it fill the sets (build_files/26-parental-controls.sh)
 semodule -l | grep -qx sterenn_parental_dns \
     || { echo "The SELinux module for the web filter's nftables sets is missing"; exit 1; }
-semodule -l | grep -qx sterenn_parental_login \
-    || { echo "The SELinux module for the login check is missing"; exit 1; }
+# ... and, of the programs that log in, the login screen, the text consoles
+# and SSH read the children's rules, no other
+readers="$(python3 -c '
+import glob, setools
+policy = setools.SELinuxPolicy(glob.glob("/etc/selinux/targeted/policy/policy.*")[0])
+rules = setools.TERuleQuery(policy, ruletype=["allow"], target="var_lib_t", tclass=["file"], perms=["read"])
+readers = {str(kind) for rule in rules.results() for kind in rule.source.expand()}
+print(*sorted(readers & {str(kind) for kind in policy.lookup_typeattr("login_pgm").expand()}))')"
+[[ "${readers}" == "local_login_t sshd_session_t xdm_t" ]] \
+    || { echo "SELinux lets these login programs read the rules: ${readers}"; exit 1; }
 test -f /usr/lib/systemd/system/sterenn-family-dns@.service
 test ! -e /usr/lib/systemd/system/sterenn-family-dns.service
 for service in cosmic-greeter greetd; do
@@ -1392,9 +1400,9 @@ done
 grep -rq 'user.cfg' /usr/lib/bootupd/grub2-static
 command -v grub2-setpassword >/dev/null
 systemd-analyze verify sterenn-boot-menu@lock.service sterenn-boot-menu@unlock.service
-# The login screen's PAM module loads (no symbol missing from libpam: a
-# module that does not load refuses every login)
-python3 -c "import ctypes; ctypes.CDLL('libpam.so.0', mode=ctypes.RTLD_GLOBAL); ctypes.CDLL('/usr/lib64/security/pam_sterenn_parental.so').pam_sm_acct_mgmt" \
+# The login screen's PAM module loads, also in a program that keeps libpam to
+# itself, as systemd does: a module that does not load refuses every login
+python3 -c "import ctypes, os; ctypes.CDLL('/usr/lib64/security/pam_sterenn_parental.so', mode=os.RTLD_NOW).pam_sm_acct_mgmt" \
     || { echo "pam_sterenn_parental.so does not load"; exit 1; }
 /usr/libexec/sterenn-parental-daemon refusal | grep -q .
 PAM_USER=root /usr/libexec/sterenn-parental-daemon login-check \
@@ -1719,6 +1727,19 @@ if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
     grep -q 'nvidia-drm' /tmp/initramfs.txt
     grep -q 'nvidia-drm.modeset=1' /usr/lib/bootc/kargs.d/00-nvidia.toml
     grep -q 'modprobe.blacklist=nouveau' /usr/lib/bootc/kargs.d/00-nvidia.toml
+    # ... until a card is left without a driver (35-nvidia.sh)
+    udevadm verify --no-style /usr/lib/udev/rules.d/85-sterenn-nouveau.rules
+    grep -q 'usr/lib/udev/rules.d/85-sterenn-nouveau.rules' /tmp/initramfs.txt
+    grep -q '/nouveau.ko' /tmp/initramfs.txt
+    # (its Vulkan driver, which also does the OpenGL of the newer cards)
+    test -s /usr/share/vulkan/icd.d/nouveau_icd.x86_64.json
+    # The oldest card that is offered this edition (edition.rs) is the oldest
+    # of NVIDIA's list, and those that left the list are all older
+    oldest="$(cat /usr/share/sterenn/nvidia-oldest-card)"
+    jq -e --arg oldest "${oldest}" '[.chips[] | {id: (.devid | ascii_downcase), left: has("legacybranch")}]
+        | ([.[] | select(.left | not).id] | min) == $oldest and all(.[] | select(.left); .id < $oldest)' \
+        /usr/share/doc/nvidia-driver/supported-gpus.json \
+        || { echo "NVIDIA's driver does not start at the card ${oldest} (nvidia-oldest-card)"; exit 1; }
     systemctl is-enabled sterenn-nvidia-flatpak-gl.service
     # The NVIDIA repositories used for the install are disabled again
     if dnf5 repolist --enabled | grep -i nvidia; then
@@ -1747,15 +1768,30 @@ for file in /etc/yum.repos.d/*.repo /usr/share/dnf5/repos.d/*.repo; do
     fi
 done
 
+# The presets alone turn on what the image does, and nothing else
+# (50-services.sh). Tried on a copy, where no unit is on. (default.target is
+# the one of /usr/lib/systemd)
+presets="$(mktemp -d)"
+cp -a --parents /etc/systemd /usr/lib/systemd/{system,user}{,-preset} "${presets}"
+find "${presets}/etc/systemd" -type l ! -lname /dev/null -delete
+for manager in system global; do
+    systemctl --quiet --root="${presets}" "--${manager}" preset-all
+done
+diff -r --no-dereference -x default.target /etc/systemd "${presets}/etc/systemd" \
+    || { echo "The presets turn on something else (above)"; exit 1; }
+rm -r "${presets}"
+grep -qx 'disable brew-update.timer' /usr/lib/systemd/system-preset/00-sterenn.preset
+
 # No swap of another system, no automount over /boot (50-services.sh)
 [[ "$(readlink /etc/systemd/system-generators/systemd-gpt-auto-generator)" == /dev/null ]]
 
 # The base (02-desktop-base.sh), made from Fedora's image for servers
 # - none of its server tools: disks unlocked from the network, crash dumps,
 #   a root partition that grows at each start, updates that go around ours
-for package in clevis cloud-utils-growpart console-login-helper-messages kdump-utils; do
-    if rpm -q "${package}"; then echo "${package} is back in the image"; exit 1; fi
-done
+readarray -t server < <(sed -n '/^server=($/,/^)$/{//!p}' /ctx/build_files/02-desktop-base.sh | tr -d ' ')
+[[ " ${server[*]} " == *" clevis "* ]] || { echo "The server tools of 02-desktop-base.sh were not read"; exit 1; }
+back="$(rpm -qa --qf '%{NAME} ' "${server[@]}")"
+[[ -z "${back}" ]] || { echo "Server tools are back in the image: ${back}"; exit 1; }
 test ! -e /usr/lib/systemd/system/bootc-generic-growpart.service
 if grep -qE '(^|/)clevis' /tmp/initramfs.txt; then echo "Clevis in the initramfs"; exit 1; fi
 # - the system accounts have the numbers of build_files/system-ids, which an
@@ -1847,14 +1883,16 @@ grep -qx 'HOMEBREW_NO_ANALYTICS=1' /etc/homebrew/brew.env
 # How exposed our system services are (systemd-analyze security, from 0.0,
 # the most confined, to 10.0): none may get worse than its score below, so
 # a confinement line cannot go unnoticed (a better score is written in, and
-# a new unit gets its line). Template units through one instance. Checked
-# after the list below.
+# a new unit gets its line). Template units through one instance. "user/": a
+# service of the session. Checked after the list below.
 worse=""
 scored=" "
 while read -r unit most; do
-    [[ -e "/usr/lib/systemd/system/${unit/@*./@.}" ]] || continue
-    scored+="${unit/@*./@.} "
-    score="$(systemd-analyze security --offline=true --no-pager "${unit}" 2>&1 \
+    path="${unit/@*./@.}" manager=system
+    [[ "${unit}" == user/* ]] && manager=user || path="system/${path}"
+    [[ -e "/usr/lib/systemd/${path}" ]] || continue
+    scored+="${path} "
+    score="$(XDG_RUNTIME_DIR=/tmp systemd-analyze security "--${manager}" --offline=true --no-pager "${unit#user/}" 2>&1 \
         | sed -nE 's/.*Overall exposure level for [^:]+: ([0-9.]+).*/\1/p')"
     echo "Exposure of ${unit}: ${score:-?} (at most ${most})"
     if [[ -z "${score}" ]] || awk -v s="${score}" -v m="${most}" 'BEGIN { exit !(s > m) }'; then
@@ -1889,14 +1927,28 @@ sterenn-manual-index.service 8.4
 sterenn-backup-daily.service 9.4
 sterenn-crypto-policies.service 9.4
 sterenn-login-screen@tty2.service 9.6
+user/sterenn-downloads-browser@0.service 7.3
+user/sterenn-keyring-import.service 7.3
+user/sterenn-downloads.service 7.6
+user/sterenn-appimage-update.service 9.2
+user/sterenn-backup-notice.service 9.2
+user/sterenn-downloads-browsers.service 9.2
+user/sterenn-downloads-resume.service 9.2
+user/sterenn-family-folder-session.service 9.2
+user/sterenn-games-folder.service 9.2
+user/sterenn-housekeeping.service 9.2
+user/sterenn-llmman.service 9.2
+user/sterenn-opentabletdriver.service 9.2
+user/sterenn-session-watch.service 9.2
 UNITS
-for unit in /usr/lib/systemd/system/sterenn-*.service; do
-    [[ "${scored}" == *" ${unit##*/} "* ]] || worse+=" ${unit##*/} (no score)"
+for unit in /usr/lib/systemd/{system,user}/sterenn-*.service; do
+    [[ "${scored}" == *" ${unit#/usr/lib/systemd/} "* ]] || worse+=" ${unit#/usr/lib/systemd/} (no score)"
 done
-# One that runs once has no limit unless it gives one: what waits for it
-# would wait for ever
+# One that runs once has no limit unless it gives one ("infinity" and "0" are
+# none either): what waits for it would wait for ever
 for unit in $(grep -lx 'Type=oneshot' /usr/lib/systemd/system/{sterenn-*,flatpak-nuke-fedora}.service); do
-    grep -q '^TimeoutStartSec=' "${unit}" || { echo "${unit##*/}: no TimeoutStartSec"; exit 1; }
+    [[ "$(sed -n 's/^TimeoutStartSec=//p' "${unit}" | tail -n 1)" == *[1-9]* ]] \
+        || { echo "${unit##*/}: no TimeoutStartSec"; exit 1; }
 done
 
 # The base (02-desktop-base.sh): what it starts by itself and gives rights

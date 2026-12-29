@@ -593,8 +593,8 @@
 + package zinnia
 + package zinnia-tomoe-ja
 + package zsh
-+ package-key 458ca832957f5868
-+ package-key ddcae044f796ecb0
++ package-key 458ca832957f5868 # Tailscale
++ package-key ddcae044f796ecb0 # NVIDIA (containers that use the graphics card)
 + polkit /usr/share/polkit-1/actions/com.redhat.tuned.policy # power profiles in the panel (tuned)
 + polkit /usr/share/polkit-1/actions/com.system76.CosmicSettings.Users.policy # accounts added and changed in COSMIC Settings, with an administrator's password
 + polkit /usr/share/polkit-1/actions/input-remapper.policy # Input Remapper (keys, mice and game controllers)
@@ -622,7 +622,7 @@
 + setuid /usr/bin/nvidia-modprobe 4755 # loads the NVIDIA kernel modules for programs that need them (NVIDIA driver)
 + setuid /usr/libexec/Xorg.wrap 4755 # X server wrapper, comes with the NVIDIA driver's X11 part (xorg-x11-nvidia)
 + setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
-+ setuid /usr/libexec/utempter/utempter 2711
++ setuid /usr/libexec/utempter/utempter 2711 # terminals write who is logged in (libutempter)
 + unit brew-setup.service # Homebrew, from its image
 + unit cosmic-greeter.service # the login screen
 + unit flatpak-appstream-refresh.timer # COSMIC Store's Flathub catalog kept fresh

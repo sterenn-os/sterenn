@@ -6,6 +6,10 @@ use crate::os_release;
 use std::path::Path;
 
 const IMAGE_INFO: &str = "/usr/share/ublue-os/image-info.json";
+/// The PCI device id of the oldest graphics card that NVIDIA's driver
+/// supports. 99-tests.sh compares it with NVIDIA's own list
+const OLDEST_NVIDIA: &str =
+    include_str!("../../../system_files/usr/share/sterenn/nvidia-oldest-card");
 
 /// The version of Sterenn OS that runs ("45.20261128.1", IMAGE_VERSION of
 /// os-release), None when unknown
@@ -60,15 +64,42 @@ fn name_in(info: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// An NVIDIA graphics card: Some(whether the NVIDIA edition runs). None
-/// without one
-pub fn nvidia() -> Option<bool> {
-    nvidia_card(&host::file("/sys/bus/pci/devices")).then(|| image_name().ends_with("-nvidia"))
+/// The computer's NVIDIA graphics card, by the driver that suits it
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NvidiaCard {
+    /// NVIDIA's driver no longer supports it: the open driver is the right
+    /// one, in either edition
+    Older,
+    /// The standard edition runs, the NVIDIA edition has its driver
+    Offered,
+    /// The NVIDIA edition runs, which has its driver
+    InUse,
 }
 
-/// Whether one of the computer's devices (the folders of /sys/bus/pci/
-/// devices) is an NVIDIA graphics card
-fn nvidia_card(devices: &Path) -> bool {
+/// The NVIDIA graphics card, None without one
+pub fn nvidia() -> Option<NvidiaCard> {
+    let supported = nvidia_cards(&host::file("/sys/bus/pci/devices"))
+        .into_iter()
+        .map(|device| nvidia_supports(&device))
+        .max()?;
+    Some(match supported {
+        false => NvidiaCard::Older,
+        true if image_name().ends_with("-nvidia") => NvidiaCard::InUse,
+        true => NvidiaCard::Offered,
+    })
+}
+
+/// Whether NVIDIA's driver supports the graphics card with this PCI device
+/// id ("0x2786")
+fn nvidia_supports(device: &str) -> bool {
+    let number = |id: &str| u16::from_str_radix(id.trim().strip_prefix("0x")?, 16).ok();
+    matches!((number(OLDEST_NVIDIA), number(device)),
+        (Some(oldest), Some(device)) if device >= oldest)
+}
+
+/// The device ids of the NVIDIA graphics cards among the computer's devices
+/// (the folders of /sys/bus/pci/devices)
+fn nvidia_cards(devices: &Path) -> Vec<String> {
     let read = |dir: &Path, name: &str| {
         std::fs::read_to_string(dir.join(name))
             .map(|value| value.trim().to_owned())
@@ -78,11 +109,11 @@ fn nvidia_card(devices: &Path) -> bool {
         .into_iter()
         .flatten()
         .flatten()
-        .any(|entry| {
-            let dir = entry.path();
-            // Class 0x03xxxx: display controller (VGA, 3D)
-            read(&dir, "vendor") == "0x10de" && read(&dir, "class").starts_with("0x03")
-        })
+        .map(|entry| entry.path())
+        // Class 0x03xxxx: display controller (VGA, 3D)
+        .filter(|dir| read(dir, "vendor") == "0x10de" && read(dir, "class").starts_with("0x03"))
+        .map(|dir| read(&dir, "device"))
+        .collect()
 }
 
 #[cfg(test)]
@@ -126,30 +157,44 @@ mod tests {
     /// Only a graphics card counts: not the sound of an NVIDIA card (its
     /// HDMI output), not another maker's card
     #[test]
-    fn finds_an_nvidia_graphics_card() {
+    fn finds_the_nvidia_graphics_cards() {
         let base = std::env::temp_dir().join(format!("sterenn-edition-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
-        let device = |computer: &str, address: &str, vendor: &str, class: &str| {
+        let device = |computer: &str, address: &str, vendor: &str, class: &str, device: &str| {
             let dir = base.join(computer).join(address);
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(dir.join("vendor"), format!("{vendor}\n")).unwrap();
             std::fs::write(dir.join("class"), format!("{class}\n")).unwrap();
+            std::fs::write(dir.join("device"), format!("{device}\n")).unwrap();
         };
-        device("desktop", "0000:00:1f.3", "0x8086", "0x040300");
-        device("desktop", "0000:01:00.0", "0x10de", "0x030000");
-        device("desktop", "0000:01:00.1", "0x10de", "0x040300");
-        assert!(nvidia_card(&base.join("desktop")));
+        let cards = |computer: &str| nvidia_cards(&base.join(computer));
+        device("desktop", "0000:00:1f.3", "0x8086", "0x040300", "0x7a50");
+        device("desktop", "0000:01:00.0", "0x10de", "0x030000", "0x2786");
+        device("desktop", "0000:01:00.1", "0x10de", "0x040300", "0x22bc");
+        assert_eq!(cards("desktop"), ["0x2786"]);
         // A laptop with two cards: the NVIDIA one is a "3D controller"
-        device("laptop", "0000:00:02.0", "0x8086", "0x030000");
-        device("laptop", "0000:01:00.0", "0x10de", "0x030200");
-        assert!(nvidia_card(&base.join("laptop")));
-        device("intel", "0000:00:02.0", "0x8086", "0x030000");
-        assert!(!nvidia_card(&base.join("intel")));
-        device("amd", "0000:03:00.0", "0x1002", "0x030000");
+        device("laptop", "0000:00:02.0", "0x8086", "0x030000", "0x3e9b");
+        device("laptop", "0000:01:00.0", "0x10de", "0x030200", "0x1c8d");
+        assert_eq!(cards("laptop"), ["0x1c8d"]);
+        device("intel", "0000:00:02.0", "0x8086", "0x030000", "0x3e9b");
+        assert!(cards("intel").is_empty());
+        device("amd", "0000:03:00.0", "0x1002", "0x030000", "0x744c");
         // An NVIDIA network or sound device alone
-        device("amd", "0000:04:00.0", "0x10de", "0x040300");
-        assert!(!nvidia_card(&base.join("amd")));
-        assert!(!nvidia_card(&base.join("no such folder")));
+        device("amd", "0000:04:00.0", "0x10de", "0x040300", "0x22bc");
+        assert!(cards("amd").is_empty());
+        assert!(cards("no such folder").is_empty());
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn nvidia_supports_the_oldest_card_and_newer_ones() {
+        // Titan RTX, GeForce GTX 1650, RTX 4070, and one of the years to come
+        for device in ["0x1e02", "0x1f82", "0x2786\n", "0xffff"] {
+            assert!(nvidia_supports(device), "{device}");
+        }
+        // GeForce 210, GTX 1080, Titan V, then what cannot be read
+        for device in ["0x0a65", "0x1b80", "0x1d81", "0x1e01", "", "2786", "0x"] {
+            assert!(!nvidia_supports(device), "{device}");
+        }
     }
 }

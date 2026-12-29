@@ -12,8 +12,8 @@ set -euox pipefail
 dnf5 -y install acl dnsmasq libnotify nftables
 
 # SELinux: dnsmasq may fill those nftables sets (Fedora's policy only lets
-# it with the dnsmasq_use_ipset boolean, off by default), and every program
-# that logs in may read the rules (the login check below)
+# it with the dnsmasq_use_ipset boolean, off by default), and the text consoles
+# and SSH may read the rules (the login check below)
 for module in sterenn_parental_dns sterenn_parental_login; do
     semodule --noreload -i "/usr/share/selinux/packages/sterenn/${module}.cil"
     semodule -l | grep -qx "${module}"

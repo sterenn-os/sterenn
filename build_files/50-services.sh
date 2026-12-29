@@ -213,3 +213,14 @@ for app in fish htop nvtop; do
         sed -i 's@\[Desktop Entry\]@[Desktop Entry]\nHidden=true@g' "/usr/share/applications/${app}.desktop"
     fi
 done
+
+# The presets say of each unit what this image does, also where Fedora's or a
+# package's say something else (Homebrew's timers: uupd updates Homebrew)
+for manager in system global; do
+    systemctl "--${manager}" list-unit-files --no-legend --no-pager \
+        | awk '$2 ~ /^(enabled|disabled)$/ && $2 != $3 { sub(/d$/, "", $2); print $2, $1 }' \
+        > "/usr/lib/systemd/${manager/global/user}-preset/00-sterenn.preset"
+done
+# (a template has no state of its own: the sockets of Downloads, by browser)
+echo "enable sterenn-downloads-browser@.socket ${DOWNLOADS_BROWSERS[*]}" \
+    >> /usr/lib/systemd/user-preset/00-sterenn.preset

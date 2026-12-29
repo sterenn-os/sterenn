@@ -1789,6 +1789,9 @@ msgstr "O driver do próprio Linux funciona com esta placa."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Nenhuma placa de vídeo NVIDIA neste computador: o driver livre dele já é o certo."
 
+msgid "The right one for this card: NVIDIA’s own starts at the GTX 16 series."
+msgstr "O certo para esta placa: o da NVIDIA começa na série GTX 16."
+
 
 
 

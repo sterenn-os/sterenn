@@ -1777,6 +1777,9 @@ msgstr "Het eigen stuurprogramma van Linux werkt met deze kaart."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Geen NVIDIA-videokaart in deze computer: het open stuurprogramma is al het juiste."
 
+msgid "The right one for this card: NVIDIA’s own starts at the GTX 16 series."
+msgstr "Het juiste voor deze kaart: dat van NVIDIA begint bij de GTX 16-serie."
+
 msgid "That’s all"
 msgstr "Dat is alles"
 
