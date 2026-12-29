@@ -1,0 +1,50 @@
+# Trial, on this branch only: prints what a trial install left behind, as the
+# files of a run cannot be read from everywhere.
+name: Read the results of a trial install
+
+on:
+  push:
+    branches:
+      - claude/project-thread-q6xkby
+    paths:
+      - .github/workflows/try-read-results.yml
+
+env:
+  # The run of try-iso-install.yml to read
+  TEST_RUN: "52551280198"
+
+permissions: {}
+
+jobs:
+  read:
+    name: Read the results
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+    steps:
+      - name: Download the results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: trial-install-test-both
+          path: results
+          run-id: ${{ env.TEST_RUN }}
+          github-token: ${{ github.token }}
+
+      - name: Print them
+        run: |
+          find results -maxdepth 2 -type f -printf '%s %p\n' | sort -k2
+          echo "== warnings"
+          cat results/warnings.txt || true
+          echo "== serial-live.log"
+          grep -a -n -i -E 'greetd|cosmic|panic|segfault|dumped core|out of memory|oom-kill|live-start|sterenn-tour|drm' \
+              results/serial-live.log | cut -c1-300 | tail -n 120 || true
+          command -v convert >/dev/null || sudo apt-get install -y --no-install-recommends imagemagick >/dev/null
+          for shot in 00-language-screen 00-language-screen-french 00-live-session; do
+              file="$(find results -name "${shot}.p*" | head -n 1)"
+              [[ -n "${file}" ]] || continue
+              echo "== ${shot}"
+              convert "${file}" -resize 800x -quality 45 "/tmp/${shot}.jpg"
+              base64 -w 120 "/tmp/${shot}.jpg"
+              echo "== end ${shot}"
+          done
