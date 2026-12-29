@@ -358,17 +358,9 @@ fn who_is_picked_has_the_accent_color() {
             .into_format::<u8, u8>();
         let accent = [accent.red, accent.green, accent.blue];
         let has_it = |lea: &mut Person<Board>, name: &str| {
-            let all = lea.all_controls();
-            let at = all.iter().find(|it| it.words == name).expect(name).at;
-            let line = lea.size.width as usize;
-            let pixels = lea.pixels();
-            let mut lines = pixels.chunks(4 * line).enumerate();
-            lines.any(|(y, pixels)| {
-                let mut pixels = pixels.chunks(4).enumerate();
-                pixels.any(|(x, pixel)| {
-                    pixel[..3] == accent && at.contains(Point::new(x as f32, y as f32))
-                })
-            })
+            let drawn = lea.drawn(name);
+            assert!(!drawn.is_empty(), "{name}");
+            drawn.iter().any(|pixel| pixel[..3] == accent)
         };
         assert!(!has_it(&mut lea, "The whole family"));
         lea.presses_named("The whole family");

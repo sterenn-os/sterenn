@@ -120,6 +120,10 @@ fn uninstall_steps(apps: &[String], remotes: &BTreeSet<String>) -> Steps {
 
 async fn run(steps: Steps) -> Outcome {
     let mut result = Ok(());
+    let mut fails = |failure: Failure| {
+        after_close::step_failed(&failure);
+        result = Err(failure);
+    };
     let mut left = steps.iter().map(Vec::len).sum::<usize>();
     for step in steps {
         for args in step {
@@ -130,13 +134,13 @@ async fn run(steps: Steps) -> Outcome {
                 && live::session()
                 && let Err(failure) = room_for(&args).await
             {
-                result = Err(failure);
+                fails(failure);
                 break;
             }
             match after_close::step(left > 0, failure::run("flatpak", args, None)).await {
                 Some(Ok(())) => {}
                 Some(Err(failure)) => {
-                    result = Err(failure);
+                    fails(failure);
                     break;
                 }
                 None => return None,

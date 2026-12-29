@@ -118,6 +118,9 @@ pub const TEXTS: &[&str] = &[
     "They wait for a connection without a data limit.",
     "Update them yourself in COSMIC Store.",
     CHANGING,
+    "Change of version",
+    "Cancel the change of version",
+    "Keep this version",
 ];
 
 /// What the row of Go back or of Advanced says while a change runs
@@ -193,6 +196,25 @@ impl Job {
             Job::Pin(_) => tr("Use this one"),
             Job::Automatic(_) => tr("Automatic updates"),
         }
+    }
+
+    /// What it is and what it brings, once its window is closed: "Cancel" says
+    /// nothing without its page, and several buttons change the version. None:
+    /// a service of the system does it, and an update is never announced
+    fn told(&self) -> Option<(&'static str, &'static str)> {
+        Some(match self {
+            Job::Check | Job::Download => return None,
+            Job::Early(_) | Job::Rollback(_) | Job::Pin(_) => (
+                tr("Change of version"),
+                tr("Takes effect at the next restart"),
+            ),
+            Job::CancelRollback => (tr("Cancel the change of version"), ""),
+            Job::Keep => (
+                tr("Keep this version"),
+                tr("Updates go on with the next version."),
+            ),
+            Job::Automatic(_) => (self.title(), ""),
+        })
     }
 
     /// The same in a terminal, shown on hover with the technical details
@@ -351,20 +373,12 @@ fn background(job: Job) -> Task<Message> {
             Job::Automatic(on) => helper(&["automatic", if *on { "on" } else { "off" }]).await,
         }
     };
-    // Told once the window is closed, but for what a service of the system
-    // does (it goes on, and an update is never announced)
-    let title = job.title();
-    let done = match job {
-        Job::Early(_) | Job::Rollback(_) | Job::Pin(_) => tr("Takes effect at the next restart"),
-        _ => "",
-    };
-    let silent = matches!(job, Job::Check | Job::Download);
+    let told = job.told();
     Task::perform(
         async move {
-            if silent {
-                run.await
-            } else {
-                after_close::told_done(title, done, run).await
+            match told {
+                Some((title, done)) => after_close::told_done(title, done, run).await,
+                None => run.await,
             }
         },
         move |result| cosmic::Action::App(Message::Done(job.clone(), result)),
@@ -603,7 +617,7 @@ impl Page {
     /// started there runs
     pub fn changing(&self, part: Part) -> Option<String> {
         let from = match self.busy? {
-            Busy::RollingBack | Busy::Cancelling | Busy::Keeping => Part::Rollback,
+            Busy::RollingBack | Busy::Cancelling => Part::Rollback,
             Busy::Switching(_) | Busy::Pinning => Part::Advanced,
             _ => Part::Main,
         };

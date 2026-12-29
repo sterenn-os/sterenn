@@ -182,3 +182,26 @@ fn what_has_no_name_leaves_nothing() {
     assert_eq!(ends(&host, &left).len(), 1);
     host.write("/go", "");
 }
+
+/// One step did not work and the others go on: the end says it, however well
+/// they end. The same button pressed again starts afresh
+#[test]
+fn a_step_that_failed_before_is_told() {
+    let host = Host::new("after-close-failed");
+    works(&host, "");
+    let install = |fails: bool| {
+        told("Install", async move {
+            if fails {
+                step_failed(&failure::known("No room.".to_owned()));
+            }
+            runs("it").await
+        })
+    };
+    let left = closed_during(&host, install(true));
+    let Some(Err(failure)) = &ends(&host, &left)[0].outcome else {
+        panic!("{left}");
+    };
+    assert_eq!(failure.reason(), "No room.");
+    let left = closed_during(&host, install(false));
+    assert_eq!(ends(&host, &left)[0].outcome, Some(Ok(())));
+}

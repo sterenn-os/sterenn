@@ -6,15 +6,6 @@ use serde_json::{Value, json};
 use std::time::Duration;
 use sterenn_apps::downloads_list::MOST_LINKS;
 
-/// The requests one after the other, and their answers as one
-pub async fn ask_all(requests: Vec<Value>, most: Duration) -> Result<Value, String> {
-    let mut all = json!({});
-    for request in requests {
-        join(&mut all, ask_waiting(request, most).await?);
-    }
-    Ok(all)
-}
-
 /// The requests that add downloads, one after the other. The links that did
 /// not come, and why when it is not for want of room: the engine did not
 /// answer, and nothing more is asked of it
@@ -37,9 +28,14 @@ pub async fn add_all(requests: Vec<Value>, most: Duration) -> (Vec<String>, Opti
     (left, failed)
 }
 
-/// A request for as many links as there are, a part of them at a time
+/// A request for as many links as there are, a part of them at a time, and the
+/// answers as one
 pub async fn ask_links(request: Value, most: Duration) -> Result<Value, String> {
-    ask_all(parts(&request), most).await
+    let mut all = json!({});
+    for part in parts(&request) {
+        join(&mut all, ask_waiting(part, most).await?);
+    }
+    Ok(all)
 }
 
 /// The same request for `MOST_LINKS` of its links, then for the next ones

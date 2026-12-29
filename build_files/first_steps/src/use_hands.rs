@@ -115,6 +115,21 @@ where
         said
     }
 
+    /// The pixels of a control of `all_controls`, as it is drawn (none once it
+    /// is gone)
+    pub fn drawn(&mut self, name: &str) -> Vec<[u8; 4]> {
+        let mut all = self.all_controls().into_iter();
+        let Some(control) = all.find(|control| control.words == name) else {
+            return Vec::new();
+        };
+        let line = self.size.width as usize;
+        let place = |at: usize| Point::new((at % line) as f32, (at / line) as f32);
+        let pixels = self.pixels();
+        let pixels = pixels.as_chunks().0.iter().enumerate();
+        let its_own = pixels.filter(|(at, _)| control.at.contains(place(*at)));
+        its_own.map(|(_, pixel)| *pixel).collect()
+    }
+
     pub fn pointer(&self) -> Point {
         self.pointer
     }

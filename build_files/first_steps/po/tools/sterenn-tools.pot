@@ -3077,6 +3077,15 @@ msgstr ""
 msgid "Changing version…"
 msgstr ""
 
+msgid "Change of version"
+msgstr ""
+
+msgid "Cancel the change of version"
+msgstr ""
+
+msgid "Keep this version"
+msgstr ""
+
 msgid "Automatic updates are off"
 msgstr ""
 

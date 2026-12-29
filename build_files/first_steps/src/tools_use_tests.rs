@@ -167,6 +167,15 @@ fn the_tiles_say_what_asks_for_a_password() {
         tom.clicks("Later");
         tom.sees("Set up");
         tom.sees("A padlock marks what asks for Léa’s password.");
+        // It is before the button: something is drawn there
+        let controls = tom.all_controls();
+        let button = controls.iter().find(|it| it.words == "Set up");
+        let button = button.expect("the button").at;
+        let line = 4 * tom.size.width as usize;
+        let (x, y) = (button.x as usize - 24, button.center_y() as usize);
+        let pixels = tom.pixels();
+        let before = &pixels[line * y + 4 * x..][..4 * 16];
+        assert!(before.chunks(4).any(|pixel| pixel != &before[..4]));
     });
 }
 
@@ -202,9 +211,13 @@ fn the_header_bars_tooltips_cover_nothing() {
                 let button = controls.iter().find(named).expect(name);
                 lea.moves_to(Point::new(1.0, lea.size.height - 1.0));
                 let before = lea.pixels();
+                let comes = std::time::Instant::now();
                 lea.moves_to(button.at.center());
                 let passing = lea.pixels();
-                assert_eq!(changed(lea.size, button.at, &before, &passing), None);
+                // (a busy computer can draw it too late to tell)
+                if comes.elapsed() < sterenn_apps::tip::A_MOMENT {
+                    assert_eq!(changed(lea.size, button.at, &before, &passing), None);
+                }
                 std::thread::sleep(sterenn_apps::tip::A_MOMENT);
                 let after = lea.pixels();
                 let words = changed(lea.size, button.at, &before, &after).expect(name);

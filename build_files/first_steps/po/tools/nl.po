@@ -3054,6 +3054,15 @@ msgstr "Werk ze zelf bij in COSMIC Store."
 msgid "Changing version…"
 msgstr "Versie wijzigen…"
 
+msgid "Change of version"
+msgstr "Wisselen van versie"
+
+msgid "Cancel the change of version"
+msgstr "Wisselen van versie annuleren"
+
+msgid "Keep this version"
+msgstr "Deze versie houden"
+
 msgid "Automatic updates are off"
 msgstr "Automatische updates staan uit"
 

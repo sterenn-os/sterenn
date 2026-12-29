@@ -147,13 +147,15 @@ impl Torrents {
         self.choosing() && self.ticked.is_empty()
     }
 
-    /// The requests of "Download"
+    /// The requests of "Download" (the link: for "Try again", without the
+    /// engine)
     pub fn requests(&self) -> Vec<Value> {
         let choosing = self.choosing();
         self.ready()
             .iter()
             .map(|torrent| {
-                let mut request = json!({ "do": "add_torrent", "hash": torrent.hash });
+                let (hash, link) = (&torrent.hash, &torrent.link);
+                let mut request = json!({ "do": "add_torrent", "hash": hash, "link": link });
                 if choosing {
                     request["files"] = json!(self.ticked);
                 }
@@ -625,7 +627,7 @@ mod tests {
         assert!(!torrents.holds_back());
         assert_eq!(
             torrents.requests(),
-            [json!({ "do": "add_torrent", "hash": "aa" })]
+            [json!({ "do": "add_torrent", "hash": "aa", "link": "magnet:?xt=urn:btih:aa" })]
         );
         // Choosing: nothing ticked holds Download back
         torrents.choose = true;
@@ -634,7 +636,10 @@ mod tests {
         assert_eq!(torrents.coming(), (2, 200, false));
         assert_eq!(
             torrents.requests(),
-            [json!({ "do": "add_torrent", "hash": "aa", "files": [0, 2] })]
+            [json!({
+                "do": "add_torrent", "hash": "aa", "link": "magnet:?xt=urn:btih:aa",
+                "files": [0, 2],
+            })]
         );
         // Changed links: back to nothing
         torrents.edited();

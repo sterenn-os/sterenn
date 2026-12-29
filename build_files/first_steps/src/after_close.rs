@@ -3,14 +3,14 @@
 //! to `sterenn-notify --after-close` (notify.rs): still the same process, so
 //! what it started is its own to wait for. A notification tells the end.
 
-use crate::failure::{self, Outcome};
+use crate::failure::{self, Failure, Outcome};
 use crate::{host, notice};
 use serde_json::{Value, json};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{ExitStatus, Output, Stdio};
-use std::sync::{Mutex, OnceLock, mpsc};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError, mpsc};
 use std::time::{Duration, Instant};
 
 /// sterenn-notify's option for it, and the variable that says what to wait for
@@ -46,6 +46,7 @@ pub async fn told_done<T>(
 ) -> T {
     let (title, done) = (title.into(), done.into());
     let more = false;
+    failed_before().remove(&title);
     WORK.scope(Work { title, done, more }, work).await
 }
 
@@ -54,6 +55,21 @@ pub async fn step<T>(more: bool, step: impl Future<Output = T>) -> T {
     match WORK.try_with(Work::clone) {
         Ok(work) if more => WORK.scope(Work { more, ..work }, step).await,
         _ => step.await,
+    }
+}
+
+/// Why a work did not all go well, by its title, while the rest of it goes on
+static FAILED: Mutex<BTreeMap<String, String>> = Mutex::new(BTreeMap::new());
+
+fn failed_before() -> MutexGuard<'static, BTreeMap<String, String>> {
+    FAILED.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// One step did not work, and others follow: the window says it once all is
+/// over, and so does the notification when it is closed before
+pub fn step_failed(failure: &Failure) {
+    if let Ok(title) = WORK.try_with(|work| work.title.clone()) {
+        failed_before().insert(title, failure.reason());
     }
 }
 
@@ -66,8 +82,8 @@ struct Running {
 
 static RUNNING: Mutex<Vec<Running>> = Mutex::new(Vec::new());
 
-fn running() -> std::sync::MutexGuard<'static, Vec<Running>> {
-    RUNNING.lock().unwrap_or_else(|broken| broken.into_inner())
+fn running() -> MutexGuard<'static, Vec<Running>> {
+    RUNNING.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// The app's name and its icon, for its notifications
@@ -133,13 +149,18 @@ pub async fn output(
 /// The window is closed: what still runs is left to sterenn-notify, in the
 /// place of this program. Comes back when nothing runs, or without it
 pub fn leaves() {
+    let failed = failed_before();
     let left: Vec<Value> = running()
         .iter()
         .map(|it| {
             let Work { title, done, more } = &it.work;
-            json!({ "pid": it.pid, "title": title, "done": done, "more": more, "log": it.log })
+            json!({
+                "pid": it.pid, "title": title, "done": done, "more": more,
+                "failed": failed.get(title), "log": it.log,
+            })
         })
         .collect();
+    drop(failed);
     if left.is_empty() {
         return;
     }
@@ -220,8 +241,12 @@ impl Left {
             *others -= 1;
             let said = failure::log_said(it["log"].as_str().map(Path::new)).unwrap_or_default();
             if let Some(status) = status {
+                let before = it["failed"].as_str();
                 ended.push(Ended {
-                    outcome: outcome(&title, status, &said),
+                    outcome: match before {
+                        Some(reason) => Some(Err(failure::known(reason.to_owned()))),
+                        None => outcome(&title, status, &said),
+                    },
                     title,
                     done: words(&it, "done"),
                     more: it["more"] == true,

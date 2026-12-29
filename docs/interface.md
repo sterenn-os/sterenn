@@ -400,9 +400,12 @@ Few sizes, so that the windows of the product line up:
   is greyed, and Escape and Alt + Left do nothing until it ends: a matter of
   seconds. What ends once the person is on another page leaves them there,
   and says when it did not work. When the window is closed meanwhile, the
-  work goes on and a notification says how it ended, under the words of its
-  button or the title of its row (`after_close.rs`). What a service of the
-  system does by itself, such as an update, tells nothing.
+  work goes on and a notification says how it ended, a step that failed
+  before included (`after_close.rs`). Its title names the work without the
+  page: the words of its button when they are enough ("Clean up", not
+  "Cancel"), or the title of its row. Nothing is told of what goes well
+  within 3 seconds, nor of what a service of the system does by itself, such
+  as an update.
 - A wizard (the tour's steps, the parental code's steps, adding a child
   account) keeps Back to the left of Next at the bottom. Adding a child
   account has Cancel there on its first step, and its last step's main

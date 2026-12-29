@@ -208,8 +208,16 @@ fn a_message_waits_for_the_pointer() {
         lea.until(|_| start.elapsed() > Duration::from_secs(7));
         assert!(bottom(&mut lea) != without);
         lea.moves_to(away);
+        // (a moment to come back to it)
+        let start = std::time::Instant::now();
         lea.until(|lea| bottom(lea) == without);
-        // A finger that touched it is not there any more
+        assert!(start.elapsed() > Duration::from_millis(1500));
+        // A finger that touched the place where it shows, before or while it
+        // does, is not there any more
+        lea.taps(on_it);
+        lea.is_answered(Message::Row(1, Act::CopyLink));
+        lea.until(|lea| bottom(lea) != without);
+        lea.until(|lea| bottom(lea) == without);
         assert!(lea.presses_named("More actions"));
         lea.clicks("Copy the address");
         lea.until(|lea| bottom(lea) != without);

@@ -3075,6 +3075,15 @@ msgstr "Actualízalas tú en COSMIC Store."
 msgid "Changing version…"
 msgstr "Cambiando de versión…"
 
+msgid "Change of version"
+msgstr "Cambio de versión"
+
+msgid "Cancel the change of version"
+msgstr "Cancelar el cambio de versión"
+
+msgid "Keep this version"
+msgstr "Conservar esta versión"
+
 msgid "Automatic updates are off"
 msgstr "Actualizaciones automáticas desactivadas"
 

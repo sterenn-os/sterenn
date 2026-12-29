@@ -277,7 +277,7 @@ fn a_window_closed_leaves_an_account_to_finish() {
     on_a_new_account(test, |host| {
         use_check::gives_all(host);
         i18n::init(&i18n::PARENTAL);
-        let makes = r#"while [ ! -e "$ROOT/go" ]; do sleep 0.02; done"#;
+        let makes = r#"while [ -d "$ROOT" ] && [ ! -e "$ROOT/go" ]; do sleep 0.02; done"#;
         for (picked, more) in [(false, "false"), (true, "true")] {
             gives(host, "pkexec", makes);
             let mut lea = Person::<App>::opens(PARENT, SIZE);
@@ -321,9 +321,9 @@ fn the_link_leads_out_of_adding_a_child() {
         assert!(lea.presses_named("Step 1 of 2: the account"));
         lea.sees("Next");
         lea.clicks("Next");
-        // In the room that a 1080p screen leaves the window, the end of the
-        // page is further down, but its buttons are there
-        lea.resizes(cosmic::iced::Size::new(SIZE.0, 693.0));
+        // On a small screen the end of the page is further down, but its
+        // buttons are there
+        lea.resizes(cosmic::iced::Size::new(SIZE.0, 600.0));
         assert_eq!(lea.sees("Create").hidden_by(), 0.0);
         assert_eq!(lea.sees("Back").hidden_by(), 0.0);
         lea.presses(Named::Escape);

@@ -151,7 +151,9 @@ fn the_files_of_a_torrent_are_chosen() {
         lea.clicks("stars.pdf");
         lea.sees("Files: 2 · 4.0\u{a0}MB in all · 120\u{a0}GB free");
         lea.clicks("Download");
-        let add = json!({ "do": "add_torrent", "hash": "0123", "files": [0, 1] });
+        let add = json!({
+            "do": "add_torrent", "hash": "0123", "link": MAGNET, "files": [0, 1],
+        });
         lea.until(|_| asked.lock().unwrap().last() == Some(&add));
         lea.sees("Atlas");
         assert!(lea.presses_named("More actions"));
@@ -301,11 +303,18 @@ fn links_come_back_from_a_lost_engine() {
     on_a_new_account(test, |host| {
         i18n::init(&i18n::DOWNLOADS);
         use_check::gives_all(host);
-        engine_that_says(json!({}), |request, _| {
+        let says = json!({ "torrents": "on", "settings": { "torrents": true } });
+        engine_that_says(says, |request, _| {
             let links = request["links"].as_array().cloned().unwrap_or_default();
             if request["do"] == "add" {
                 std::fs::remove_file(list::socket_path()).expect("its socket");
                 return json!({ "ok": true, "ids": links, "left": [links[0]] });
+            }
+            if request["do"] == "torrent" {
+                let film = json!({
+                    "hash": "0123", "name": "Atlas", "size": 1_000_000, "count": 1, "files": [],
+                });
+                return json!({ "ok": true, "torrents": [{ "link": MAGNET, "torrent": film }] });
             }
             let files: Vec<Value> = links
                 .iter()
@@ -317,15 +326,18 @@ fn links_come_back_from_a_lost_engine() {
             .map(|at| format!("https://example.org/{at}.jpg"))
             .collect();
         let mut lea = Person::<App>::opens(NEW(), SIZE);
-        lea.is_answered(Message::Pasted(Some(links.join("\n"))));
-        lea.sees("Files: 51 · 51.0\u{a0}MB in all · 120\u{a0}GB free");
+        lea.is_answered(Message::Pasted(Some(format!(
+            "{}\n{MAGNET}",
+            links.join("\n")
+        ))));
+        lea.sees("Files: 52 · 52.0\u{a0}MB in all · 120\u{a0}GB free");
         lea.clicks("Download");
         lea.sees("“Add links” did not work");
         lea.sees("The downloads could not be reached.");
         lea.clicks("Try again");
         lea.until(|lea| match &lea.window.app.dialog {
             Some(Dialog::Add(adding)) => {
-                let last = [&*links[0], &*links[list::MOST_LINKS]].join("\n");
+                let last = [&*links[0], &*links[list::MOST_LINKS], MAGNET].join("\n");
                 adding.links.text().trim() == last
             }
             _ => false,

@@ -2,7 +2,7 @@
 // the same list in the first steps tour (main.rs) and in Control Center's
 // Install apps page (more.rs), installed the same way.
 
-use crate::after_close;
+use crate::{after_close, failure};
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -209,6 +209,12 @@ async fn run(program: &Path, args: Vec<String>) -> Result<(), String> {
     ))
 }
 
+/// An error that stops nothing: told at the end, with the window or without
+fn noted(error: String) -> String {
+    after_close::step_failed(&failure::failure(&error));
+    error
+}
+
 /// Several brew commands: all of them run, the errors add up
 async fn brew_all(commands: Vec<Vec<String>>) -> Result<(), String> {
     let mut errors = Vec::new();
@@ -216,7 +222,7 @@ async fn brew_all(commands: Vec<Vec<String>>) -> Result<(), String> {
     while let Some(args) = commands.next() {
         let more = commands.len() > 0;
         if let Err(error) = after_close::step(more, brew(args)).await {
-            errors.push(error);
+            errors.push(noted(error));
         }
     }
     if errors.is_empty() {
@@ -253,7 +259,7 @@ pub async fn brew_install(formulas: Vec<&'static str>, casks: Vec<String>) -> Re
         let _ = run(Path::new(DEV_CONTAINERS), Vec::new()).await;
     }
     if formulas.contains(&GIT_LFS) && brew_has_formula(GIT_LFS) {
-        return installed.and(git_lfs("install").await);
+        return installed.and(git_lfs("install").await.map_err(noted));
     }
     installed
 }

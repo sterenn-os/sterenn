@@ -98,7 +98,10 @@ async fn install(
         let run = failure::run("flatpak", args, None);
         ok = match after_close::step(dev_tools.is_some(), run).await {
             Some(Ok(())) => Some(true),
-            Some(Err(_)) => Some(false),
+            Some(Err(failure)) => {
+                after_close::step_failed(&failure);
+                Some(false)
+            }
             None => None,
         };
     }

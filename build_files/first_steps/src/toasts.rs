@@ -51,6 +51,15 @@ struct Pointer {
 }
 
 impl Pointer {
+    /// (with no toast yet too: a tap can bring one where the finger was)
+    fn moves(&self, event: &Event) {
+        match event {
+            Event::Touch(_) => self.finger.set(true),
+            Event::Mouse(_) => self.finger.set(false),
+            _ => {}
+        }
+    }
+
     fn is_over(&self, now: bool) {
         self.over
             .send_if_modified(|before| std::mem::replace(before, now) != now);
@@ -196,6 +205,20 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for Pointed<'_, M> {
         self.toasts.as_widget_mut().layout(tree, renderer, limits)
     }
 
+    fn update(
+        &mut self,
+        _: &mut Tree,
+        event: &Event,
+        _: Layout<'_>,
+        _: mouse::Cursor,
+        _: &cosmic::Renderer,
+        _: &mut dyn Clipboard,
+        _: &mut Shell<'_, M>,
+        _: &Rectangle,
+    ) {
+        self.pointed.moves(event);
+    }
+
     fn draw(
         &self,
         _: &Tree,
@@ -262,11 +285,7 @@ impl<M> overlay::Overlay<M, cosmic::Theme, cosmic::Renderer> for PointedOver<'_,
         clipboard: &mut dyn Clipboard,
         shell: &mut Shell<'_, M>,
     ) {
-        match event {
-            Event::Touch(_) => self.pointed.finger.set(true),
-            Event::Mouse(_) => self.pointed.finger.set(false),
-            _ => {}
-        }
+        self.pointed.moves(event);
         let over = !self.pointed.finger.get() && cursor.is_over(layout.bounds());
         self.pointed.is_over(over);
         let toasts = self.toasts.as_overlay_mut();

@@ -64,18 +64,18 @@ where
         return true;
     }
     // A switch or a number says the same words: it is not drawn the same once
-    // pressed again (the pointer was over it already), when nothing else moves
-    let mut still = person.pixels();
+    // pressed again (the pointer was over it already), when it does not move
+    let mut still = person.drawn(name);
     let moves = (0..use_check::LATE).all(|_| {
         person.waits::<()>();
-        let before = std::mem::replace(&mut still, person.pixels());
+        let before = std::mem::replace(&mut still, person.drawn(name));
         before != still
     });
     if moves {
         return false;
     }
     presses(person, name);
-    person.left() || person.pixels() != still
+    person.left() || person.drawn(name) != still
 }
 
 /// Until nothing is under way and nothing starts any more. What lasts, such
@@ -220,7 +220,11 @@ where
                 let own = it.around && it.words.starts_with("? ");
                 !it.field && !it.disabled && !own && chosen(&it.words).is_none()
             });
-            for other in others {
+            // Of the menu, which every page has, one page each time, in turn:
+            // all of them would take most of an hour
+            let (menu, page): (Vec<_>, Vec<_>) = others.partition(|it| it.around);
+            let in_turn = menu.get(waits % menu.len().max(1));
+            for other in page.iter().chain(in_turn) {
                 tried += 1;
                 let dead = || {
                     let mut person = waiting()?;

@@ -333,7 +333,7 @@ fn a_change_goes_on_elsewhere_and_without_its_window() {
         up(&mut lea);
         lea.sees("Changing version…");
         let left = lea.leaves_running(host);
-        assert!(left.contains("\"title\":\"Go back to it\""), "{left}");
+        assert!(left.contains("\"title\":\"Change of version\""), "{left}");
         assert!(left.contains("\"done\":\"Takes effect at the next restart\""));
 
         let mut lea = on(Tool::Update);
@@ -346,5 +346,12 @@ fn a_change_goes_on_elsewhere_and_without_its_window() {
         let after = host.calls().split_off(before);
         assert!(!after.iter().any(|call| call.starts_with("sterenn-notify")));
         assert!(!host.exists("/left"));
+
+        // (Advanced has a tile, and no row on the menu)
+        let mut lea = on(Tool::Advanced);
+        lea.clicks("Get new features early");
+        lea.clicks("Tiles");
+        lea.sees("Changing version…");
+        lea.leaves_running(host);
     });
 }
