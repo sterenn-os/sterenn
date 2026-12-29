@@ -45,6 +45,8 @@
 
 "cdn.jsdelivr.net" = "uBlock Origin"
 "curbengh.github.io" = "uBlock Origin"
+"malware-filter.gitlab.io" = "uBlock Origin"
+"malware-filter.pages.dev" = "uBlock Origin"
 "pgl.yoyo.org" = "uBlock Origin"
 "publicsuffix.org" = "uBlock Origin"
 "ublockorigin.github.io" = "uBlock Origin"

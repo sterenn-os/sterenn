@@ -162,6 +162,8 @@ const BACKGROUND: &[&str] = &[
     "publicsuffix.org",
     "pgl.yoyo.org",
     "curbengh.github.io",
+    "malware-filter.gitlab.io",
+    "malware-filter.pages.dev",
     "ublockorigin.github.io",
     "ublockorigin.pages.dev",
     "googleapis.com",
@@ -507,12 +509,22 @@ fn second_of_day(line: &str) -> Option<u32> {
 /// child tried to open
 const NEAR_SECONDS: u32 = 5;
 
+/// Allowed sites that say nothing of what is near them: Firefox's add-ons ask
+/// for them on their own as it starts (our Downloads, uBlock Origin)
+const ADD_ONS: &[&str] = &["sterenn-os.org", "cdn.jsdelivr.net"];
+
+fn among(name: &str, sites: &[&str]) -> bool {
+    sites.iter().any(|site| under(name, site))
+}
+
 /// The refused sites the child most likely tried to open, the first one
 /// first
 pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>) -> Vec<String> {
     let allowed: Vec<u32> = queries
         .iter()
-        .filter(|(_, name)| reachable.iter().any(|domain| under(name, domain)))
+        .filter(|(_, name)| {
+            !among(name, ADD_ONS) && reachable.iter().any(|domain| under(name, domain))
+        })
         .filter_map(|(when, _)| *when)
         .collect();
     let mut sites: Vec<String> = Vec::new();
@@ -539,9 +551,7 @@ pub fn asked_blocked(queries: &[(Option<u32>, String)], blocked: &BTreeSet<Strin
     let is_blocked = |name: &str| blocked.iter().any(|domain| under(name, domain));
     let others: Vec<u32> = queries
         .iter()
-        .filter(|(_, name)| {
-            !is_blocked(name) && !BACKGROUND.iter().any(|domain| under(name, domain))
-        })
+        .filter(|(_, name)| !is_blocked(name) && !among(name, BACKGROUND) && !among(name, ADD_ONS))
         .filter_map(|(when, _)| *when)
         .collect();
     let mut sites: Vec<String> = Vec::new();
@@ -804,21 +814,23 @@ mod tests {
 
     #[test]
     fn blocked_asked() {
-        // A blocked site typed alone. A blocked part of another page. One
-        // next to the browser's own lookups only
+        // A blocked site typed alone. A blocked part of another page. Two
+        // next to the lookups of the browser and of its add-ons only
         let log = "Dec  6 10:00:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
             Dec  6 10:00:00 dnsmasq[812]: config www.roblox.com is NXDOMAIN\n\
             Dec  6 10:05:00 dnsmasq[812]: query[A] www.lemonde.fr from 127.0.0.1\n\
             Dec  6 10:05:01 dnsmasq[812]: query[A] connect.facebook.net from 127.0.0.1\n\
             Dec  6 10:06:00 dnsmasq[812]: query[A] firefox.settings.services.mozilla.com from 127.0.0.1\n\
             Dec  6 10:06:01 dnsmasq[812]: query[AAAA] www.tiktok.com from 127.0.0.1\n\
-            Dec  6 10:07:00 dnsmasq[812]: query[A] roblox.com from 127.0.0.1";
-        let blocked: BTreeSet<String> = ["roblox.com", "facebook.net", "tiktok.com"]
+            Dec  6 10:07:00 dnsmasq[812]: query[A] cdn.jsdelivr.net from 127.0.0.1\n\
+            Dec  6 10:07:00 dnsmasq[812]: query[A] www.twitch.tv from 127.0.0.1\n\
+            Dec  6 10:08:00 dnsmasq[812]: query[A] roblox.com from 127.0.0.1";
+        let blocked: BTreeSet<String> = ["roblox.com", "facebook.net", "tiktok.com", "twitch.tv"]
             .map(str::to_owned)
             .into();
         assert_eq!(
             asked_blocked(&queries(log), &blocked),
-            ["roblox.com", "tiktok.com"]
+            ["roblox.com", "tiktok.com", "twitch.tv"]
         );
     }
 
@@ -937,7 +949,9 @@ mod tests {
             Nov 30 16:42:03 dnsmasq[812]: query[A] cdn.adverts.net from 127.0.0.1\n\
             Nov 30 16:50:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
             Nov 30 16:50:00 dnsmasq[812]: query[AAAA] roblox.com from 127.0.0.1\n\
+            Nov 30 16:51:08 dnsmasq[812]: query[A] cdn.jsdelivr.net from 127.0.0.1\n\
             Nov 30 16:51:10 dnsmasq[812]: query[A] youtube.com from 127.0.0.1\n\
+            Nov 30 16:51:12 dnsmasq[812]: query[A] sterenn-os.org from 127.0.0.1\n\
             query[A] odd.com from 127.0.0.1";
         let queries = queries(log);
         assert_eq!(queries[0], (Some(60_121), "vikidia.org".to_owned()));
