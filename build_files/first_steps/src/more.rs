@@ -471,10 +471,7 @@ impl Page {
                 if let (Job::Dark(on), Some(state)) = (job, self.state.as_mut()) {
                     state.dark = on;
                 }
-                let (program, args) = job.command();
-                let args = args.into_iter().map(str::to_owned).collect();
-                let run = failure::run(program, args, None);
-                return Task::perform(after_close::told(tr(job.title()), run), move |result| {
+                return Task::perform(job.runs(), move |result| {
                     cosmic::Action::App(Message::Done(job, result))
                 });
             }

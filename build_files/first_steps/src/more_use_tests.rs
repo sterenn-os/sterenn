@@ -228,22 +228,12 @@ fn a_window_closed_leaves_what_it_does() {
             "sterenn-clean",
             r#"while [ ! -e "$ROOT/go" ]; do sleep 0.01; done"#,
         );
-        gives(
-            host,
-            "sterenn-notify",
-            r#"echo "$STERENN_LEFT_RUNNING" >"$ROOT/left""#,
-        );
         let mut lea = on(Tool::Space);
         lea.clicks("Clean up");
         lea.sees("Cleaning up…");
-        lea.closes();
-        assert!(lea.left());
-        let left = host.path("/left");
-        sterenn_apps::host::wait_for("the end is waited for", || {
-            std::fs::read_to_string(&left).is_ok_and(|left| left.contains("\"Clean up\""))
-        });
+        let left = lea.leaves_running(host);
+        assert!(left.contains("\"title\":\"Clean up\""), "{left}");
         host.write("/go", "");
-        drop(lea);
         // Nothing runs: nobody waits
         let before = host.calls().len();
         on(Tool::Space).closes();

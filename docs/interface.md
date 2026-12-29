@@ -67,9 +67,9 @@ When a rule does not fit, the rule changes here, for every app at once.
   size nor in the 693 px that a 1080p screen leaves the window: it has no
   room for a fourth line of tiles. Its header says the most urgent thing to
   do, with its button and Later, which a tile has no room for, and counts
-  the others, which their tiles say. That button and the line under it tell
-  a standard account that an administrator's password is needed, as on the
-  row of the menu. A new entry of the menu goes in one of the groups (a
+  the others, which their tiles say. When that button asks for an
+  administrator's password, it has the padlock and the line under it says
+  so, as on the row of the menu. A new entry of the menu goes in one of the groups (a
   test checks that each has its tile).
 - At the window's default size, no page scrolls. A scroll bar is fine only
   in rare cases, such as details the user opened on the page (Update's
@@ -360,9 +360,9 @@ Few sizes, so that the windows of the product line up:
   tooltip. The tooltip comes from `sterenn_apps::tip`: libcosmic's own
   leaves what it is around out of the accessibility tree, the name with it.
   The tests read this tree. Screen readers do not get it from libcosmic yet.
-  A tooltip does not hide another control from someone who goes to it: it
-  shows beside its button (`tip::before`), or once the pointer has rested
-  there (`tip::A_MOMENT`).
+  A tooltip does not hide another control from someone who goes to it: one
+  that can cover something, even in a narrow window only, shows once the
+  pointer has rested on its button (`tip::A_MOMENT`).
 - A choice tells screen readers it is the current one
   (`style::chosen_name`, in `style::choices`, `style::picture_button` and
   `style::layout_cards`): COSMIC's buttons say nothing of it.
@@ -398,7 +398,9 @@ Few sizes, so that the windows of the product line up:
   is greyed, and Escape and Alt + Left do nothing until it ends: a matter of
   seconds. What ends once the person is on another page leaves them there,
   and says when it did not work. When the window is closed meanwhile, the
-  work goes on and a notification says how it ended (`after_close.rs`).
+  work goes on and a notification says how it ended, under the words of its
+  button or the title of its row (`after_close.rs`). What a service of the
+  system does by itself, such as an update, tells nothing.
 - A wizard (the tour's steps, the parental code's steps, adding a child
   account) keeps Back to the left of Next at the bottom. Adding a child
   account has Cancel there on its first step, and its last step's main

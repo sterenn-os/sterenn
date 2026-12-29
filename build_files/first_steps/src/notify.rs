@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::Path;
 use std::time::Duration;
-use sterenn_apps::after_close::{self, Ended};
+use sterenn_apps::after_close::{self, Ended, Left};
 use sterenn_apps::i18n::{self, fill, tr};
 use sterenn_apps::notice;
 use zbus::message::Type;
@@ -56,14 +56,19 @@ pub fn command_line(args: &[String]) -> Option<i32> {
     }
     if options == [after_close::OPTION] {
         i18n::init(&i18n::TOOLS);
-        after_close::each_end(|ended| {
-            if let Some((title, body)) = end(&ended) {
-                let options = Options {
-                    app: tr("Control Center").to_owned(),
-                    icon: "sterenn-tools".to_owned(),
-                    expires: -1,
-                    ..Options::default()
-                };
+        let mut left = Left::read();
+        let (app, icon) = left.app.take().unwrap_or_else(|| {
+            let app = tr("Control Center").to_owned();
+            (app, "sterenn-tools".to_owned())
+        });
+        let options = Options {
+            app,
+            icon,
+            expires: -1,
+            ..Options::default()
+        };
+        left.each_end(|ended| {
+            if let Some((title, body)) = end(ended) {
                 sends(&options, (&title, &body));
             }
         });
@@ -86,8 +91,8 @@ pub fn command_line(args: &[String]) -> Option<i32> {
 
 /// What is told of a work that ended after its window: a title and a body.
 /// None: nothing, the person took it back or it is soon done
-fn end(ended: &Ended) -> Option<(String, String)> {
-    let (title, body) = match &ended.outcome {
+fn end(ended: Ended) -> Option<(String, String)> {
+    let (title, body) = match ended.outcome {
         None => return None,
         Some(Err(failure)) => ("“{}” did not work", failure.reason()),
         Some(Ok(())) if ended.more => (
@@ -95,7 +100,7 @@ fn end(ended: &Ended) -> Option<(String, String)> {
             tr("Its window was closed before the end. Open it again to go on.").to_owned(),
         ),
         Some(Ok(())) if ended.after < SOON => return None,
-        Some(Ok(())) => ("“{}” is done", String::new()),
+        Some(Ok(())) => ("“{}” is done", ended.done),
     };
     Some((fill(tr(title), &ended.title), body))
 }

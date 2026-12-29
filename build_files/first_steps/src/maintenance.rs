@@ -99,6 +99,25 @@ impl Busy {
             Busy::Emptying => "Empty",
         })
     }
+
+    /// The change, in a notification: the words of its button, or its row's
+    /// where they do not say what is changed
+    fn named(self) -> &'static str {
+        match self {
+            Busy::Cleaning => self.title(),
+            Busy::Reinstalling => tr("Apps that come with Sterenn OS"),
+            Busy::Emptying => tr("Trash"),
+        }
+    }
+
+    /// Said once it is done ("Clean up" says the space it freed)
+    fn done(self) -> &'static str {
+        match self {
+            Busy::Cleaning => "",
+            Busy::Reinstalling => tr("The apps are back."),
+            Busy::Emptying => tr("The trash is empty."),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -244,7 +263,8 @@ fn refresh(message: fn(State) -> Message) -> Task<Message> {
 /// Runs the program that makes a change
 fn changes(busy: Busy, program: &'static str, args: Vec<String>) -> Task<Message> {
     let run = failure::run(program, args, None);
-    Task::perform(after_close::told(busy.title(), run), move |result| {
+    let run = after_close::told_done(busy.named(), busy.done(), run);
+    Task::perform(run, move |result| {
         cosmic::Action::App(Message::Done(busy, result))
     })
 }
@@ -351,11 +371,8 @@ impl Page {
                             None => self.toast(tr("Everything was already tidy.").to_owned()),
                         }
                     }
-                    (Busy::Reinstalling, Some(Ok(()))) => {
-                        self.toast(tr("The apps are back.").to_owned())
-                    }
-                    (Busy::Emptying, Some(Ok(()))) => {
-                        self.toast(tr("The trash is empty.").to_owned())
+                    (Busy::Reinstalling | Busy::Emptying, Some(Ok(()))) => {
+                        self.toast(busy.done().to_owned())
                     }
                 };
                 return Task::batch([toast, refresh(read)]);

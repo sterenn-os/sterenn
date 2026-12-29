@@ -9,6 +9,7 @@ use crate::apps::{self, CATEGORIES};
 use crate::devtools::{self, ToolKind};
 use crate::failure::{self, Outcome};
 use crate::flatpaks;
+use crate::i18n::tr;
 use std::collections::BTreeSet;
 
 /// Every change a button makes
@@ -135,6 +136,14 @@ impl Job {
             Job::ResetTheme => "Restore",
             _ => "Reset",
         }
+    }
+
+    /// Runs its command, told of once the window is closed
+    pub(super) fn runs(self) -> impl Future<Output = Outcome> {
+        let (program, args) = self.command();
+        let args = args.into_iter().map(str::to_owned).collect();
+        let run = failure::run(program, args, None);
+        after_close::told_done(tr(self.title()), self.done().map_or("", tr), run)
     }
 
     /// Said when it worked (the rows show the rest)

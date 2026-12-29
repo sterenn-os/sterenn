@@ -117,6 +117,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(code) = missions::command_line(&args) {
         std::process::exit(code);
     }
+    after_close::from(tr("First steps"), "sterenn-welcome");
     let tour = Settings::default()
         .size(cosmic::iced::Size::new(TOUR_SIZE.0, TOUR_SIZE.1))
         .size_limits(Limits::NONE.max_width(TOUR_SIZE.0).max_height(TOUR_SIZE.1));
@@ -822,17 +823,7 @@ impl<T: Tour> Application for App<T> {
                     ]);
                 }
             }
-            Message::SwitchNvidia => {
-                self.nvidia = Nvidia::Switching;
-                let args = [system::UPDATES_HELPER, "edition", "nvidia"];
-                return Task::perform(
-                    after_close::told(
-                        tr("NVIDIA graphics card"),
-                        failure::run("pkexec", args.map(str::to_owned).to_vec(), None),
-                    ),
-                    |outcome| cosmic::Action::App(Message::NvidiaDone(outcome)),
-                );
-            }
+            Message::SwitchNvidia => return self.switch_nvidia(),
             Message::NvidiaDone(outcome) => {
                 // (None: the password prompt was dismissed)
                 self.nvidia = if outcome == Some(Ok(())) {

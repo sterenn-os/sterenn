@@ -199,7 +199,7 @@ impl Page {
             ),
             Some(ai::Run::Remove) => Task::perform(
                 after_close::told(
-                    tr("Remove"),
+                    tr("AI assistant"),
                     failure::run(ai::ASSISTANT, vec!["remove".into()], None),
                 ),
                 move |outcome| {
