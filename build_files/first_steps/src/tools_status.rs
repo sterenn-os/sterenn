@@ -52,11 +52,14 @@ impl App {
                 Summary::Working(tr("Cleaning up…").to_owned())
             }
             Tool::Backup | Tool::Space => self.overview.summary(tool),
-            Tool::Rollback => self
-                .updates
-                .previous()
-                .and_then(when::back_to)
-                .map_or(Summary::Unknown, Summary::Says),
+            Tool::Rollback => match self.updates.changing(updates_page::Part::Rollback) {
+                Some(caption) => Summary::Working(caption),
+                None => self
+                    .updates
+                    .previous()
+                    .and_then(when::back_to)
+                    .map_or(Summary::Unknown, Summary::Says),
+            },
             Tool::Repair => match self.maintenance.missing() {
                 0 => Summary::Unknown,
                 count => Summary::Warns(fill(
@@ -72,7 +75,11 @@ impl App {
                 .webapps
                 .summary()
                 .map_or(Summary::Unknown, Summary::Says),
-            Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
+            Tool::Advanced => self
+                .updates
+                .changing(updates_page::Part::Advanced)
+                .map_or(Summary::Unknown, Summary::Working),
+            Tool::Help | Tool::Picture | Tool::Phone => Summary::Unknown,
             Tool::RemoteHelp => self.remote.summary(),
             // For every adult, when the app is there (tools_account::offered).
             // A parent sees the children's requests waiting

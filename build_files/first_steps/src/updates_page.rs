@@ -9,6 +9,7 @@
 // (pkexec, an administrator's password). The versions on the disk are read
 // by updates_status.rs. No notifications: the system updates by itself.
 
+use crate::after_close;
 use crate::common::{
     Pace, Standing, ToastAsk, fill, row_title, standing_icon, state_icon, status_text, two_lines,
 };
@@ -116,7 +117,11 @@ pub const TEXTS: &[&str] = &[
     "Recommended: security fixes arrive by themselves.",
     "They wait for a connection without a data limit.",
     "Update them yourself in COSMIC Store.",
+    CHANGING,
 ];
+
+/// What the row of Go back or of Advanced says while a change runs
+const CHANGING: &str = "Changing version…";
 
 /// The status read again when a tool that shows it is opened, once it is
 /// older than this: rpm-ostree takes a moment, and a change made from Tools
@@ -332,19 +337,34 @@ fn background(job: Job) -> Task<Message> {
         failure::run("pkexec", all, None)
     };
     let task = job.clone();
+    let run = async move {
+        match &task {
+            Job::Check => found::check().await,
+            Job::Download => found::download().await,
+            Job::Early(early) => {
+                helper(&["channel", if *early { "testing" } else { "stable" }]).await
+            }
+            Job::Rollback(_) => helper(&["rollback"]).await,
+            Job::CancelRollback => helper(&["cancel-rollback"]).await,
+            Job::Keep => helper(&["keep"]).await,
+            Job::Pin(tag) => helper(&["pin", tag]).await,
+            Job::Automatic(on) => helper(&["automatic", if *on { "on" } else { "off" }]).await,
+        }
+    };
+    // Told once the window is closed, but for what a service of the system
+    // does (it goes on, and an update is never announced)
+    let title = job.title();
+    let done = match job {
+        Job::Early(_) | Job::Rollback(_) | Job::Pin(_) => tr("Takes effect at the next restart"),
+        _ => "",
+    };
+    let silent = matches!(job, Job::Check | Job::Download);
     Task::perform(
         async move {
-            match &task {
-                Job::Check => found::check().await,
-                Job::Download => found::download().await,
-                Job::Early(early) => {
-                    helper(&["channel", if *early { "testing" } else { "stable" }]).await
-                }
-                Job::Rollback(_) => helper(&["rollback"]).await,
-                Job::CancelRollback => helper(&["cancel-rollback"]).await,
-                Job::Keep => helper(&["keep"]).await,
-                Job::Pin(tag) => helper(&["pin", tag]).await,
-                Job::Automatic(on) => helper(&["automatic", if *on { "on" } else { "off" }]).await,
+            if silent {
+                run.await
+            } else {
+                after_close::told_done(title, done, run).await
             }
         },
         move |result| cosmic::Action::App(Message::Done(job.clone(), result)),
@@ -577,6 +597,17 @@ impl Page {
     /// A change of channel or version under way, started from this page
     fn downloading(&self) -> bool {
         matches!(self.busy, Some(Busy::Switching(_) | Busy::Pinning))
+    }
+
+    /// What the row that leads to `part` says while a change of version
+    /// started there runs
+    pub fn changing(&self, part: Part) -> Option<String> {
+        let from = match self.busy? {
+            Busy::RollingBack | Busy::Cancelling | Busy::Keeping => Part::Rollback,
+            Busy::Switching(_) | Busy::Pinning => Part::Advanced,
+            _ => Part::Main,
+        };
+        (from == part && part != Part::Main).then(|| tr(CHANGING).to_owned())
     }
 
     /// What Update's row says (None: not read yet)

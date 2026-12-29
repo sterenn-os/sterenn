@@ -3069,6 +3069,9 @@ msgstr "Esperan una conexión sin límite de datos."
 msgid "Update them yourself in COSMIC Store."
 msgstr "Actualízalas tú en COSMIC Store."
 
+msgid "Changing version…"
+msgstr "Cambiando de versión…"
+
 msgid "Automatic updates are off"
 msgstr "Actualizaciones automáticas desactivadas"
 

@@ -3,6 +3,7 @@
 
 use crate::use_check::{self, Person, gives, on_a_new_account};
 use crate::{App, SIZE, i18n, tool_list::Tool, tools_start};
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 use sterenn_apps::host::Host;
 
 /// What the system's helpers do, once the file `waits` is gone: they fail
@@ -311,5 +312,39 @@ fn an_older_version_is_kept() {
             "automatic on",
         ];
         assert_eq!(asked, expected);
+    });
+}
+
+/// Léa asks to go back, then looks at something else: the row says that it is
+/// still under way. She closes the window: a notification will tell the end.
+/// What the system does by itself, such as a check, tells nothing
+#[test]
+fn a_change_goes_on_elsewhere_and_without_its_window() {
+    let test = "updates_page::use_tests::a_change_goes_on_elsewhere_and_without_its_window";
+    on_a_new_account(test, |host| {
+        computer(host);
+        let both = versions(&[(NEW, "stable", "booted"), (OLD, "stable", "")]);
+        host.write("/status", &both);
+        host.write("/var/lib/sterenn/update-checked", "");
+        host.write("/waits", "");
+        let up = |lea: &mut Person<App>| lea.presses_with(Modifiers::ALT, Named::ArrowLeft);
+        let mut lea = on(Tool::Rollback);
+        lea.clicks("Go back to it");
+        up(&mut lea);
+        lea.sees("Changing version…");
+        let left = lea.leaves_running(host);
+        assert!(left.contains("\"title\":\"Go back to it\""), "{left}");
+        assert!(left.contains("\"done\":\"Takes effect at the next restart\""));
+
+        let mut lea = on(Tool::Update);
+        lea.clicks("Check now");
+        up(&mut lea);
+        lea.sees("Checking…");
+        assert!(!lea.shows("Changing version…"));
+        let before = host.calls().len();
+        lea.closes();
+        let after = host.calls().split_off(before);
+        assert!(!after.iter().any(|call| call.starts_with("sterenn-notify")));
+        assert!(!host.exists("/left"));
     });
 }

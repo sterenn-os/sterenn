@@ -3071,6 +3071,9 @@ msgstr ""
 msgid "Update them yourself in COSMIC Store."
 msgstr ""
 
+msgid "Changing version…"
+msgstr ""
+
 msgid "Automatic updates are off"
 msgstr ""
 
