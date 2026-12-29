@@ -217,9 +217,10 @@ struct Watcher {
     /// Those whose browsers have rules, and since when
     browsing: BTreeMap<u32, Instant>,
     /// Last message per child and reason, not to repeat it every 2 s
-    told: std::collections::BTreeMap<(u32, parental_apps::Stop), Instant>,
-    /// The processes asked to quit (see how), and when
-    quitting: std::collections::BTreeMap<u32, Instant>,
+    told: BTreeMap<(u32, parental_apps::Stop), Instant>,
+    /// What was asked to quit (see how): since when, and which processes. One
+    /// that starts itself again as another gets no more time
+    quitting: BTreeMap<(u32, parental_apps::Stop), (Instant, BTreeSet<u32>)>,
     /// The last look at every program
     scanned: Option<Instant>,
 }
@@ -251,7 +252,13 @@ enum How {
 /// homework that is not saved. So is what runs code (an editor), and a
 /// browser open when its rules came.
 /// Anything else should not run at all, as what starts once the time is up.
-fn how(stop: &parental_apps::Stop, school: bool, at_start: bool, asked: Option<Duration>) -> How {
+/// `asked`: how long ago it was first asked, and whether this process was.
+fn how(
+    stop: &parental_apps::Stop,
+    school: bool,
+    at_start: bool,
+    asked: Option<(Duration, bool)>,
+) -> How {
     let was_allowed = match stop {
         parental_apps::Stop::App(_) | parental_apps::Stop::Code(_) => school,
         parental_apps::Stop::Browser(_) => true,
@@ -261,9 +268,9 @@ fn how(stop: &parental_apps::Stop, school: bool, at_start: bool, asked: Option<D
         return How::Kill;
     }
     match asked {
-        None => How::Quit,
-        Some(since) if since < QUIT_WITHIN => How::Wait,
-        Some(_) => How::Kill,
+        Some((since, _)) if since >= QUIT_WITHIN => How::Kill,
+        Some((_, true)) => How::Wait,
+        _ => How::Quit,
     }
 }
 
@@ -334,8 +341,9 @@ impl Watcher {
         }
         self.told
             .retain(|_, at| at.elapsed() < Duration::from_secs(60));
+        // (what still ran was stopped since: opened later, it is asked again)
         self.quitting
-            .retain(|_, at| at.elapsed() < Duration::from_secs(60));
+            .retain(|_, (at, _)| at.elapsed() < 2 * QUIT_WITHIN);
     }
 
     fn check(&mut self, uid: u32, process: &parental_apps::Process, at_start: bool) {
@@ -388,16 +396,19 @@ impl Watcher {
             .check(process, &|file| process.place(file))
             .or_else(|| self.browser(uid, process))?;
         let (user, school) = (user.clone(), *school);
-        let asked = self.quitting.get(&process.pid).map(Instant::elapsed);
+        let key = (uid, stop.clone());
+        let asked = self.quitting.get(&key);
+        let asked = asked.map(|(at, pids)| (at.elapsed(), pids.contains(&process.pid)));
         let how = how(&stop, school, at_start, asked);
         match how {
             How::Quit => {
-                self.quitting.insert(process.pid, Instant::now());
+                let first = || (Instant::now(), BTreeSet::new());
+                let (_, pids) = self.quitting.entry(key.clone()).or_insert_with(first);
+                pids.insert(process.pid);
             }
             How::Wait => return Some((how, None)),
             How::Kill => {}
         }
-        let key = (uid, stop.clone());
         if self
             .told
             .get(&key)
@@ -422,7 +433,7 @@ fn unix_now() -> u64 {
 /// A notification in the child's session saying what was stopped and why
 fn tell_child(user: &str, uid: u32, stop: &parental_apps::Stop, school: bool) {
     let (title, body) = match stop {
-        parental_apps::Stop::App(name) if school => (
+        parental_apps::Stop::App(name) | parental_apps::Stop::Code(name) if school => (
             tr("{} is closed for now").replacen("{}", name, 1),
             tr("Your screen time is over: only the apps for school stay open.").to_owned(),
         ),

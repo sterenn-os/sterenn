@@ -465,6 +465,9 @@ fn code_brought_into_a_program_of_the_system() {
     assert_eq!(policy(&["files"]).check(&unknown, &of_proc), stop);
     let here = loading(&["."]);
     assert_eq!(policy(&["files"]).check(&here, &place), stop);
+    let gjs = ["gjs", "-I", "/var/home/lea/..", "/usr/share/x.js"];
+    let stop = Some(Stop::Downloaded("gjs".to_owned()));
+    assert_eq!(run(&["files"], "/usr/bin/gjs", &gjs), stop);
 
     // Time up with the applications for school kept: what the desktop loads
     // is judged as it was the rest of the day
@@ -477,8 +480,10 @@ fn code_brought_into_a_program_of_the_system() {
     for program in ["/usr/bin/make", "/usr/lib64/ld-linux-x86-64.so.2"] {
         let started = process(Some(program), 0, session, &["x", "/var/home/lea/game"]);
         let name = program.rsplit('/').next().unwrap().to_owned();
-        let stop = policy(&["files"]).for_school(&own).check(&started, &place);
-        assert_eq!(stop, Some(Stop::Code(name)));
+        for usual in [&own, &policy(&["term"])] {
+            let stop = policy(&["files"]).for_school(usual).check(&started, &place);
+            assert_eq!(stop, Some(Stop::Code(name.clone())));
+        }
     }
 }
 

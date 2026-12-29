@@ -351,14 +351,12 @@ impl App {
         let Some(mut rules) = self.shown_rules() else {
             return Task::none();
         };
-        let terminals: Vec<String> = self
+        let terminals = self
             .allowed_terminals(&rules)
             .into_iter()
             .map(|app| app.id.clone())
             .collect();
-        for id in terminals {
-            rules.allowed_apps.remove(&id);
-        }
+        tick(&mut rules.allowed_apps, &terminals, false);
         self.update(Message::Rules(rules))
     }
 
@@ -411,7 +409,7 @@ impl App {
     }
 
     /// The rules of a child with what a toast's Undo brings back. None when
-    /// nothing is to bring back: the password was refused
+    /// nothing is to bring back
     fn brought_back(&self, user: &str, before: &Before) -> Option<Rules> {
         let now = self.account(user)?.rules.as_ref()?;
         let mut rules = now.clone();

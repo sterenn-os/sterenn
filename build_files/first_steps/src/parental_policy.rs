@@ -53,8 +53,10 @@ pub enum Stop {
 
 impl Policy {
     pub fn new(apps: &[App], allowed: &BTreeSet<String>) -> Policy {
+        let terminal = terminal_allowed(apps, allowed);
         let mut policy = Policy {
-            terminal: terminal_allowed(apps, allowed),
+            terminal,
+            loads_anything: terminal,
             ..Policy::default()
         };
         let mut kept = BTreeSet::new();
@@ -103,6 +105,7 @@ impl Policy {
         Policy {
             flatpaks: system.union(allowed).cloned().collect(),
             only_flatpaks: true,
+            loads_anything: true,
             ..Policy::default()
         }
     }
@@ -111,7 +114,7 @@ impl Policy {
     /// opened under the rules of the rest of the day (`usual`). Where those let
     /// programs load the child's files, it may have, and does not stop.
     pub fn for_school(mut self, usual: &Policy) -> Policy {
-        self.loads_anything = usual.only_flatpaks || usual.terminal;
+        self.loads_anything |= usual.loads_anything;
         self
     }
 
@@ -167,15 +170,17 @@ impl Policy {
             return Some(self.not_allowed(exe));
         }
         let theirs = |file: &&str| matches!(place(file), Place::Theirs | Place::Input);
-        let loaded = |file: &str| Some(Stop::Downloaded(file_name(Path::new(file))));
-        if !(self.terminal || self.loads_anything)
-            && let Some(file) = process.loads.iter().map(String::as_str).find(theirs)
-        {
-            // (what parental_loads.rs cannot tell is a file of /proc, and the
-            // current folder has no name: the program's own)
+        // (what parental_loads.rs cannot tell is a file of /proc, and the
+        // current folder has no name: the program's own)
+        let loaded = |file: &str| {
             let named = Some(Path::new(file)).filter(|file| !file.starts_with("/proc"));
             let name = named.and_then(Path::file_name);
-            return Some(Stop::Downloaded(file_name(name.map_or(exe, Path::new))));
+            Some(Stop::Downloaded(file_name(name.map_or(exe, Path::new))))
+        };
+        if !self.loads_anything
+            && let Some(file) = process.loads.iter().map(String::as_str).find(theirs)
+        {
+            return loaded(file);
         }
         // What an interpreter runs
         let kind = interpreter(exe)?;
@@ -191,7 +196,7 @@ impl Policy {
                     // (its input is what the child gives it)
                     _ if file == "-" => Some(Stop::Code(file_name(exe))),
                     Place::Input => Some(Stop::Code(file_name(exe))),
-                    Place::Theirs => Some(Stop::Downloaded(file_name(Path::new(file)))),
+                    Place::Theirs => loaded(file),
                     Place::System | Place::Missing => None,
                 });
         }

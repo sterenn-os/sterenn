@@ -640,9 +640,14 @@ fn a_parent_chooses_the_apps() {
         lea.sees("2 of 4.");
         assert_eq!(allowed(), [kart, paint]);
 
-        // Found by its name, all of them at once, then a mistake undone
+        // All of them at once, or those found by their name, then a mistake
+        // undone
         lea.clicks("Choose…");
         lea.sees("2 allowed out of 4");
+        lea.clicks("Block all");
+        lea.until(|_| allowed().is_empty());
+        lea.clicks_in_message();
+        lea.until(|_| allowed() == [kart, paint]);
         lea.clicks_field();
         lea.types("kart");
         lea.sees("One app found");
