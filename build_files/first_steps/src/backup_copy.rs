@@ -376,14 +376,14 @@ const DAY: u64 = 23 * 3600;
 
 /// How long the next try waits after one that did not end: a day after
 /// Stop or a full drive (nothing would change sooner), three hours after
-/// another failure
+/// another failure, none once the computer or the drive is back
 fn retry_after(problem: Option<Problem>) -> u64 {
     match problem {
         // (and nothing changes for copies the drive does not hold until a
         // parent starts a new backup, or the drive is plugged in again)
         Some(Problem::Stopped | Problem::Full | Problem::Other) => DAY,
         Some(Problem::Failed) => 3 * 3600,
-        Some(Problem::Gone) | None => 0,
+        Some(Problem::Gone | Problem::Cut) | None => 0,
     }
 }
 
@@ -458,10 +458,12 @@ pub(crate) fn run() -> u8 {
         state.done = before;
     }
     if problem.is_none() {
-        if would_lose(&disk, &config, &made) {
-            println!("The clock is behind the copies on the drive: none of them goes");
-        } else {
-            forget(&disk, &config, false);
+        match would_lose(&disk, &config, &made) {
+            Some(false) => forget(&disk, &config, false),
+            Some(true) => {
+                println!("The clock is behind the copies on the drive: none of them goes");
+            }
+            None => eprintln!("restic does not say which copies are too old: none of them goes"),
         }
         if first {
             // (the first check a month after the first copy)
@@ -688,26 +690,28 @@ fn seconds_left(done: u64, total: u64, elapsed: u64) -> Option<u64> {
 }
 
 /// Whether KEEP would remove a copy just made: the clock is behind the
-/// copies on the drive, and the newest looks like the oldest. True too when
-/// restic does not say.
-fn would_lose(disk: &Path, config: &Config, made: &[String]) -> bool {
+/// copies on the drive, and the newest looks like the oldest. None when
+/// restic does not say (11: the drive's copies are locked)
+fn would_lose(disk: &Path, config: &Config, made: &[String]) -> Option<bool> {
     let output = restic(disk, config)
         .arg("forget")
         .args(KEEP)
         .args(["--dry-run", "--json"])
-        .output();
-    let groups = output
-        .ok()
-        .and_then(|output| serde_json::from_slice::<serde_json::Value>(&output.stdout).ok());
-    let Some(groups) = groups.as_ref().and_then(|groups| groups.as_array()) else {
-        return true;
-    };
-    groups
+        .output()
+        .ok()?;
+    eprint!("{}", String::from_utf8_lossy(&output.stderr));
+    if !output.status.success() {
+        return None;
+    }
+    let groups: serde_json::Value = serde_json::from_slice(&output.stdout).ok()?;
+    let lost = groups
+        .as_array()?
         .iter()
         .filter_map(|group| group["remove"].as_array())
         .flatten()
         .filter_map(|copy| copy["id"].as_str())
-        .any(|id| made.iter().any(|made| id.starts_with(made.as_str())))
+        .any(|id| made.iter().any(|made| id.starts_with(made.as_str())));
+    Some(lost)
 }
 
 /// The copies too old to keep. Once a week, or `now` when room is short,
@@ -736,13 +740,16 @@ fn shutting_down() -> bool {
         .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim() == "stopping")
 }
 
-/// After a copy (ExecStopPost): one stopped in the middle (Stop, the
-/// computer shut down) says so. One that broke off, that it did not work
+/// After a copy (ExecStopPost): one stopped in the middle (Stop) or cut
+/// short (the computer shut down) says so. One that broke off, that it did
+/// not work
 pub(crate) fn ended() -> u8 {
     let state = crate::state();
     if state.copying {
-        let problem = if host::file(STOPPING).exists() || shutting_down() {
+        let problem = if host::file(STOPPING).exists() {
             Problem::Stopped
+        } else if shutting_down() {
+            Problem::Cut
         } else {
             Problem::Failed
         };

@@ -753,10 +753,11 @@ and files that could not be read because of a failing disk (`unread` in
 sits next to the copies' folder, for whoever opens the drive.
 
 A copy that did not end is tried again by the timer a day after Stop or a
-full drive, three hours after another failure. Plugging the drive in and
-Back up now start one at once. `/run/sterenn-backup/copying` is there
-while a copy runs: a copy cut short by a power cut is not shown as under
-way after the restart.
+full drive, three hours after another failure, at its next look (every
+hour) when the computer shut down or lost its power meanwhile. Plugging the
+drive in and Back up now start one at once. `/run/sterenn-backup/copying`
+is there while a copy runs: a copy cut short by a power cut is not shown as
+under way after the restart.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
@@ -963,7 +964,8 @@ version" is also what a change of format may count on.
 | `family-link/` | The linked computers ("Linked computers", above) | As `parental-controls/`. A message of a newer version is refused, and the check-up asks for an update | That computer has to be linked again. With the signing key damaged (`answer.key`, kept as `answer.key.unreadable`), all of them |
 | `backup/config.json` | The family backup's set-up | Keeps the keys it does not know when a parent changes the set-up | Protect your files and the check-up ask to set it up again. The copies stay on the drive |
 | `backup/state.json`, `ended`, `pruned` | Where the copy stands | As `parental-controls/` | The next copy writes them |
-| `backup/password`, `repository`, `disks/` | The password and the id of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
+| `backup/password`, `disks/` | The password of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
+| `backup/repository` | The id of the copies, root's alone | Reads it whole | Missing: the next copy takes it again from the drive, once the password has opened the copies there. Damaged: the drive is said to hold other copies, until a parent starts a new backup |
 | `update-hold`, `update-dropped`, `update-newest`, `starts/tried` | The versions of updates and starts, one line each | Reads the first words of the line, in the order they have today | As on a new computer |
 | `starts/good` | The versions whose login screen showed | Reads a digest alone on each line | None is known: the computer does not go back by itself until one is noted |
 | `starts/never-shown` | The versions left by themselves, still on the disk | Reads the first two words of each line. An older version does not know the file | "Go back" can offer such a version again |

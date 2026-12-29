@@ -198,6 +198,15 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
         }
         None => Err(1),
     };
+    // (a copy under way goes to the drive chosen before: it stops, or its
+    // end would be written down as this drive's)
+    let made = made.and_then(|id| match crate::stop() {
+        0 => Ok(id),
+        code => {
+            eprintln!("The copy under way could not be stopped");
+            Err(code)
+        }
+    });
     let old = host::file(PASSWORD);
     let kept = made.is_ok()
         && match key {
@@ -219,7 +228,8 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
 
 /// The copies' folder on the drive mounted at `at`: a new one when there is
 /// room for the first copy, or the one there when the password opens it.
-/// The copies' id
+/// One without its "config" holds no copy that opens (a set-up cut short):
+/// a new one takes its place. The copies' id
 fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> Result<String, u8> {
     let folder = at.join(backup_files::FOLDER);
     if folder.join("config").symlink_metadata().is_ok() {
@@ -246,14 +256,14 @@ fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> Result<String,
         println!("{needed}");
         return Err(NO_ROOM);
     }
-    init(at, key).ok_or(1)
+    start_again(at, key, crate::caller().1).ok_or(1)
 }
 
-/// A new backup on the same drive, its copies being damaged: their folder
-/// set aside (renamed, the person who asked may delete it), a new one
-/// made, then the first copy started. Nothing is deleted.
+/// A new backup on the same drive, its copies being damaged: a new folder of
+/// copies made, the damaged ones set aside, then the first copy started
 pub(crate) fn renew(uid: u32) -> u8 {
     let Some(config) = crate::config() else {
+        eprintln!("The family backup is not set up");
         return 1;
     };
     let device = device(&config.disk);
@@ -272,32 +282,8 @@ pub(crate) fn renew(uid: u32) -> u8 {
     let Some(at) = mount(&device, &setting_up) else {
         return 1;
     };
-    let folder = at.join(backup_files::FOLDER);
-    let day = host::program("date")
-        .arg("+%F")
-        .output()
-        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
-        .unwrap_or_default();
-    let aside = (1..100)
-        .map(|n| match n {
-            1 => at.join(format!("{} - set aside {day}", backup_files::FOLDER)),
-            n => at.join(format!("{} - set aside {day} ({n})", backup_files::FOLDER)),
-        })
-        .find(|aside| !aside.exists());
-    // (a link in its place is set aside as it is)
-    let set_aside = folder.symlink_metadata().is_err()
-        || aside.is_some_and(|aside| {
-            std::fs::rename(&folder, &aside).is_ok() && {
-                // (on a Linux drive, root's files: theirs to delete now)
-                let _ = host::program("chown")
-                    .args(["-R", "--no-dereference", &uid.to_string()])
-                    .arg(&aside)
-                    .status();
-                true
-            }
-        });
     let password = config.protected.then(|| host::file(PASSWORD));
-    let made = set_aside.then(|| init(&at, password.as_deref())).flatten();
+    let made = start_again(&at, password.as_deref(), uid);
     unmount(&setting_up);
     if !made.is_some_and(|id| remember(&id)) {
         eprintln!("No new backup could be made on the drive");
@@ -312,6 +298,49 @@ pub(crate) fn renew(uid: u32) -> u8 {
     state.check_part = 0;
     save(&state);
     crate::start_copy()
+}
+
+/// A new folder of copies on the drive mounted at `at`, and its id. The one
+/// there is set aside first (renamed: nothing is deleted, and `uid`, who
+/// asked, may delete it), and put back when no new one could be made.
+fn start_again(at: &Path, key: Option<&Path>, uid: u32) -> Option<String> {
+    let folder = at.join(backup_files::FOLDER);
+    // (a link in its place is set aside as it is)
+    if folder.symlink_metadata().is_err() {
+        return init(at, key);
+    }
+    let aside = name_aside(at)?;
+    std::fs::rename(&folder, &aside).ok()?;
+    let made = init(at, key);
+    if made.is_some() {
+        // (on a Linux drive, root's files: theirs to delete now)
+        let _ = host::program("chown")
+            .args(["-R", "--no-dereference", &uid.to_string()])
+            .arg(&aside)
+            .status();
+        return made;
+    }
+    // (what a drive that is full let restic write)
+    let _ = std::fs::remove_dir_all(&folder);
+    if let Err(error) = std::fs::rename(&aside, &folder) {
+        eprintln!("The copies stay in {}: {error}", aside.display());
+    }
+    None
+}
+
+/// A name for the folder of copies set aside today, that nothing has
+fn name_aside(at: &Path) -> Option<PathBuf> {
+    let day = host::program("date")
+        .arg("+%F")
+        .output()
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+        .unwrap_or_default();
+    (1..100)
+        .map(|n| match n {
+            1 => at.join(format!("{} - set aside {day}", backup_files::FOLDER)),
+            n => at.join(format!("{} - set aside {day} ({n})", backup_files::FOLDER)),
+        })
+        .find(|aside| !aside.exists())
 }
 
 /// A new folder of copies on the drive mounted at `at`, with the password
@@ -396,7 +425,10 @@ pub(crate) fn ours(at: &Path, config: &Config) -> Result<(), Problem> {
                 Err(Problem::Failed)
             }
         }
-        Err(_) => Err(Problem::Failed),
+        Err(error) => {
+            eprintln!("The id of this backup's copies cannot be read: {error}");
+            Err(Problem::Failed)
+        }
     }
 }
 

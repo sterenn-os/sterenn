@@ -67,6 +67,9 @@ fn a_try_that_did_not_end_waits_before_the_next() {
     assert_eq!(retry_after(Some(Problem::Failed)), 3 * 3600);
     assert_eq!(retry_after(Some(Problem::Stopped)), DAY);
     assert_eq!(retry_after(Some(Problem::Full)), DAY);
+    // The computer or the drive is back: at once
+    assert_eq!(retry_after(Some(Problem::Cut)), 0);
+    assert_eq!(retry_after(Some(Problem::Gone)), 0);
 }
 
 /// Files of a home, each of one byte
@@ -630,6 +633,13 @@ fn a_copy_made_while_the_clock_is_behind_stays() {
     restic_answers(&host, "forget", "", 1);
     assert_eq!(run(), 0);
     assert_eq!(removals(), 0);
+    // Refused (a copy open in Files locks them): not said of the clock
+    restic_answers(&host, "forget", "", 11);
+    let (disk, config) = (host.path(MOUNTED), crate::config().unwrap());
+    let made = ["67a660de6bf4".to_owned()];
+    assert_eq!(would_lose(&disk, &config, &made), None);
+    restic_answers(&host, "forget", &remove("67a660de6bf4bef7a745"), 0);
+    assert_eq!(would_lose(&disk, &config, &made), Some(true));
     // An older one: as usual
     restic_answers(&host, "forget", &remove("2427687c9d31"), 0);
     assert_eq!(run(), 0);
@@ -669,10 +679,11 @@ fn a_copy_cut_short_says_if_it_was_stopped() {
     assert_eq!(ended(), 0);
     assert_eq!(crate::state().problem, Some(Problem::Stopped));
     assert!(!host.exists(STOPPING));
+    // The computer goes off: not someone who pressed Stop
     copying();
     host.program("systemctl", "echo stopping");
     assert_eq!(ended(), 0);
-    assert_eq!(crate::state().problem, Some(Problem::Stopped));
+    assert_eq!(crate::state().problem, Some(Problem::Cut));
     // Not copying: where it stands is left alone
     crate::save(&State::default());
     host.program("systemctl", "echo running");

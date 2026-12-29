@@ -2331,6 +2331,29 @@ archive_checks() {
     return "${archive_failed}"
 }
 
+# Plugs the drive of backup_set_up in: its name in disk. Returns 1 when it
+# does not show up
+backup_plug() {
+    local i
+    qmp '{"execute":"device_add","arguments":{"driver":"usb-storage","id":"backup","bus":"xhci.0","drive":"backup","removable":true}}'
+    for (( i = 0; i < 30; i++ )); do
+        disk="$(vm "lsblk -dnro NAME,TRAN | awk '\$2 == \"usb\" { print \$1; exit }'" 2>/dev/null || true)"
+        [[ -n "${disk}" ]] && return
+        sleep 1
+    done
+    problem "the drive did not show up"
+    return 1
+}
+
+# Waits for a copy that starts by itself and goes through, since that moment
+# Usage: backup_copied <seconds since 1970>
+backup_copied() {
+    wait_for 600 "jq -e '.last >= $1 and .problem == null and (.copying | not)' /var/lib/sterenn/backup/state.json" \
+        && return
+    vm "cat /var/lib/sterenn/backup/state.json; journalctl -b -u sterenn-backup.service --no-pager -n 30" || true
+    return 1
+}
+
 # The family backup, set up as a parent does in Control Center on a new USB
 # drive, with its first copy. The caller has a function "problem" for what is
 # wrong, and gets the drive in its variables disk and uuid. Needs a USB
@@ -2340,13 +2363,7 @@ backup_set_up() {
     local uid="$1" i state dir=/var/lib/sterenn/backup
     truncate -s 4G "${WORK}/backup.raw"
     qmp '{"execute":"blockdev-add","arguments":{"driver":"raw","node-name":"backup","file":{"driver":"file","filename":"'"${WORK}/backup.raw"'"}}}'
-    qmp '{"execute":"device_add","arguments":{"driver":"usb-storage","id":"backup","bus":"xhci.0","drive":"backup","removable":true}}'
-    for (( i = 0; i < 30; i++ )); do
-        disk="$(vm "lsblk -dnro NAME,TRAN | awk '\$2 == \"usb\" { print \$1; exit }'" 2>/dev/null || true)"
-        [[ -n "${disk}" ]] && break
-        sleep 1
-    done
-    [[ -n "${disk}" ]] || { problem "the drive did not show up"; return 1; }
+    backup_plug || return 1
     vm "mkfs.exfat -L FAMILY /dev/${disk} >/dev/null && udevadm settle" \
         || { problem "could not format the drive"; return 1; }
     uuid="$(vm "blkid -s UUID -o value /dev/${disk}")"
@@ -2487,6 +2504,35 @@ GAMES
             || problem "the other copies were changed (password ${password})"
         on_drive "rm -rf 'Sterenn backup'" || true
     done
+
+    # Its own copies again, plugged in: a copy starts, with what changed since
+    # (90-sterenn-backup.rules)
+    on_drive "mv kept 'Sterenn backup'" || problem "could not put the copies back"
+    qmp '{"execute":"device_del","arguments":{"id":"backup"}}'
+    wait_for 30 "! test -e /dev/disk/by-uuid/${uuid}" || problem "the drive did not go"
+    vm "runuser -u ${DEMO_USER} -- sh -c 'echo plugged-in > ~/Documents/backup-check.txt'" \
+        || problem "could not write the test file again"
+    last="$(vm 'date +%s')" || last=0
+    backup_plug || return 1
+    backup_copied "${last}" || problem "no copy once the drive is plugged in"
+    backup_holds "${DEMO_USER}" Documents/backup-check.txt plugged-in \
+        || problem "the copy made once the drive is plugged in lacks what changed"
+    # The drive still in, the timer's look of every hour: no copy that day,
+    # one the day after
+    vm "systemctl is-active --quiet sterenn-backup.timer" \
+        || problem "nothing looks every hour whether a copy is due"
+    before="$(jq -c '[.tried, .copying]' <<< "$(state)")" || before=unknown
+    vm "systemctl start sterenn-backup-daily.service; sleep 3" || true
+    [[ "$(jq -c '[.tried, .copying]' <<< "$(state)")" == "${before}" ]] || problem "a second copy started that day"
+    # (cat: the file keeps its owner and its label)
+    vm "runuser -u ${DEMO_USER} -- sh -c 'echo a-day-later > ~/Documents/backup-check.txt' \
+        && aged=\$(jq '.last -= 86400 | .tried -= 86400' ${dir}/state.json) && cat <<< \"\${aged}\" > ${dir}/state.json" \
+        || problem "could not make the last copy a day old"
+    last="$(vm 'date +%s')" || last=0
+    vm "systemctl start sterenn-backup-daily.service" || problem "the look of every hour failed"
+    backup_copied "${last}" || problem "no copy a day after the last one"
+    backup_holds "${DEMO_USER}" Documents/backup-check.txt a-day-later \
+        || problem "the copy of the next day lacks what changed"
 
     log "Family backup's service: $(vm "systemd-analyze security --no-pager sterenn-backup.service" 2>/dev/null | tail -n 1)"
     qmp '{"execute":"device_del","arguments":{"id":"backup"}}'

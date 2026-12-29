@@ -167,8 +167,8 @@ pub(crate) fn now() -> u64 {
         .map_or(0, |now| now.as_secs())
 }
 
-/// The copy under way stopped
-fn stop() -> u8 {
+/// The copy under way stopped, if there is one
+pub(crate) fn stop() -> u8 {
     // (what `ended` reads: a copy stopped on purpose)
     let _ = std::fs::create_dir_all(host::file(backup_copy::RUN));
     let _ = std::fs::write(host::file(backup_copy::STOPPING), "");

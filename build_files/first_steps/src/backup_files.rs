@@ -166,8 +166,10 @@ pub enum Problem {
     Full,
     /// The disk went away in the middle
     Gone,
-    /// Someone pressed Stop, or the computer went off in the middle
+    /// Someone pressed Stop
     Stopped,
+    /// The computer went off in the middle
+    Cut,
     Failed,
     /// The drive holds no copies of this backup: their folder is gone, or
     /// they are other copies (a new backup starts only when a parent asks)
@@ -180,6 +182,7 @@ impl Problem {
             Problem::Full => "full",
             Problem::Gone => "gone",
             Problem::Stopped => "stopped",
+            Problem::Cut => "cut",
             Problem::Failed => "failed",
             Problem::Other => "other",
         }
@@ -190,6 +193,7 @@ impl Problem {
             Problem::Full,
             Problem::Gone,
             Problem::Stopped,
+            Problem::Cut,
             Problem::Failed,
             Problem::Other,
         ]
@@ -244,14 +248,14 @@ impl State {
             .settled(crate::host::file(COPYING).exists())
     }
 
-    /// A copy said to be under way when none runs (the computer went off
-    /// in the middle) is one that stopped
+    /// A copy said to be under way when none runs is one that the computer
+    /// cut short, going off in the middle
     pub fn settled(mut self, running: bool) -> State {
         if self.copying && !running {
             self.copying = false;
             self.checking = false;
             self.left = None;
-            self.problem = self.problem.or(Some(Problem::Stopped));
+            self.problem = Some(Problem::Cut);
         }
         self
     }
@@ -422,7 +426,7 @@ mod tests {
         assert_eq!(state.clone().settled(true), state);
         let after = state.settled(false);
         assert!(!after.copying && after.left.is_none());
-        assert_eq!(after.problem, Some(Problem::Stopped));
+        assert_eq!(after.problem, Some(Problem::Cut));
     }
 
     #[test]
