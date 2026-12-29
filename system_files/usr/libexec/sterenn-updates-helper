@@ -70,7 +70,13 @@ if [[ "$1" == rollback || "$1" == cancel-rollback || "$1" == keep ]]; then
     fi
     umask 022
 fi
-status="$("${BOOTC}" status --json)"
+# What the helper starts does not hold the lock: one that never ends would keep
+# it after the helper
+unlocked() (
+    [[ -z "${lock}" ]] || exec {lock}>&-
+    exec "$@"
+)
+status="$(unlocked "${BOOTC}" status --json)"
 
 # bootc rollback, stopped when it never ends. Each one changes which version
 # starts next, so it is asked again only when that did not change. Returns 2
@@ -79,8 +85,8 @@ turn_back() {
     local before now try
     before="$(jq -r '.status.rollbackQueued // false' <<<"${status}")"
     for try in 1 2; do
-        if timeout -k 5 "${ROLLBACK_SECONDS}" bootc rollback; then return 0; fi
-        if ! now="$("${BOOTC}" status --json | jq -r '.status.rollbackQueued // false')"; then
+        if unlocked timeout -k 5 "${ROLLBACK_SECONDS}" bootc rollback; then return 0; fi
+        if ! now="$(unlocked "${BOOTC}" status --json | jq -r '.status.rollbackQueued // false')"; then
             echo "bootc does not say which version starts next." >&2
             return 2
         fi

@@ -50,7 +50,9 @@ stub semanage '[[ " ${FAILING:-} " != *" semanage "* && ( "$2" != -a || " ${FAIL
 # What the service does takes the locks of the helpers: they let go of them
 # first (`is-free`, for the stubs below)
 printf '#!/usr/bin/bash\n[[ ! -f "$1" ]] || flock -n "$1" true || echo "held: $1" >> "${LOG}"\n' > "${STUBS}/is-free"
-chmod +x "${STUBS}/is-free"
+# (`has-no-lock`: a program that a helper starts did not get its lock)
+printf '#!/usr/bin/bash\n[[ "$(readlink /proc/$$/fd/*)" != *.lock* ]] || echo "given the lock" >> "${LOG}"\n' > "${STUBS}/has-no-lock"
+chmod +x "${STUBS}/is-free" "${STUBS}/has-no-lock"
 # (SLOW: how long it takes, for two helpers at once)
 stub setfacl 'sleep "${SLOW:-0}"; [[ " ${FAILING:-} " != *" setfacl "* ]]'
 # A disk that opens already holds the file $HOLDS
@@ -131,6 +133,7 @@ stub bootc 'if [[ "$*" == *" --progress-fd 3"* ]]; then
     for _ in {1..50}; do [[ ! -s "${T}/progress/update-progress.jsonl" ]] || break; sleep 0.02; done
     { stat -c %a "${T}/progress/update-progress.jsonl"; cat "${T}/progress/update-progress.jsonl"; } > "${T}/shown"
 fi
+has-no-lock
 case "$1" in
     status)
         [[ -z "${BOOTC_AFTER:-}" ]] || ! grep -q "^bootc upgrade" "${LOG}" || BOOTC_STATUS="${BOOTC_AFTER}"
@@ -152,6 +155,7 @@ esac'
 # once a rollback did its work without ending, or none with SILENT=1
 # (FAILING="find": no answer about new versions)
 stub sterenn-bootc '[[ "$1" != upgrade ]] || is-free "${T}/versions.lock"
+has-no-lock
 [[ "$1" != upgrade || " ${FAILING:-} " != *" find "* ]] || exit 1
 [[ "$1" == status ]] || exit 0
 [[ ! -e "${T}/turned" || "${SILENT:-0}" != 1 ]] || exit 1

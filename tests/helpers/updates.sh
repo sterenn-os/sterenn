@@ -248,8 +248,8 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 # Two at once: twice.sh. The lock is for root alone. While another change goes
 # on nothing is changed, and going back works where no lock can be made
 { BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
-    [[ "${status}" == 0 && "$(/usr/bin/stat -c %a "${T}/versions.lock")" == 600 ]] && ! says "without the lock"; } \
-    && ok || fail "the versions' lock: ${output}"
+    [[ "${status}" == 0 && "$(/usr/bin/stat -c %a "${T}/versions.lock")" == 600 ]] && ! says "without the lock" \
+        && logged "bootc rollback" && ! logged "given the lock"; } && ok || fail "the versions' lock: ${output} $(cat "${LOG}")"
 exec {held}>"${T}/versions.lock"
 flock "${held}"
 for action in rollback keep cancel-rollback; do
