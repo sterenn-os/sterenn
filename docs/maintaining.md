@@ -947,8 +947,8 @@ gone, what starts with "Still ours" for one that is not.
    `build_files/99-tests.sh`. An installed add-on looks for its updates at
    the old address only. When this list changes, Firefox installs the image's
    add-ons again, those that a person removed too, and turns our theme on. In
-   the other browsers based on Firefox, people install the extension again
-   from Downloads.
+   the other browsers based on Firefox, people remove the extension, then add
+   it again from Downloads, which does not offer it while it is there.
 3. Lost: until the new domain is ready, take the old one out of the
    repository's Pages settings. The website then answers at
    `https://sterenn-os.github.io/sterenn/`. For the ISOs, turn on the bucket's
@@ -974,7 +974,7 @@ gone, what starts with "Still ours" for one that is not.
    address of the bucket, turn its r2.dev address off again.
 6. Say it at the top of the README, in the release notes and in a pinned
    discussion: a system opens the old address until it has updated. Lost: say
-   there too who has to install the extension again.
+   there too who has to remove the extension and add it again.
 
 ### Give someone access
 
