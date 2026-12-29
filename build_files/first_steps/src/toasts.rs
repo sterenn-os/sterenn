@@ -3,7 +3,7 @@
 //! what the newest Undo on screen does (docs/interface.md). A toast stays for
 //! as long as the pointer is over it.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -39,8 +39,22 @@ pub struct Toasts<M> {
     /// gives its message as it is drawn
     undo: Rc<RefCell<Vec<M>>>,
     on_close: fn(ToastId) -> M,
-    /// Whether the pointer is over them
-    pointed: watch::Sender<bool>,
+    pointed: Pointer,
+}
+
+/// The pointer, and the toasts
+struct Pointer {
+    /// Whether it is over them
+    over: watch::Sender<bool>,
+    /// The last event was a finger's, whose place is kept although it left
+    finger: Cell<bool>,
+}
+
+impl Pointer {
+    fn is_over(&self, now: bool) {
+        self.over
+            .send_if_modified(|before| std::mem::replace(before, now) != now);
+    }
 }
 
 impl<M: Clone + Send + 'static> Toasts<M> {
@@ -49,7 +63,10 @@ impl<M: Clone + Send + 'static> Toasts<M> {
             shown: toaster::Toasts::new(on_close),
             undo: Rc::default(),
             on_close,
-            pointed: watch::Sender::new(false),
+            pointed: Pointer {
+                over: watch::Sender::new(false),
+                finger: Cell::new(false),
+            },
         }
     }
 
@@ -68,7 +85,7 @@ impl<M: Clone + Send + 'static> Toasts<M> {
     /// Shows `toast`. Its close comes once its time is up and the pointer is
     /// elsewhere
     pub fn push(&mut self, toast: Toast<M>) -> Task<M> {
-        let pointed = self.pointed.subscribe();
+        let pointed = self.pointed.over.subscribe();
         self.shown.push(toast).then(move |close| {
             let left = left(pointed.clone());
             Task::future(async move {
@@ -86,7 +103,7 @@ impl<M: Clone + Send + 'static> Toasts<M> {
 
     /// The close of a toast shown by `push_known`, after `stays`
     pub fn closes(&self, id: ToastId, stays: Duration) -> Task<M> {
-        let (pointed, on_close) = (self.pointed.subscribe(), self.on_close);
+        let (pointed, on_close) = (self.pointed.over.subscribe(), self.on_close);
         Task::future(async move {
             tokio::time::sleep(stays).await;
             left(pointed).await;
@@ -137,15 +154,11 @@ async fn left(mut pointed: watch::Receiver<bool>) {
     }
 }
 
-fn tells(pointed: &watch::Sender<bool>, now: bool) {
-    pointed.send_if_modified(|before| std::mem::replace(before, now) != now);
-}
-
 /// The toaster, which tells whether the pointer is over its toasts. It shows
 /// nothing itself: they are its overlay
 struct Pointed<'a, M> {
     toasts: Element<'a, M>,
-    pointed: &'a watch::Sender<bool>,
+    pointed: &'a Pointer,
 }
 
 impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for Pointed<'_, M> {
@@ -201,7 +214,7 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for Pointed<'_, M> {
         let toasts = self.toasts.as_widget_mut();
         let toasts = toasts.overlay(tree, layout, renderer, viewport, translation);
         if toasts.is_none() {
-            tells(self.pointed, false);
+            self.pointed.is_over(false);
         }
         toasts.map(|toasts| {
             overlay::Element::new(Box::new(PointedOver {
@@ -215,7 +228,7 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for Pointed<'_, M> {
 /// The toasts as they show
 struct PointedOver<'a, M> {
     toasts: overlay::Element<'a, M, cosmic::Theme, cosmic::Renderer>,
-    pointed: &'a watch::Sender<bool>,
+    pointed: &'a Pointer,
 }
 
 impl<M> overlay::Overlay<M, cosmic::Theme, cosmic::Renderer> for PointedOver<'_, M> {
@@ -244,7 +257,13 @@ impl<M> overlay::Overlay<M, cosmic::Theme, cosmic::Renderer> for PointedOver<'_,
         clipboard: &mut dyn Clipboard,
         shell: &mut Shell<'_, M>,
     ) {
-        tells(self.pointed, cursor.is_over(layout.bounds()));
+        match event {
+            Event::Touch(_) => self.pointed.finger.set(true),
+            Event::Mouse(_) => self.pointed.finger.set(false),
+            _ => {}
+        }
+        let over = !self.pointed.finger.get() && cursor.is_over(layout.bounds());
+        self.pointed.is_over(over);
         let toasts = self.toasts.as_overlay_mut();
         toasts.update(event, layout, cursor, renderer, clipboard, shell);
     }

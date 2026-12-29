@@ -209,6 +209,12 @@ fn a_message_waits_for_the_pointer() {
         assert!(bottom(&mut lea) != without);
         lea.moves_to(away);
         lea.until(|lea| bottom(lea) == without);
+        // A finger that touched it is not there any more
+        assert!(lea.presses_named("More actions"));
+        lea.clicks("Copy the address");
+        lea.until(|lea| bottom(lea) != without);
+        lea.taps(on_it);
+        lea.until(|lea| bottom(lea) == without);
     });
 }
 

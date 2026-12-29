@@ -33,14 +33,15 @@ pub fn above<'a, M: 'a>(
     beside(content, words, Position::Top, Duration::ZERO)
 }
 
-/// The same at its left, past the `over` pixels that lie before it
+/// The same at its left, past the `over` pixels that lie before it. It
+/// waits: in a narrow window it covers what comes before them
 pub fn before<'a, M: 'a>(
     content: impl Into<cosmic::Element<'a, M>>,
     words: impl Into<Cow<'a, str>> + 'a,
     over: f32,
 ) -> cosmic::Element<'a, M> {
     let words = widget::text::body(words);
-    around(content, words, Position::Left, Duration::ZERO, over)
+    around(content, words, Position::Left, A_MOMENT, over)
 }
 
 /// `content`, with `tip` beside it once the pointer has been on it for `delay`

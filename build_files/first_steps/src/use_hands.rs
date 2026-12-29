@@ -9,6 +9,7 @@ use cosmic::iced::keyboard::{
 use cosmic::iced::mouse::Interaction;
 use cosmic::iced::{Event, Point, Size, mouse, touch, window};
 use std::time::{Duration, Instant};
+use sterenn_apps::host::{self, Host};
 use sterenn_apps::{double_click, process};
 
 /// Where the keys are does not matter to our windows
@@ -99,6 +100,21 @@ where
         self.settles();
     }
 
+    /// Closes the window, which leaves something that still runs: what
+    /// sterenn-notify is given to wait for (after_close.rs)
+    pub fn leaves_running(mut self, host: &Host) -> String {
+        let says =
+            r#"echo "$STERENN_LEFT_RUNNING" >"$ROOT/left.new"; mv "$ROOT/left.new" "$ROOT/left""#;
+        super::gives(host, "sterenn-notify", says);
+        self.closes();
+        assert!(self.left());
+        let left = host.path("/left");
+        host::wait_for("the end is waited for", || left.exists());
+        let said = std::fs::read_to_string(&left).expect("what is left");
+        std::fs::remove_file(left).expect("its file");
+        said
+    }
+
     pub fn pointer(&self) -> Point {
         self.pointer
     }
@@ -145,6 +161,16 @@ where
             self.settles();
         }
         double_click::is_over();
+    }
+
+    /// A finger taps there, and leaves
+    pub fn taps(&mut self, position: Point) {
+        let id = touch::Finger(1);
+        double_click::is_over();
+        self.pointer = position;
+        self.happens(Event::Touch(touch::Event::FingerPressed { id, position }));
+        self.happens(Event::Touch(touch::Event::FingerLifted { id, position }));
+        self.settles();
     }
 
     /// A finger flicks the page up `times` times from the same place, `gap`
