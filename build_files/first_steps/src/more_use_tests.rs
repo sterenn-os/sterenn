@@ -214,3 +214,43 @@ fn a_full_disk_is_tidied() {
         assert!(host.calls().contains(&install.to_owned()));
     });
 }
+
+/// Léa closes the window while it cleans up. The cleaning goes on, and a
+/// notification will tell its end
+#[test]
+fn a_window_closed_leaves_what_it_does() {
+    let test = "more::use_tests::a_window_closed_leaves_what_it_does";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(
+            host,
+            "sterenn-clean",
+            r#"while [ ! -e "$ROOT/go" ]; do sleep 0.01; done"#,
+        );
+        gives(
+            host,
+            "sterenn-notify",
+            r#"echo "$STERENN_LEFT_RUNNING" >"$ROOT/left""#,
+        );
+        let mut lea = on(Tool::Space);
+        lea.clicks("Clean up");
+        lea.sees("Cleaning up…");
+        lea.closes();
+        assert!(lea.left());
+        let left = host.path("/left");
+        sterenn_apps::host::wait_for("the end is waited for", || {
+            std::fs::read_to_string(&left).is_ok_and(|left| left.contains("\"Clean up\""))
+        });
+        host.write("/go", "");
+        drop(lea);
+        // Nothing runs: nobody waits
+        let before = host.calls().len();
+        on(Tool::Space).closes();
+        let after = host.calls().split_off(before);
+        assert!(
+            !after.iter().any(|call| call.starts_with("sterenn-notify")),
+            "{after:?}"
+        );
+    });
+}

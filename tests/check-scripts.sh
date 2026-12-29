@@ -857,9 +857,9 @@ stub pkexec 'exit "${PKEXEC:-0}"'
 stub df 'echo Avail; if [[ "$(grep -c "^df " "${LOG}")" == 1 ]]; then echo 1000000000; else echo "${AFTER:-3500000000}"; fi'
 run "${LIBEXEC}/sterenn-clean"
 { [[ "${status}" == 0 && "${output}" == *"Freed: 2.5GB" ]] \
-    && [[ "$(grep -v '^df ' "${LOG}")" == "$(printf '%s\n' "flatpak uninstall --user --unused --noninteractive -y" \
-        "podman image prune -f" "docker info" "docker image prune -f" "brew --prefix" "brew cleanup --prune=all" \
-        "pkexec /usr/libexec/sterenn-tools-helper clean")" ]]; } \
+    && [[ "$(grep -v '^df ' "${LOG}")" == "$(printf '%s\n' "pkexec /usr/libexec/sterenn-tools-helper clean" \
+        "flatpak uninstall --user --unused --noninteractive -y" "podman image prune -f" "docker info" \
+        "docker image prune -f" "brew --prefix" "brew cleanup --prune=all")" ]]; } \
     && ok || fail "clean: ${output}, $(tr '\n' ';' < "${LOG}")"
 # Docker is not for this account, a step fails, the password is not given
 stub docker 'exit 1'

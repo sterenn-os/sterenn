@@ -554,6 +554,15 @@ msgstr "Réessayer"
 msgid "“{}” did not work"
 msgstr "« {} » n’a pas abouti"
 
+msgid "“{}” is done"
+msgstr "« {} » est terminé"
+
+msgid "“{}” is not finished"
+msgstr "« {} » n’est pas terminé"
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr "Sa fenêtre a été fermée avant la fin. Rouvrez-la pour continuer."
+
 msgid "Passwords"
 msgstr "Mots de passe"
 

@@ -145,3 +145,34 @@ fn waits_for_its_end() {
         assert_eq!(out, "");
     });
 }
+
+/// What a work says when it ends after its window
+#[test]
+fn tells_an_end() {
+    use sterenn_apps::failure;
+    let told = |outcome, more, after| {
+        let after = Duration::from_secs(after);
+        let title = "Clean up".to_owned();
+        end(&Ended {
+            title,
+            more,
+            after,
+            outcome,
+        })
+    };
+    let title = |words: &str| Some((words.to_owned(), String::new()));
+    assert_eq!(told(Some(Ok(())), false, 60), title("“Clean up” is done"));
+    // At once, or taken back
+    assert_eq!(told(Some(Ok(())), false, 1), None);
+    assert_eq!(told(None, false, 60), None);
+    let (words, body) = told(Some(Ok(())), true, 1).unwrap();
+    assert_eq!(words, "“Clean up” is not finished");
+    assert_eq!(
+        body,
+        "Its window was closed before the end. Open it again to go on."
+    );
+    let failure = failure::known("A file is still open on this disk.".to_owned());
+    let (words, body) = told(Some(Err(failure)), false, 1).unwrap();
+    assert_eq!(words, "“Clean up” did not work");
+    assert_eq!(body, "A file is still open on this disk.");
+}

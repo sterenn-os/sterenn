@@ -8,6 +8,7 @@
 // page or a form that does not open is handed to the window, which shows
 // its card (tools.rs).
 
+use crate::after_close;
 use crate::ai;
 use crate::common::{ToastAsk, label, state_icon};
 use crate::failure::{self, Failed, REPORT};
@@ -197,7 +198,10 @@ impl Page {
                 Message::Failed,
             ),
             Some(ai::Run::Remove) => Task::perform(
-                failure::run(ai::ASSISTANT, vec!["remove".into()], None),
+                after_close::told(
+                    tr("Remove"),
+                    failure::run(ai::ASSISTANT, vec!["remove".into()], None),
+                ),
                 move |outcome| {
                     cosmic::Action::App(match outcome {
                         Some(Err(failure)) => Message::Failed(Box::new(Failed::new(

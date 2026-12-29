@@ -4,6 +4,7 @@
 // with the app and removed with it, so that nothing checks it for updates
 // otherwise, and its filter lets only that app come from it.
 
+use crate::after_close;
 use crate::apps::GEFORCE_NOW_APP;
 use crate::failure::{self, Failure, Outcome};
 use crate::i18n::tr;
@@ -119,8 +120,10 @@ fn uninstall_steps(apps: &[String], remotes: &BTreeSet<String>) -> Steps {
 
 async fn run(steps: Steps) -> Outcome {
     let mut result = Ok(());
+    let mut left = steps.iter().map(Vec::len).sum::<usize>();
     for step in steps {
         for args in step {
+            left = left.saturating_sub(1);
             // In the trial session, apps install into memory: one that would
             // leave too little of it breaks the session
             if args[0] == "install"
@@ -130,7 +133,7 @@ async fn run(steps: Steps) -> Outcome {
                 result = Err(failure);
                 break;
             }
-            match failure::run("flatpak", args, None).await {
+            match after_close::step(left > 0, failure::run("flatpak", args, None)).await {
                 Some(Ok(())) => {}
                 Some(Err(failure)) => {
                     result = Err(failure);

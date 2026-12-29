@@ -554,6 +554,15 @@ msgstr "Riprova"
 msgid "“{}” did not work"
 msgstr "«{}» non è riuscito"
 
+msgid "“{}” is done"
+msgstr "«{}» è terminato"
+
+msgid "“{}” is not finished"
+msgstr "«{}» non è terminato"
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr "La finestra è stata chiusa prima della fine. Riaprila per continuare."
+
 msgid "Passwords"
 msgstr "Password"
 

@@ -256,7 +256,10 @@ impl Page {
             Message::Start(role) => {
                 self.installing = Some(role);
                 return Task::perform(
-                    flatpaks::install(vec![RUSTDESK.to_owned()]),
+                    after_close::told(
+                        tr(role.button()),
+                        flatpaks::install(vec![RUSTDESK.to_owned()]),
+                    ),
                     move |outcome| cosmic::Action::App(Message::Installed(role, outcome)),
                 );
             }

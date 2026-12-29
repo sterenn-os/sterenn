@@ -3,6 +3,7 @@
 // clean-system`), the trash, the apps that come with Sterenn OS when some
 // were removed, and firmware updates (GNOME Firmware).
 
+use crate::after_close;
 use crate::common::{
     Back, Standing, ToastAsk, dim_caption, fill, label, row_title, standing_icon, state_icon,
     switch_row, two_lines,
@@ -87,6 +88,17 @@ pub enum Busy {
     Cleaning,
     Reinstalling,
     Emptying,
+}
+
+impl Busy {
+    /// The words of its button
+    fn title(self) -> &'static str {
+        tr(match self {
+            Busy::Cleaning => "Clean up",
+            Busy::Reinstalling => "Repair",
+            Busy::Emptying => "Empty",
+        })
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -229,6 +241,14 @@ fn refresh(message: fn(State) -> Message) -> Task<Message> {
     )
 }
 
+/// Runs the program that makes a change
+fn changes(busy: Busy, program: &'static str, args: Vec<String>) -> Task<Message> {
+    let run = failure::run(program, args, None);
+    Task::perform(after_close::told(busy.title(), run), move |result| {
+        cosmic::Action::App(Message::Done(busy, result))
+    })
+}
+
 impl Page {
     pub fn new() -> (Self, Task<Message>) {
         let page = Page {
@@ -265,9 +285,7 @@ impl Page {
             Message::CleanUp => {
                 self.busy = Some(Busy::Cleaning);
                 self.free_before = disk().map(|disk| disk.free);
-                return Task::perform(failure::run(CLEAN, Vec::new(), None), |result| {
-                    cosmic::Action::App(Message::Done(Busy::Cleaning, result))
-                });
+                return changes(Busy::Cleaning, CLEAN, Vec::new());
             }
             Message::Reinstall => {
                 let Some(state) = &self.state else {
@@ -275,9 +293,7 @@ impl Page {
                 };
                 self.busy = Some(Busy::Reinstalling);
                 let args = reinstall_args(&state.missing);
-                return Task::perform(failure::run("flatpak", args, None), |result| {
-                    cosmic::Action::App(Message::Done(Busy::Reinstalling, result))
-                });
+                return changes(Busy::Reinstalling, "flatpak", args);
             }
             Message::AskEmpty => self.asking_empty = true,
             Message::KeepTrash => self.asking_empty = false,
@@ -285,9 +301,7 @@ impl Page {
                 self.asking_empty = false;
                 self.busy = Some(Busy::Emptying);
                 let args = vec!["trash".to_owned(), "--empty".to_owned()];
-                return Task::perform(failure::run("gio", args, None), |result| {
-                    cosmic::Action::App(Message::Done(Busy::Emptying, result))
-                });
+                return changes(Busy::Emptying, "gio", args);
             }
             Message::TrashAuto(on) => {
                 if let Err(error) = housekeeping::set_trash_auto(on) {
@@ -323,12 +337,12 @@ impl Page {
                 let toast = match (busy, result) {
                     (_, None) => Task::none(),
                     (_, Some(Err(failure))) => {
-                        let (title, retry) = match busy {
-                            Busy::Cleaning => (tr("Clean up"), Message::CleanUp),
-                            Busy::Reinstalling => (tr("Repair"), Message::Reinstall),
-                            Busy::Emptying => (tr("Empty"), Message::EmptyTrash),
+                        let retry = match busy {
+                            Busy::Cleaning => Message::CleanUp,
+                            Busy::Reinstalling => Message::Reinstall,
+                            Busy::Emptying => Message::EmptyTrash,
                         };
-                        self.failed = Some(Failed::new(title, failure, retry));
+                        self.failed = Some(Failed::new(busy.title(), failure, retry));
                         Task::none()
                     }
                     (Busy::Cleaning, Some(Ok(()))) => {

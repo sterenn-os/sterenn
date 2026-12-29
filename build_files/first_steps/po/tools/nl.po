@@ -552,6 +552,15 @@ msgstr "Opnieuw"
 msgid "“{}” did not work"
 msgstr "‘{}’ is niet gelukt"
 
+msgid "“{}” is done"
+msgstr "‘{}’ is klaar"
+
+msgid "“{}” is not finished"
+msgstr "‘{}’ is niet klaar"
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr "Het venster is gesloten voor het einde. Open het opnieuw om verder te gaan."
+
 msgid "Passwords"
 msgstr "Wachtwoorden"
 

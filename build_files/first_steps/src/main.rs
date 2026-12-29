@@ -25,10 +25,10 @@ use std::time::Duration;
 
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
-use sterenn_apps::toasts::to_read;
+use sterenn_apps::toasts::{Toasts, to_read};
 use sterenn_apps::{
-    apps, devtools, display_size, double_click, failure, flatpaks, hardware, host, i18n, layout,
-    process, space_key, style, system, toggle, units, web_apps,
+    after_close, apps, devtools, display_size, double_click, failure, flatpaks, hardware, host,
+    i18n, layout, process, space_key, style, system, toggle, units, web_apps,
 };
 
 #[cfg(test)]
@@ -826,7 +826,10 @@ impl<T: Tour> Application for App<T> {
                 self.nvidia = Nvidia::Switching;
                 let args = [system::UPDATES_HELPER, "edition", "nvidia"];
                 return Task::perform(
-                    failure::run("pkexec", args.map(str::to_owned).to_vec(), None),
+                    after_close::told(
+                        tr("NVIDIA graphics card"),
+                        failure::run("pkexec", args.map(str::to_owned).to_vec(), None),
+                    ),
                     |outcome| cosmic::Action::App(Message::NvidiaDone(outcome)),
                 );
             }

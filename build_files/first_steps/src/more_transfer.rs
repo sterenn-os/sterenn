@@ -11,6 +11,7 @@
 //   My files             not in the file: a USB drive, or LocalSend
 
 use super::{LOCALSEND, Message, Page, State, apply_list, refresh};
+use crate::after_close;
 use crate::apps::{CATEGORIES, DEVELOPMENT};
 use crate::common::{open_title, state_icon};
 use crate::failure::{self, Failed};
@@ -94,7 +95,8 @@ async fn install(
             .map(str::to_owned)
             .to_vec();
         args.extend(apps);
-        ok = match failure::run("flatpak", args, None).await {
+        let run = failure::run("flatpak", args, None);
+        ok = match after_close::step(dev_tools.is_some(), run).await {
             Some(Ok(())) => Some(true),
             Some(Err(_)) => Some(false),
             None => None,
@@ -276,7 +278,8 @@ impl Page {
                         })
                         .await
                         .unwrap_or_default();
-                        let apps = install(apps, dev_tools).await;
+                        let install = install(apps, dev_tools);
+                        let apps = after_close::told(tr("Restore my settings"), install).await;
                         (report, apps)
                     },
                     move |(report, apps)| app(TransferMessage::Done(report, apps)),

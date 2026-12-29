@@ -23,6 +23,9 @@ pub(super) enum Install {
     Failed,
 }
 
+/// The button that starts it
+const INSTALL: &str = "Install and continue";
+
 /// Width of the progress bar in the bottom bar of the tour
 const FOOTER_BAR: f32 = 240.0;
 
@@ -111,9 +114,11 @@ impl<T: Tour> App<T> {
         if pending == 0 {
             return Vec::new();
         }
+        let title = tr(INSTALL);
         let mut tasks = Vec::new();
         if !apps.is_empty() {
-            tasks.push(Task::perform(flatpaks::install(apps.clone()), |outcome| {
+            let install = after_close::told(title, flatpaks::install(apps.clone()));
+            tasks.push(Task::perform(install, |outcome| {
                 cosmic::Action::App(Message::InstallDone(outcome))
             }));
         }
@@ -128,13 +133,13 @@ impl<T: Tour> App<T> {
                 }
             }
             tasks.push(Task::perform(
-                async move {
+                after_close::told(title, async move {
                     Some(
                         brew_install(formulas, casks)
                             .await
                             .map_err(|error| failure::failure(&error)),
                     )
-                },
+                }),
                 |outcome| cosmic::Action::App(Message::InstallDone(outcome)),
             ));
         }
@@ -165,7 +170,7 @@ impl<T: Tour> App<T> {
                 match failed.take() {
                     Some(failure) => {
                         self.install = Install::Failed;
-                        self.fail(tr("Install and continue"), failure, retry);
+                        self.fail(tr(INSTALL), failure, retry);
                     }
                     None => self.install = Install::Done,
                 }

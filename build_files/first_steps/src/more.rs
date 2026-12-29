@@ -8,6 +8,7 @@
 // edition, a license) asks first, in a dialog. more_state.rs reads what the
 // rows show, more_jobs.rs lists the changes the buttons make.
 
+use crate::after_close;
 use crate::apps::{self, CATEGORIES, DEVELOPMENT, GAMES, PASSWORDS};
 use crate::common::{
     Back, Standing, Summary, ToastAsk, fill, label, open_title, row_title, spawn, standing_icon,
@@ -472,7 +473,8 @@ impl Page {
                 }
                 let (program, args) = job.command();
                 let args = args.into_iter().map(str::to_owned).collect();
-                return Task::perform(failure::run(program, args, None), move |result| {
+                let run = failure::run(program, args, None);
+                return Task::perform(after_close::told(tr(job.title()), run), move |result| {
                     cosmic::Action::App(Message::Done(job, result))
                 });
             }
@@ -643,8 +645,9 @@ impl Page {
                 };
                 let n = list;
                 self.applying = Some(list);
+                let apply = apply_list(list, state.installed[n].clone(), self.chosen[n].clone());
                 return Task::perform(
-                    apply_list(list, state.installed[n].clone(), self.chosen[n].clone()),
+                    after_close::told(tr(CATEGORIES[list].title), apply),
                     move |result| cosmic::Action::App(Message::ListDone(list, result)),
                 );
             }

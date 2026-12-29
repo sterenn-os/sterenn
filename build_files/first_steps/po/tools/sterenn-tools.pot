@@ -555,6 +555,15 @@ msgstr ""
 msgid "“{}” did not work"
 msgstr ""
 
+msgid "“{}” is done"
+msgstr ""
+
+msgid "“{}” is not finished"
+msgstr ""
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr ""
+
 msgid "Passwords"
 msgstr ""
 

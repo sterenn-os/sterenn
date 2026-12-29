@@ -27,8 +27,8 @@ const PARENTAL: &str = "/usr/libexec/sterenn-parental-controls";
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
 use sterenn_apps::{
-    apps, devtools, display_size, edition, failure, flatpaks, hardware, i18n, layout, network,
-    own_apps, page_keys, process, style, system, toggle, units, web_apps,
+    after_close, apps, devtools, display_size, edition, failure, flatpaks, hardware, i18n, layout,
+    network, own_apps, page_keys, process, style, system, toggle, units, web_apps,
 };
 
 mod ai;
@@ -187,6 +187,7 @@ fn checked() -> bool {
         housekeeping::TEXTS,
         failure::TEXTS,
         flatpaks::TEXTS,
+        notify::TEXTS,
         overview::TEXTS,
         overview::STATUS_TEXTS,
         tools_status::TEXTS,

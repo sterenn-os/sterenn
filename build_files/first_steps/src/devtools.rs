@@ -2,6 +2,7 @@
 // the same list in the first steps tour (main.rs) and in Control Center's
 // Install apps page (more.rs), installed the same way.
 
+use crate::after_close;
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -188,13 +189,12 @@ async fn run(program: &Path, args: Vec<String>) -> Result<(), String> {
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
-    let output = tokio::process::Command::new(program)
+    let mut command = tokio::process::Command::new(program);
+    command
         .args(&args)
         .env("HOMEBREW_NO_ENV_HINTS", "1")
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::piped())
-        .output()
+        .stdout(std::process::Stdio::null());
+    let output = after_close::output(command, None)
         .await
         .map_err(|error| format!("{name}: {error}"))?;
     if output.status.success() {
@@ -212,8 +212,10 @@ async fn run(program: &Path, args: Vec<String>) -> Result<(), String> {
 /// Several brew commands: all of them run, the errors add up
 async fn brew_all(commands: Vec<Vec<String>>) -> Result<(), String> {
     let mut errors = Vec::new();
-    for args in commands {
-        if let Err(error) = brew(args).await {
+    let mut commands = commands.into_iter();
+    while let Some(args) = commands.next() {
+        let more = commands.len() > 0;
+        if let Err(error) = after_close::step(more, brew(args)).await {
             errors.push(error);
         }
     }
@@ -230,7 +232,7 @@ async fn brew_all(commands: Vec<Vec<String>>) -> Result<(), String> {
 pub async fn brew_install(formulas: Vec<&'static str>, casks: Vec<String>) -> Result<(), String> {
     if casks.iter().any(|cask| cask.starts_with("ublue-os/tap/")) {
         // Already tapped, or the installs below say what is wrong
-        let _ = brew(vec!["tap".into(), "ublue-os/tap".into()]).await;
+        let _ = after_close::step(true, brew(vec!["tap".into(), "ublue-os/tap".into()])).await;
     }
     if formulas.is_empty() && casks.is_empty() {
         return Ok(());
@@ -244,7 +246,8 @@ pub async fn brew_install(formulas: Vec<&'static str>, casks: Vec<String>) -> Re
     for cask in casks {
         commands.push(vec!["install".into(), "--cask".into(), cask]);
     }
-    let installed = brew_all(commands).await;
+    let more = editors || formulas.contains(&GIT_LFS);
+    let installed = after_close::step(more, brew_all(commands)).await;
     if editors {
         // (what goes wrong is in the journal, the editors work without it)
         let _ = run(Path::new(DEV_CONTAINERS), Vec::new()).await;
