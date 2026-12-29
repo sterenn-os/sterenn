@@ -52,9 +52,11 @@ def asks(server, port, name="pornhub.com"):
                     "Connection: close\r\n\r\n").encode() + question
     else:
         question = struct.pack(">H", len(question)) + question
+    tls = ssl.create_default_context()
+    tls.minimum_version = ssl.TLSVersion.TLSv1_2
     try:
         with socket.create_connection((server, port), 10) as plain:
-            with ssl.create_default_context().wrap_socket(plain, server_hostname=server) as private:
+            with tls.wrap_socket(plain, server_hostname=server) as private:
                 private.sendall(question)
                 return len(private.recv(4096)) > 40
     except OSError:
