@@ -248,9 +248,9 @@ impl Usage {
     /// starts a day at zero: the day being counted goes on, until either
     /// - the clock is set (`clock_set`, asked only then): that day's time
     ///   is today's, added to what the week has for today,
-    /// - or, on a computer kept offline, a later date comes half a day
-    ///   after the first earlier one (EARLIER_FOR): the clock works, and
-    ///   the days go on from there. The day left is kept aside with its
+    /// - or, on a computer kept offline, the earlier date moves on, half a
+    ///   day at least after it first came (EARLIER_FOR): the clock works,
+    ///   and the days go on from there. The day left is kept aside with its
     ///   time, in case its date comes back.
     pub fn roll(&mut self, now: &Now, clock_set: impl FnOnce() -> bool) -> bool {
         if self.today.date == now.date {

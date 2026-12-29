@@ -23,8 +23,8 @@ pub(super) struct Account {
     pub(super) missions: sterenn_apps::missions_progress::Progress,
 }
 
-/// The people's accounts, administrators (group wheel) first. Wherever
-/// their home is: a child's rules hold there too
+/// The people's accounts, by name. Wherever their home is: a child's rules
+/// hold there too
 pub(super) fn accounts() -> Vec<Account> {
     let getent = |args: &[&str]| {
         std::process::Command::new("getent")

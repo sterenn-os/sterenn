@@ -1,8 +1,8 @@
 // The calls to the kernel and the C library that Rust's standard library
-// does not have, with the values of Linux's headers they take. core/ is
-// built without the libc crate, so its programs have them from here alone.
+// does not have, with the values and structures of Linux's headers they
+// take. core/ is built without the libc crate, so it declares them here.
 // The downloads' engine has that crate: its tests compare the two
-// (kernel_tests.rs).
+// (kernel_tests.rs), but for struct cn_msg, which libc does not have.
 
 use std::ffi::{c_char, c_ulong, c_void};
 
@@ -51,7 +51,7 @@ pub const IN_ISDIR: u32 = 0x4000_0000;
 /// The size of struct inotify_event, which the name follows
 pub const INOTIFY_EVENT: usize = 16;
 
-// Waiting for one (poll.h)
+// Waiting for an event (poll.h)
 pub const POLLIN: i16 = 1;
 
 /// struct pollfd

@@ -50,7 +50,7 @@ fn month_days(path: &Path) -> Vec<Day> {
 ///
 /// Then removes the months older than HISTORY_MONTHS before `today`'s,
 /// unless `today` is more than a month after the days put in: the clock may
-/// be wrong, and a day of `today`'s month will show that it is not.
+/// be wrong. They go once a day of `today`'s month is put in.
 ///
 /// `readers` is the administrators' group, the only one that reads the
 /// history. A child reads none, not even its own.

@@ -65,8 +65,8 @@ pub(super) fn focused_app(user: &str) -> Option<String> {
 }
 
 /// The explorer's missions a child completed, kept where the parents read
-/// them (missions_progress.rs), when they changed. The child's file is read
-/// as the application in front is, and only the missions known are kept.
+/// them (missions_progress.rs), when they changed. Only the missions known
+/// are kept: the child can write anything in its own file.
 pub(super) fn missions_seen(user: &str) {
     use sterenn_core::missions_progress::{self, Progress};
     let seen = home(user)

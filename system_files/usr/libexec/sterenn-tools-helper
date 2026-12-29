@@ -280,8 +280,8 @@ write_fstab() { # uuid [new line]
     text="$(fstab | awk -v uuid="UUID=$1" -v mark="${MARK}" '!($1 == uuid && $4 ~ mark)')" || return 1
     [[ -z "${2:-}" ]] || text+="${text:+$'\n'}$2"
     new="$(beside "${FSTAB}" "${text}")" || return 1
-    # A problem that fstab already had does not stop this. The one before is
-    # kept as a link, which takes no room on a full disk
+    # A problem that fstab already had does not stop this. The file before is
+    # kept through a link, which takes no room on a full disk
     if { ! findmnt --verify --tab-file "${new}" >/dev/null 2>&1 \
         && { [[ ! -e "${FSTAB}" ]] || findmnt --verify --tab-file "${FSTAB}" >/dev/null 2>&1; }; } \
         || { [[ -e "${FSTAB}" ]] && ! ln -f "${FSTAB}" "${FSTAB}.sterenn.bak"; } \

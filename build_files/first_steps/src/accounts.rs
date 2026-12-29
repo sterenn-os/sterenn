@@ -1,12 +1,12 @@
 // Which accounts are people's, not the system's, in the passwd database:
 // those with a box on the family board, that write in the Family folder and
 // whose files the backup copies. sterenn-migrate-defaults and
-// sterenn-user-defaults go by the same rule.
+// sterenn-user-defaults go by the same user ids and homes, whatever the shell.
 
 use std::ops::Range;
 
-/// The user ids that useradd gives to people (login.defs)
-pub const IDS: Range<u32> = 1000..60000;
+/// The user ids of people: login.defs' UID_MIN, and below its UID_MAX
+const IDS: Range<u32> = 1000..60000;
 
 /// A person's account
 #[derive(Clone, Debug, PartialEq, Eq)]

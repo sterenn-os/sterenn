@@ -6,8 +6,9 @@
 # --exclusions): give those their new line.
 
 # The tests' stand-in for the system: the real side only hands its
-# arguments to std and libc
-exclude_globs = ["host.rs"]
+# arguments to std and libc. The kernel's values: the downloads' engine
+# compares them with the libc crate (kernel_tests.rs)
+exclude_globs = ["host.rs", "kernel.rs"]
 
 exclude_re = [
     # Entry points and endless loops: what each one starts is tested
