@@ -4,7 +4,7 @@
 
 Only the current images get security fixes: `ghcr.io/sterenn-os/sterenn`
 and `ghcr.io/sterenn-os/sterenn-nvidia`, tags `stable`, `testing` (also
-`latest`) and `dev`. Older tags are not updated: `sudo bootc upgrade` (or the
+`latest`) and `dev`. Older tags are not updated: `ujust update` (or the
 automatic updates) moves an installed system to the current image.
 
 Each `stable` version is supported, for bugs and security, until the next

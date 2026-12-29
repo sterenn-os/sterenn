@@ -103,7 +103,7 @@ profile = "cusp_fedora"
 "Programs to copy files and to share folders. Nothing of them starts by itself" = [
     "package_rsync_removed", "package_samba_removed",
 ]
-"`sudo bootc upgrade` asks administrators for no password: it only gets the update that comes anyway" = [
+"`sudo /usr/libexec/sterenn-bootc upgrade` asks administrators for no password: it only gets the update that comes anyway" = [
     "sudo_require_authentication",
 ]
 "It asks for the other account's password already" = [

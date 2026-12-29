@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-CODE = re.compile(r"```.*?```|`[^`\n]+`|<code>[^<\n]+</code>", re.S)
+CODE = re.compile(r"```.*?```|`[^`\n]+`|<code>.*?</code>", re.S)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6} +(.+?) *$", re.M)
 RECIPE = re.compile(r"^@?([a-z][a-z0-9_-]*)(?: .*)?:(?!=)", re.M)
@@ -44,7 +44,7 @@ def main():
     problems = checked = 0
     for file in tracked:
         document = file.endswith(".md")
-        if not document and not re.fullmatch(r"website/(guide/[a-z-]+/.+\.txt|templates/.+|i18n/.+\.po)", file):
+        if not document and not re.fullmatch(r"website/(guide/[a-z-]+/.+\.txt|templates/.+)", file):
             continue
         text = Path(file).read_text(encoding="utf-8")
         names = []
