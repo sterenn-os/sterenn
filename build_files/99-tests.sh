@@ -1691,14 +1691,8 @@ for file in /etc/yum.repos.d/*.repo /usr/share/dnf5/repos.d/*.repo; do
     fi
 done
 
-# No ESP automount on /boot, which made ostree drop staged updates
-# (50-services.sh). ostree 2026.7 has the fix: the build log says when the
-# image gets it, and the mask can go after an update test.
+# No swap of another system, no automount over /boot (50-services.sh)
 [[ "$(readlink /etc/systemd/system-generators/systemd-gpt-auto-generator)" == /dev/null ]]
-ostree_version="$(rpm -q --qf '%{VERSION}' ostree)"
-if [[ "$(printf '%s\n' 2026.7 "${ostree_version}" | sort -V | head -1)" == 2026.7 ]]; then
-    echo "::notice::ostree ${ostree_version} has the /boot fix: the systemd-gpt-auto-generator mask of 50-services.sh can go"
-fi
 
 # The base (02-desktop-base.sh), made from Fedora's image for servers
 # - none of its server tools: disks unlocked from the network, crash dumps,
