@@ -227,7 +227,9 @@ class World:
             self.state["manifests"][digest] = f"{image} {version}"
             self.state["images"][digest] = {"org.opencontainers.image.version": version,
                                             "org.opencontainers.image.revision": "c" * 40}
-            self.state["tags"][image] |= {tag: digest for tag in [version, *tags]}
+            # A development build: dev-abc1234 for 45.20261222-dev.abc1234
+            own = version if "-dev." not in version else f"dev-{version.split('-dev.')[1]}"
+            self.state["tags"][image] |= {tag: digest for tag in [own, *tags]}
             self.state["signed"].append(digest)
 
     @staticmethod
@@ -344,6 +346,8 @@ def update_test_tags(world):
           status == 0 and found == {"image": STD, "skip": "false", "from": "stable", "to": "45.20261222"}, (text, found))
     found = tags(ref="refs/heads/main")[2]
     check("the test of a new testing build follows the channel", found.get("to") == "testing", found)
+    found = tags(target="dev")[2]
+    check("a development build too has a tag that does not move", found.get("to") == "dev-abc1234", found)
     found = tags(target="gone")[2]
     check("no update test to a tag that does not exist", found == {"image": STD, "skip": "true"}, found)
     world.state["down"] = [f"{STD}:45.20261222"]
@@ -353,11 +357,20 @@ def update_test_tags(world):
     world.state["tags"][STD]["45.20261222"] = world.tag(STD, "45.20261220")
     found = tags()[2]
     check("a version's tag that holds another image is not used", found.get("to") == "testing", found)
+    del world.state["tags"][STD]["45.20261222"]
+    found = tags()[2]
+    check("a version without a tag of its own keeps the tag asked for", found.get("to") == "testing", found)
     world.state["tags"][STD]["45.20261222"] = world.tag(STD, "testing")
     world.state["tags"][STD] |= {"stable": world.tag(STD, "testing"), "stable-20261222": world.tag(STD, "testing")}
     found = tags()[2]
     check("once testing is stable, the update starts from the stable before",
           (found.get("from"), found.get("to")) == ("stable-20261220", "45.20261222"), found)
+    steps = yaml.safe_load((FLOWS / "test-update.yml").read_text())["jobs"]["update_test"]["steps"]
+    test = next(s for s in steps if s.get("name") == "Update test")
+    given = {name: test["env"].get(name) for name in ("IMAGE", "FROM", "TO")}
+    check("the update test gets the tags found",
+          given == {name: f"${{{{ steps.tags.outputs.{name.lower()} }}}}" for name in given}
+          and '"${IMAGE}:${FROM}" "${IMAGE}:${TO}"' in test["run"], (given, test["run"]))
 
 
 def pick_env(**more):
@@ -407,7 +420,7 @@ def promote(world):
     check("a tag that does not exist stops the run", status != 0 and "not found" in text, text)
 
     # A version tag moved to another image of ours
-    world.state["tags"][STD]["45.20261211"] = world.tag(STD, "45.20261222-dev.abc1234")
+    world.state["tags"][STD]["45.20261211"] = world.tag(STD, "dev-abc1234")
     world.write()
     status, text, out = world.step(*pick, pick_env(SOURCE_TAG="20261211"))
     check("a version tag that holds another version is not used", status == 0 and out["digest"]

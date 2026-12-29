@@ -151,13 +151,15 @@ jobs:
             digests+=("${digest}")
             tested+=("\`${image}:${tag}\` (${version}, \`${digest:7:12}\`)")
           done
-          # A new build moves `testing`, even while a test runs. A branch's test
-          # gets the version's own tag, which stays. On the default branch, the
-          # test follows the channel, as computers do.
+          # A new build moves `testing` or `dev`, even while a test runs. A
+          # branch's test gets the version's own tag, which stays (dev-abc1234
+          # for 45.20261229-dev.abc1234). On the default branch, the test
+          # follows the channel, as computers do.
           to="${TO_TAG}"
           if [[ "${GITHUB_REF}" != "refs/heads/${DEFAULT_BRANCH}" ]]; then
-            own="$(.github/scripts/read-image.sh "${image}:${version}" digest)"
-            [[ "${own}" != "${digest}" ]] || to="${version}"
+            own="${version/#*-dev./dev-}"
+            held="$(.github/scripts/read-image.sh "${image}:${own}" digest)"
+            [[ "${held}" != "${digest}" ]] || to="${own}"
           fi
           # Once testing is promoted, stable and testing are the same image
           # for days: the update then starts from the stable before it
