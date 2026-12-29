@@ -150,7 +150,7 @@ if wait_for 300 'pgrep -x cosmic-panel'; then
     sleep 30
 else
     warning "The live session did not start a COSMIC desktop"
-    vm 'ps -o pid,ppid,etime,stat,args -u liveuser
+    vm 'ps -o pid,ppid,etime,stat,wchan:20,args -u liveuser
         journalctl -b --no-pager -o short-monotonic _UID="$(id -u liveuser)" + SYSLOG_IDENTIFIER=greetd | tail -n 60' || true
 fi
 screenshot "${SHOTS}/00-live-session"
