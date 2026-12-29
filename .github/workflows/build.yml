@@ -51,6 +51,8 @@ on:
       - 'tests/check-ai-assistant.sh'
       - '.github/workflows/fedora-fixes.yml'
       - '.github/workflows/check-cosmic-version.yml'
+      - '.github/workflows/check-cosmic-patches.yml'
+      - 'tests/greeter/**'
       - '.github/workflows/clean-images.yml'
       - '.github/workflows/helpers-cache.yml'
       - '.github/workflows/pages.yml'
