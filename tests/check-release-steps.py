@@ -827,6 +827,10 @@ EVENTS = {"pull_request", "push", "schedule", "workflow_call", "workflow_dispatc
 MAIN = "${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
 
 
+# On main, computers installed from the ISOs follow stable
+FOLLOW_TAG = "github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing'"
+
+
 def rights(job):
     return {right for right, level in (job.get("permissions") or {}).items() if level == "write"}
 
@@ -863,6 +867,9 @@ def provenance_faults(flows):
                     faults.append(f"{where}: {step.get('name')}, from a cache that any run on main can write to")
     if flows["promote-stable.yml"]["jobs"]["iso"]["with"].get("attest") != "${{ inputs.source_tag == '' }}":
         faults.append("promote-stable.yml: the ISOs of a tag given by hand are attested")
+    tags = {name: flows["build-live-iso.yml"]["env"].get(name) for name in ("FOLLOW_TAG", "IMAGE_TAG")}
+    if tags != {"FOLLOW_TAG": f"${{{{ {FOLLOW_TAG} }}}}", "IMAGE_TAG": f"${{{{ inputs.image_tag || ({FOLLOW_TAG}) }}}}"}:
+        faults.append("build-live-iso.yml: the ISOs of main are not those of stable, or of the tag asked for")
     if [step["with"].get("verify") for step in flows["build-image.yml"]["jobs"]["build"]["steps"]
             if step.get("uses") == "./.github/actions/helper-stages"] != [MAIN]:
         faults.append("build-image.yml: main takes helper stages from the cache without their attestation")
@@ -906,6 +913,7 @@ def provenance():
             ("the cache of an action", lambda flows: build(flows)["steps"].append(
                 {"uses": "actions/setup-node@v6", "with": {"cache": "npm"}})),
             ("the ISOs of any tag", lambda flows: flows["promote-stable.yml"]["jobs"]["iso"]["with"].update(attest=True)),
+            ("testing in the ISOs of main", lambda flows: flows["build-live-iso.yml"]["env"].update(FOLLOW_TAG="testing")),
             ("stages not checked", lambda flows: stages(flows).pop("verify")),
             ("stages checked elsewhere", lambda flows: stages(flows).update(verify=MAIN.replace("==", "!="))),
             ("Mozilla after a push", lambda flows: flows["sign-addon.yml"][True].update(push=None)),

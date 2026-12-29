@@ -477,10 +477,11 @@ vm_check_tuning() {
     for unit in systemd-oomd.service fstrim.timer tuned.service uupd.timer; do
         vm "systemctl is-active --quiet ${unit}" || problems+=("${unit} is not active")
     done
-    # Of the images on Fedora's base only (99-tests.sh: every new one has them)
+    # Of the images on Fedora's base only (99-tests.sh: every new one has them).
+    # They run at the first start of a new system, which may not be this one
     for unit in atomic-update-ca-trust.service sterenn-crypto-policies.service; do
         ! in_image "/usr/lib/systemd/system/${unit}" \
-            || vm "systemctl is-active --quiet ${unit}" || problems+=("${unit} is not active")
+            || vm "journalctl -u ${unit} -g '^Finished '" >/dev/null || problems+=("${unit} never ran")
     done
     # TRIM now rather than waiting a week: it must succeed and go through the
     # mount table, not the "/" line that the installer writes to fstab
@@ -1400,6 +1401,11 @@ vm_check_crashes() {
         echo "::error::${label}: a program of a person's session panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
         errors=1
     fi
+    # The login screen's own, and its compositor's: one thread that stops
+    # leaves the screen black
+    panics="$(vm "journalctl -b ${since} --no-pager -o short-precise _UID=\$(id -u cosmic-greeter) \
+        | grep -A2 'panicked at' | head -n 30" 2>/dev/null)" || panics=""
+    [[ -z "${panics}" ]] || warning "${label}: the login screen panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
     if (( ${#APP_PROBLEMS[@]} > 0 )); then
         echo "::error::${label}: apps that closed by themselves or showed no window: $(printf '%s; ' "${APP_PROBLEMS[@]}")"
         errors=1

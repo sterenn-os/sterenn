@@ -1,44 +1,26 @@
-#!/usr/bin/env bash
-# From projectbluefin/common, and as it wrote it (no strict mode)
+#!/usr/bin/bash
+# From projectbluefin/common, changed (build_files/copied-files.txt)
+#
+# Framework computers: the sound of the Framework Desktop, in each account,
+# then Framework's own tool and wallpapers, from Universal Blue's Homebrew tap.
 
 source /usr/lib/ublue/setup-services/libsetup.sh
 
-version-script framework tool 1 || exit 0
+set -euo pipefail
 
-set -x
+BREW=/home/linuxbrew/.linuxbrew
+OEM=/usr/share/ublue-os/oem/Framework
+dmi() { cat "/sys/devices/virtual/dmi/id/$1" 2>/dev/null || true; }
 
-VEN_ID="$(cat /sys/devices/virtual/dmi/id/chassis_vendor)"
+[[ "$(dmi chassis_vendor)" == Framework ]] || exit 0
 
-# Install framework_tool and wallpapers for Framework laptops
-if [[ ":Framework:" =~ :$VEN_ID: ]]; then
-    BREW_PREFIX="/home/linuxbrew/.linuxbrew"
-
-    # Check if Homebrew is available and user has write permissions
-    if command -v brew &> /dev/null && [[ -w "$BREW_PREFIX" ]]; then
-        # Check if framework_tool is already installed via brew
-        if ! brew list --cask framework_tool &> /dev/null; then
-            echo "Framework laptop detected, installing framework_tool"
-            if brew install --cask ublue-os/tap/framework_tool; then
-                echo "framework_tool installed successfully"
-            else
-                echo "Warning: framework_tool installation failed, will retry on next run"
-            fi
-        else
-            echo "framework_tool already installed, skipping"
-        fi
-
-        # Check if framework-wallpapers is already installed via brew
-        if ! brew list --cask framework-wallpapers &> /dev/null; then
-            echo "Installing Framework wallpapers"
-            if brew install --cask ublue-os/tap/framework-wallpapers; then
-                echo "Framework wallpapers installed successfully"
-            else
-                echo "Warning: framework-wallpapers installation failed, will retry on next run"
-            fi
-        else
-            echo "Framework wallpapers already installed, skipping"
-        fi
-    else
-        echo "Warning: brew not found or user lacks write permission to $BREW_PREFIX, skipping Framework software installation (will retry when available)"
-    fi
+if [[ "$(dmi product_name)" == "Framework Desktop" ]]; then
+    install -D -m 0644 -t "${HOME}/.config/wireplumber/wireplumber.conf.d" "${OEM}/51-framework-desktop.conf"
 fi
+
+# Homebrew belongs to one account, which installs for all of them
+[[ -w "${BREW}" && -x "${BREW}/bin/brew" ]] || exit 0
+version-script-check oem-Framework user 2 || exit 0
+eval "$("${BREW}/bin/brew" shellenv)"
+brew bundle --file="${OEM}/packages.Brewfile"
+version-script-commit oem-Framework user 2
