@@ -67,15 +67,6 @@ impl Page {
             return Vec::new();
         };
         if !status.started_by_hand {
-            let cancel: Element<'a, Message> = if self.busy == Some(Busy::Cancelling) {
-                widget::progress_bar::indeterminate_circular().into()
-            } else {
-                crate::common::admin_only(
-                    widget::button::standard(tr("Cancel"))
-                        .on_press_maybe(self.busy.is_none().then_some(Message::CancelRollback))
-                        .into(),
-                )
-            };
             return vec![
                 settings::item_row(vec![
                     state_icon("system-reboot-symbolic", false),
@@ -86,7 +77,7 @@ impl Page {
                     widget::row::with_capacity(2)
                         .spacing(theme::spacing().space_xs)
                         .align_y(Alignment::Center)
-                        .push(cancel)
+                        .push(self.admin_button(tr("Cancel"), Job::CancelRollback))
                         .push(
                             widget::button::suggested(tr("Restart"))
                                 .on_press_maybe(self.busy.is_none().then_some(Message::Restart)),
@@ -97,15 +88,6 @@ impl Page {
                 .into(),
             ];
         }
-        let button: Element<'a, Message> = if self.busy == Some(Busy::Keeping) {
-            widget::progress_bar::indeterminate_circular().into()
-        } else {
-            crate::common::admin_only(
-                widget::button::standard(tr("Keep it"))
-                    .on_press_maybe(self.busy.is_none().then_some(Message::Keep))
-                    .into(),
-            )
-        };
         vec![
             settings::item_row(vec![
                 state_icon("dialog-information-symbolic", false),
@@ -122,17 +104,29 @@ impl Page {
                     row_title(keep(&status.booted.version)).into(),
                     tr("Updates go on with the next version.").to_owned(),
                 ),
-                button,
+                self.admin_button(tr("Keep it"), Job::Keep),
             ])
             .spacing(space_s)
             .into(),
         ]
     }
 
+    /// A row's button that an administrator presses, at work while the
+    /// change it starts is under way
+    pub(super) fn admin_button<'a>(&self, label: &'static str, job: Job) -> Element<'a, Message> {
+        crate::common::admin_only(if self.busy == Some(job.busy()) {
+            crate::style::button_at_work(label)
+        } else {
+            widget::button::standard(label)
+                .on_press_maybe(self.busy.is_none().then(|| job.message()))
+                .into()
+        })
+    }
+
     /// Going back: the version that starts at the next restart, the one
-    /// set aside, the previous version and its button, then how it works
+    /// set aside, the previous version and its button, then how it works.
+    /// The version left by hand is both: using it again is no going back
     pub(super) fn rollback<'a>(&'a self, status: &'a Status, space_s: u16) -> Element<'a, Message> {
-        let idle = self.busy.is_none();
         let mut section = settings::section();
         if status.rollback_queued {
             return section.extend(self.queued_rows(status, space_s)).into();
@@ -170,27 +164,31 @@ impl Page {
             }
             return section.into();
         };
-        let button: Element<'a, Message> = if self.busy == Some(Busy::RollingBack) {
-            widget::progress_bar::indeterminate_circular().into()
+        let again = status.held.as_ref() == Some(&previous.version);
+        let (icon, title) = if again {
+            ("edit-redo-symbolic", tr("Changed your mind?").to_owned())
         } else {
-            crate::common::admin_only(
-                widget::button::standard(tr("Go back to it"))
-                    .on_press_maybe(idle.then_some(Message::Rollback))
-                    .into(),
+            (
+                "edit-undo-symbolic",
+                crate::when::version_full(&previous.version),
             )
         };
+        let job = Job::Rollback(again);
         section = section.add(
             settings::item_row(vec![
-                state_icon("edit-undo-symbolic", false),
+                state_icon(icon, false),
                 two_lines(
-                    row_title(crate::when::version_full(&previous.version)).into(),
+                    row_title(title).into(),
                     // What goes back with it, said before the click
                     tr("Accounts, passwords and Wi-Fi go back to how they were.").to_owned(),
                 ),
-                button,
+                self.admin_button(job.title(), job),
             ])
             .spacing(space_s),
         );
+        if again {
+            return section.into();
+        }
         widget::column::with_capacity(2)
             .spacing(space_s)
             .push(section)

@@ -1,1 +1,2 @@
-%wheel ALL=(ALL) NOPASSWD: /usr/bin/bootc upgrade
+# From projectbluefin/common, changed (build_files/copied-files.txt)
+%wheel ALL=(ALL) NOPASSWD: /usr/libexec/sterenn-bootc upgrade

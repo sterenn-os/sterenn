@@ -98,10 +98,22 @@ const withdrawn = manual.match(/### Withdraw the offline guide\n[^]*?```js\n([^]
       pictures += shown;
       for (const picture of missing) problem(`${address}: no picture ${picture} without the internet`);
     }
-    await page.goto(`${base}/${folder}apps/`).catch(() => {});
-    if (page.url() !== `${base}/${folder}docs/#offline` || !(await page.locator("#offline").isVisible())) {
-      problem(`${folder}apps/: without the internet, ${page.url()} in place of the guide`);
-    }
+    // Another page leads to the guide, and so does the next one, also once
+    // the guide was opened at one of its parts
+    const leads = async (away) => {
+      await page.goto(`${base}/${folder}${away}`).catch(() => {});
+      if (page.url() !== `${base}/${folder}docs/#offline` || !(await page.locator("#offline").isVisible())) {
+        problem(`${folder}${away}: without the internet, ${page.url()} in place of the guide`);
+      }
+    };
+    await leads("apps/");
+    await leads("install/");
+    await context.setOffline(false);
+    await page.reload();
+    await settled();
+    await context.setOffline(true);
+    await leads("apps/");
+    await leads("install/");
     if (pages.length < 5 || !pictures) problem(`${folder}docs/: ${pages.length} pages and ${pictures} pictures found`);
 
     // The search: no button without its index, then what it says when the

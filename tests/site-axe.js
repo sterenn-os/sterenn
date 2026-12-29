@@ -1,8 +1,9 @@
 // The website's pages keep to the accessibility rules a program can check:
 // contrast of the texts, names of the pictures and buttons, order of the
 // titles... by day and by night. A page of each kind, one in another
-// language and one on a phone.
+// language and one on a phone. None writes an error in the browser's console.
 // Usage: node tests/site-axe.js <built site>
+// The site must hold its Pagefind index (.github/workflows/pages.yml).
 // Needs Playwright's Chromium and axe-core (.github/playwright).
 "use strict";
 const { chromium } = require("playwright");
@@ -19,8 +20,17 @@ const RULES = { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"
   let problems = 0;
   const check = async (colorScheme, viewport, address) => {
     const page = await browser.newPage({ colorScheme, viewport, reducedMotion: "reduce" });
-    const answer = await page.goto(`${base}/${address}`);
     const where = `/${address} (${colorScheme}${viewport === PHONE ? ", phone" : ""})`;
+    page.on("console", (message) => {
+      if (message.type() !== "error") return;
+      problems++;
+      console.log(`${where}: in the console, ${message.text()} ${message.location().url}`);
+    });
+    page.on("pageerror", (error) => {
+      problems++;
+      console.log(`${where}: ${error}`);
+    });
+    const answer = await page.goto(`${base}/${address}`);
     if (!answer.ok()) {
       problems++;
       console.log(`${where}: no such page`);

@@ -51,6 +51,12 @@ msgstr ""
 msgid "Go back to it"
 msgstr ""
 
+msgid "Changed your mind?"
+msgstr ""
+
+msgid "Use it again"
+msgstr ""
+
 msgid "To {}."
 msgstr ""
 

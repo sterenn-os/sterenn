@@ -857,12 +857,12 @@ check-update:
     fi
     booted="$(jq -r '.deployments[] | select(.booted) | .version // empty' <<<"${status}")"
     echo "You are up to date: $(shown "${booted}")."
-    # The version left with Go back: "<digest> <version>" (sterenn-updates-helper)
-    hold=/var/lib/sterenn/update-hold held=""
+    # The version left with Go back: "<digest> <version> [why]" (sterenn-updates-helper)
+    hold=/var/lib/sterenn/update-hold held="" why=""
     if [[ -r "${hold}" ]]; then
-        read -r _ held _ < "${hold}" || true
+        read -r _ held why _ < "${hold}" || true
     fi
-    if [[ -n "${held}" && "${held}" != "${booted}" ]]; then
+    if [[ -n "${held}" && "${held}" != "${booted}" && "${why}" != again ]]; then
         echo "Version $(shown "${held}") stays set aside."
     fi
 
@@ -922,7 +922,7 @@ switch-channel channel="status":
         dev)
             echo "dev gets every change as soon as it is merged and passes the build tests,"
             echo "several times a day: for testing what is coming. Something can break;"
-            echo "the previous image stays one reboot away (sudo bootc rollback)."
+            echo "the Update page of Control Center goes back to the previous image."
             ;;
     esac
     echo "The ${target} image is downloaded now, its signature is checked,"
@@ -931,8 +931,7 @@ switch-channel channel="status":
         echo "Nothing changed."
         exit 0
     fi
-    sudo bootc switch --enforce-container-sigpolicy "${target}"
-    echo "Done. Reboot to start the ${channel} image."
+    sudo /usr/libexec/sterenn-updates-helper channel "${channel}"
     case "${tag}" in
         stable|testing|dev) echo "To go back: ujust switch-channel ${tag}" ;;
         latest) echo "To go back: ujust switch-channel testing" ;;

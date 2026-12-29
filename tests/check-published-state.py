@@ -4,6 +4,7 @@
 
 - each check of OpenSSF Scorecard and its total,
 - each level of the OpenSSF Best Practices badge, in percent,
+- the end of the domain's registration, which its registrar renews,
 - the records of the domain that let it send and get mail,
 - the website and mail tests of internet.nl.
 
@@ -15,6 +16,8 @@ Usage: tests/check-published-state.py, from the root of the repository
        tests/check-published-state.py --self-test
 """
 import contextlib
+import datetime
+import http.client
 import io
 import json
 import re
@@ -29,6 +32,11 @@ ACCEPTED = Path(__file__).with_name("published-state.json")
 DOMAIN = "sterenn-os.org"
 SCORECARD = "https://api.scorecard.dev/projects/github.com/sterenn-os/sterenn"
 BADGE = "https://www.bestpractices.dev/projects/18523.json"
+REGISTRY = f"https://rdap.publicinterestregistry.org/rdap/domain/{DOMAIN}"
+# The registrar renews it 30 days before its end, and tries again until then
+RENEWED_DAYS = 25
+# What the registry says of a domain that its registrar did not renew
+LAPSED = {"auto renew period", "redemption period", "pending delete"}
 RESOLVER = "https://cloudflare-dns.com/dns-query"
 INTERNET_NL = "https://internet.nl"
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; published state check)"}
@@ -57,7 +65,7 @@ def read(address, headers=None, tries=4):
             request = urllib.request.Request(address, headers={**AGENT, **(headers or {})})
             with urllib.request.urlopen(request, timeout=60) as answer:
                 return answer.url, answer.read().decode("utf-8", "replace")
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, http.client.HTTPException) as error:
             if not left:
                 raise NoAnswer(f"{address}: {error}") from error
         time.sleep(20)
@@ -80,6 +88,28 @@ def scorecard():
 
 def best_practices():
     return read_json(BADGE)
+
+
+def registration(look=read_json):
+    """What is wrong with the domain's registration."""
+    steps = "see \"Continuity\" in docs/maintaining.md"
+    try:
+        answer = look(REGISTRY)
+    except NoAnswer as silent:
+        if getattr(silent.__cause__, "code", None) == 404:
+            return [f"{DOMAIN} is not registered any more: {steps}"]
+        raise
+    try:
+        status = answer.get("status", [])
+        lapsed = LAPSED.intersection(status)
+        end = next(event["eventDate"] for event in answer["events"] if event["eventAction"] == "expiration")
+        left = (datetime.datetime.fromisoformat(end) - datetime.datetime.now(datetime.UTC)).days
+        print(f"{DOMAIN}: registered until {end[:10]}, {left} days ({', '.join(status)})")
+    except (AttributeError, LookupError, StopIteration, TypeError, ValueError) as error:
+        raise NoAnswer(f"{REGISTRY}: no end of the registration, {error!r}") from error
+    if left >= RENEWED_DAYS and not lapsed:
+        return []
+    return [f"{DOMAIN} ends in {left} days ({', '.join(lapsed) or 'active'}) and was not renewed: {steps}"]
 
 
 def internet_nl(wait=20, most=600):
@@ -168,6 +198,23 @@ def self_test():
                         (("TXT", f"protonmail3._domainkey.{DOMAIN}"), []),
                         (("TXT", f"protonmail2._domainkey.{DOMAIN}"), ["protonmail2.domainkey.d.domains.proton.ch."])):
         assert len(mail_records(lambda *asked, key=key, weaker=weaker: weaker if asked == key else good[asked])) == 1, key
+    with contextlib.redirect_stdout(io.StringIO()):
+        for days, wrong in ((300, 0), (RENEWED_DAYS + 1, 0), (RENEWED_DAYS - 1, 1), (-3, 1)):
+            end = datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=days, hours=1)
+            events = [{"eventAction": "registration", "eventDate": "2026-12-04T10:00:00Z"},
+                      {"eventAction": "expiration", "eventDate": end.isoformat()}]
+            assert len(registration(lambda _, events=events: {"events": events})) == wrong, days
+        # (the registry adds a year by itself, which the registrar can still undo)
+        end = {"eventAction": "expiration", "eventDate": "2999-12-04T10:00:00Z"}
+        for status, wrong in (["client transfer prohibited"], 0), (["auto renew period"], 1):
+            assert len(registration(lambda _, status=status: {"status": status, "events": [end]})) == wrong, status
+        # What cannot be read hides no other result
+        for odd in ([], {}, {"events": None}, {"events": [{}]}, {"events": [dict(end, eventDate="2999-12-04")]}):
+            try:
+                registration(lambda _, odd=odd: odd)
+            except NoAnswer:
+                continue
+            raise AssertionError(odd)
     print("check-published-state.py: self-test OK")
 
 
@@ -184,10 +231,11 @@ def main():
         problems += lost
         for line in gained:
             print(f"::notice::{line}")
-    try:
-        problems += mail_records()
-    except NoAnswer as silent:
-        print(f"::warning::mail records not compared: {silent}")
+    for name, look in (("registration", registration), ("mail records", mail_records)):
+        try:
+            problems += look()
+        except NoAnswer as silent:
+            print(f"::warning::{name} not compared: {silent}")
     for line in problems:
         print(f"::error::{line}")
     return 1 if problems else 0

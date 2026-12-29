@@ -50,6 +50,12 @@ msgstr "Reiniciar"
 msgid "Go back to it"
 msgstr "Volver a esta"
 
+msgid "Changed your mind?"
+msgstr "¿Has cambiado de idea?"
+
+msgid "Use it again"
+msgstr "Volver a usarla"
+
 msgid "To {}."
 msgstr "A {}."
 

@@ -41,6 +41,38 @@ run sterenn-bootc upgrade --quiet
 { [[ "${status}" == 0 && -e "${checked}" && ! -e "${T}/progress/update-found.json" ]] \
     && logged "bootc upgrade --quiet --progress-fd 3"; } \
     && ok || fail "bootc download: ${output}"
+# A change of the versions holds the lock, which bootc does not get. What only
+# reads them does not wait for it. No lock can be made: the update goes on
+for command in "upgrade --quiet" "upgrade --check" "switch --quiet ghcr.io/sterenn-os/sterenn:testing"; do
+    # shellcheck disable=SC2086 # a command and its arguments
+    run sterenn-bootc ${command}
+    { [[ "${status}" == 0 ]] && logged "held: ${T}/versions.lock" && ! logged "given the lock"; } \
+        && ok || fail "bootc ${command} without the lock: ${output} $(cat "${LOG}")"
+done
+[[ "$(/usr/bin/stat -c %a "${T}/versions.lock")" == 600 ]] && ok || fail "the versions' lock is open to others"
+FAILING=upgrade run sterenn-bootc upgrade --quiet
+[[ "${status}" == 1 ]] && ok || fail "bootc download failed, with the lock: ${status}"
+exec {held}>"${T}/versions.lock"
+flock "${held}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-bootc status --json
+[[ "${status}" == 0 ]] && ok || fail "bootc status while the versions change: ${output}"
+exec {held}>&-
+rm "${T}/versions.lock"
+mkdir "${T}/versions.lock"
+run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
+    && ok || fail "bootc download without a lock: ${output}"
+rmdir "${T}/versions.lock"
+# Stopped, it leaves no bar on the Update page
+SLOW_DOWNLOAD=1 PATH="${STUBS}:${PATH}" setsid "${T}/sterenn-bootc" upgrade --quiet > /dev/null 2>&1 &
+group=$!
+for _ in {1..100}; do [[ ! -s "${T}/progress/update-progress.jsonl" ]] || break; /usr/bin/sleep 0.05; done
+[[ -s "${T}/progress/update-progress.jsonl" ]] && ok || fail "no progress of a download"
+kill -- "-${group}"
+wait "${group}" || true
+for _ in {1..40}; do flock -n "${T}/versions.lock" true || { /usr/bin/sleep 0.05; continue; }; break; done
+{ [[ -z "$(ls "${T}/progress")" ]] && flock -n "${T}/versions.lock" true; } \
+    && ok || fail "a download stopped leaves: $(ls "${T}/progress")"
 # Right after Go back, the registry still serves the version set aside, which
 # bootc already has: no upgrade, the note stays
 echo "sha256:left 45.20261128" > "${T}/bootc-hold"
@@ -106,6 +138,10 @@ BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:previous)" run stere
     && jq -e '. == {version: "45.20261129", digest: "sha256:waiting"}' "${T}/progress/update-found.json" >/dev/null; } \
     && ok || fail "bootc check after going back, a version was waiting: ${output}"
 echo "sha256:left 45.20261128" > "${T}/bootc-hold"
+# (another image leaves both notes to sterenn-updates-helper)
+run sterenn-bootc switch --quiet ghcr.io/sterenn-os/sterenn:testing
+[[ "${status}" == 0 && -s "${T}/bootc-hold" && -s "${T}/bootc-dropped" ]] \
+    && ok || fail "bootc switch, a version was waiting: ${output}"
 BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:previous)" run sterenn-bootc upgrade --quiet
 { [[ "${status}" == 0 && ! -e "${T}/bootc-hold" && ! -e "${T}/bootc-dropped" ]] \
     && logged "bootc upgrade --quiet --progress-fd 3"; } \
@@ -297,28 +333,31 @@ done
 
 # The version set aside runs again, and stays: its note goes, updates go on
 hold="${T}/bootc-hold"
-for note in "sha256:booted 45.20261127" ""; do
+for note in "sha256:booted 45.20261127" "sha256:booted 45.20261127 again" ""; do
     echo "${note}" > "${hold}"
     BOOTC_SAYS="${found}newer" run sterenn-bootc upgrade --quiet
     { [[ "${status}" == 0 && ! -e "${hold}" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
         && ok || fail "update, set aside: ${note}: ${output}"
 done
-# Before the restart, or with nothing newer than the version set aside: no
-# version to install, updates went through all the same
+# Before the restart that goes back, or that uses the version set aside again,
+# or with nothing newer than that one: no version to install, updates went
+# through all the same
 for case in "sha256:booted|true|newer|${unchanged} (the previous version starts at the next restart, updates go on after it)" \
+    "sha256:left|true|newer|${unchanged} (the previous version starts at the next restart, updates go on after it)|again" \
+    "sha256:left|false|left|${unchanged} (version 45.20261128 was set aside after going back to the previous one)|again" \
     "sha256:left|false|none|${unchanged}" \
     "sha256:left|false|left|${unchanged} (version 45.20261128 was set aside after going back to the previous one)"; do
-    IFS='|' read -r left queued served want <<<"${case}"
+    IFS='|' read -r left queued served want why <<<"${case}"
     rm -r "${T}/checked"
     echo "{}" > "${T}/progress/update-found.json"
-    echo "${left} 45.20261128" > "${hold}"
+    echo "${left} 45.20261128${why:+ ${why}}" > "${hold}"
     says="${found}${served}"
     [[ "${served}" != none ]] || says="${unchanged}"
     for command in --quiet --check; do
         BOOTC_STATUS="$(state_json sha256:booted "" "${queued}")" BOOTC_SAYS="${says}" run sterenn-bootc upgrade "${command}"
         { [[ "${status}" == 0 && "${output}" == "${want}" && -e "${T}/checked/update-checked" ]] \
-            && [[ ! -e "${T}/progress/update-found.json" ]] && is "${hold}" "${left} 45.20261128" \
-            && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "${command}, set aside, ${served} served: ${output}"
+            && [[ ! -e "${T}/progress/update-found.json" ]] && is "${hold}" "${left} 45.20261128${why:+ ${why}}" \
+            && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "${command}, set aside, ${why} ${served} served: ${output}"
     done
 done
 # (without a status, the image is the one the check names)

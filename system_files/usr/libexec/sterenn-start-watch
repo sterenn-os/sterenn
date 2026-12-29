@@ -43,12 +43,14 @@ jq -e .status.booted <<<"${STATUS}" >/dev/null 2>&1 || STATUS="{}"
 digest_of() { jq -r ".status.$1.image.imageDigest // empty" <<<"${STATUS}" 2>/dev/null || true; }
 went_well() { [[ -n "$1" && -r "${GOOD}" ]] && grep -qxF -- "$1" "${GOOD}"; }
 
+# "<digest> <version>" of each version on the disk
+ON_DISK="$(jq -r '.status | [.booted, .rollback, .staged, .otherDeployments[]?][].image | select(.imageDigest)
+    | "\(.imageDigest) \(.version // "unknown")"' <<<"${STATUS}" 2>/dev/null)" || ON_DISK=""
+
 # The lines of a note whose version (the first word) is on the disk, but one
 on_disk() { # file, digest left out
-    local digests
-    digests="$(jq -r '.status | [.booted, .rollback, .staged, .otherDeployments[]?][].image.imageDigest // empty' \
-        <<<"${STATUS}" | grep -vxF -- "$2")" || true
-    awk 'NR == FNR { there[$1]; next } $1 in there' <(printf '%s\n' "${digests:-none}") "$1" 2>/dev/null || true
+    awk -v out="$2" 'NR == FNR { if ($1 != out) there[$1]; next } $1 in there' \
+        <(printf '%s\n' "${ON_DISK:-none}") "$1" 2>/dev/null || true
 }
 
 # Seconds since the start, which the date of the computer does not change
@@ -56,29 +58,35 @@ uptime() { local up; read -r up _ < /proc/uptime; echo "${up%.*}"; }
 
 began="$(uptime)"
 running="$(digest_of booted)"
+queued="$(jq -r '.status.rollbackQueued' <<<"${STATUS}")"
 starts=0
 counted=false
+
+# Notes that the version tried never showed its login screen here, for "Go
+# back" and the Update page. Its starts are kept until that is done.
+never_shown() { # digest
+    local line others
+    line="$(grep -m 1 -F -- "$1 " <<<"${ON_DISK}")" || return 1
+    others="$(on_disk "${NEVER_SHOWN}" "$1")"
+    write "${NEVER_SHOWN}" "${others:+${others}$'\n'}${line}" && rm -f "${TRIED}"
+}
 
 # Goes back to the earlier version, unless it was set aside too or it is
 # the one that starts next anyway
 go_back() {
-    local earlier held version others back=true
+    local earlier held back=true
     earlier="$(digest_of rollback)"
     went_well "${earlier}" || return 1
-    [[ "$(jq -r '.status.rollbackQueued' <<<"${STATUS}")" == false ]] || return 1
+    [[ "${queued}" == false ]] || return 1
     held="$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" || held=""
     [[ "${held}" != "${earlier}" ]] || return 1
-    "${HELPER}" rollback || back=false
-    # The word the Update page reads to say why. When nothing says whether
-    # it went back, the note is there too
-    read -r held version _ 2>/dev/null < "${HOLD}" || held=""
-    if [[ "${held}" == "${running}" ]]; then
-        write "${HOLD}" "${held} ${version} by-itself" || true
-        others="$(on_disk "${NEVER_SHOWN}" "${running}")"
-        write "${NEVER_SHOWN}" "${others:+${others}$'\n'}${held} ${version}" || true
+    "${HELPER}" rollback by-itself || back=false
+    # (set aside all the same when nothing says whether it went back)
+    held="$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" || held=""
+    if [[ "${back}" == true || "${held}" == "${running}" ]]; then
+        never_shown "${running}" || echo "The version left could not be noted." >&2
     fi
     [[ "${back}" == true ]] || return 1
-    rm -f "${TRIED}"
     echo "This version did not reach the login screen ${FAILED} times: the earlier one starts now."
     systemctl reboot
 }
@@ -96,9 +104,17 @@ turned_off() {
 }
 trap turned_off TERM
 
+read -r tried starts _ 2>/dev/null < "${TRIED}" || true
+[[ "${starts:-}" =~ ^[0-9]+$ ]] || starts=0
+if [[ -n "${running}" && "${tried:-}" != "${running}" ]]; then
+    # This computer left that version, and could not note it (a power cut, a
+    # full disk). Not one whose login screen showed in the end
+    if ((starts >= FAILED)) && [[ "${queued}" == false ]] && ! went_well "${tried}"; then
+        never_shown "${tried}" || true
+    fi
+    starts=0
+fi
 if [[ -n "${running}" ]] && ! went_well "${running}"; then
-    read -r tried starts _ 2>/dev/null < "${TRIED}" || true
-    [[ "${tried:-}" == "${running}" && "${starts:-}" =~ ^[0-9]+$ ]] || starts=0
     if ((starts >= FAILED)) && go_back; then
         exit 0
     fi
@@ -108,6 +124,10 @@ if [[ -n "${running}" ]] && ! went_well "${running}"; then
         counted=false
         echo "This start could not be counted." >&2
     fi
+elif [[ -n "${running}" && "${tried:-}" == "${running}" ]]; then
+    # A power cut kept the count of a version that went well: updates wait as
+    # long as there is one (sterenn-bootc)
+    rm -f "${TRIED}"
 fi
 
 # The session on screen, when it is the login screen or someone's desktop

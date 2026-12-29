@@ -10,12 +10,11 @@
     "io.github.sterenn_os.parental.ask", "io.github.sterenn_os.parental.extend-code",
     # Ours: the files of the account itself, brought back from a backup
     "io.github.sterenn_os.backup.close", "io.github.sterenn_os.backup.dates", "io.github.sterenn_os.backup.open",
-    # Leave the session open for somebody else, look for an update (ours), install
-    # it now (Universal Blue's)
+    # Ours: leave the session open for somebody else, look for an update, install
+    # it now
     "org.freedesktop.systemd1.manage-units unit=sterenn-switch-user.service verb=start",
     "org.freedesktop.systemd1.manage-units unit=sterenn-update-check.service verb=start",
     "org.freedesktop.systemd1.manage-units unit=uupd-manual.service verb=start",
-    "org.freedesktop.systemd1.manage-units unit=uupd-manual.service verb=stop",
     # Flatpak's defaults: the apps already installed are updated. A new app needs
     # an administrator
     "org.freedesktop.Flatpak.app-update", "org.freedesktop.Flatpak.appstream-update",
@@ -200,7 +199,7 @@ parent = [
 ]
 
 [sudo]
-parent = ["(ALL) ALL", "(ALL) NOPASSWD: /usr/bin/bootc upgrade"]
+parent = ["(ALL) ALL", "(ALL) NOPASSWD: /usr/libexec/sterenn-bootc upgrade"]
 adult = []
 child = []
 

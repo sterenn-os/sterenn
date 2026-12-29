@@ -100,11 +100,11 @@ VS Code opent ontwikkelcontainers met Podman. Gebruik in een terminal `devcontai
 ujust switch-channel testing
 ```
 
-Elke build heeft zijn eigen versie, zoals `F45.20261130`: Fedora 45, gebouwd op 30 november 2026. De [pagina met releases](https://github.com/sterenn-os/sterenn/releases) somt de wekelijkse op. Om op een ervan te blijven en daarna terug te keren naar de gewone updates (schrijf op de NVIDIA-image `sterenn-nvidia` in plaats van `sterenn`):
+Elke build heeft zijn eigen versie, zoals `F45.20261220`: Fedora 45, gebouwd op 20 december 2026. De [pagina met releases](https://github.com/sterenn-os/sterenn/releases) somt de wekelijkse op. Om op een ervan te blijven en daarna terug te keren naar de gewone updates (schrijf op de NVIDIA-image `sterenn-nvidia` in plaats van `sterenn`):
 
 ```
 # Op deze versie blijven
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261220
 # Terug naar de wekelijkse updates
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable
 ```

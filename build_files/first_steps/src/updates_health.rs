@@ -75,24 +75,13 @@ impl Page {
         ];
         // (the version's own button stays the main one)
         if status.health.off() {
-            row.push(self.turn_on_button());
+            row.push(self.admin_button(tr("Turn them back on"), Job::Automatic(true)));
             return Some(crate::tools_details::with_command(
                 settings::item_row(row).spacing(space_s),
                 Job::Automatic(true).terminal(),
             ));
         }
         Some(settings::item_row(row).spacing(space_s).into())
-    }
-
-    fn turn_on_button<'a>(&self) -> Element<'a, Message> {
-        if self.busy == Some(Busy::Automatic(true)) {
-            return widget::progress_bar::indeterminate_circular().into();
-        }
-        crate::common::admin_only(
-            widget::button::standard(tr("Turn them back on"))
-                .on_press_maybe(self.busy.is_none().then_some(Message::Automatic(true)))
-                .into(),
-        )
     }
 }
 

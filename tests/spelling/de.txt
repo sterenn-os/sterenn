@@ -23,18 +23,12 @@ Beteigeuze
 blassblauer
 blauweißer
 Boards
-boot
 Brotkrümelnavigation
 CC
 Cheat
-check
-clean
-cli
 Cloud
 Commit
-config
 cremeweißer
-dark
 Dez
 Drive
 durchgibt
@@ -50,8 +44,6 @@ Explorer
 Extended
 Feb
 Finsternisbrille
-flatpark
-fonts
 Fuhrmann
 Gamecontroller
 Gamepad
@@ -82,14 +74,12 @@ Legacy
 Leoniden
 Lern
 Libra
-limit
 Lyriden
 Léas
 Magellan
 manager
 Mediaplayer
 Min
-mode
 Mono
 Nov
 NVIDIAs
@@ -116,8 +106,6 @@ quelloffen
 Regulus
 Release
 Remote
-report
-reset
 Resolvern
 Rollback
 rosabraun
@@ -128,7 +116,6 @@ Saturns
 schiefgeht
 Schleiernebel
 Schmetterlingsnebel
-secure
 Sept
 server
 Signaturprüfung
@@ -143,7 +130,6 @@ Sticks
 Stiers
 Streamingdienste
 Strg
-switch
 Tabs
 Taskleiste
 Time
@@ -157,7 +143,6 @@ Trackpad
 Umschalt
 ungespeicherte
 unsignierte
-updates
 Uranus
 Vivaldi
 Volume
