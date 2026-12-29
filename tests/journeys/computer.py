@@ -1,6 +1,8 @@
 """The virtual machine a journey runs on: commands over SSH, to check what a
 window did, its states kept, and the words its programs show in the language
 of the test."""
+import json
+import os
 import subprocess
 import sys
 import time
@@ -10,6 +12,8 @@ import xml.etree.ElementTree as ElementTree
 from screen import TESTS, script
 
 POLICIES = TESTS.parent / "system_files/usr/share/polkit-1/actions"
+# (bootc can write a line first, while another program looks too)
+STATUS = "timeout 60 bootc status --json | sed -n '/^{/,$p'"
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 labels = script("check-guide-labels")
@@ -23,6 +27,8 @@ class Computer:
     def __init__(self, key, port, qmp):
         self.qmp = qmp
         self.plugged = []
+        # Its version (version()) before a journey to another one
+        self.came_with = None
         self.ssh = [
             "ssh", "-q", "-i", key, "-p", str(port),
             "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
@@ -31,8 +37,11 @@ class Computer:
 
     def run(self, command, given=None):
         """A command as root: whether it worked, and what it said."""
-        result = subprocess.run([*self.ssh, command], input=given, capture_output=True,
-                                text=True, timeout=300)
+        try:
+            result = subprocess.run([*self.ssh, command], input=given, capture_output=True,
+                                    text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            return False, "no answer in 5 minutes"
         return result.returncode == 0, result.stdout.strip()
 
     def does(self, command, given=None):
@@ -51,18 +60,45 @@ class Computer:
             time.sleep(1)
 
     def reaches(self, site):
-        """Whether a site on the internet answers it."""
-        return self.run(f"curl -fsSL -m 20 --retry 2 -o /dev/null {site}")[0]
+        """Whether a site on the internet answers here, whatever became of
+        the computer."""
+        return subprocess.run(["curl", "-fsSL", "-m", "20", "--retry", "2", "-o", os.devnull, site],
+                              check=False).returncode == 0
+
+    def calls(self, function, *words):
+        """A function of the shell script that runs the journeys: whether it
+        went well."""
+        command = ["bash", "-euo", "pipefail", "-c", '"$@"', "bash", function, *words]
+        try:
+            return subprocess.run(command, check=False, timeout=300).returncode == 0
+        except subprocess.TimeoutExpired:
+            print(f"::error::{function} {' '.join(words)}: not done in 5 minutes", flush=True)
+            return False
 
     def reads_journal(self, label):
         """What the machine's journal says so far: whether nothing crashed."""
-        # (a function of tests/vm-journeys-test.sh)
-        reads = ["bash", "-c", 'read_journal "$1"', "bash", label]
-        try:
-            return subprocess.run(reads, check=False, timeout=300).returncode == 0
-        except subprocess.TimeoutExpired:
-            print(f"::error::{label}: the machine did not give its journal in 5 minutes", flush=True)
-            return False
+        return self.calls("read_journal", label)
+
+    def restarts(self, press, meanwhile=None, within=600):
+        """`press` starts it again. Until its new start answers."""
+        boot = "cat /proc/sys/kernel/random/boot_id"
+        before = self.does(boot)
+        press()
+        if meanwhile:
+            meanwhile()
+        end = time.monotonic() + within
+        while True:
+            worked, now = self.run(boot)
+            if worked and now != before:
+                return
+            if time.monotonic() > end:
+                raise Wrong(f"the computer did not start again in {within} s")
+            time.sleep(3)
+
+    def version(self):
+        """The image that runs, and its digest."""
+        booted = json.loads(self.does(STATUS))["status"]["booted"]["image"]
+        return booted["image"]["image"], booted["imageDigest"]
 
     def plugs_in(self, name, image):
         """A USB drive."""

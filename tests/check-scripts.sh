@@ -1,7 +1,6 @@
 #!/usr/bin/bash
-# Tests of scripts (system_files, iso_files, build_files), with the commands
-# they call replaced by stubs that only log them: nothing here touches the
-# machine. By lint.sh.
+# Tests of scripts, with the commands they call replaced by stubs that only
+# log them: nothing here touches the machine. By lint.sh.
 # - sterenn-docs and sterenn-tips open a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
 # - sterenn-reset-password (live session) sets a forgotten password in each
@@ -11,6 +10,7 @@
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
+# - pick-parts.sh (CI) picks the parts of the system test for a change.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -1024,6 +1024,29 @@ rm "${K}/no-archive"
 touch "${K}/broken"
 kernel sterenn 7.3.8-300.fc45.x86_64
 [[ "${status}" != 0 && ! -e "${hook}" ]] && ok || fail "kernel: a failed install went unseen"
+
+# --- pick-parts.sh: the parts of the system test ---
+picks() { # <what it gives> argument...
+    run "${PWD}/.github/scripts/pick-parts.sh" "${@:2}"
+    [[ "${output}" == "$1" ]] && ok || fail "pick-parts.sh ${*:2}: ${output}"
+}
+every="$(cd tests/system && printf '"%s"\n' *.sh | sed 's/\.sh"/"/' | paste -sd,)"
+picks "[${every}]" ""
+picks '["looks","apps"]' "looks apps"
+picks "[${every}]" --week 2027-01-07
+picks "[${every/\"hardening\",/}]" --week 2027-01-08
+while read -r changed parts; do
+    echo "${changed}" > "${T}/changed"
+    picks "${parts}" --changed "${T}/changed"
+done <<PARTS
+tests/system/faults.sh ["faults"]
+tests/system/network.toml ["network"]
+tests/journeys/weekly.py ["evening","versions"]
+tests/system/windows.py [${every}]
+.github/workflows/test-system.yml ["accounts"]
+PARTS
+run "${PWD}/.github/scripts/pick-parts.sh" "looks loks"
+[[ "${status}" == 1 && "${output}" == *'no part "loks"'* ]] && ok || fail "pick-parts.sh, no such part: ${output}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

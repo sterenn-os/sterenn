@@ -501,32 +501,21 @@ for recipe in $(tr ' ' '\n' <<<"${recipes}" | grep '^install-'); do
         || { echo "ujust ${recipe} has no remove-${recipe#install-}"; exit 1; }
 done
 odd="$(tr ' ' '\n' <<<"${recipes}" \
-    | grep -vE '^(install|remove|toggle|reset|export|switch|report|enroll|check|show|run|reboot|clean|update|create)(-|$)' || true)"
+    | grep -vE '^(install|remove|toggle|reset|export|switch|report|enroll|check|show|run|reboot|clean|update)(-|$)' || true)"
 if [[ -n "${odd}" ]]; then echo "ujust commands not named verb-object:" ${odd}; exit 1; fi
-for recipe in install-dev-tools install-vms install-lima reset-default-apps install-cncf-tools \
-              install-ai-tools install-asus install-jetbrains-toolbox install-opentabletdriver reboot-to-bios show-bios-info show-logs show-previous-logs run-benchmark \
-              check-secure-boot reset-system report-bug create-flutter-project; do
+for recipe in install-dev-tools install-vms install-lima reset-default-apps install-asus \
+              install-jetbrains-toolbox install-opentabletdriver reboot-to-bios show-bios-info \
+              show-logs show-previous-logs run-benchmark check-secure-boot reset-system report-bug; do
     tr ' ' '\n' <<<"${recipes}" | grep -qx -- "${recipe}"
 done
-for recipe in devmode toggle-devmode bug-report setup-vms setup-lima install-system-flatpaks cncf \
+for recipe in devmode toggle-devmode bug-report setup-vms setup-lima install-system-flatpaks \
               bios bios-info logs-this-boot logs-last-boot benchmark check-sb-key powerwash \
               jetbrains-toolbox toggle-user-motd device-info toggle-vms _setup-vms \
-              _setup-lima _setup-cncf-tools _setup-ai-tools _setup-jetbrains-toolbox \
-              flutter install-flutter; do
+              _setup-lima _setup-jetbrains-toolbox; do
     if tr ' ' '\n' <<<"${recipes}" | grep -qx -- "${recipe}"; then echo "ujust ${recipe} still listed"; exit 1; fi
     just --justfile /usr/share/ublue-os/just/00-entry.just --show "${recipe}" >/dev/null
 done
-# The Flutter wizard, listed as what it does: it starts in the folder
-# the command is typed in, and its container takes the Wayland socket of
-# the session that opens it (COSMIC's is not GNOME's wayland-0)
-flutter="$(grep -B3 -x 'create-flutter-project:' /usr/share/ublue-os/just/flutter.just)"
-grep -qx '\[no-cd\]' <<<"${flutter}"
-grep -q 'localEnv:WAYLAND_DISPLAY' /usr/share/ublue-os/just/flutter.just
-if grep -q 'wayland-0' /usr/share/ublue-os/just/flutter.just; then echo "flutter.just still names wayland-0"; exit 1; fi
 if grep -q '^export LC_' /etc/zsh/zprofile; then exit 1; fi
-# Kubernetes tools: Headlamp, not OpenLens (end-of-life on Flathub)
-grep -q '^flatpak "io.kinvolk.Headlamp"' /usr/share/ublue-os/homebrew/cncf.Brewfile
-if grep -q OpenLens /usr/share/ublue-os/homebrew/cncf.Brewfile; then exit 1; fi
 # Default applications: ours, and each one names an app the system has: a
 # launcher of the image, or a first-boot flatpak (whose launcher only exists
 # after the first boot)
@@ -1691,14 +1680,8 @@ for file in /etc/yum.repos.d/*.repo /usr/share/dnf5/repos.d/*.repo; do
     fi
 done
 
-# No ESP automount on /boot, which made ostree drop staged updates
-# (50-services.sh). ostree 2026.7 has the fix: the build log says when the
-# image gets it, and the mask can go after an update test.
+# No swap of another system, no automount over /boot (50-services.sh)
 [[ "$(readlink /etc/systemd/system-generators/systemd-gpt-auto-generator)" == /dev/null ]]
-ostree_version="$(rpm -q --qf '%{VERSION}' ostree)"
-if [[ "$(printf '%s\n' 2026.7 "${ostree_version}" | sort -V | head -1)" == 2026.7 ]]; then
-    echo "::notice::ostree ${ostree_version} has the /boot fix: the systemd-gpt-auto-generator mask of 50-services.sh can go"
-fi
 
 # The base (02-desktop-base.sh), made from Fedora's image for servers
 # - none of its server tools: disks unlocked from the network, crash dumps,

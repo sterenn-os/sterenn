@@ -167,11 +167,7 @@ impl App {
                 for id in terminals {
                     rules.allowed_apps.remove(&id);
                 }
-                if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
-                    account.rules = Some(rules.clone());
-                }
-                self.saving = true;
-                return save(user, rules);
+                return self.change(user, rules);
             }
             CheckupMessage::OpenBackup => process::spawn(TOOLS, &BACKUP_PAGE),
             CheckupMessage::OpenSpace => process::spawn(TOOLS, &SPACE_PAGE),

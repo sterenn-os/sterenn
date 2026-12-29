@@ -6,7 +6,8 @@
 #
 # Usage: check-inputs.sh VARIABLE=form... (the variable holds the value)
 # Forms: tag (of an image or a release), branch, run (its number), languages
-#        (a list in JSON), text (Markdown)
+#        (a list in JSON), words (small letters, separated by spaces), text
+#        (Markdown)
 set -euo pipefail
 # Letters without accents, whatever the language
 export LC_ALL=C
@@ -17,6 +18,7 @@ looks_like() {
         tag) [[ "${value}" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]] ;;
         branch) [[ "${value}" =~ ^[A-Za-z0-9_][A-Za-z0-9._/-]{0,199}$ ]] && git check-ref-format "refs/heads/${value}" ;;
         run) [[ "${value}" =~ ^[1-9][0-9]{0,18}$ ]] ;;
+        words) [[ "${value}" =~ ^[a-z-]+(\ [a-z-]+)*$ ]] ;;
         languages) [[ "${value}" =~ ^\[${language}(,\ ?${language})*\]$ ]] ;;
         # The release notes find their own parts by HTML comments
         text) value="${value//[$'\t\r\n']/}"; [[ "${value}" != *[[:cntrl:]]* && "${value}" != *'<!--'* ]] ;;

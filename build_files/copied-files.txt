@@ -6,9 +6,8 @@
 # original no longer matters leaves this list, not its notice of origin.
 
 # https://github.com/projectbluefin/common (Apache-2.0, as in LICENSE).
-# Also from there, though it no longer has them: ujust's apps.just and
-# flutter.just (commit b7df009), user-setup.hooks.d/12-gnupg.sh and
-# 20-framework.sh.
+# Also from there, though it no longer has them: ujust's apps.just (commit
+# b7df009), user-setup.hooks.d/12-gnupg.sh and 20-framework.sh.
 e389eb189e5a etc/containers/policy.json
 b4c0de23b2a0 etc/containers/registries.d/quay.io-toolbx-images.yaml
 fcd907f2e40e etc/containers/registries.d/ublue-os.yaml
@@ -83,10 +82,7 @@ b5dceb454793 usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy
 5b29c0d708ed usr/share/ublue-os/bling/bash-preexec-rearm.sh
 f36058ac1df9 usr/share/ublue-os/bling/bling.fish
 e4f28bd5ca67 usr/share/ublue-os/bling/bling.sh
-0e786ac52d4a usr/share/ublue-os/goose/config.yaml
-4e72bb9b7fb9 usr/share/ublue-os/homebrew/ai-tools.Brewfile
 71102191157e usr/share/ublue-os/homebrew/cli.Brewfile
-76ac1da5c5ed usr/share/ublue-os/homebrew/cncf.Brewfile
 8e33ea444e30 usr/share/ublue-os/just/00-common.just
 28f93ba7b520 usr/share/ublue-os/just/00-entry.just
 0b4fa090e654 usr/share/ublue-os/just/default.just

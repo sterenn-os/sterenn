@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the steps that only main can run, taken from the workflow files:
 sign, publish, promote, recall, the journeys of an older version, release
-files, README, failure issues. The
+files, the weekly look at stable, README, failure issues. The
 registry and GitHub are stand-ins kept in a file, so a fault in these steps
 shows on the pull request that brings it, not at the next promotion.
 
@@ -118,6 +118,8 @@ if name == "gh":
             end({"artifacts": state["artifacts"]})
         if "/actions/runs/" in where:
             end({"event": state["event"]})
+        if where.endswith("/releases/latest"):
+            end(state["releases"][0] | {"tag_name": state["releases"][0]["tagName"]})
         if "/attestations/" in where:
             end({"attestations": [{"bundle": {"of": where.split("/")[-1].split("?")[0]}}]})
         sys.exit("gh api: nothing for " + where)
@@ -142,6 +144,9 @@ if name == "gh":
     if what == "release view":
         end(state["releases"][0] if args[2].startswith("-")
             else next(r for r in state["releases"] if r["tagName"] == args[2]))
+    if what == "release download":
+        open(option("-D") + "/" + option("-p"), "w").write("{}")
+        end()
     if what == "release edit":
         next(r for r in state["releases"] if r["tagName"] == args[2])["body"] = body()
         end()
@@ -489,6 +494,53 @@ def release_files(world):
         "a" * 64 in call and any(each.endswith("/build-live-iso.yml@refs/heads/main") for each in call) for call in checked), checked)
     provenance = json.loads((files / "sterenn-live-amd64.iso.intoto.jsonl").read_text())
     check("the provenance is that of the ISO", provenance == {"of": "sha256:" + "a" * 64}, provenance)
+
+
+def stable_outside(world):
+    """The weekly look at the published stable, and each thing it must see"""
+    isos = world.dir / "isos"
+    isos.mkdir()
+    for name in ("sterenn", "sterenn-nvidia"):
+        (isos / f"{name}-live-amd64.iso.sha256").write_text(f"{'a' * 64}  {name}-live-amd64.iso\n")
+    readme = world.dir / "README.md"
+    readme.write_text("In the current `stable` image (Sterenn OS Polaris, F45.20261220):\n")
+    env = {"GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn", "DEFAULT_BRANCH": "main",
+           "ISO_BASE_URL": isos.as_uri(), "README": str(readme)}
+
+    def look():
+        world.write()
+        return world.run(f".github/scripts/check-stable.sh {STD} {NV}", env)[:2]
+
+    status, text = look()
+    check("a whole stable passes", status == 0 and "::error::" not in text, text)
+    checked = [call for call in world.called("attestation", "verify")]
+    check("each image's provenance names the workflow, the branch and the commit", len(checked) == 2 and all(
+        "c" * 40 in call and "refs/heads/main" in call and call[-1] == "--deny-self-hosted-runners"
+        and any(word.endswith("/build-image.yml") for word in call) for call in checked), checked)
+    check("each ISO's provenance is that of its checksum", len(
+        [call for call in world.called("verify-blob-attestation") if "a" * 64 in call]) == 2, world.state["calls"])
+    good = copy.deepcopy(world.state)
+
+    def missed(what, wanted, **changes):
+        world.state = copy.deepcopy(good) | changes
+        status, text = look()
+        check(f"stable, {what}: said", status == 1 and wanted in text, text)
+
+    missed("an image without a signature", "is not signed with our key",
+           signed=[each for each in good["signed"] if each != world.tag(NV, "stable")])
+    missed("an image without a provenance", "has no valid build provenance", down=["gh attestation"])
+    missed("an ISO with another provenance", "is not that of the ISO online", down=["verify-blob-attestation"])
+    missed("a release without the ISO's provenance", "has no provenance for", down=["release download"])
+    missed("images of two versions", "different versions",
+           tags={STD: good["tags"][STD], NV: good["tags"][NV] | {"stable": good["tags"][NV]["testing"]}})
+    missed("no NVIDIA image", "sterenn-nvidia has no stable",
+           tags={STD: good["tags"][STD], NV: {"testing": good["tags"][NV]["testing"]}})
+    missed("a release of another version", "does not name the version of stable",
+           releases=[{"tagName": "stable-20261221", "name": "F45.20261221", "body": ""}])
+    readme.write_text("In the current `stable` image (Sterenn OS Polaris, F45.20261213):\n")
+    missed("a README of another version", "The README does not name")
+    (isos / "sterenn-live-amd64.iso.sha256").unlink()
+    missed("an ISO that is not online", "sterenn-live-amd64.iso has no checksum online")
 
 
 def site_shots(world):
@@ -874,6 +926,7 @@ TYPED = {
     "run": (["52062852897"], ["0", "-1", "1.5", "0x1f", "12 34", "12\n", "../1", "1" * 20]),
     "languages": (['["en"]', '["en", "fr"]', '["de","pt_BR"]'],
                   ["en", "[]", '["en",]', '["en"]\n', '["en", {"a": 1}]', '["$(id)"]', '["en"], "x": ["y"]']),
+    "words": (["faults", "accounts two-machines"], ["a;id", "a  b", " a", "a\n", "$(id)", "A", "../a"]),
     "text": (["- A **new** theme, `ujust`\n- Été à 100 %\n"], ["a\x1b[31m", "a\x07", "a <!-- highlights:end --> b"]),
 }
 
@@ -1007,8 +1060,9 @@ def main():
             case(World(folder))
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
-        list(pool.map(run, (sign, publish, update_test, promote, summary, recall, release_files, site_shots, readme,
-                            older_journeys, all_checks, codeql, changed_screens, failure_issue, typed)))
+        list(pool.map(run, (sign, publish, update_test, promote, summary, recall, release_files, stable_outside,
+                            site_shots, readme, older_journeys, all_checks, codeql, changed_screens, failure_issue,
+                            typed)))
     secrets()
     artifacts()
     provenance()

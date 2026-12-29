@@ -18,13 +18,14 @@ use cosmic::iced::runtime::{Action, clipboard as clip, task, window as windows};
 use cosmic::iced::{Event, Pixels, Point, Rectangle, Size, Vector, window};
 use std::any::Any;
 use std::collections::HashMap;
+use std::io::Write;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use sterenn_apps::double_click;
-use sterenn_apps::host::{Host, Quit};
+use sterenn_apps::host::{self, Host, Quit};
 
 /// What a person does with the mouse and the keyboard
 #[path = "use_hands.rs"]
@@ -145,6 +146,21 @@ pub fn forgets() {
     assert!(home.starts_with(std::env::temp_dir()), "not a test's home");
     let _ = std::fs::remove_dir_all(&home);
     std::fs::create_dir_all(&home).expect("a home folder");
+}
+
+/// For what a test answers in place of a service: noted among the programs
+/// started (Host::calls), and as late as they are while waits_check.rs holds
+/// them
+pub fn answers_late(asked: &str) {
+    let calls = std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(host::file("/calls"));
+    let _ = calls.and_then(|mut calls| writeln!(calls, "{asked}"));
+    let held = host::file("/held");
+    while held.exists() {
+        std::thread::sleep(Duration::from_millis(10));
+    }
 }
 
 /// Gives the system a program: `script` runs after its name and arguments
@@ -363,7 +379,7 @@ pub struct Person<A: cosmic::Application> {
     pub window: Cosmic<A>,
     cache: Option<Cache>,
     renderer: cosmic::Renderer,
-    size: Size,
+    pub size: Size,
     pointer: Point,
     clipboard: Clipboard,
     runtime: Runtime<Here, mpsc::UnboundedSender<Asked<A>>, Asked<A>>,
@@ -375,6 +391,10 @@ pub struct Person<A: cosmic::Application> {
     /// How many messages the window gave its app
     messages: usize,
     closed: bool,
+    /// Whether the window is there
+    there: bool,
+    /// Whether it takes the whole screen
+    pub whole_screen: bool,
     /// The longest time the window took to answer: it was frozen meanwhile
     pub frozen: Duration,
     /// How the person clicks
@@ -429,11 +449,14 @@ where
             lasting: 0,
             messages: 0,
             closed: false,
+            there: false,
+            whole_screen: false,
             frozen,
             clicking: Clicking::Once,
             moments: None,
         };
         person.starts(first);
+        person.there = true;
         person.listen();
         let size = person.size;
         for event in [
@@ -574,11 +597,20 @@ where
     fn starts(&mut self, task: cosmic::iced::Task<Told<A>>) {
         if let Some(stream) = task::into_stream(task) {
             let work = Arc::clone(&self.work);
-            let stream = stream.inspect(move |_| {
+            // (the toolkit forgets the size asked for before the window)
+            let there = self.there;
+            let stream = stream.filter(move |asked| {
                 let _held = &work;
+                let size = matches!(asked, Action::Window(windows::Action::SetMode(..)));
+                std::future::ready(there || !size)
             });
             self.runtime.run(stream.boxed());
         }
+    }
+
+    /// How many things the window has under way in the background
+    pub fn under_way(&self) -> usize {
+        Arc::strong_count(&self.work) - 1
     }
 
     /// Lets the window work until it has nothing left to do, or only what
@@ -597,7 +629,7 @@ where
                 self.acts(action);
                 continue;
             }
-            let working = Arc::strong_count(&self.work) - 1;
+            let working = self.under_way();
             if working <= self.lasting || start.elapsed() > LASTS {
                 self.lasting = working;
                 return;
@@ -625,6 +657,9 @@ where
                 let _ = channel.send(self.clipboard.0.clone());
             }
             Action::Window(windows::Action::Close(_)) | Action::Exit => self.closed = true,
+            Action::Window(windows::Action::SetMode(_, mode)) => {
+                self.whole_screen = mode == window::Mode::Fullscreen;
+            }
             _ => {}
         }
     }

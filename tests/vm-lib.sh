@@ -104,6 +104,7 @@ vm_start() {
         printf '%s\n' "${tmpfiles}" | base64 -w0)")
 
     log "Booting the virtual machine"
+    # VM_GPU, VM_DISPLAY: another graphics card, and QEMU's display for it
     # smm=on and a secure flash: the firmware keeps the Secure Boot keys
     # out of reach of the system it starts
     qemu-system-x86_64 \
@@ -115,8 +116,8 @@ vm_start() {
         -drive file="${disk}",format="${format}",if=virtio \
         -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 \
         -device virtio-net-pci,netdev=net0 \
-        -device virtio-vga,xres=1920,yres=1080 \
-        -display none \
+        -device "${VM_GPU:-virtio-vga},xres=1920,yres=1080" \
+        -display "${VM_DISPLAY:-none}" \
         -serial file:"${OUT}/${VM_SERIAL:-serial.log}" \
         -monitor unix:"${WORK}/monitor.sock",server,nowait \
         -qmp unix:"${WORK}/qmp.sock",server,nowait \
@@ -192,7 +193,7 @@ monitor() {
 # when it closes.
 qmp() {
     { printf '%s\n' '{"execute":"qmp_capabilities"}' "$1"; sleep 0.5; } \
-        | socat -t 1 - UNIX-CONNECT:"${WORK}/qmp.sock" >/dev/null
+        | socat -t 1 - UNIX-CONNECT:"${WORK}/qmp.sock" | { grep '"error"' >&2 || true; }
 }
 # Usage: pointer <x> <y> [click]
 #   Moves the pointer to a point of the 1920 x 1080 screen, and clicks there.
@@ -601,6 +602,12 @@ wait_for() {
         sleep 1
     done
 }
+# Until the apps of the first start are installed. (its service is "inactive"
+# before the network is there, and "active" once done)
+first_apps_installed() {
+    wait_for 900 "systemctl is-active --quiet flatpak-preinstall.service" \
+        || warning "The apps of the first start are not installed after 15 minutes"
+}
 warn() { warning "Desktop screenshots: $*"; }
 # Usage: still_watch, <start a program>, still_wait
 #   The wait between starting a program and its screenshot: until its window
@@ -835,7 +842,8 @@ demo_login() {
         if (( try == 2 )); then
             screenshot "${SHOTS}/$1"
             warn "the test user did not get a COSMIC session"
-            vm 'journalctl -b -u cosmic-greeter.service --no-pager -n 60' || true
+            vm 'journalctl -b --no-pager -n 80 _UID=$(id -u cosmic-greeter) + _SYSTEMD_UNIT=cosmic-greeter.service
+                ps -eo user,etime,wchan:24,args | grep -iE "greet|pam|polkit"' || true
             return 1
         fi
     done
@@ -844,10 +852,11 @@ demo_login() {
     run_dir="/run/user/${uid}"
     wayland="$(vm "ls ${run_dir} | grep -E '^wayland-[0-9]+\$' | head -n 1")"
     [[ -n "${wayland}" ]] || { warn "no Wayland socket in ${run_dir}"; return 1; }
-    # The session's language settings, from its panel, in place of SSH's, and
-    # the database its programs keep GTK's settings in (COSMIC has its own)
+    # The session's language settings, from its panel, in place of SSH's, the
+    # database its programs keep GTK's settings in (COSMIC has its own), and
+    # what tells them where to draw (without it some apps only try X11)
     from_panel="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
-        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES|DCONF_PROFILE)=' | tr '\n' ' ' || true)"
+        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES|DCONF_PROFILE|DISPLAY|XDG_SESSION_TYPE|XDG_CURRENT_DESKTOP)=' | tr '\n' ' ' || true)"
     DEMO_ENV="-u LANG -u LANGUAGE -u LC_ALL -u LC_MESSAGES ${from_panel}XDG_RUNTIME_DIR=${run_dir} WAYLAND_DISPLAY=${wayland} DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus"
 }
 
@@ -1330,18 +1339,20 @@ stop_times() {
     esac
 }
 # Usage: vm_check_crashes <label>
-#   Programs that crashed since the system started (systemd-coredump). A crash
+#   Programs that crashed since the system started (systemd-coredump), or
+#   since its first start with CRASHES_SINCE=all. A crash
 #   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
 #   a warning. So is a COSMIC app that crashes in wl_proxy_destroy, as they do
 #   once their window is closed, when nobody sees it (our apps leave before,
-#   with quit in build_files/first_steps/src). Errors too: a panic in the test
-#   user's session and the app problems of the tour. Run after desktop_tour,
+#   with quit in build_files/first_steps/src). Errors too: a panic in the
+#   session of a person and the app problems of the tour. Run after desktop_tour,
 #   which starts the session and some apps.
 vm_check_crashes() {
-    local label="$1" errors=0 crashes closing line name panics
+    local label="$1" since="${CRASHES_SINCE:-0}" errors=0 crashes closing line name panics
+    vm true || { echo "::error::${label}: the system does not answer any more"; return 1; }
     # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
     # followed by its stack trace
-    crashes="$(vm 'journalctl -b --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1' || true)"
+    crashes="$(vm "journalctl -b ${since} --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1" || true)"
     # (the crashed thread's stack is the first one, and cosmic-settings-daemon
     # has the same cut name as cosmic-settings)
     closing=" $(awk 'function ends() { if (pid && found) print pid }
@@ -1377,15 +1388,16 @@ vm_check_crashes() {
             log "${label}: stack of ${line:0:1800}"
         done
         # A Rust program says why it panicked before it aborts
-        log "${label}: panics: $(vm "journalctl -b --no-pager -o short-precise | grep -A3 'panicked at' | head -n 24" 2>/dev/null | tr '\n' ';' | cut -c1-3000)"
+        log "${label}: panics: $(vm "journalctl -b ${since} --no-pager -o short-precise | grep -A3 'panicked at' | head -n 24" 2>/dev/null | tr '\n' ';' | cut -c1-3000)"
     fi
     # Our apps, as most Rust programs, unwind on a panic: they close without
     # a core dump, and only their output says why. The session's programs and
     # the apps the tests open (demo_start) write it to the journal.
-    panics="$(vm "journalctl -b --no-pager -o short-precise _UID=\$(id -u ${DEMO_USER}) \
+    panics="$(vm "journalctl -b ${since} --no-pager -o short-precise \
+            \$(awk -F: '\$3 >= 1000 && \$3 < 60000 { print \"_UID=\" \$3 }' /etc/passwd) \
         | grep -A2 'panicked at' | head -n 30" 2>/dev/null)" || panics=""
     if [[ -n "${panics}" ]]; then
-        echo "::error::${label}: a program of the test user's session panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
+        echo "::error::${label}: a program of a person's session panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
         errors=1
     fi
     if (( ${#APP_PROBLEMS[@]} > 0 )); then

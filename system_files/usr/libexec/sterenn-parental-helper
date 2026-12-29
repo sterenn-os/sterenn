@@ -284,7 +284,11 @@ write_rules() {
         "${file}" >/dev/null 2>&1; then
         cp -p "${file}" "${CONFIG_DIR}/${user}.damaged" || true
     fi
+    # On the disk before their name and before the answer: said to be set,
+    # they are there after a power cut
+    sync "${tmp}"
     mv -f "${tmp}" "${file}"
+    sync "${file}" || warn "${user}'s rules are set, and a power cut now could lose them"
     # The group of the child accounts (polkit and D-Bus rules: no VPN of
     # their own, no time zone change), at once. The service keeps it
     groupadd -f sterenn-children
@@ -341,10 +345,12 @@ case "${1:-} $#" in
         useradd --create-home --comment "${name}" "$2"
         created="$2"
         trap undo_add_child EXIT
-        printf '%s:%s\n' "$2" "${password}" | chpasswd
         check_child "$2"
         lock_rules
         write_rules "$2" "${rules}"
+        # The password last: after a power cut, an account that can log in
+        # has its rules
+        printf '%s:%s\n' "$2" "${password}" | chpasswd
         trap - EXIT
         # The picture, through AccountsService (the login screen and COSMIC
         # Settings read it there). The account works without it

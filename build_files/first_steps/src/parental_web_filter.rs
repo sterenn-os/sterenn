@@ -50,6 +50,15 @@ const DOH_V6: &str = "2606:4700:4700::1111, 2606:4700:4700::1001, \
 const VPN_UDP: &str = "51820, 1194, 500, 4500, 1701";
 const VPN_TCP: &str = "1194, 1723";
 
+/// The site to tell the child about now, if any: one at a time, and once
+/// a day (`told`: when it was told about each)
+fn to_tell(told: &mut BTreeMap<String, u64>, asked: &[String], unix: u64) -> Option<String> {
+    told.retain(|_, when| when.saturating_add(parental_sites::ATTEMPTS_FOR) > unix);
+    let site = asked.iter().find(|site| !told.contains_key(*site))?.clone();
+    told.insert(site.clone(), unix);
+    Some(site)
+}
+
 /// The nftables rules for the accounts with a web filter (user id -> its
 /// ids with those of its containers, "Only allowed sites"): their DNS
 /// queries to systemd-resolved's stub go to their filter, and DNS straight
@@ -283,8 +292,7 @@ impl Applied {
         let queries = self.new_queries(uid);
         let asked = parental_sites::asked_blocked(&queries, &parental_sites::blocked(rules));
         let unix = u64::try_from(now.unix).unwrap_or(0);
-        if let Some(site) = parental_sites::to_tell(self.told.entry(uid).or_default(), &asked, unix)
-        {
+        if let Some(site) = to_tell(self.told.entry(uid).or_default(), &asked, unix) {
             parental_watch::notify_child(
                 user,
                 uid,
@@ -312,8 +320,7 @@ impl Applied {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .contains(user);
-        if let Some(site) = parental_sites::to_tell(self.told.entry(uid).or_default(), &asked, unix)
-        {
+        if let Some(site) = to_tell(self.told.entry(uid).or_default(), &asked, unix) {
             let agent_tells = parental_requests::Item::new("site", &site)
                 .filter(|_| !school)
                 .is_some_and(|item| parental_asks::note(user, uid, item, unix));

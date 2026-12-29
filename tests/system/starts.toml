@@ -1,0 +1,26 @@
+# The processor time that each of our windows takes until its first picture
+# (tests/system/starts.py), in milliseconds, on a machine that counts to ten
+# million in `machine` milliseconds. A window that takes longer on purpose, or
+# less, gets its new time here.
+machine = 700
+# At most, whatever it took before
+limit = 660
+
+# Its first page is drawn as a whole, with its large picture
+[own_limit]
+"tour" = 880
+
+[last]
+"capsule" = 370
+"downloads" = 310
+"parental-controls" = 370
+"sky" = 410
+"tools" = 520
+"tools --board" = 280
+"tools --quick" = 300
+"tools --tool phone" = 550
+"tools --updates" = 560
+"tour" = 690
+"tour --belongings" = 270
+"tour --missions" = 290
+"tour --shortcuts" = 300

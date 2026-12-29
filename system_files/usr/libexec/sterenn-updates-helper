@@ -55,7 +55,28 @@ case "${1:-} ${2:-} $#" in
 esac
 BOOTC=/usr/libexec/sterenn-bootc
 ROLLBACK_SECONDS=90
-status="$("${BOOTC}" status --json)"
+LOCK=/run/sterenn-versions.lock
+# One at a time: a second rollback undoes the first, so it has to read what
+# the first one did. The lock is for root alone. Without it when it cannot be
+# made: going back is the way out of a broken version
+lock=""
+if [[ "$1" == rollback || "$1" == cancel-rollback || "$1" == keep ]]; then
+    umask 077
+    if ! exec {lock}>"${LOCK}"; then
+        echo "Versions changed without the lock" >&2
+    elif ! flock -w 240 "${lock}"; then
+        echo "The version is being changed already: try again in a few minutes." >&2
+        exit 1
+    fi
+    umask 022
+fi
+# What the helper starts does not hold the lock: one that never ends would keep
+# it after the helper
+unlocked() (
+    [[ -z "${lock}" ]] || exec {lock}>&-
+    exec "$@"
+)
+status="$(unlocked "${BOOTC}" status --json)"
 
 # bootc rollback, stopped when it never ends. Each one changes which version
 # starts next, so it is asked again only when that did not change. Returns 2
@@ -64,8 +85,8 @@ turn_back() {
     local before now try
     before="$(jq -r '.status.rollbackQueued // false' <<<"${status}")"
     for try in 1 2; do
-        if timeout -k 5 "${ROLLBACK_SECONDS}" bootc rollback; then return 0; fi
-        if ! now="$("${BOOTC}" status --json | jq -r '.status.rollbackQueued // false')"; then
+        if unlocked timeout -k 5 "${ROLLBACK_SECONDS}" bootc rollback; then return 0; fi
+        if ! now="$(unlocked "${BOOTC}" status --json | jq -r '.status.rollbackQueued // false')"; then
             echo "bootc does not say which version starts next." >&2
             return 2
         fi
@@ -162,6 +183,7 @@ case "$1" in
         # A second rollback puts the order back. The note goes once it worked
         turn_back || exit 1
         rm -f "${HOLD}"
+        [[ -z "${lock}" ]] || exec {lock}>&-
         echo "Going back is cancelled: this version stays."
         # A new version that waited for the restart was dropped: found again
         # for the Updates app (it downloads in a moment, being on the disk)

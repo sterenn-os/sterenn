@@ -18,6 +18,7 @@ use cosmic::widget::{self, segmented_button, settings, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 use sterenn_apps::toasts::{Toasts, to_read};
 
 // What the apps share (lib.rs), reached from this program's own modules as
@@ -73,7 +74,7 @@ mod text_width;
 mod use_check;
 use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
-use parental_access::{AccessMessage, load, save};
+use parental_access::{AccessMessage, load};
 use parental_accounts::{Account, accounts, user_from_name};
 use parental_agent::*;
 use parental_answer::AnswerMessage;
@@ -186,9 +187,10 @@ struct App {
     /// The time they were read: their time used shows as of then, and
     /// drawing the window never reads the clock
     now: Option<Now>,
-    /// The rules being saved, and the next ones to save once that is done
+    /// Rules are being saved. Those changed here: when they were saved, None
+    /// before (parental_access.rs)
     saving: bool,
-    pending: Option<(String, Rules)>,
+    changed: BTreeMap<String, (Rules, Option<Instant>)>,
     name: String,
     password: String,
     password_hidden: bool,
@@ -448,7 +450,7 @@ impl Application for App {
             accounts_read: false,
             now: None,
             saving: false,
-            pending: None,
+            changed: BTreeMap::new(),
             name: String::new(),
             password: String::new(),
             password_hidden: true,
@@ -544,8 +546,8 @@ impl Application for App {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Accounts(accounts, linked) => {
-                self.accounts = accounts;
+            Message::Loaded(since, accounts, linked) => {
+                self.accounts = self.with_changes(accounts, since);
                 self.linked = *linked;
                 self.accounts_read = true;
                 self.now = Now::read();
@@ -646,42 +648,9 @@ impl Application for App {
                 if Rules::unreadable(&user) {
                     return load();
                 }
-                // Shown at once. Saved one change at a time (the password
-                // is asked once, then remembered for a few minutes)
-                if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
-                    account.rules = Some(rules.clone());
-                }
-                if self.saving {
-                    self.pending = Some((user, rules));
-                } else {
-                    self.saving = true;
-                    return save(user, rules);
-                }
+                return self.change(user, rules);
             }
-            Message::Saved(user, rules, result) => {
-                self.saving = false;
-                if matches!(result, Some(Ok(()))) {
-                    App::saved(&user, &rules);
-                    if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
-                        account.damaged = false;
-                    }
-                    if let Some((user, rules)) = self.pending.take() {
-                        self.saving = true;
-                        return save(user, rules);
-                    }
-                    return Task::none();
-                }
-                // Canceled or failed: show what is saved
-                self.pending = None;
-                if let Some(Err(failure)) = result {
-                    self.failed(
-                        tr("Saving the settings"),
-                        failure,
-                        Retry::Save(user, Box::new(rules)),
-                    );
-                }
-                return load();
-            }
+            Message::Saved(user, rules, result) => return self.saved(user, rules, result),
             Message::Name(name) => self.name = name,
             Message::Password(password) => self.password = password,
             Message::TogglePassword => self.password_hidden = !self.password_hidden,
@@ -760,10 +729,7 @@ impl Application for App {
                     CardAction::Retry(retry) => {
                         self.card = None;
                         match retry {
-                            Retry::Save(user, rules) => {
-                                self.saving = true;
-                                return save(user, *rules);
-                            }
+                            Retry::Save(user, rules) => return self.change(user, *rules),
                             Retry::Create => return self.update(Message::Create),
                             Retry::Give => return self.update(Message::Give),
                             Retry::Code => return self.update(Message::Code(CodeMessage::Open)),

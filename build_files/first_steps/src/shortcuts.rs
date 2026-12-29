@@ -58,8 +58,23 @@ pub const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
     ),
 ];
 
-/// The columns of the shortcuts sheet: numbers of SHORTCUTS' sections
-pub const SHORTCUT_COLUMNS: [&[usize]; 3] = [&[0], &[1, 4], &[2, 3]];
+/// The columns of the shortcuts sheet, three, two or one: numbers of
+/// SHORTCUTS' sections
+const COLUMNS: [&[&[usize]]; 3] = [
+    &[&[0], &[1, 4], &[2, 3]],
+    &[&[0, 4], &[1, 2, 3]],
+    &[&[0, 1, 2, 3, 4]],
+];
+
+/// The least room of a column, its margin included: under it, the words of a
+/// line and its keys no longer hold side by side in every language
+pub(super) const COLUMN: f32 = 370.0;
+
+/// As many columns as the window has room for
+fn columns(width: f32) -> &'static [&'static [usize]] {
+    let fits = |columns: &&[&[usize]]| columns.len() as f32 * COLUMN <= width;
+    COLUMNS.iter().copied().find(fits).unwrap_or(COLUMNS[2])
+}
 
 /// Key names drawn translated on the keys ("Shift" is "Maj" in French)
 pub const KEY_LABELS: &[&str] = &["Shift", "Ctrl", "Escape", "Space"];
@@ -80,8 +95,8 @@ impl<T: Tour> App<T> {
             space_l,
             ..
         } = theme::spacing();
-        // Three columns of sections, so that every shortcut shows at once
-        let columns = SHORTCUT_COLUMNS.iter().map(|sections| {
+        // Columns of sections, so that every shortcut shows at once
+        let columns = columns(self.width).iter().map(|sections| {
             sections
                 .iter()
                 .map(|&i| {
@@ -96,7 +111,8 @@ impl<T: Tour> App<T> {
                             widget::row::with_capacity(2)
                                 .push(
                                     text::body(tr(description))
-                                        .wrapping(Wrapping::Word)
+                                        // (a long word, in a narrow window)
+                                        .wrapping(Wrapping::WordOrGlyph)
                                         .width(Length::Fill),
                                 )
                                 .push(shortcut_keys(keys))
@@ -295,6 +311,18 @@ mod tests {
             modifiers.iter().map(|m| (*m).to_owned()).collect(),
             key.map(str::to_owned),
         )
+    }
+
+    /// Every section shows once, however many columns there are
+    #[test]
+    fn all_in_columns() {
+        for (width, count) in [(1120.0, 3), (900.0, 2), (640.0, 1), (300.0, 1)] {
+            let columns = columns(width);
+            assert_eq!(columns.len(), count, "at {width}");
+            let mut sections = columns.concat();
+            sections.sort_unstable();
+            assert_eq!(sections, (0..SHORTCUTS.len()).collect::<Vec<_>>());
+        }
     }
 
     #[test]

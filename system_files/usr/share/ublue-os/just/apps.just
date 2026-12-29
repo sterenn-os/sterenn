@@ -15,34 +15,6 @@ _setup-jetbrains-toolbox:
     brew trust ublue-os/tap 2>/dev/null || true
     brew install --cask ublue-os/tap/jetbrains-toolbox-linux
 
-# Install CNCF tools from curated Brewfile
-[group('Apps')]
-_setup-cncf-tools:
-    #!/usr/bin/env bash
-    brew bundle --file=/usr/share/ublue-os/homebrew/cncf.Brewfile
-    [[ -t 0 ]] && ujust --choose || true
-
-# Install Goose and configure the read-only Linux diagnostics MCP server.
-[group('Apps')]
-_setup-ai-tools:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    brew bundle --file=/usr/share/ublue-os/homebrew/ai-tools.Brewfile
-
-    CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/goose"
-    CONFIG_FILE="${CONFIG_DIR}/config.yaml"
-    TEMPLATE="${GOOSE_TEMPLATE:-/usr/share/ublue-os/goose/config.yaml}"
-    mkdir -p "${CONFIG_DIR}"
-
-    if [[ -e "${CONFIG_FILE}" ]]; then
-        echo "Goose config already exists: ${CONFIG_FILE}"
-        echo "Review ${TEMPLATE} and merge its linux-mcp-server extension if needed."
-        exit 0
-    fi
-
-    install -m0644 "${TEMPLATE}" "${CONFIG_FILE}"
-    echo "Goose configured with read-only Linux diagnostics."
-
 # Set up Lima Ubuntu VM (WSL/container machine equivalent)
 [group('System')]
 _setup-lima:

@@ -93,6 +93,10 @@ pub(super) fn turn(
 }
 
 #[cfg(test)]
+#[path = "parental_turn_days.rs"]
+mod days;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use sterenn_core::parental_rules::Day;

@@ -10,7 +10,7 @@
 # The background: until a user has opened a session once, and on a screen
 # that user never used, the login screen has no saved wallpaper to show and
 # falls back to the image compiled into it.
-# Usage: build.sh <wallpaper.jpg>
+# Usage: build.sh <wallpaper.jpg> [tests/greeter]
 set -euox pipefail
 
 WALLPAPER="$1"
@@ -81,6 +81,22 @@ if "$(dirname "$0")/old-zbus.sh" "${src}/Cargo.lock"; then
 else
     grep -qx 'name = "zbus"' "${src}/Cargo.lock"
     echo "cosmic-greeter has zbus 6.9.0 or later: remove zbus.patch" >&2
+fi
+
+# The tests, each at the end of the source file of the same name: they run,
+# and nothing is built (check-cosmic-patches.yml)
+if [ -n "${2:-}" ]; then
+    for tests in "$2"/*.rs; do
+        cat "${tests}" >> "${src}/src/$(basename "${tests}")"
+    done
+    written="$(cat "$2"/*.rs | grep -cE '#\[(tokio::)?test\]')"
+    cd "${src}"
+    # (its build script asks git for the last two, set by Fedora's build)
+    CARGO_PROFILE_DEV_DEBUG=0 VERGEN_GIT_COMMIT_DATE=none VERGEN_GIT_SHA=none \
+        cargo test --offline --locked --lib sterenn_tests | tee "${TOPDIR}/tests.log"
+    # (cargo is content with no test at all)
+    [ "$(grep -c '^test .* ok$' "${TOPDIR}/tests.log")" -eq "${written}" ]
+    exit
 fi
 
 # Compiled crates kept from the previous build in CARGO_CACHE_DIR

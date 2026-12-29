@@ -42,6 +42,7 @@ if git grep -nE '#\[ignore\]' -- '*.rs'; then
     echo 'Say why the test is left out: #[ignore = "the reason"]'
     exit 1
 fi
+roots+=(tests/greeter/*.rs)
 echo "rustfmt: ${#roots[@]} crate roots"
 rustfmt --edition 2024 --check "${roots[@]}"
 # What runs as root (the parental service, the Family folder, the family
@@ -455,6 +456,14 @@ python3 -I tests/check-pr-title.py --self-test
 python3 -I tests/app-screens.py --self-test
 python3 -I tests/check-fix-has-test.py --self-test
 python3 -I tests/kept-files.py --self-test
+python3 -I tests/check-published-state.py --self-test
+python3 -I tests/check-programs.py --self-test
+
+# What the system test's lists are compared with (tests/system, looks.py runs
+# its own there: it needs Pillow)
+for script in hardening network rights starts; do
+    python3 -I "tests/system/${script}.py" --self-test
+done
 
 # So do the sign-off and personal information rules
 python3 -I tests/check-sign-off.py --self-test

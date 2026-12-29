@@ -95,8 +95,14 @@ fn everything_fits() {
             live_start::WINDOW_SIZE,
             "Language and keyboard",
         );
-        let (sheet, _) = App::<ShortcutsApp>::init(Core::default(), Mode::Shortcuts);
-        fits_check::look_first(&mut wrong, &sheet, SHORTCUTS_SIZE, "Keyboard shortcuts");
+        let (mut sheet, _) = App::<ShortcutsApp>::init(Core::default(), Mode::Shortcuts);
+        fits_check::look_first_at_width(&mut wrong, &sheet, SHORTCUTS_SIZE, "Keyboard shortcuts");
+        // Its narrowest window, then the narrowest with two columns
+        for width in [480.0, 2.0 * shortcuts::COLUMN] {
+            sheet.width = width;
+            let what = format!("Keyboard shortcuts, {width} px");
+            fits_check::look_first(&mut wrong, &sheet, (width, 1600.0), &what);
+        }
         let (things, _) = App::<BelongingsDialog>::init(Core::default(), Mode::Belongings);
         fits_check::look_first(&mut wrong, &things, BELONGINGS_SIZE, "Bring your things");
         wrong

@@ -255,6 +255,9 @@ impl Usage {
     /// the earlier date was then the wrong one.
     pub fn roll(&mut self, now: &Now, clock_set: impl FnOnce() -> bool) -> bool {
         if self.today.date == now.date {
+            // (right again: the next earlier date is another one, with its
+            // own half a day)
+            self.behind_since = None;
             return false;
         }
         if let Some(today) = self.behind(now) {
@@ -302,6 +305,7 @@ impl Usage {
             return true;
         }
         if self.clock_went_back(now) {
+            self.behind_since = None;
             return false;
         }
         // A day aside whose date is there, or past
@@ -700,6 +704,16 @@ mod tests {
         for date in ["2026-12-20", "2026-12-10"] {
             assert!(!usage.roll(&at(date, 6), || false));
             assert_eq!(usage.behind_since.as_ref().unwrap().since, date);
+        }
+        // Right in between: another wrong date, years later, is not half a
+        // day after the first one
+        for right in ["2026-12-24", "2026-12-23"] {
+            assert!(!usage.roll(&at("2011-09-13", 0), || false));
+            assert!(!usage.roll(&at(right, 18), || true));
+            assert_eq!(usage.behind_since, None, "{right}");
+            usage.today.seconds = 7200;
+            assert!(!usage.roll(&at("2019-04-12", 0), || false), "{right}");
+            assert_eq!(usage.used_today(&at("2019-04-12", 0)), 7200);
         }
     }
 

@@ -1,7 +1,12 @@
 name: Check the published site
-# Every week, looks at the website and the downloads as they are online
-# (tests/check-live-site.py): certificates, pages, search, browser
-# extensions, live ISOs against their signed checksum, links to other sites.
+# Every week, looks at what is published as anyone sees it:
+# - the website and the downloads (tests/check-live-site.py): certificates,
+#   pages, search, browser extensions, live ISOs against their signed
+#   checksum, links to other sites,
+# - stable (.github/scripts/check-stable.sh): signatures and provenance of
+#   the images and of the ISOs, the same version everywhere,
+# - what others say of the project (tests/check-published-state.py): OpenSSF
+#   Scorecard and Best Practices, the domain's mail records, internet.nl.
 # A failure opens a "CI failure" issue.
 on:
   schedule:
@@ -12,6 +17,9 @@ on:
       - main
     paths:
       - 'tests/check-live-site.py'
+      - 'tests/check-published-state.py'
+      - 'tests/published-state.json'
+      - '.github/scripts/check-stable.sh'
       - '.github/workflows/check-site.yml'
 
 concurrency:
@@ -60,9 +68,40 @@ jobs:
           ISOS: ${{ github.event_name != 'pull_request' && '--isos' || '' }}
         run: python3 -I tests/check-live-site.py ${ISOS:+"${ISOS}"}
 
+  stable:
+    name: Look at stable from outside
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      attestations: read  # build provenance
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # be careful when upgrading major versions
+          cosign-release: 'v3.1.6'
+
+      - name: Signatures, provenance and versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ISO_BASE_URL: https://download.sterenn-os.org
+        run: .github/scripts/check-stable.sh "ghcr.io/${GH_REPO}" "ghcr.io/${GH_REPO}-nvidia"
+
+      - name: OpenSSF, mail records and internet.nl
+        if: ${{ !cancelled() }}
+        run: python3 -I tests/check-published-state.py
+
   report:
     name: Report the result
-    needs: check
+    needs: [check, stable]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -81,4 +120,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ needs.check.result }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.check.result == 'success' && needs.stable.result == 'success' && 'success' || 'none') }}

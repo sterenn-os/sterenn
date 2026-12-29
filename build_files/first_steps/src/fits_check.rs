@@ -11,7 +11,7 @@ use cosmic::iced::advanced::renderer::{Headless, Style};
 use cosmic::iced::advanced::text::{
     Alignment, Ellipsize, LineHeight, Paragraph, Shaping, Text, Wrapping,
 };
-use cosmic::iced::advanced::widget::operation::Scrollable;
+use cosmic::iced::advanced::widget::operation::{Focusable, Scrollable};
 use cosmic::iced::advanced::widget::{Id, Operation};
 use cosmic::iced::alignment::Vertical;
 use cosmic::iced::mouse::Cursor;
@@ -23,6 +23,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock};
 use sterenn_apps::i18n;
+
+#[path = "closer_check.rs"]
+mod closer;
 
 /// Set in the processes `each_language` starts: the language, whether the
 /// account is an administrator's, and the folder of the fonts
@@ -197,21 +200,57 @@ struct Find {
     way_up: Option<bool>,
     /// How far down the window that title is
     title_at: f32,
+    /// How large the window is, when it has little room: a page may scroll
+    /// there, and a caption take several lines
+    small: Option<Size>,
+    /// What it does not show
+    away: Vec<String>,
+    /// How many of these and of the texts there were before the part just
+    /// gone through
+    before: (usize, usize),
+    texts: Vec<closer::Written>,
+}
+
+impl Find {
+    /// A part of a window with little room
+    fn reaches(&mut self, bounds: Rectangle, what: &str) {
+        let Some(window) = self.small else {
+            return;
+        };
+        let over =
+            (bounds.x + bounds.width - window.width).max(bounds.y + bounds.height - window.height);
+        if over > 1.0 {
+            self.away
+                .push(format!("{what} is out of reach by {over:.0} px"));
+        }
+    }
 }
 
 impl Operation for Find {
     fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
         let around = self.room;
+        let before = (self.away.len(), self.texts.len());
         self.room = self.next.take().or(around);
         operate(self);
-        self.room = around;
+        (self.room, self.before) = (around, before);
     }
 
     fn container(&mut self, _id: Option<&Id>, bounds: Rectangle) {
         self.next = Some(bounds);
     }
 
+    fn focusable(&mut self, _id: Option<&Id>, bounds: Rectangle, _state: &mut dyn Focusable) {
+        self.reaches(bounds, "a control");
+    }
+
     fn text(&mut self, _id: Option<&Id>, bounds: Rectangle, words: &str) {
+        self.reaches(bounds, &format!("“{words}”"));
+        self.texts.push(closer::Written {
+            at: bounds,
+            room: self.room,
+            within: None,
+            words: words.to_owned(),
+        });
         if let Some(name) = key_name(words) {
             self.wrong
                 .push(format!("“{words}” is the key “{name}” there"));
@@ -242,18 +281,36 @@ impl Operation for Find {
         let squeezed = (bounds.height < 2.0 * line).then_some(14.0);
         if let Some(size) = size.map(|(_, size)| *size).or(squeezed) {
             let needs = width_of(words, size);
-            if needs > bounds.width + 1.0 {
+            // (with little room, the end of a line may give way to "…")
+            let room = if self.small.is_some() { 1.33 } else { 1.0 };
+            if needs > bounds.width * room + 1.0 {
                 self.wrong.push(format!(
                     "“{words}” is cut ({needs:.0} px in {:.0})",
                     bounds.width
                 ));
             }
-        } else if let Some(title) = above
+            return;
+        }
+        // On several lines, a word longer than a line is split
+        let letters = if is((bounds.height / line).round() * line) {
+            caption
+        } else {
+            14.0
+        };
+        let long = |word: &&str| {
+            word.chars().count() as f32 * letters > bounds.width
+                && width_of(word, letters) > bounds.width + 1.0
+        };
+        if let Some(word) = words.split_whitespace().find(long) {
+            self.wrong.push(format!("“{word}” is split"));
+        }
+        if let Some(title) = above
             && [2.0, 3.0, 4.0].iter().any(|lines| is(lines * line))
             && title.height < 1.5 * line
             && (title.x - bounds.x).abs() < 0.1
             && bounds.y - (title.y + title.height) < 4.0
             && !(is(2.0 * line) && keeps_two_lines(words))
+            && self.small.is_none()
         {
             self.wrong.push(format!(
                 "“{words}” takes {:.0} lines ({:.0} px in {:.0})",
@@ -272,8 +329,14 @@ impl Operation for Find {
         _translation: Vector,
         _state: &mut dyn Scrollable,
     ) {
+        // (called after what the area holds, which it brings)
+        self.away.truncate(self.before.0);
+        for text in &mut self.texts[self.before.1..] {
+            text.within.get_or_insert(bounds);
+        }
+        self.reaches(bounds, "a part that scrolls");
         let over = content_bounds.height - bounds.height;
-        if over >= 1.0 {
+        if over >= 1.0 && self.small.is_none() {
             // The page scrolls (style::page_frame and the menu pages), or a
             // part of it
             let page = id.is_some_and(|id| *id == Id::new(sterenn_apps::page_keys::PAGE));
@@ -295,17 +358,40 @@ pub fn unfit<A: cosmic::Application>(app: &A, width: f32, height: f32) -> Vec<St
     screen(app, width, height, "The window").wrong
 }
 
-/// The same for the screen `what`, with its picture for who wants it
+/// The same for the screen `what`, with its picture for who wants it. Once a
+/// week, looks closer at it too (closer_check.rs)
 fn screen<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) -> Find {
-    // libcosmic closes the side menu of a narrow window, which leaves room for
-    // the border on that side. A window that no one resized does not know yet
-    // that it is narrow.
-    let border = if app.nav_model().is_none() && width < NARROW {
+    let mut find = as_it_is(app, width, height, what);
+    if closer::looks() {
+        let size = Size::new(width.min(closer::SMALL.0), height.min(closer::SMALL.1));
+        let lines = unfit_narrow(app, size);
+        find.wrong
+            .extend(lines.iter().map(|line| format!("little room: {line}")));
+    }
+    find
+}
+
+fn as_it_is<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) -> Find {
+    let room = width - border(app, width);
+    laid_out(app.view_main(), room, height, Kind::Whole(what))
+}
+
+/// libcosmic closes the side menu of a narrow window, which leaves room for
+/// the border on that side. A window that no one resized does not know yet
+/// that it is narrow
+fn border<A: cosmic::Application>(app: &A, width: f32) -> f32 {
+    if app.nav_model().is_none() && width < NARROW {
         BORDER
     } else {
         0.0
-    };
-    laid_out(app.view_main(), width - border, height, Some(what))
+    }
+}
+
+/// What is cut or out of reach in a window with little room
+pub fn unfit_narrow<A: cosmic::Application>(app: &A, size: Size) -> Vec<String> {
+    let room = size.width - border(app, size.width);
+    let find = laid_out(app.view_main(), room, size.height, Kind::Small);
+    find.wrong.into_iter().chain(find.away).collect()
 }
 
 /// The same of some widgets alone
@@ -314,14 +400,22 @@ pub fn unfit_in<'a, M: 'a>(
     width: f32,
     height: f32,
 ) -> Vec<String> {
-    laid_out(content, width, height, None).wrong
+    laid_out(content, width, height, Kind::Part).wrong
+}
+
+/// What is laid out: the whole window, under its name, the same with little
+/// room, or some widgets
+enum Kind<'a> {
+    Whole(&'a str),
+    Small,
+    Part,
 }
 
 fn laid_out<'a, M: 'a>(
     content: impl Into<cosmic::Element<'a, M>>,
     width: f32,
     height: f32,
-    what: Option<&str>,
+    kind: Kind<'_>,
 ) -> Find {
     load_fonts();
     let mut renderer = tokio::runtime::Builder::new_current_thread()
@@ -333,16 +427,20 @@ fn laid_out<'a, M: 'a>(
             Some("tiny-skia"),
         ))
         .expect("a renderer with no screen");
-    let mut ui = UserInterface::build(
-        content,
-        Size::new(width, height),
-        Cache::default(),
-        &mut renderer,
-    );
-    let mut find = Find::default();
+    let size = Size::new(width, height);
+    let mut ui = UserInterface::build(content, size, Cache::default(), &mut renderer);
+    let mut find = Find {
+        small: matches!(kind, Kind::Small).then_some(size),
+        ..Find::default()
+    };
     ui.operate(&renderer, &mut find);
-    if let Some(file) = what.and_then(picture) {
-        let theme = if std::env::var(CHILD).is_ok_and(|language| language == LIGHT) {
+    let Kind::Whole(what) = kind else {
+        return find;
+    };
+    let language = std::env::var(CHILD).unwrap_or_default();
+    let light = language == LIGHT;
+    if let Some(file) = picture(what) {
+        let theme = if light {
             cosmic::Theme::light()
         } else {
             cosmic::Theme::dark()
@@ -360,6 +458,11 @@ fn laid_out<'a, M: 'a>(
             .expect("a whole picture")
             .save(file)
             .expect("the picture of the screen");
+    }
+    if closer::looks() && [DARK, LIGHT].contains(&language.as_str()) {
+        let texts = std::mem::take(&mut find.texts);
+        let found = closer::drawn(&mut ui, &mut renderer, size, !light, &texts);
+        find.wrong.extend(found);
     }
     find
 }
@@ -429,9 +532,25 @@ pub fn look_first<A: cosmic::Application>(
     size: (f32, f32),
     what: &str,
 ) {
-    if look_at(wrong, app, size, what).way_up == Some(true) {
+    first(wrong, screen(app, size.0, size.1, what), what);
+}
+
+/// The same for a page laid out for the width that its test gave it: the
+/// little room is another call
+pub fn look_first_at_width<A: cosmic::Application>(
+    wrong: &mut Vec<String>,
+    app: &A,
+    size: (f32, f32),
+    what: &str,
+) {
+    first(wrong, as_it_is(app, size.0, size.1, what), what);
+}
+
+fn first(wrong: &mut Vec<String>, find: Find, what: &str) {
+    if find.way_up == Some(true) {
         wrong.push(format!("{what}: a way back above a first page's title"));
     }
+    wrong.extend(find.wrong.iter().map(|line| format!("{what}: {line}")));
 }
 
 fn look_at<A: cosmic::Application>(
@@ -538,6 +657,10 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
                         " is the key ",
                         " way back above ",
                         " px down, ",
+                        " is split",
+                        " is out of reach ",
+                        " has a contrast ",
+                        " touches a ",
                         "panicked",
                     ]
                     .iter()

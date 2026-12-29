@@ -15,8 +15,9 @@ const MANAGE: &str = "io.github.sterenn_os.parental.manage";
 pub(super) enum AccessMessage {
     /// "Unlock…"
     Unlock,
-    /// What the helper handed over (None: no password was given)
-    Given(Option<Result<Vec<u8>, failure::Failure>>),
+    /// What the helper handed over, asked for then (None: no password was
+    /// given)
+    Given(Instant, Option<Result<Vec<u8>, failure::Failure>>),
     /// The window back in front, unlocked: whether polkit still remembers
     /// the password
     Remembered(bool),
@@ -25,6 +26,11 @@ pub(super) enum AccessMessage {
 /// The accounts, and the computers linked to this one, read in the
 /// background
 pub(super) fn load() -> Task<Message> {
+    load_since(Instant::now())
+}
+
+/// The same, from files that were read since then
+fn load_since(since: Instant) -> Task<Message> {
     Task::perform(
         async {
             tokio::task::spawn_blocking(|| {
@@ -33,12 +39,14 @@ pub(super) fn load() -> Task<Message> {
             .await
             .unwrap_or_default()
         },
-        |(accounts, linked)| cosmic::Action::App(Message::Accounts(accounts, Box::new(linked))),
+        move |(accounts, linked)| {
+            cosmic::Action::App(Message::Loaded(since, accounts, Box::new(linked)))
+        },
     )
 }
 
 /// Saves a child's rules (pkexec asks for a parent's password)
-pub(super) fn save(user: String, rules: Rules) -> Task<Message> {
+fn save(user: String, rules: Rules) -> Task<Message> {
     let user_shown = user.clone();
     let args = vec![HELPER.to_owned(), "set".to_owned(), user];
     let json = rules.to_json();
@@ -50,9 +58,10 @@ pub(super) fn save(user: String, rules: Rules) -> Task<Message> {
 /// The files, from the helper (pkexec asks for a parent's password unless
 /// polkit remembers it), then the accounts
 fn hand_over() -> Task<Message> {
+    let since = Instant::now();
     let args = vec![HELPER.to_owned(), "read".to_owned()];
-    Task::perform(failure::output("pkexec", args, None, true), |result| {
-        cosmic::Action::App(Message::Access(AccessMessage::Given(result)))
+    Task::perform(failure::output("pkexec", args, None, true), move |result| {
+        cosmic::Action::App(Message::Access(AccessMessage::Given(since, result)))
     })
 }
 
@@ -102,9 +111,91 @@ impl App {
         }
     }
 
-    /// Rules just saved: read as saved from now on
-    pub(super) fn saved(user: &str, rules: &Rules) {
-        parental_files::update(&parental_rules::config_path(user), rules.to_json());
+    /// A child's new rules, shown at once and saved one change at a time (the
+    /// password is asked once, then remembered for a few minutes)
+    pub(super) fn change(&mut self, user: String, rules: Rules) -> Task<Message> {
+        if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
+            account.rules = Some(rules.clone());
+        }
+        self.changed.insert(user, (rules, None));
+        if self.saving {
+            return Task::none();
+        }
+        self.save_next()
+    }
+
+    /// Saves the next rules changed, if any
+    fn save_next(&mut self) -> Task<Message> {
+        let mut changed = self.changed.iter();
+        let next = changed.find(|(_, (_, saved))| saved.is_none());
+        self.saving = next.is_some();
+        match next {
+            Some((user, (rules, _))) => save(user.clone(), rules.clone()),
+            None => Task::none(),
+        }
+    }
+
+    pub(super) fn saved(&mut self, user: String, rules: Rules, result: Outcome) -> Task<Message> {
+        self.saving = false;
+        if matches!(result, Some(Ok(()))) {
+            // Read as saved from now on
+            parental_files::update(&parental_rules::config_path(&user), rules.to_json());
+            if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
+                account.damaged = false;
+            }
+            // (changed again meanwhile: saved next)
+            if let Some((last, saved)) = self.changed.get_mut(&user)
+                && *last == rules
+            {
+                *saved = Some(Instant::now());
+            }
+            return self.save_next();
+        }
+        // Canceled or failed: show what is saved, at once (the next change is
+        // made to it). A failed save is tried again with the last rules
+        let (saved, mut changed) = std::mem::take(&mut self.changed)
+            .into_iter()
+            .partition(|(_, (_, saved))| saved.is_some());
+        self.changed = saved;
+        for user in changed.keys() {
+            if let Some(account) = self.accounts.iter_mut().find(|a| a.user == *user) {
+                account.rules = Rules::load(user);
+            }
+        }
+        if let Some(Err(failure)) = result {
+            let rules = changed.remove(&user).map_or(rules, |(last, _)| last);
+            self.failed(
+                tr("Saving the settings"),
+                failure,
+                Retry::Save(user, Box::new(rules)),
+            );
+        }
+        load()
+    }
+
+    /// The accounts read since then, with the rules changed here later: what
+    /// was read does not have them, and the next change would undo them
+    pub(super) fn with_changes(
+        &mut self,
+        mut accounts: Vec<Account>,
+        since: Instant,
+    ) -> Vec<Account> {
+        self.changed
+            .retain(|_, (_, saved)| saved.is_none_or(|saved| saved >= since));
+        for account in &mut accounts {
+            let Some((rules, saved)) = self.changed.get(&account.user) else {
+                continue;
+            };
+            account.rules = Some(rules.clone());
+            if saved.is_some() {
+                account.damaged = false;
+                parental_files::update(
+                    &parental_rules::config_path(&account.user),
+                    rules.to_json(),
+                );
+            }
+        }
+        accounts
     }
 
     pub(super) fn access_update(&mut self, message: AccessMessage) -> Task<Message> {
@@ -114,7 +205,7 @@ impl App {
                 self.busy = true;
                 return hand_over();
             }
-            AccessMessage::Given(result) => {
+            AccessMessage::Given(since, result) => {
                 // (busy: only "Unlock…" while locked)
                 if self.locked() {
                     self.busy = false;
@@ -122,7 +213,7 @@ impl App {
                 match result {
                     Some(Ok(output)) => {
                         parental_files::give(&output);
-                        return load();
+                        return load_since(since);
                     }
                     Some(Err(failure)) => {
                         self.failed(tr("Unlock…"), failure, Retry::Unlock);

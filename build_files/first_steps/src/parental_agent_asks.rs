@@ -394,7 +394,7 @@ mod tests {
         // (written after the call is noted)
         let words = || std::fs::read_to_string(host.path("/words")).unwrap_or_default();
         for _ in 0..500 {
-            if words().matches('\n').count() >= 5 {
+            if words().matches('\n').count() >= 7 {
                 break;
             }
             std::thread::sleep(Duration::from_millis(10));
@@ -403,10 +403,12 @@ mod tests {
             words(),
             "The site scratch.mit.edu is not allowed\n\
              This account only opens the sites a parent allowed.\n\
+             <a>Ask a parent</a>\n\
              You can open scratch.mit.edu today\n\
              A parent allowed it until midnight.\n\
              The site scratch.mit.edu is not allowed\n\
-             This account only opens the sites a parent allowed."
+             This account only opens the sites a parent allowed.\n\
+             <a>Ask a parent</a>"
         );
     }
 

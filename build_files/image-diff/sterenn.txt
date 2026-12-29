@@ -640,6 +640,7 @@
 + user-unit ublue-user-setup.service # Universal Blue's first-login hooks
 + user-unit xdg-user-dirs.service # the home folders in the account's language
 - unit flatpak-add-fedora-repos.service # apps come from Flathub, not Fedora's remote
+- unit unbound-anchor.timer # keeps a key fresh for a DNS server, and there is none
 brew /etc/profile.d/brew-bash-completion.sh 527f96a81a95
 brew /etc/profile.d/brew.sh abd69f09dd64
 brew /etc/security/limits.d/30-brew-limits.conf bcd5024743b8

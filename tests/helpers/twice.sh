@@ -1,0 +1,81 @@
+#!/usr/bin/bash
+# Checks of the root helpers started twice at the same moment, by two people
+# or two windows (tests/check-helpers.sh): what is on the disk afterwards is
+# what one after the other gives, in either order, and no temporary file is
+# left. ROUNDS: how many times, each with another start for the second one
+# (.github/workflows/test-measures.yml, every week)
+# shellcheck source=tests/helpers/common.sh
+source "$(dirname "$0")/common.sh"
+
+export UID_bob=1001 UID_lea=1002 GROUPS_marie=wheel PKEXEC_UID=1000
+KEPT=(rules state hold icons pictures fstab bootc-state)
+rules='{"limit":{"enabled":true,"weekdays":60,"weekend":60},"bedtime":{"enabled":false,"start":1260,"end":420},"web_filter":true}'
+
+# The versions as bootc keeps them: each rollback turns their order round, one
+# at a time. Slow enough for two that read the same state
+stub bootc '[[ "$1" == rollback ]] || exit 0
+exec {lock}>"${T}/sysroot"; flock "${lock}"; [[ -z "${SLOW:-}" ]] || sleep 0.2
+[[ -s "${T}/bootc-state" ]] && : > "${T}/bootc-state" || echo turned > "${T}/bootc-state"'
+stub sterenn-bootc '[[ "$1" == status ]] || exit 0
+queued=false; [[ ! -s "${T}/bootc-state" ]] || queued=true
+jq --argjson queued "${queued}" ".status.rollbackQueued = \$queued" <<<"${BOOTC_STATUS}"'
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)"
+export BOOTC_STATUS
+
+# What the helpers keep, as it is before each try
+scene() {
+    rm -rf "${KEPT[@]/#/${T}/}" "${T}/one-by-one"
+    mkdir -p "${T}"/{rules,state,hold,icons,pictures}
+    for child in bob lea; do echo "${rules}" > "${T}/rules/${child}.json"; done
+    printf 'UUID=AAAA-BBBB / ext4 defaults 0 1\n' > "${T}/fstab"
+    for disk in 1111-AAAA:Games 2222-BBBB:Films; do
+        printf 'UUID=%s %s/mnt/%s ext4 nofail,x-sterenn-disk 0 0\n' "${disk%:*}" "${T}" "${disk#*:}" >> "${T}/fstab"
+    done
+    printf 'Icon=%s/faces/rocket.png\n' "${T}" > "${T}/accounts/lea"
+    : > "${T}/bootc-state"
+}
+# Its files and what they hold, without the time a grant was given at
+kept() {
+    (cd "${T}" && find "${KEPT[@]}" -type f | LC_ALL=C sort | while IFS= read -r file; do
+        printf '== %s %s\n' "${file}" "$(/usr/bin/stat -c %a "${file}")"
+        sed -E 's/^1[0-9]{9} //' "${file}"
+    done)
+}
+# Usage: twice "helper args" "helper args"
+twice() {
+    local round one other orders=() pair
+    for pair in "$1|$2" "$2|$1"; do
+        scene
+        for one in "${pair%|*}" "${pair#*|}"; do
+            # shellcheck disable=SC2086 # a helper and its arguments
+            run ${one}
+            [[ "${status}" == 0 ]] || fail "${one}, alone: ${output}"
+        done
+        orders+=("$(kept)")
+    done
+    for (( round = 0; round < ${ROUNDS:-1}; round++ )); do
+        scene
+        DELAY="0.$(( round * 37 % 60 / 10 ))$(( round * 37 % 10 ))" both "$1" "$2"
+        other="$(kept)"
+        if [[ "${status}" != 0 || ( "${other}" != "${orders[0]}" && "${other}" != "${orders[1]}" ) ]] || ! tidy; then
+            fail "$1 and $2 at once (round ${round}): ${output}
+$(diff <(printf '%s\n' "${orders[0]}") <(printf '%s\n' "${other}"))"
+            return
+        fi
+    done
+    ok
+}
+
+# (what "set" reads)
+echo "${rules}" > "${T}/input"
+INPUT="${T}/input"
+twice "sterenn-updates-helper rollback" "sterenn-updates-helper rollback"
+twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper allow bob site b.example"
+twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper allow lea app org.gnome.Chess"
+twice "sterenn-parental-helper allow bob site a.example" "sterenn-parental-helper set bob"
+twice "sterenn-parental-extend bob 15" "sterenn-parental-extend bob 45"
+twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 2222-BBBB=off"
+twice "sterenn-tools-helper disks 1111-AAAA=off" "sterenn-tools-helper disks 1111-AAAA=off"
+twice "sterenn-login-pictures" "sterenn-login-pictures"
+
+finish

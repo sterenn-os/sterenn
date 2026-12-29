@@ -40,15 +40,19 @@ stub() { # name [body]
 }
 # Each fails on request: FAILING="flatpak" or "modprobe pkill"
 for name in flatpak rpm-ostree chown chgrp groupadd usermod userdel hostnamectl \
-    gpasswd logger modprobe udevadm pkill sync restorecon chcon firewall-offline-cmd; do
+    gpasswd logger modprobe udevadm pkill restorecon chcon firewall-offline-cmd; do
     stub "${name}" "[[ \" \${FAILING:-} \" != *\" ${name} \"* ]]"
 done
+# (FAILING="sync-name": once the new file has its name)
+stub sync '[[ " ${FAILING:-} " != *" sync "* && ( "$1" != *.json || " ${FAILING:-} " != *" sync-name "* ) ]]'
 # (labeled before: FAILING="semanage-add")
 stub semanage '[[ " ${FAILING:-} " != *" semanage "* && ( "$2" != -a || " ${FAILING:-} " != *" semanage-add "* ) ]]'
 # What the service does takes the locks of the helpers: they let go of them
 # first (`is-free`, for the stubs below)
 printf '#!/usr/bin/bash\n[[ ! -f "$1" ]] || flock -n "$1" true || echo "held: $1" >> "${LOG}"\n' > "${STUBS}/is-free"
-chmod +x "${STUBS}/is-free"
+# (`has-no-lock`: a program that a helper starts did not get its lock)
+printf '#!/usr/bin/bash\n[[ "$(readlink /proc/$$/fd/*)" != *.lock* ]] || echo "given the lock" >> "${LOG}"\n' > "${STUBS}/has-no-lock"
+chmod +x "${STUBS}/is-free" "${STUBS}/has-no-lock"
 # (SLOW: how long it takes, for two helpers at once)
 stub setfacl 'sleep "${SLOW:-0}"; [[ " ${FAILING:-} " != *" setfacl "* ]]'
 # A disk that opens already holds the file $HOLDS
@@ -129,6 +133,7 @@ stub bootc 'if [[ "$*" == *" --progress-fd 3"* ]]; then
     for _ in {1..50}; do [[ ! -s "${T}/progress/update-progress.jsonl" ]] || break; sleep 0.02; done
     { stat -c %a "${T}/progress/update-progress.jsonl"; cat "${T}/progress/update-progress.jsonl"; } > "${T}/shown"
 fi
+has-no-lock
 case "$1" in
     status)
         [[ -z "${BOOTC_AFTER:-}" ]] || ! grep -q "^bootc upgrade" "${LOG}" || BOOTC_STATUS="${BOOTC_AFTER}"
@@ -149,7 +154,9 @@ esac'
 # The same answer through sterenn-bootc, with the versions the other way round
 # once a rollback did its work without ending, or none with SILENT=1
 # (FAILING="find": no answer about new versions)
-stub sterenn-bootc '[[ "$1" != upgrade || " ${FAILING:-} " != *" find "* ]] || exit 1
+stub sterenn-bootc '[[ "$1" != upgrade ]] || is-free "${T}/versions.lock"
+has-no-lock
+[[ "$1" != upgrade || " ${FAILING:-} " != *" find "* ]] || exit 1
 [[ "$1" == status ]] || exit 0
 [[ ! -e "${T}/turned" || "${SILENT:-0}" != 1 ]] || exit 1
 if [[ -e "${T}/turned" ]]; then jq ".status.rollbackQueued |= not" <<<"${BOOTC_STATUS}"; else printf "%s\n" "${BOOTC_STATUS}"; fi'
@@ -243,6 +250,7 @@ copy sterenn-updates-helper \
     -e "s|^DROPPED=/var/lib/sterenn/update-dropped$|DROPPED=${T}/hold/update-dropped|" \
     -e "s|^NEVER_SHOWN=/var/lib/sterenn/starts/never-shown$|NEVER_SHOWN=${T}/hold/never-shown|" \
     -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|g" -e "s|^ROLLBACK_SECONDS=90$|ROLLBACK_SECONDS=1|" \
+    -e "s|^LOCK=/run/sterenn-versions.lock$|LOCK=${T}/versions.lock|" -e "s|flock -w 240|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-parental-helper \
     -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
@@ -292,7 +300,8 @@ run() {
         PATH="${STUBS}:${PATH}" "${T}/$1" "${@:2}" 2>&1 < "${INPUT:-/dev/null}")" || status=$?
 }
 # Two at the same moment: with SLOW, each has read what it changes before the
-# other one writes it. The second waits for the lock however slow the computer
+# other one writes it. The second waits for the lock however slow the computer.
+# It starts $DELAY later
 both() { # "helper args" "helper args"
     : > "${LOG}"
     status=0
@@ -300,9 +309,10 @@ both() { # "helper args" "helper args"
     local -a first second
     read -ra first <<<"$1"
     read -ra second <<<"$2"
-    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${first[0]}" "${first[@]:1}" > "${T}/one" 2>&1 < /dev/null &
+    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${first[0]}" "${first[@]:1}" > "${T}/one" 2>&1 < "${INPUT:-/dev/null}" &
     one=$!
-    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${second[0]}" "${second[@]:1}" > "${T}/other" 2>&1 < /dev/null &
+    [[ -z "${DELAY:-}" ]] || sleep "${DELAY}"
+    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${second[0]}" "${second[@]:1}" > "${T}/other" 2>&1 < "${INPUT:-/dev/null}" &
     other=$!
     wait "${one}" || status=$?
     wait "${other}" || status=$?

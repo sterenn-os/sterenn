@@ -4,6 +4,18 @@
 use super::*;
 
 #[test]
+fn each_site_is_told_once_a_day_one_at_a_time() {
+    let asked = ["roblox.com", "youtube.com"].map(str::to_owned);
+    let day = parental_sites::ATTEMPTS_FOR;
+    let mut told = BTreeMap::new();
+    let mut at = |unix| to_tell(&mut told, &asked, unix);
+    assert_eq!(at(100_000).as_deref(), Some("roblox.com"));
+    assert_eq!(at(100_015).as_deref(), Some("youtube.com"));
+    assert_eq!(at(100_030), None);
+    assert_eq!(at(100_000 + day).as_deref(), Some("roblox.com"));
+}
+
+#[test]
 fn the_log_is_read_once_then_emptied() {
     use std::io::Write;
     let path = std::env::temp_dir().join(format!("sterenn-filter-log-{}", std::process::id()));

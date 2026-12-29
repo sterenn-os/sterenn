@@ -58,6 +58,9 @@ systemctl enable fwupd-refresh.timer
 # every network the computer joins (port 27500, announced over mDNS) once
 # fwupd has started it. The firmware lists still come from the LVFS.
 systemctl mask passim.service
+# Asks one of the Internet's root servers each day for the key that a DNS
+# server of our own would check answers with. There is none here
+systemctl disable unbound-anchor.timer
 
 # podman.socket: rootless Docker-compatible API, used by the docker CLI through
 # the "podman" context (user-setup hook 30-docker-podman.sh)
@@ -164,18 +167,13 @@ done
 # chosen for it (firewalld's "home" zone has ssh).
 firewall-offline-cmd --zone=public --remove-service-from-zone=ssh
 
-# Keep systemd-gpt-auto-generator from stacking an automount of the EFI
-# system partition on /boot. GRUB tells systemd which disk it booted from
-# (LoaderDevicePartUUID), so where /boot is a directory of the root
-# filesystem (bootc install to-disk, disk images) the generator adds
-# boot.automount on top of ostree's /boot bind mount. Once that automount
-# idles out (2 minutes), ostree cannot remount /boot read-write at shutdown
-# and silently drops the staged update: the system reboots into the old
-# image. Nothing else of the generator is used: bootc sets root= on the
-# kernel command line, bootupd mounts the ESP itself, and there is no swap,
-# /home or /srv partition to discover.
-# Remove this once the base image ships an ostree with the fix (ostree
-# 2026.7, bootc-dev/bootc#2402): the image test says so in the build log.
+# No systemd-gpt-auto-generator: it turns on every swap partition of the disk
+# it starts from, another system's included. Nothing that it does is needed:
+# bootc sets root= on the kernel command line, bootupd mounts the EFI system
+# partition itself, and there is no /home or /srv partition to discover. And
+# where /boot is a directory (bootc install to-disk, disk images), it puts an
+# automount over it, which made ostree before 2026.7 drop the update that
+# waited for the restart (bootc-dev/bootc#2402).
 mkdir -p /etc/systemd/system-generators
 ln -sf /dev/null /etc/systemd/system-generators/systemd-gpt-auto-generator
 

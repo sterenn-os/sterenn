@@ -5,6 +5,7 @@
 #
 # Usage: issue.sh number <title>        its number, nothing when none is open
 #        issue.sh body <title>          its text
+#        issue.sh since <title>         when it was opened
 #        issue.sh open <title> <file>   a new one, with the text of the file
 #        issue.sh say <title> <file> [<file of a new one>]
 #                                       a comment on it, or a new one
@@ -42,10 +43,11 @@ say() { # <title> <file> <file of a new one>
 case "${1:-} $#" in
     "number 2") find_issue "$2" .number ;;
     "body 2") find_issue "$2" .body ;;
+    "since 2") find_issue "$2" .created_at ;;
     "open 3") open_issue "$2" "$3" ;;
     "say 3" | "say 4") say "$2" "$3" "${4:-$3}" ;;
     *)
-        echo "Usage: ${0##*/} number <title> | body <title> | open <title> <file> | say <title> <file> [<file>]" >&2
+        echo "Usage: ${0##*/} number|body|since <title> | open <title> <file> | say <title> <file> [<file>]" >&2
         exit 2
         ;;
 esac

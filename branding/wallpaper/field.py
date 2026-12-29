@@ -22,7 +22,7 @@ FIELDS = {
     # stops (position along the gradient, color), the gradient's tilt (its
     # line leans by x * tilt), how slowly it leaves its top color going
     # down (fall, 1 when even), then a soft light
-    "shooting-stars": dict(stops=[(-.56, "#274497"), (.56, "#14235d")], tilt=.1, fall=1.8),
+    "shooting-stars": dict(stops=[(-.56, "#274497"), (.56, "#172869")], tilt=.1, fall=1.8),
     "star-trails": dict(stops=[(-.66, "#404f64"), (-.27, "#28364a"), (.2, "#1c293c"), (.66, "#273549")], tilt=0,
                         glow=dict(color="#354358", k=.5, at=(-.46, .17), size=.4)),
 }

@@ -68,6 +68,13 @@ want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0,"days":[1440,1440,144
 # Readable by the parents and by bob only
 { [[ "$(stat -c %a "${T}/rules/bob.json" "${T}/rules")" == $'640\n755' ]] && logged "chown root:wheel ${T}/rules/bob.json.tmp" \
     && logged "setfacl -m u:bob:r ${T}/rules/bob.json.tmp"; } && ok || fail "rights of bob's rules: $(cat "${LOG}")"
+[[ "$(grep '^sync ' "${LOG}")" == "sync ${T}/rules/bob.json.tmp"$'\n'"sync ${T}/rules/bob.json" ]] \
+    && ok || fail "bob's rules, not written to the disk: $(cat "${LOG}")"
+# In place already: said in the journal, not as a failure
+FAILING="sync-name" INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 0 ]] && grep -q "^logger .*bob's rules are set" "${LOG}" \
+    && logged "systemctl start sterenn-parental-controls.service"; } \
+    && ok || fail "bob's rules in place, the disk not sure: ${output} $(cat "${LOG}")"
 # Without ACLs: still closed to the others, read through bob's own group,
 # and said in the journal
 FAILING="setfacl" INPUT="${T}/input" run sterenn-parental-helper set bob
@@ -230,6 +237,9 @@ INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/ro
     && [[ "${output}" == "Account lea created." ]] \
     && cmp "${T}/faces/rocket.png" "${T}/icons/lea"; } \
     && ok || fail "add-child lea: ${output} ($(tr '\n' ';' < "${LOG}"))"
+# No password before the rules are on the disk
+[[ "$(grep -oE '^(sync|chpasswd) ' "${LOG}" | uniq | xargs)" == "sync chpasswd" ]] \
+    && ok || fail "add-child lea, in this order: $(tr '\n' ';' < "${LOG}")"
 # Without a picture, or with one that cannot be copied: the account is made
 # all the same, and the login screen's copy comes later
 rm -rf "${T}/created" "${T}/rules/lea.json" "${T}/icons" "${T}/accounts/lea"

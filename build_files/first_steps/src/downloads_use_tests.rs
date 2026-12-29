@@ -67,6 +67,7 @@ fn engine_that_says(
                 let request: Value = serde_json::from_str(&line).unwrap_or_default();
                 if request["do"] != "watch" {
                     heard.lock().unwrap().push(request.clone());
+                    use_check::answers_late(&format!("engine {}", request["do"]));
                     let answer = does(&request, &mut said.lock().unwrap());
                     let _ = writeln!(stream, "{answer}");
                     return;

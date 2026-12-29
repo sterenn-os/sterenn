@@ -13,7 +13,7 @@ set -uo pipefail
 
 share="$1/usr/share"
 just_dir="${share}/ublue-os/just"
-brewfiles=("${share}"/ublue-os/homebrew/*.Brewfile)
+brewfiles=("${share}"/ublue-os/homebrew/*.Brewfile "${share}"/ublue-os/oem/*/packages.Brewfile)
 problems=0
 problem() { echo "::error::$*"; problems=$((problems + 1)); }
 
