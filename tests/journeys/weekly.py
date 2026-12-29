@@ -5,6 +5,7 @@ import time
 
 from computer import STATUS, Wrong
 from person import CHILD, CHILD_NAME, CHILD_PASSWORD, OURS, PARENT, PARENT_NAME, PARENT_PASSWORD, start
+from screen import Missing
 
 # A page kept for tests like these (RFC 2606)
 BLOCKED_SITE = "example.com"
@@ -53,8 +54,18 @@ def blocked_site(person):
     child_has(person, web_filter=True, sites={"allowed": ["sterenn-os.org"], "only_allowed": True})
     person.switches_user()
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
+    # (what its filter is asked is erased as soon as it is read)
+    computer.does("systemd-run --quiet --unit=asked sh -c 'exec tail -q -F /run/sterenn/parental-dns/*.log > /run/asked 2>&1'")
     person.goes_to(BLOCKED_SITE)
-    screen.see(t("The site {} is not allowed", BLOCKED_SITE), within=60)
+    try:
+        screen.see(t("The site {} is not allowed", BLOCKED_SITE), within=60)
+    except Missing:
+        # Another one that it was told of in its place?
+        print(computer.run("grep -F 'query[A]' /run/asked | cut -c 8-90;"
+                           f" cat /var/lib/sterenn/parental-*/{CHILD}.refused /var/lib/sterenn/parental-*/{CHILD}.blocked")[1], flush=True)
+        raise
+    finally:
+        computer.run("systemctl stop asked.service")
     screen.shot("site-refused")
     screen.click(t("Ask a parent"))
     screen.see(t("Request sent"))

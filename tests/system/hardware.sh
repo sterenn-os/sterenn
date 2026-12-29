@@ -63,7 +63,11 @@ logins_check() {
         sleep 20
         type_text "${DEMO_PASSWORD}"
         monitor "sendkey ret"
-        wait_for 40 "pgrep -u ${DEMO_USER} -x cosmic-panel" && continue
+        if wait_for 40 "pgrep -u ${DEMO_USER} -x cosmic-panel"; then
+            # (what still starts would lose the screen)
+            sleep 10
+            continue
+        fi
         missed=$(( missed + 1 ))
         screenshot "${SHOTS}/login-${turn}"
         vm 'journalctl --no-pager -b --since -70s _UID=$(id -u cosmic-greeter) | cut -c 1-300 | tail -n 60' || true

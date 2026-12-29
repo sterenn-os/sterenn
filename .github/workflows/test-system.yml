@@ -102,7 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           AS_OF: ${{ steps.week.outputs.as-of }}
-          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'installer two-machines' || '' }}  # TEMPORARY
+          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'apps evening' || '' }}  # TEMPORARY
         run: |
           set -euo pipefail
           given=("${ASKED}")
@@ -235,9 +235,9 @@ jobs:
           from PIL import Image
           every = sorted(p for p in Path(sys.argv[1]).glob("*") if p.suffix in (".png", ".ppm"))
           every.sort(key=lambda p: p.stat().st_mtime)
-          for path in every[-6:]:
+          for path in every[-40:]:
               out = io.BytesIO()
-              Image.open(path).convert("RGB").resize((1152, 648)).save(out, "JPEG", quality=55)
+              Image.open(path).convert("RGB").resize((960, 540)).save(out, "JPEG", quality=45)
               print("PICTURE", path.name, base64.b64encode(out.getvalue()).decode())
           E
 
