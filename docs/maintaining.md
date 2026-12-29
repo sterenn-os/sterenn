@@ -470,7 +470,8 @@ Each Fedora release gets fixes for about 13 months: its last day is
 `SUPPORT_END` in the image's `/usr/lib/os-release` (Fedora 45: around
 December 2027). Merge the next release's pull request at least a month
 before that day. If the workflow has not proposed it by then, open the
-pull request by hand (`BASE_TAG` and `BASE_IMAGE` in the Containerfile).
+pull request by hand: `BASE_TAG` and `BASE_IMAGE` in the Containerfile, and
+`BASE_TAG` in `.devcontainer/Containerfile`.
 
 `just verify-base` needs the key that signs the release's packages,
 `build_files/verify-base/fedora-<release>.asc`. Those of the next two releases
@@ -809,8 +810,8 @@ message or a comment: they are all public.
    current `testing`, and what comes next.
 2. Fix it in the advisory's temporary private fork ("Start a temporary
    private fork" on the advisory page). CI cannot reach that fork: run
-   `just lint` and `just build` locally, and boot the image in a virtual
-   machine.
+   `just lint`, then build the image and boot it in a virtual machine
+   ([CONTRIBUTING.md](../CONTRIBUTING.md#build-and-start-the-image)).
 3. Merge it from the advisory page ("Merge pull request"). The commit says
    what changes, not how the flaw is used.
 4. Promote sooner (see "The weekly stable promotion"): `build.yml` by hand on
@@ -914,7 +915,6 @@ When a piece is lost:
   programs of the build scripts) stay as they are until someone raises them.
   Fedora's packages still come with every build.
 
-### Give someone access
 ### Move to another domain
 
 A domain that lapsed can be bought by anyone, who then receives what goes to
@@ -953,6 +953,7 @@ after its end the registrar can still restore it, maybe for a fee: try that firs
 6. Say it at the top of the README, in the release notes and in a pinned
    discussion: a system opens the old address until it has updated.
 
+### Give someone access
 
 In this order, for a person or an app, and again for each further right:
 
@@ -1150,7 +1151,9 @@ From then on, that computer refuses what only the old key signed.
    the ISOs are made with: `stable`, the builds that wait for their promotion
    and the older versions people can go back to. In the repository's folder,
    with `NEW` set to the path of the new private key, after
-   `cosign login ghcr.io` with a token that can write packages:
+   `cosign login ghcr.io` with a token that can write packages, and with
+   cosign 3, the version the workflows install (`cosign-release` in
+   `build-image.yml`):
 
    ```bash
    for image in ghcr.io/sterenn-os/sterenn ghcr.io/sterenn-os/sterenn-nvidia; do
@@ -1176,11 +1179,13 @@ From then on, that computer refuses what only the old key signed.
 
 3. Open one pull request, with the new public key in `cosign.pub`, and a
    second `cosign sign` in `build-image.yml` ("Sign container image") that
-   uses `SIGNING_SECRET_PREVIOUS`. `build.yml` passes that secret by name, as
-   it does `SIGNING_SECRET`. Right before merging it, put the old private key
-   in `SIGNING_SECRET_PREVIOUS` and the new one in `SIGNING_SECRET`
-   (environment `release`). A build of `main` caught in between stops at its
-   signature, before any tag moves.
+   uses `SIGNING_SECRET_PREVIOUS`. That secret goes by name wherever
+   `SIGNING_SECRET` does: `build-image.yml` declares it (`workflow_call`,
+   `secrets`), and `build.yml` passes it on. The step's new variable also goes
+   in the `sign` case of `tests/check-release-steps.py`. Right before merging
+   it, put the old private key in `SIGNING_SECRET_PREVIOUS` and the new one in
+   `SIGNING_SECRET` (environment `release`). A build of `main` caught in
+   between stops at its signature, before any tag moves.
 4. Run `build-live-iso.yml` by hand, so that the ISOs online have their
    checksum signed with the new key. The guide's commands ("Check a
    download") then work with the new key.
