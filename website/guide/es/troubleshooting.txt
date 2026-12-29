@@ -209,4 +209,4 @@ sudo journalctl -b -1 -p err --no-pager
 related:
 - [Actualizaciones](../updates/)
 - [Para usuarios avanzados](../advanced/)
-- [Problemas de seguridad: infórmalos en privado](../privacy/#report)
+- [Problemas de seguridad: informa de ellos en privado](../privacy/#report)

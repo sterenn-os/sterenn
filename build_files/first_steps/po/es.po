@@ -112,7 +112,7 @@ msgid "Trial session: what you add here is gone when the computer turns off."
 msgstr "Sesión de prueba: lo que añadas aquí desaparece al apagar el ordenador."
 
 msgid "The installer copies Sterenn OS to your disk, in ten to thirty minutes."
-msgstr "El instalador copia Sterenn OS en tu disco, en diez a treinta minutos."
+msgstr "El instalador copia Sterenn OS en tu disco: de diez a treinta minutos."
 
 msgid "This computer is ready"
 msgstr "Este ordenador está listo"
