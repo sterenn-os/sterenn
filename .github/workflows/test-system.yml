@@ -102,7 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           AS_OF: ${{ steps.week.outputs.as-of }}
-          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'accounts evening hardening looks network versions' || '' }}  # TEMPORARY
+          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'apps hardware installer versions' || '' }}  # TEMPORARY
         run: |
           set -euo pipefail
           given=("${ASKED}")
@@ -120,7 +120,7 @@ jobs:
   # cache lacks are built once, here, before them
   helpers:
     name: Helper stages
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
@@ -168,7 +168,7 @@ jobs:
       contents: read
     env:
       # The published image, or this commit's
-      TAG: ${{ inputs.tag || github.event_name == 'schedule' && 'testing' || github.event_name == 'push' && 'stable' || '' }}
+      TAG: ${{ inputs.tag || github.event_name == 'schedule' && 'testing' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
