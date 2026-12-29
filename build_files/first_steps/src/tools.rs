@@ -384,10 +384,7 @@ impl App {
         let Some(about) = ask.about else {
             return self.toasts.push(toast).map(cosmic::Action::App);
         };
-        // The toaster gives a toast's id only in the message of its time
-        // up: with no time, it comes at once, and our own timer closes it
-        let toast = toast.duration(std::time::Duration::ZERO);
-        self.toasts.push(toast).map(move |message| {
+        self.toasts.push_known(toast).map(move |message| {
             cosmic::Action::App(match message {
                 Message::CloseToast(id) => Message::SettingToast(about, id),
                 message => message,
@@ -554,9 +551,7 @@ impl App {
                 if let Some(earlier) = self.setting_toasts.shown(about, id) {
                     self.toasts.remove(earlier);
                 }
-                Task::perform(tokio::time::sleep(TO_REACH), move |()| {
-                    cosmic::Action::App(Message::CloseToast(id))
-                })
+                self.toasts.closes(id, TO_REACH).map(cosmic::Action::App)
             }
             Message::ToastAction(id, message) => {
                 self.toasts.remove(id);

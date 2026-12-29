@@ -17,7 +17,7 @@ use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::keyboard::{self, Key, key::Named};
 use cosmic::iced::{Alignment, Event, Length, Limits, Subscription, event};
-use cosmic::widget::{self, settings, text, toaster::Toasts};
+use cosmic::widget::{self, settings, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
