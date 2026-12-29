@@ -50,6 +50,15 @@ const DOH_V6: &str = "2606:4700:4700::1111, 2606:4700:4700::1001, \
 const VPN_UDP: &str = "51820, 1194, 500, 4500, 1701";
 const VPN_TCP: &str = "1194, 1723";
 
+/// The site to tell the child about now, if any: one at a time, and once
+/// a day (`told`: when it was told about each)
+fn to_tell(told: &mut BTreeMap<String, u64>, asked: &[String], unix: u64) -> Option<String> {
+    told.retain(|_, when| when.saturating_add(parental_sites::ATTEMPTS_FOR) > unix);
+    let site = asked.iter().find(|site| !told.contains_key(*site))?.clone();
+    told.insert(site.clone(), unix);
+    Some(site)
+}
+
 /// The nftables rules for the accounts with a web filter (user id -> its
 /// ids with those of its containers, "Only allowed sites"): their DNS
 /// queries to systemd-resolved's stub go to their filter, and DNS straight
@@ -120,45 +129,6 @@ fn filter_file(uid: u32, kind: &str) -> String {
 /// on dnsmasq's command line either
 fn conf_path(uid: u32) -> String {
     filter_file(uid, "conf")
-}
-
-/// What a child is told of the sites refused: which ones it was told of, and
-/// when, then those asked for at the same time, which wait for their turn
-#[derive(Default)]
-pub(super) struct Told {
-    sites: BTreeMap<String, u64>,
-    waiting: Vec<(String, u64)>,
-}
-
-/// Seconds a site waits for its turn. Past them, nobody thinks of it any more
-const WAITS_FOR: u64 = 60;
-
-impl Told {
-    /// The site to tell the child about now, if any: one at a time, and once
-    /// a day
-    fn next(&mut self, asked: &[String], unix: u64) -> Option<String> {
-        self.sites
-            .retain(|_, when| when.saturating_add(parental_sites::ATTEMPTS_FOR) > unix);
-        for site in asked {
-            if !self.sites.contains_key(site) && self.waiting.iter().all(|(other, _)| other != site)
-            {
-                self.waiting.push((site.clone(), unix));
-            }
-        }
-        self.waiting
-            .retain(|(_, since)| since.saturating_add(WAITS_FOR) > unix);
-        if self.waiting.is_empty() {
-            return None;
-        }
-        let (site, _) = self.waiting.remove(0);
-        self.sites.insert(site.clone(), unix);
-        Some(site)
-    }
-
-    /// The rules changed: a site that waits may be allowed now
-    fn forget_waiting(&mut self) {
-        self.waiting.clear();
-    }
 }
 
 impl Applied {
@@ -293,7 +263,6 @@ impl Applied {
         let _ = std::fs::remove_file(filter_file(uid, "env"));
         let _ = std::fs::remove_file(&log);
         self.logs.insert(uid, 0);
-        self.told.entry(uid).or_default().forget_waiting();
         if run_quiet("systemctl", &["restart", &unit]) {
             self.filters.insert(uid, args);
         } else {
@@ -323,7 +292,7 @@ impl Applied {
         let queries = self.new_queries(uid);
         let asked = parental_sites::asked_blocked(&queries, &parental_sites::blocked(rules));
         let unix = u64::try_from(now.unix).unwrap_or(0);
-        if let Some(site) = self.told.entry(uid).or_default().next(&asked, unix) {
+        if let Some(site) = to_tell(self.told.entry(uid).or_default(), &asked, unix) {
             parental_watch::notify_child(
                 user,
                 uid,
@@ -351,7 +320,7 @@ impl Applied {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .contains(user);
-        if let Some(site) = self.told.entry(uid).or_default().next(&asked, unix) {
+        if let Some(site) = to_tell(self.told.entry(uid).or_default(), &asked, unix) {
             let agent_tells = parental_requests::Item::new("site", &site)
                 .filter(|_| !school)
                 .is_some_and(|item| parental_asks::note(user, uid, item, unix));

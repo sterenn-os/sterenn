@@ -513,15 +513,14 @@ const NEAR_SECONDS: u32 = 5;
 /// them on their own as it starts (our Downloads, uBlock Origin)
 const ADD_ONS: &[&str] = &["sterenn-os.org", "cdn.jsdelivr.net"];
 
-/// The same: the address bar asks a search engine for suggestions as the
-/// address of another site is typed
-const SEARCHES: &[&str] = &[
-    "google.com",
+/// The same: the address bar asks one of them for suggestions as the address
+/// of another site is typed
+const SUGGESTIONS: &[&str] = &[
+    "www.google.com",
     "duckduckgo.com",
-    "bing.com",
-    "qwant.com",
-    "ecosia.org",
-    "startpage.com",
+    "api.qwant.com",
+    "ac.ecosia.org",
+    "www.startpage.com",
 ];
 
 fn among(name: &str, sites: &[&str]) -> bool {
@@ -535,12 +534,12 @@ pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>
         .iter()
         .filter(|(_, name)| {
             !among(name, ADD_ONS)
-                && !among(name, SEARCHES)
+                && !SUGGESTIONS.contains(&name.as_str())
                 && reachable.iter().any(|domain| under(name, domain))
         })
         .filter_map(|(when, _)| *when)
         .collect();
-    let mut sites: Vec<String> = Vec::new();
+    let (mut sites, mut suggest) = (Vec::new(), Vec::new());
     for (when, name) in queries {
         let Some(site) = refused_site(name, reachable) else {
             continue;
@@ -550,14 +549,17 @@ pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>
                 .iter()
                 .any(|other| other.abs_diff(when) <= NEAR_SECONDS)
         });
+        let sites = if SUGGESTIONS.contains(&name.as_str()) {
+            &mut suggest
+        } else {
+            &mut sites
+        };
         if !near && !sites.contains(&site) {
             sites.push(site);
         }
     }
-    if sites.iter().any(|site| !among(site, SEARCHES)) {
-        sites.retain(|site| !among(site, SEARCHES));
-    }
-    sites
+    // (alone, the child searched for something)
+    if sites.is_empty() { suggest } else { sites }
 }
 
 /// The blocked sites the child most likely tried to open, the first one
@@ -569,9 +571,9 @@ pub fn asked_blocked(queries: &[(Option<u32>, String)], blocked: &BTreeSet<Strin
         .iter()
         .filter(|(_, name)| {
             !is_blocked(name)
-                && ![BACKGROUND, ADD_ONS, SEARCHES]
-                    .iter()
-                    .any(|sites| among(name, sites))
+                && !among(name, BACKGROUND)
+                && !among(name, ADD_ONS)
+                && !SUGGESTIONS.contains(&name.as_str())
         })
         .filter_map(|(when, _)| *when)
         .collect();
@@ -826,7 +828,7 @@ mod tests {
 
     #[test]
     fn blocked_asked() {
-        // A blocked site typed alone. A blocked part of another page. Two
+        // A blocked site typed alone. Blocked parts of two other pages. Two
         // next to the lookups of the browser, of its add-ons and of its
         // address bar only
         let log = "Dec  6 10:00:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
@@ -838,10 +840,11 @@ mod tests {
             Dec  6 10:06:59 dnsmasq[812]: query[A] cdn.jsdelivr.net from 127.0.0.1\n\
             Dec  6 10:07:00 dnsmasq[812]: query[A] www.google.com from 127.0.0.1\n\
             Dec  6 10:07:00 dnsmasq[812]: query[A] www.twitch.tv from 127.0.0.1\n\
+            Dec  6 10:07:30 dnsmasq[812]: query[A] accounts.google.com from 127.0.0.1\n\
+            Dec  6 10:07:31 dnsmasq[812]: query[A] accounts.youtube.com from 127.0.0.1\n\
             Dec  6 10:08:00 dnsmasq[812]: query[A] roblox.com from 127.0.0.1";
-        let blocked: BTreeSet<String> = ["roblox.com", "facebook.net", "tiktok.com", "twitch.tv"]
-            .map(str::to_owned)
-            .into();
+        let blocked = "roblox.com facebook.net tiktok.com twitch.tv youtube.com";
+        let blocked: BTreeSet<String> = blocked.split(' ').map(str::to_owned).collect();
         assert_eq!(
             asked_blocked(&queries(log), &blocked),
             ["roblox.com", "tiktok.com", "twitch.tv"]
@@ -958,7 +961,7 @@ mod tests {
     }
 
     #[test]
-    fn finds_the_sites_a_child_tried_to_open() {
+    fn tells_the_child_about_a_site_it_tried_to_open() {
         let log = "Nov 30 16:42:01 dnsmasq[812]: query[A] vikidia.org from 127.0.0.1\n\
             Nov 30 16:42:03 dnsmasq[812]: query[A] cdn.adverts.net from 127.0.0.1\n\
             Nov 30 16:50:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
@@ -976,8 +979,8 @@ mod tests {
         // told about
         let asked = asked_for(&queries, &reachable);
         assert_eq!(asked, ["roblox.com", "youtube.com"]);
-        // What the address bar asks as an address is typed hides nothing,
-        // and is told alone only, once the child searches for something
+        // What the address bar asks as an address is typed hides nothing, and
+        // is told alone only. Another page of the same site explains its parts
         let typed = |names: &[&str], allowed: &str| {
             let names = names.iter().map(|name| (Some(60_121), (*name).to_owned()));
             let reachable = BTreeSet::from([allowed.to_owned()]);
@@ -987,5 +990,7 @@ mod tests {
         assert_eq!(typed(&names, "vikidia.org"), ["roblox.com"]);
         assert_eq!(typed(&names, "google.com"), ["roblox.com"]);
         assert_eq!(typed(&names[..1], "vikidia.org"), ["google.com"]);
+        let names = ["docs.google.com", "www.youtube.com"];
+        assert!(typed(&names, "google.com").is_empty());
     }
 }
