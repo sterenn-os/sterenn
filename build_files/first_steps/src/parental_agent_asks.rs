@@ -363,10 +363,14 @@ mod tests {
             "sterenn-notify",
             "cat >> \"$ROOT/words\"; echo >> \"$ROOT/words\"; echo 3",
         );
-        let told = |count: usize| {
+        // (written after the call is noted)
+        let words = || std::fs::read_to_string(host.path("/words")).unwrap_or_default();
+        let lines = || words().matches('\n').count();
+        let told = |count: usize, said: usize| {
             for _ in 0..500 {
                 let slot = *ASKS.lock().unwrap();
-                if host.calls().len() >= count && slot.0.is_some() && slot.1.is_none() {
+                let free = slot.0.is_some() && slot.1.is_none();
+                if host.calls().len() >= count && lines() >= said && free {
                     break;
                 }
                 std::thread::sleep(Duration::from_millis(10));
@@ -375,13 +379,13 @@ mod tests {
         };
         let site = Item::new("site", "scratch.mit.edu").unwrap();
         tell_refused(&site, "en");
-        let calls = told(3);
+        let calls = told(3, 3);
         assert!(
             calls[2].ends_with("--action open=Ask a parent"),
             "{calls:?}"
         );
         tell_answer(&site, Answer::Today, None, "en");
-        let calls = told(4);
+        let calls = told(4, 5);
         assert!(calls[3].ends_with("--replace-id 3"), "{calls:?}");
         // Its button opens the window, which reads the site
         host.program("exe", "cat > \"$ROOT/asked\"");
@@ -397,10 +401,8 @@ mod tests {
         assert!(calls.contains(&"exe --ask site -".to_owned()), "{calls:?}");
         // The site is on no command line
         assert!(!calls.iter().any(|call| call.contains("scratch")));
-        // (written after the call is noted)
-        let words = || std::fs::read_to_string(host.path("/words")).unwrap_or_default();
         for _ in 0..500 {
-            if words().matches('\n').count() >= 7 {
+            if lines() >= 7 {
                 break;
             }
             std::thread::sleep(Duration::from_millis(10));
