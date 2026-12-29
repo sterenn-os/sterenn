@@ -89,10 +89,13 @@ if [ -n "${2:-}" ]; then
     for tests in "$2"/*.rs; do
         cat "${tests}" >> "${src}/src/$(basename "${tests}")"
     done
+    written="$(cat "$2"/*.rs | grep -cE '#\[(tokio::)?test\]')"
     cd "${src}"
     # (its build script asks git for the last two, set by Fedora's build)
     CARGO_PROFILE_DEV_DEBUG=0 VERGEN_GIT_COMMIT_DATE=none VERGEN_GIT_SHA=none \
-        cargo test --offline --locked --lib sterenn_tests
+        cargo test --offline --locked --lib sterenn_tests | tee "${TOPDIR}/tests.log"
+    # (cargo is content with no test at all)
+    [ "$(grep -c '^test .* ok$' "${TOPDIR}/tests.log")" -eq "${written}" ]
     exit
 fi
 

@@ -111,7 +111,7 @@ sleep_check() {
     panel="$(vm "pgrep -u ${DEMO_USER} -x cosmic-panel")"
     before="$(date +%s)"
     # (a moment later: the connection would wait for the wake)
-    vm "cat /sys/power/mem_sleep; systemd-run --quiet --on-active=3 systemctl suspend" \
+    vm "cat /sys/power/mem_sleep; systemd-run --quiet --on-active=3 --timer-property=AccuracySec=1 systemctl suspend" \
         || problem "the computer does not go to sleep"
     sleep 28
     if vm true; then problem "the computer does not sleep"; fi
