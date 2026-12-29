@@ -491,7 +491,7 @@ grep -qx 'allow app/com.nvidia.geforcenow' /usr/share/sterenn/flatpak/geforcenow
 grep -qx 'deny \*' /usr/share/sterenn/flatpak/geforcenow.filter
 if flatpak remotes --system --columns=name | grep -qx GeForceNOW; then echo "GeForce NOW's repository is on"; exit 1; fi
 grep -q "${GFN}" /usr/libexec/sterenn-tools
-if grep -q flatpark /usr/lib/systemd/system-preset/*.preset; then exit 1; fi
+if grep -q '^enable flatpark' /usr/lib/systemd/system-preset/*.preset; then exit 1; fi
 systemctl is-enabled --quiet sterenn-flatpark-off.service
 # Every listed command reads verb-object, and every install-<thing> has its
 # remove-<thing>. The other names and the _setup-* installers still run, unlisted
@@ -1701,15 +1701,30 @@ for file in /etc/yum.repos.d/*.repo /usr/share/dnf5/repos.d/*.repo; do
     fi
 done
 
+# The presets alone turn on what the image does, and nothing else
+# (50-services.sh). Tried on a copy, where no unit is on. (default.target is
+# the one of /usr/lib/systemd)
+presets="$(mktemp -d)"
+cp -a --parents /etc/systemd /usr/lib/systemd/{system,user}{,-preset} "${presets}"
+find "${presets}/etc/systemd" -type l ! -lname /dev/null -delete
+for manager in system global; do
+    systemctl --quiet --root="${presets}" "--${manager}" preset-all
+done
+diff -r --no-dereference -x default.target /etc/systemd "${presets}/etc/systemd" \
+    || { echo "The presets turn on something else (above)"; exit 1; }
+rm -r "${presets}"
+grep -qx 'disable brew-update.timer' /usr/lib/systemd/system-preset/00-sterenn.preset
+
 # No swap of another system, no automount over /boot (50-services.sh)
 [[ "$(readlink /etc/systemd/system-generators/systemd-gpt-auto-generator)" == /dev/null ]]
 
 # The base (02-desktop-base.sh), made from Fedora's image for servers
 # - none of its server tools: disks unlocked from the network, crash dumps,
 #   a root partition that grows at each start, updates that go around ours
-for package in clevis cloud-utils-growpart console-login-helper-messages kdump-utils; do
-    if rpm -q "${package}"; then echo "${package} is back in the image"; exit 1; fi
-done
+readarray -t server < <(sed -n '/^server=($/,/^)$/{//!p}' /ctx/build_files/02-desktop-base.sh | tr -d ' ')
+[[ " ${server[*]} " == *" clevis "* ]] || { echo "The server tools of 02-desktop-base.sh were not read"; exit 1; }
+back="$(rpm -qa --qf '%{NAME} ' "${server[@]}")"
+[[ -z "${back}" ]] || { echo "Server tools are back in the image: ${back}"; exit 1; }
 test ! -e /usr/lib/systemd/system/bootc-generic-growpart.service
 if grep -qE '(^|/)clevis' /tmp/initramfs.txt; then echo "Clevis in the initramfs"; exit 1; fi
 # - the system accounts have the numbers of build_files/system-ids, which an
