@@ -111,8 +111,8 @@ msgstr "Super + F1 zeigt sie alle."
 msgid "Trial session: what you add here is gone when the computer turns off."
 msgstr "Testsitzung: Was Sie hier hinzufügen, ist nach dem Ausschalten weg."
 
-msgid "The installer copies Sterenn OS to your disk, in about ten minutes."
-msgstr "Die Installation kopiert Sterenn OS in etwa zehn Minuten auf Ihre Festplatte."
+msgid "The installer copies Sterenn OS to your disk, in ten to thirty minutes."
+msgstr "Die Installation kopiert Sterenn OS in zehn bis dreißig Minuten auf Ihre Festplatte."
 
 msgid "This computer is ready"
 msgstr "Dieser Computer ist bereit"
@@ -1035,6 +1035,10 @@ msgstr "Ihre Spiele-Apps sind bereit."
 
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Wenn Sie eine App entfernen, bleiben Ihre Spiele und Spielstände erhalten. Fortnite: mit GeForce NOW."
+
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "NVIDIA unterstützt GeForce NOW mit eigenen Grafikkarten auf dieser Art von Desktop nicht: zuerst kostenlos ausprobieren."
 
 msgid "Stores"
 msgstr "Shops"

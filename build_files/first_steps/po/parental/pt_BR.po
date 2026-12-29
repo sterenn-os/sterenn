@@ -567,7 +567,7 @@ msgid "The session closes at {} all the same."
 msgstr "A sessão fecha às {} mesmo assim."
 
 msgid "Bedtime ({}) does not apply to this time."
-msgstr "Este tempo pode passar das {}."
+msgstr "A hora de dormir ({}) não vale."
 
 msgid "B"
 msgstr "B"
@@ -1392,14 +1392,14 @@ msgstr "Valem as de uma criança nova. Defina-as de novo."
 
 # Family check-up: the computer's clock was found set to an earlier date
 msgid "Date moved back"
-msgstr "Data atrasada"
+msgstr "Data movida para trás"
 
 msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
 msgstr "{when}, o relógio do computador estava em uma data anterior. Tempo usado com essa data: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"
-msgstr "Data adiantada"
+msgstr "Data movida para a frente"
 
 # {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
 msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."

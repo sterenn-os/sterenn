@@ -496,7 +496,7 @@ msgid "Regulus"
 msgstr "Regulus"
 
 msgid "At the foot of a backwards question mark."
-msgstr "Onder aan een omgekeerd vraagteken."
+msgstr "Onder aan een vraagteken in spiegelbeeld."
 
 msgid "Regulus is the heart of the Lion. Its name means little king."
 msgstr "Regulus is het hart van de Leeuw. Zijn naam betekent kleine koning."
@@ -532,7 +532,7 @@ msgid "Mizar and Alcor"
 msgstr "Mizar en Alcor"
 
 msgid "A close pair in the Great Bear’s tail."
-msgstr "Twee sterren vlak naast elkaar."
+msgstr "Sterrenpaar, staart van de Grote Beer."
 
 msgid "An old eyesight test: next to Mizar, the middle star of the tail, can you see little Alcor?"
 msgstr "Een oude oogtest: zie je naast Mizar, de middelste ster van de staart, het kleine Alcor?"
@@ -625,7 +625,7 @@ msgid "The Lion"
 msgstr "De Leeuw"
 
 msgid "A backwards question mark draws the mane, with Regulus at its foot. A triangle of stars, further on, is the back and the tail."
-msgstr "Een omgekeerd vraagteken tekent de manen, met Regulus aan de voet. Een driehoek van sterren, verderop, is de rug en de staart."
+msgstr "Een vraagteken in spiegelbeeld tekent de manen, met Regulus aan de voet. Een driehoek van sterren, verderop, is de rug en de staart."
 
 msgid "The Crab"
 msgstr "De Kreeft"

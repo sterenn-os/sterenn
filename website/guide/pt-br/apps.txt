@@ -34,7 +34,7 @@ WhatsApp, Netflix, Gmail ou qualquer outro site pode abrir na própria janela, c
 
 !shot web-apps | Aplicativos web: quinze sites conhecidos, cada um com um botão +, depois um campo para adicionar outro site. | Aplicativos web, na Central de controle.
 
-Os aplicativos web abrem com o Firefox: a proteção dele contra anúncios e rastreadores vale, e o controle parental também. Entre na sua conta uma vez em cada um.
+Os aplicativos web abrem com o Firefox: a proteção dele contra anúncios e rastreadores vale, e o controle parental também. Entre na sua conta uma vez em cada um. No Linux, a qualidade dos filmes é decidida por cada serviço: o Prime Video os exibe em definição padrão, e o Disney+ não promete funcionar.
 
 ## Remover um aplicativo {#remove}
 - **Um aplicativo de Instalar aplicativos**: desmarque-o e clique em **Aplicar**.

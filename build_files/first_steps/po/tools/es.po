@@ -684,6 +684,10 @@ msgstr "Fotos"
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Quitar una aplicación conserva tus juegos y partidas guardadas. Fortnite: con GeForce NOW."
 
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "NVIDIA no admite GeForce NOW con sus propias tarjetas gráficas en este tipo de escritorio: pruébalo antes gratis."
+
 msgid "School and science"
 msgstr "Escuela y ciencia"
 
@@ -2141,7 +2145,7 @@ msgid "On the login and lock screens."
 msgstr "En las pantallas de inicio de sesión y de bloqueo."
 
 msgid "On the login screen"
-msgstr "En la pantalla de inicio"
+msgstr "En la pantalla de inicio de sesión"
 
 msgid "Your picture"
 msgstr "Tu imagen"
@@ -3087,7 +3091,7 @@ msgid "Only with someone you know"
 msgstr "Solo con alguien que conoces"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Ninguna empresa llama para arreglar tu ordenador. Si un desconocido pide el ID, cuelga."
+msgstr "Ninguna empresa llama para arreglar tu ordenador. Si un desconocido pide el ID o la contraseña, cuelga."
 
 msgid "Call your helper"
 msgstr "Llama a quien te va a ayudar"
@@ -3098,8 +3102,8 @@ msgstr "Por teléfono: así habláis durante la ayuda."
 msgid "Your helper installs RustDesk"
 msgstr "Quien te ayuda instala RustDesk"
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
-msgstr "Gratis, para Windows, Mac, Linux, Android y iPhone: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
+msgstr "Gratis: rustdesk.com. Inicia sesión, por ejemplo con Google."
 
 msgid "Read out the ID and the password"
 msgstr "Dicta el ID y la contraseña"
@@ -3110,8 +3114,8 @@ msgstr "RustDesk los muestra después de «Iniciar». La contraseña solo sirve 
 msgid "Help someone close"
 msgstr "Ayudar a alguien cercano"
 
-msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "¿Eres tú quien ayuda? RustDesk te muestra su pantalla."
+msgid "To see their screen, sign in to RustDesk."
+msgstr "Para ver su pantalla, inicia sesión en RustDesk."
 
 msgid "Open RustDesk"
 msgstr "Abrir RustDesk"

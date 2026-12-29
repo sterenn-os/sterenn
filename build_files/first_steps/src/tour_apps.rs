@@ -276,8 +276,9 @@ impl<T: Tour> App<T> {
         }
         if n == DEVELOPMENT && !brew {
             notes.push(tr("The developer tools can be chosen in a few minutes."));
-        } else if !category.note.is_empty() {
-            notes.push(tr(category.note));
+        } else {
+            let nvidia = (self.computer.as_ref()).is_some_and(|computer| computer.nvidia.is_some());
+            notes.extend(apps::category_notes(n, nvidia));
         }
         vec![section(rows), apps::notes(&notes)]
     }

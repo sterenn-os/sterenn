@@ -16,7 +16,7 @@ msgid "The one running now."
 msgstr "Die je nu gebruikt."
 
 msgid "Daily updates, sooner but less tested."
-msgstr "Dagelijkse updates, sneller maar minder getest."
+msgstr "Dagelijkse updates, eerder maar minder getest."
 
 msgid "dev channel: every change, for testers."
 msgstr "dev-kanaal: elke wijziging, voor testers."
@@ -73,7 +73,7 @@ msgid "Get new features early"
 msgstr "Nieuwe functies eerder krijgen"
 
 msgid "An update every day, sooner but less tested."
-msgstr "Elke dag een update, sneller maar minder getest."
+msgstr "Elke dag een update, eerder maar minder getest."
 
 msgid "The dev channel, chosen in a terminal."
 msgstr "Het dev-kanaal, gekozen in een terminal."
@@ -681,6 +681,10 @@ msgstr "Foto’s"
 
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Een app verwijderen bewaart je games en voortgang. Fortnite: met GeForce NOW."
+
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "NVIDIA ondersteunt GeForce NOW met de eigen videokaarten niet op dit soort bureaublad: probeer het eerst gratis uit."
 
 msgid "School and science"
 msgstr "School en wetenschap"
@@ -2722,7 +2726,7 @@ msgid "Keep it somewhere safe: it is needed to get your files back on another co
 msgstr "Bewaar het goed: nodig om je bestanden op een andere computer terug te halen."
 
 msgid "Keep it safe: it gets your files back on another computer."
-msgstr "Bewaar het goed: nodig voor je bestanden op een andere computer."
+msgstr "Bewaar het goed: zo krijg je je bestanden terug op elke computer."
 
 msgid "Last copy today at {}."
 msgstr "Laatste kopie vandaag om {}."
@@ -3065,7 +3069,7 @@ msgid "Only with someone you know"
 msgstr "Alleen met iemand die je kent"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Geen bedrijf belt om je computer te repareren. Vraagt een onbekende naar de ID, hang op."
+msgstr "Geen bedrijf belt om je computer te repareren. Vraagt een onbekende naar de ID of het wachtwoord, hang op."
 
 msgid "Call your helper"
 msgstr "Bel je helper"
@@ -3076,8 +3080,8 @@ msgstr "Aan de telefoon: jullie praten met elkaar tijdens de hulp."
 msgid "Your helper installs RustDesk"
 msgstr "Je helper installeert RustDesk"
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
-msgstr "Gratis, voor Windows, Mac, Linux, Android en iPhone: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
+msgstr "Gratis: rustdesk.com. Je helper meldt zich aan, bijvoorbeeld met Google."
 
 msgid "Read out the ID and the password"
 msgstr "Lees de ID en het wachtwoord voor"
@@ -3088,8 +3092,8 @@ msgstr "RustDesk toont ze na ‘Starten’. Het wachtwoord werkt maar één keer
 msgid "Help someone close"
 msgstr "Iemand die je kent helpen"
 
-msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "Help jij? RustDesk toont je het scherm van de ander."
+msgid "To see their screen, sign in to RustDesk."
+msgstr "Meld je aan bij RustDesk om het andere scherm te zien."
 
 msgid "Open RustDesk"
 msgstr "RustDesk openen"

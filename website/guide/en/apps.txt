@@ -34,7 +34,7 @@ WhatsApp, Netflix, Gmail or any other site can open in its own window, with its 
 
 !shot web-apps | Web apps: fifteen well-known sites, each with a + button, then a field to add another site. | Web apps, in Control Center.
 
-Web apps open with Firefox: its protection against ads and tracking applies, and so do the parental controls. Sign in once in each one.
+Web apps open with Firefox: its protection against ads and tracking applies, and so do the parental controls. Sign in once in each one. On Linux, the picture of films is the choice of each service: Prime Video plays them in standard definition, and Disney+ does not promise to work.
 
 ## Remove an app {#remove}
 - **An app of Install apps**: untick it, then click **Apply**.

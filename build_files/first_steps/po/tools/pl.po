@@ -687,6 +687,10 @@ msgstr "Zdjęcia"
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Usunięcie aplikacji zachowuje gry i zapisy. Fortnite: przez GeForce NOW."
 
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "NVIDIA nie obsługuje GeForce NOW na własnych kartach graficznych na tym rodzaju pulpitu: najpierw wypróbuj za darmo."
+
 msgid "School and science"
 msgstr "Szkoła i nauka"
 
@@ -3094,8 +3098,8 @@ msgstr "Przez telefon: rozmawiacie ze sobą w czasie pomocy."
 msgid "Your helper installs RustDesk"
 msgstr "Osoba pomagająca instaluje RustDesk"
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
-msgstr "Darmowy, dla Windows, Maca, Linuksa, Androida i iPhone’a: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
+msgstr "Za darmo: rustdesk.com. Trzeba się zalogować, na przykład przez Google."
 
 msgid "Read out the ID and the password"
 msgstr "Przeczytaj na głos ID i hasło"
@@ -3106,8 +3110,8 @@ msgstr "RustDesk pokazuje je po „Rozpocznij”. Hasło działa tylko raz."
 msgid "Help someone close"
 msgstr "Pomóż bliskiej osobie"
 
-msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "To ty pomagasz? RustDesk pokaże ci ekran drugiej osoby."
+msgid "To see their screen, sign in to RustDesk."
+msgstr "Aby zobaczyć ekran drugiej osoby, zaloguj się w RustDesk."
 
 msgid "Open RustDesk"
 msgstr "Otwórz RustDesk"

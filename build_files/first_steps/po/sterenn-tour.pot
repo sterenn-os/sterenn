@@ -111,7 +111,7 @@ msgstr ""
 msgid "Trial session: what you add here is gone when the computer turns off."
 msgstr ""
 
-msgid "The installer copies Sterenn OS to your disk, in about ten minutes."
+msgid "The installer copies Sterenn OS to your disk, in ten to thirty minutes."
 msgstr ""
 
 msgid "This computer is ready"
@@ -1034,6 +1034,10 @@ msgid "Your game apps are ready."
 msgstr ""
 
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
+msgstr ""
+
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
 msgstr ""
 
 msgid "Stores"

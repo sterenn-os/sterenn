@@ -319,9 +319,8 @@ while vm_running; do
 done
 minutes=$(( (SECONDS - started) / 60 ))
 log "Install finished in ${minutes} minutes"
-# The website says "about half an hour" (index.html, install/), choices
-# included
-(( minutes <= 30 )) || warning "The install took ${minutes} minutes: the website says about half an hour"
+# The live tour says "in ten to thirty minutes" (tour_pages.rs)
+(( minutes <= 30 )) || warning "The install took ${minutes} minutes: the live tour says ten to thirty"
 
 # Types the passphrase at the prompt of the encrypted disk, as a person does
 # (on the keyboard: the boot screen asks there). The prompt shows on the

@@ -34,7 +34,7 @@ WhatsApp, Netflix, Gmail o qualsiasi altro sito può aprirsi nella sua finestra,
 
 !shot web-apps | App web: quindici siti noti, ognuno con un pulsante +, poi un campo per aggiungere un altro sito. | App web, nel Centro di controllo.
 
-Le app web si aprono con Firefox: valgono la sua protezione contro pubblicità e tracciamento, e anche il controllo parentale. Accedi una volta in ognuna.
+Le app web si aprono con Firefox: valgono la sua protezione contro pubblicità e tracciamento, e anche il controllo parentale. Accedi una volta in ognuna. Su Linux, la qualità dei film la decide ogni servizio: Prime Video li mostra in definizione standard, e Disney+ non promette di funzionare.
 
 ## Rimuovere un'app {#remove}
 - **Un'app di Installare app**: togli la spunta, poi fai clic su **Applica**.

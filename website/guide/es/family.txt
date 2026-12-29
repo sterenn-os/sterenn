@@ -34,7 +34,7 @@ Lo que queda, solo para los administradores:
 
 ## Cambiar o restablecer una contraseña {#password | Contraseñas}
 - **Tu propia contraseña**: abre **Configuración**, luego **Sistema y Cuentas** y luego **Usuarios**. Haz clic en tu nombre y luego en **Cambiar la contraseña**.
-- **Alguien ha olvidado la suya**, un niño o un adulto: un padre abre la misma página con su cuenta de administrador, hace clic en el nombre de la persona y luego en **Cambiar la contraseña**, y escribe una nueva.
+- **Alguien ha olvidado la suya**, un niño o un adulto: un padre o una madre abre la misma página con su cuenta de administrador, hace clic en el nombre de la persona y luego en **Cambiar la contraseña**, y escribe una nueva.
 - **Otra persona la conoce**: cámbiala también. La antigua sigue abriendo la versión anterior, desde el menú de arranque, hasta que la próxima actualización la sustituya.
 - **Has olvidado la tuya, y nadie más es administrador**: se pone una nueva desde la memoria USB, consulta [Has olvidado tu contraseña](#forgot-password). Un segundo adulto con una cuenta de administrador evita este caso.
 

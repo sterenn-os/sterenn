@@ -56,6 +56,16 @@ fn everything_fits() {
             let _ = app.update(Message::More(more::Message::ListOpen(Some(n))));
             fits_check::look(&mut wrong, &app, SIZE, category.title);
         }
+        let nvidia = "an NVIDIA card";
+        let (_, _, state) = more::states::pages()
+            .into_iter()
+            .find(|(_, what, _)| *what == nvidia)
+            .expect("a computer with this card");
+        let _ = app.update(Message::More(more::Message::State(state)));
+        let games = more::Message::ListOpen(Some(apps::GAMES));
+        let _ = app.update(Message::More(games));
+        let what = format!("Games, {nvidia}");
+        fits_check::look(&mut wrong, &app, SIZE, &what);
         wrong
     });
 }

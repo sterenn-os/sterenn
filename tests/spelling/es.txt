@@ -72,6 +72,7 @@ IDE
 impórtalo
 impórtalos
 Infórmalo
+infórmalos
 instálala
 Instálalas
 Instálalo

@@ -23,7 +23,7 @@ No fim do tour de primeiros passos, um responsável vê **Quem usa este computad
 Depois, a pessoa pode mudar a senha no mesmo lugar, e a imagem na [Central de controle](../look/#picture).
 
 ## Remover uma conta {#remove-account}
-Um dos pais remove uma conta no mesmo lugar: **Configurações**, depois **Sistema e Contas** e depois **Usuários**. Copie antes o que a pessoa quer guardar: os arquivos dela ficam no computador, mas as outras contas não podem abri-los. Os recados deixados para ela no mural da família somem com a conta e, no caso de uma criança, também as regras, o tempo de tela e o histórico. O que ela colocou na pasta Família fica lá, para todos.
+Um responsável remove uma conta no mesmo lugar: **Configurações**, depois **Sistema e Contas** e depois **Usuários**. Copie antes o que a pessoa quer guardar: os arquivos dela ficam no computador, mas as outras contas não podem abri-los. Os recados deixados para ela no mural da família somem com a conta e, no caso de uma criança, também as regras, o tempo de tela e o histórico. O que ela colocou na pasta Família fica lá, para todos.
 
 O que fica, só para os administradores:
 
@@ -34,7 +34,7 @@ O que fica, só para os administradores:
 
 ## Mudar ou redefinir uma senha {#password | Senhas}
 - **Sua própria senha**: abra as **Configurações**, depois **Sistema e Contas** e depois **Usuários**. Clique no seu nome e depois em **Alterar senha**.
-- **Alguém esqueceu a sua**, uma criança ou um adulto: um dos pais abre a mesma página com a conta de administrador, clica no nome da pessoa, depois em **Alterar senha**, e digita uma nova.
+- **Alguém esqueceu a sua**, uma criança ou um adulto: um responsável abre a mesma página com a conta de administrador, clica no nome da pessoa, depois em **Alterar senha**, e digita uma nova.
 - **Outra pessoa a conhece**: mude-a também. A antiga ainda abre a versão anterior, pelo menu de inicialização, até a próxima atualização substituí-la.
 - **Você esqueceu a sua, e ninguém mais é administrador**: uma nova é definida pelo pendrive, veja [Você esqueceu sua senha](#forgot-password). Um segundo adulto com conta de administrador evita esse caso.
 
@@ -77,7 +77,7 @@ Assim que o computador tem duas contas, o **Arquivos** mostra uma pasta **Famíl
 !shot family-board | O mural da família, com um recado de Léa perguntando se podemos olhar a Lua esta noite. | Um recado de Léa no mural da família.
 
 - Pressione **Já li** depois de ler um recado. **Responder…** também faz isso, e sua resposta cita o recado. Os recados lidos ficam 30 dias no mural.
-- Os recados nunca saem do computador, e os pais não leem os recados entre outras contas.
+- Os recados nunca saem do computador, e os responsáveis não leem os recados entre outras contas.
 - Desligue **Abrir o mural ao iniciar a sessão** para receber uma notificação no lugar.
 - Uma criança cujo responsável desligou **Mural da família** no Controle parental não recebe nem deixa recados. Os que já estavam lá voltam quando ele é ligado de novo.
 

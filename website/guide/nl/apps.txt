@@ -34,7 +34,7 @@ WhatsApp, Netflix, Gmail of elke andere site kan in een eigen venster openen, me
 
 !shot web-apps | Webapps: vijftien bekende sites, elk met een knop +, en dan een veld om een andere site toe te voegen. | Webapps, in het Bedieningspaneel.
 
-Webapps openen met Firefox: de bescherming tegen reclame en tracking geldt dan ook, net als het ouderlijk toezicht. Meld je in elke webapp één keer aan.
+Webapps openen met Firefox: de bescherming tegen reclame en tracking geldt dan ook, net als het ouderlijk toezicht. Meld je in elke webapp één keer aan. Op Linux bepaalt elke dienst zelf de beeldkwaliteit van films: Prime Video toont ze in standaardkwaliteit, en Disney+ belooft niet dat het werkt.
 
 ## Een app verwijderen {#remove}
 - **Een app uit Apps installeren**: vink hem af en klik dan op **Toepassen**.

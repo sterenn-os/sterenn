@@ -110,8 +110,8 @@ FRENCH_SPACE = re.compile(r" [?!:;»]|« ")
 FILLED = re.compile(r"\{[a-z]*\}")
 # A number, its thousands apart or not ("6,000", "6 000"), a decimal, a time
 NUMBER = re.compile(r"\d+(?:[.,:\u202f\u00a0 ]\d{3}(?!\d))*(?:[.,:]\d+)?")
-# ... not in what is filled, an address or a code
-NOT_NUMBERS = re.compile(r"\{[^}]*\}|https?://\S+|`[^`]*`|\]\([^)]*\)")
+# ... not in what is filled, an address or a code: nobody reads those as text
+NOT_SAID = re.compile(r"\{[^}]*\}|https?://\S+|`[^`]*`|\]\([^)]*\)")
 # Texts whose numbers a language writes in another way: (text, language)
 OTHER_NUMBERS = {
     # "one more", spelled out
@@ -155,9 +155,30 @@ FAMILIAR_MODULES = [
 ]
 # Read by adults and by children: neither the formal "you" nor the familiar one
 SHARED_MODULES = ["quick", "board", "board_view"]
-POLITE = {"de": r"\b\w+en Sie\b|\bIhnen\b", "fr": r"\b(?:[Vv]ous|[Vv]otre|[Vv]os)\b"}
+# (in German, "Sie" at the start of a sentence can be "they")
+POLITE = {"de": r"\b\w+en Sie\b|\bIhnen\b|(?<=[\w,] )(?:Sie|Ihre?[nmrs]?)\b", "fr": r"\b(?:[Vv]ous|[Vv]otre|[Vv]os)\b"}
 FAMILIAR = {"de": r"\b(?:[Dd]u|[Dd]ich|[Dd]ir|[Dd]eine?[nmrs]?)\b", "fr": r"\b(?:[Tt]u|[Tt]oi|[Tt]es|[Tt]on)\b"}
 ANY_YOU = {"de": rf"{POLITE['de']}|\bIhr\w*\b|{FAMILIAR['de']}", "fr": rf"{POLITE['fr']}|{FAMILIAR['fr']}"}
+# A thing that a text names keeps its name: {its English name: each language's}
+# (the "Screen time" tab has a short one where the whole does not fit)
+NAMED = {
+    r"\bpasswords?\b": {
+        "de": r"passw[oö]rt|\bPIN\b", "es": "contraseña", "fr": "mots? de passe", "it": "password",
+        "nl": "wachtwoord", "pl": "has[elł]|haśle", "pt_BR": "senha",
+    },
+    r"\blogin screen\b": {
+        "de": "anmeldebildschirm", "es": "pantalla de inicio de sesión", "fr": "écran de connexion",
+        "it": "schermata di accesso", "nl": "aanmeldscherm", "pl": r"ekran\w* logowania", "pt_BR": "tela de login",
+    },
+    r"\bpublishers?\b": {
+        "de": "herausgeber", "es": "editor", "fr": "éditeur", "it": "editor", "nl": "uitgever", "pl": "wydawc",
+        "pt_BR": "editor",
+    },
+    r"\bscreen time\b": {
+        "de": "bildschirmzeit", "es": r"tiempos? de pantalla|^tiempo$|\*\*tiempo\*\*", "fr": "temps d[’']écran",
+        "it": r"temp[oi] di utilizzo|^tempo$|\*\*tempo\*\*", "nl": "schermtijd", "pl": r"czas\w* ekranow", "pt_BR": "tempos? de tela",
+    },
+}
 # British spellings: the English texts are in American English
 BRITISH = re.compile(
     r"\b(?:(?:colou|favou|behaviou|neighbou|honou|humou|flavou)r\w*|(?:cent|met|lit|theat|fib)res?|centred"
@@ -284,7 +305,7 @@ def pairs(found):
 
 def numbers(text):
     """The numbers of a text, their digits alone, sorted"""
-    return sorted(re.sub(r"\D", "", number) for number in NUMBER.findall(NOT_NUMBERS.sub("", text)))
+    return sorted(re.sub(r"\D", "", number) for number in NUMBER.findall(NOT_SAID.sub("", text)))
 
 
 def semicolon(text):
@@ -319,6 +340,9 @@ def wording(where, lang, text, translation, long=LONG, familiar=False):
     polite = re.search(POLITE.get(lang, "$^"), said)
     if re.search(FORMAL.get(lang, "$^"), said) or (polite and familiar):
         yield f"{where}: a formal “you”, the other texts say the familiar one: {translation!r}"
+    for name, own in NAMED.items():
+        if re.search(name, NOT_SAID.sub("", text), re.I) and not re.search(own[lang], translation, re.I):
+            yield f"{where}: does not name the same thing as {text!r}: {translation!r}"
     if polite and re.search(FAMILIAR.get(lang, "$^"), said):
         yield f"{where}: two ways of saying “you”: {translation!r}"
 
@@ -465,10 +489,12 @@ SITE_PAGES = ["index.html", "install/index.html", "screenshots/index.html", "why
 TWINS = {
     "fr": r"\b(?:[Ll]e|[Cc]e|[Dd]u|[Aa]u|[Uu]n|[Tt]on|[Ss]on) tour\b",  # la visite
     "de": r"\bLayout\b",  # Anordnung
-    "es": r"\b(?:[Ll]a|[Uu]na) visita\b|\b(?:[Ee]l|[Uu]n) terminal\b",  # el recorrido, la terminal
-    "it": r"\b(?:[Ll]a|[Uu]na) visita\b",  # il tour
+    # el recorrido, la terminal, tiempo de pantalla
+    "es": r"\b(?:[Ll]a|[Uu]na) visita\b|\b(?:[Ee]l|[Uu]n) terminal\b|\btiempos? de uso\b",
+    "it": r"\b(?:[Ll]a|[Uu]na) visita\b|\btempo d(?:i |[’'])uso\b",  # il tour, tempo di utilizzo
     "pt-br": r"(?i)\bpen drive\b",  # pendrive
-    "nl": r"(?i)\bgrafische kaart|\bkindaccount",  # videokaart, kinderaccount
+    # videokaart, kinderaccount, VPN
+    "nl": r"\b[Gg]rafische kaart|\b[Kk]indaccount|\bvpn\b",
     "pl": r"\bkod(?:u|em)? rodzica\b|\b\d+ godz\.",  # kod rodzicielski, 2 h
 }
 sys.path.insert(0, str(SITE))
@@ -513,7 +539,7 @@ for page in sorted((SITE / "guide/en").glob("*.txt")):
         lang = folder.name.replace("-br", "_BR")
         for text, translation in zip(lines, own):
             # (a page may say more in a language: what a screen in English asks)
-            for problem in wording(where, lang, text, translation, long=1000):
+            for problem in wording(where, lang, text, translation, long=1000, familiar=page.name == "kids.txt"):
                 print(problem[:300])
                 errors += 1
 site_langs = render.languages()
@@ -534,7 +560,7 @@ for lang in site_langs.values():
                 print(f"{where}: \";\" in a list item: {item.strip()[:80]!r}")
                 errors += 1
         if lang.folder in TWINS:
-            for word in sorted(set(re.findall(TWINS[lang.folder], text))):
+            for word in sorted(set(re.findall(TWINS[lang.folder], NOT_SAID.sub("", text)))):
                 print(f"{where}: {word!r}, not the word the apps use")
                 errors += 1
 print(f"translations: {errors} problem(s) found")

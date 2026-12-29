@@ -53,7 +53,7 @@ Todo se puede hacer sin ratón:
 Consulta [Atajos de teclado](../start/#shortcuts).
 
 ## Antes del escritorio {#before | Antes del escritorio}
-- **En la pantalla de inicio**, el primer botón redondo abre el lector de pantalla, la lupa, el contraste alto y los colores invertidos.
+- **En la pantalla de inicio de sesión**, el primer botón redondo abre el lector de pantalla, la lupa, el contraste alto y los colores invertidos.
 - **Desde la memoria USB**, la primera pantalla, que pregunta tu idioma, puede activar el lector de pantalla y hacerlo todo más grande.
 - **La contraseña de un disco cifrado** se pide antes de que estas ayudas puedan arrancar: nada lee esa pantalla en voz alta.
 
