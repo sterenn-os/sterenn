@@ -757,7 +757,6 @@ fn reads_a_process() {
     std::os::unix::fs::symlink("/usr", dir.join("cwd")).unwrap();
     assert_eq!(process.place("bin/true"), Place::System);
     assert_eq!(process.place("no-such-file"), Place::Missing);
-    assert_eq!(process.place("/dev/null"), Place::System);
     // What it is given to read, and other names of any file
     for file in ["/dev/stdin", "../dev/fd/3", "/usr/../dev/stdin"] {
         assert_eq!(process.place(file), Place::Input, "{file}");
@@ -778,6 +777,15 @@ fn reads_a_process() {
     std::fs::remove_file(dir.join("root")).unwrap();
     std::os::unix::fs::symlink(&host.root, dir.join("root")).unwrap();
     assert_eq!(process.place("/opt/game/start"), Place::Theirs);
+    // /dev/null has nothing to read, unless a file of its own took its place
+    // (a file of root's stands for the device: a container's belongs to nobody)
+    let null = host.path("/dev/null");
+    std::fs::create_dir_all(null.parent().unwrap()).unwrap();
+    std::os::unix::fs::symlink("/usr/bin/true", &null).unwrap();
+    assert_eq!(process.place("/dev/null"), Place::System);
+    std::fs::remove_file(&null).unwrap();
+    std::os::unix::fs::symlink(&game, &null).unwrap();
+    assert_eq!(process.place("/dev/null"), Place::Theirs);
     std::fs::remove_file(dir.join("exe")).unwrap();
     std::os::unix::fs::symlink(&game, dir.join("exe")).unwrap();
     let process = Process::read(42, me).unwrap();
