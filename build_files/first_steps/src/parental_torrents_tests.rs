@@ -28,10 +28,10 @@ fn the_engine_is_the_system_s_program_alone() {
         pid: 1,
         exe: Some(exe.into()),
         exe_owner: Some(0),
-        cgroup: String::new(),
         args: args.iter().map(|arg| (*arg).to_owned()).collect(),
         host_root: true,
         host_program,
+        ..Default::default()
     };
     assert!(engine_among(&[process(ENGINE, &[ENGINE], true)]));
     // Another of its modes, another program that takes its name, or a file

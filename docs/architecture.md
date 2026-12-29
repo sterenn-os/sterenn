@@ -329,7 +329,10 @@ allowed them ("Block browser VPNs", `Rules::blocks_browser_vpns`). The
 browsers' own policies do it (`parental_browsers.rs`): no built-in VPN, no
 extension with the `proxy` permission, no proxy nor DNS server of the
 browser's own, and no Tor windows in Brave. The other extensions stay allowed.
-The other accounts have none of these policies.
+The same policies open no page of two hosts that "Only allowed sites" always
+lets the sites load files from, and where anyone can put a page
+(`parental_sites::LOADED_ONLY`). The other accounts have none of these
+policies.
 
 | Browsers (Flatpaks) | Where the policies are | How only the child's browser reads them |
 | --- | --- | --- |

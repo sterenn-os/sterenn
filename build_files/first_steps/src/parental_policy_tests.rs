@@ -290,17 +290,20 @@ fn scripts() {
         ),
         downloaded("jeu")
     );
+    // ... or one of the system with the child's libraries. Never an
+    // interpreter, whose script would not be judged
+    let loader = |args: &[&str]| check("/usr/lib64/ld-linux-x86-64.so.2", args);
     assert_eq!(
-        check(
-            "/usr/lib64/ld-linux-x86-64.so.2",
-            &[
-                "ld.so",
-                "--library-path",
-                "/var/home/lea/lib",
-                "/usr/bin/true"
-            ]
-        ),
+        loader(&["ld.so", "--library-path", "/usr/lib64/x", "/usr/bin/true"]),
         None
+    );
+    assert_eq!(
+        loader(&["ld.so", "--preload", "/var/home/lea/x.so", "/usr/bin/true"]),
+        downloaded("x.so")
+    );
+    assert_eq!(
+        loader(&["ld.so", "/usr/bin/python3", "/var/home/lea/x.py"]),
+        code("python3")
     );
     // Scripts of the system run, whatever their options (Fedora's
     // shebangs: -sP, -Es)
@@ -372,6 +375,19 @@ fn scripts() {
         code("perl")
     );
     assert_eq!(check("/usr/bin/node", &["node", "-e", "1"]), code("node"));
+    // A script of the system, with a module of the child
+    assert_eq!(
+        check("/usr/bin/perl", &["perl", "-I.", "/usr/bin/x"]),
+        code("perl")
+    );
+    for module in ["-I/var/home/lea/lib", "-I=/usr/lib:/var/home/lea/lib"] {
+        let args = ["gjs", module, "/usr/share/x.js"];
+        assert_eq!(check("/usr/bin/gjs", &args), downloaded("lib"));
+    }
+    assert_eq!(
+        check("/usr/bin/gjs", &["gjs", "-I/usr/lib", "/usr/share/x.js"]),
+        None
+    );
     // (a class of its own, here, a name is a file of the child)
     assert!(check("/usr/bin/java", &["java", "-cp", "/var/home/lea", "Game"]).is_some());
     assert_eq!(
@@ -392,6 +408,57 @@ fn scripts() {
         ),
         None
     );
+}
+
+/// A program of the system that takes code from the child's files, an editor
+/// that runs any code and what the loader starts: only for a child who may
+/// use a terminal, or that very program
+#[test]
+fn code_brought_into_a_program_of_the_system() {
+    let session = "0::/user.slice/user-1001.slice/session-3.scope\n";
+    let mut apps = [
+        app("term", None, Some("/usr/bin/cosmic-term")),
+        app("files", None, Some("/usr/bin/cosmic-files")),
+        app("vim", None, Some("/usr/bin/vim")),
+    ];
+    apps[0].categories = vec!["TerminalEmulator".to_owned()];
+    let policy = |allowed: &[&str]| {
+        let allowed = allowed.iter().map(|id| (*id).to_owned()).collect();
+        Policy::new(&apps, &allowed)
+    };
+    let loading = |loads: &[&str]| Process {
+        loads: loads.iter().map(|file| (*file).to_owned()).collect(),
+        ..process(Some("/usr/bin/cosmic-files"), 0, session, &["cosmic-files"])
+    };
+    let theirs = loading(&["/usr/lib64/x.so", "/var/home/lea/game.so"]);
+    let stop = Some(Stop::Downloaded("game.so".to_owned()));
+    assert_eq!(policy(&["files"]).check(&theirs, &place), stop);
+    assert_eq!(policy(&["files", "term"]).check(&theirs, &place), None);
+    let system = loading(&["/usr/lib64/x.so", "/nowhere"]);
+    assert_eq!(policy(&["files"]).check(&system, &place), None);
+    // Applications not validated: a downloaded program runs, this too
+    let own = Policy::own_only(&BTreeSet::new(), &BTreeSet::new());
+    assert_eq!(own.check(&theirs, &place), None);
+
+    let run = |allowed: &[&str], program: &str, args: &[&str]| {
+        policy(allowed).check(&process(Some(program), 0, session, args), &place)
+    };
+    let make = Some(Stop::Code("make".to_owned()));
+    assert_eq!(run(&["files"], "/usr/bin/make", &["make"]), make);
+    assert_eq!(run(&["term"], "/usr/bin/make", &["make"]), None);
+    assert_eq!(run(&["vim"], "/usr/bin/vim", &["vim"]), None);
+    let vim = Some(Stop::App("VIM".to_owned()));
+    assert_eq!(run(&["term"], "/usr/bin/vim", &["vim"]), vim);
+    let term = ["ld.so", "/bin/cosmic-term"];
+    let loader = "/usr/lib64/ld-linux-x86-64.so.2";
+    let same = |file: &str| match file {
+        "/bin/cosmic-term" => Place::System,
+        file => place(file),
+    };
+    let started = process(Some(loader), 0, session, &term);
+    let stop = Some(Stop::App("TERM".to_owned()));
+    assert_eq!(policy(&["files"]).check(&started, &same), stop);
+    assert_eq!(policy(&["term"]).check(&started, &same), None);
 }
 
 #[test]
@@ -421,6 +488,9 @@ fn interpreters() {
         "/usr/lib/ld.so",
     ] {
         assert_eq!(kind(loader), Some(Interpreter::Loader), "{loader}");
+    }
+    for editor in ["/usr/bin/vim", "/usr/bin/vi", "/usr/bin/emacs-30.2-pgtk"] {
+        assert_eq!(kind(editor), Some(Interpreter::Workshop), "{editor}");
     }
     assert_eq!(kind("/usr/lib64/libgame.so"), None);
     assert_eq!(kind("/usr/bin/ld-tool"), None);

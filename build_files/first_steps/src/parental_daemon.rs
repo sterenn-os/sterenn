@@ -632,9 +632,7 @@ fn no_terminal(user: &str) -> Option<String> {
     let rules = Rules::load(user)?;
     let rules = parental_requests::with_grants_now(user, rules);
     let allowed = !rules.apps_enabled
-        || parental_apps::installed("")
-            .iter()
-            .any(|app| app.is_terminal() && rules.allowed_apps.contains(&app.id));
+        || parental_apps::terminal_allowed(&parental_apps::installed(""), &rules.allowed_apps);
     (!allowed).then(|| tr("No terminal is allowed on this account. Ask a parent.").to_owned())
 }
 

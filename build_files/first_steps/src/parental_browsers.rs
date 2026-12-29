@@ -11,7 +11,7 @@
 // its rules (parental_watch.rs).
 
 use crate::host;
-use crate::parental_apps::{FLATPAKS, Process};
+use crate::parental_apps::{FLATPAKS, Process, environment};
 use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 
@@ -238,23 +238,14 @@ fn has_option(process: &Process, options: &[&str]) -> bool {
 /// Whether Firefox was asked by a variable to be another application, or to
 /// run as its own tests do, without any rules
 fn as_another_app(process: &Process) -> bool {
-    use std::io::Read;
-    const VARIABLES: [&[u8]; 2] = [b"XUL_APP_FILE=", b"MOZ_DISABLE_NONLOCAL_CONNECTIONS="];
-    // (more than a session ever has)
-    const MOST: u64 = 1024 * 1024;
-    let mut variables = Vec::new();
-    let file = host::file(&format!("/proc/{}/environ", process.pid));
-    if let Ok(file) = std::fs::File::open(file) {
-        let _ = file.take(MOST).read_to_end(&mut variables);
-    }
+    const VARIABLES: [&str; 2] = ["XUL_APP_FILE", "MOZ_DISABLE_NONLOCAL_CONNECTIONS"];
     // (Firefox itself leaves the first one empty for the processes of its
     // pages)
-    let set = |variable: &[u8]| {
-        VARIABLES
+    environment(process.pid).is_none_or(|variables| {
+        variables
             .iter()
-            .any(|name| variable.len() > name.len() && variable.starts_with(name))
-    };
-    variables.len() as u64 == MOST || variables.split(|byte| *byte == 0).any(set)
+            .any(|(name, value)| VARIABLES.contains(&name.as_str()) && !value.is_empty())
+    })
 }
 
 /// The app id of a sandbox, from the file Flatpak puts in it

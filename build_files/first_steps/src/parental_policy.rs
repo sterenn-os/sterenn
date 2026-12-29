@@ -1,10 +1,11 @@
 // Parental controls: what a child whose applications are validated may
 // run, and what the service stops (parental_watch.rs): the applications
 // not allowed, the downloaded programs, the scripts that are not the
-// system's and the programs of containers. For the other children, only
-// the apps installed for them alone, until a parent allows them. A process
-// is read from /proc. For an interpreter (a shell, Python, the loader...),
-// what counts is the file its command line runs.
+// system's, the programs that load a file of the child's (parental_loads.rs)
+// and those of containers. For the other children, only the apps installed
+// for them alone, until a parent allows them. A process is read from /proc.
+// For an interpreter (a shell, Python, the loader...), what counts is the
+// file its command line runs.
 
 use super::*;
 use std::path::Component;
@@ -27,6 +28,9 @@ pub struct Policy {
     /// Only the Flatpaks are checked (a child whose applications are not
     /// validated: the apps installed for it alone wait for a parent)
     only_flatpaks: bool,
+    /// A terminal is allowed: the child types commands that nothing here
+    /// judges, so its variables and its editor are its own business
+    terminal: bool,
 }
 
 /// Why a process of a child is stopped
@@ -34,12 +38,13 @@ pub struct Policy {
 pub enum Stop {
     /// An application not allowed: its name
     App(String),
-    /// A downloaded program: its file name (or its script's, or the file
-    /// name of the program the system's loader was asked to run)
+    /// A downloaded program: its file name (or its script's, that of the
+    /// program the system's loader was asked to run, or of what a program of
+    /// the system loads)
     Downloaded(String),
     /// An interpreter (Python, Perl, Node...) running code that is not a
-    /// script of the system: typed in, read from its input, or a module: the
-    /// interpreter's name
+    /// script of the system: typed in, read from its input, or a module. Or
+    /// what runs any code (WORKSHOP). Its name
     Code(String),
     /// A browser that runs without its rules (parental_browsers.rs): its name
     Browser(String),
@@ -47,7 +52,10 @@ pub enum Stop {
 
 impl Policy {
     pub fn new(apps: &[App], allowed: &BTreeSet<String>) -> Policy {
-        let mut policy = Policy::default();
+        let mut policy = Policy {
+            terminal: terminal_allowed(apps, allowed),
+            ..Policy::default()
+        };
         let mut kept = BTreeSet::new();
         for app in apps {
             let ok = allowed.contains(&app.id);
@@ -147,11 +155,22 @@ impl Policy {
             return Some(Stop::Downloaded(file_name(exe)));
         }
         if self.programs.contains(exe) {
-            let key = exe.to_string_lossy().into_owned();
-            return Some(Stop::App(self.names.get(&key).cloned().unwrap_or(key)));
+            return Some(self.not_allowed(exe));
+        }
+        let theirs = |file: &&str| matches!(place(file), Place::Theirs | Place::Input);
+        let loaded = |file: &str| Some(Stop::Downloaded(file_name(Path::new(file))));
+        if !self.terminal
+            && let Some(file) = process.loads.iter().map(String::as_str).find(theirs)
+        {
+            return loaded(file);
         }
         // What an interpreter or the system's loader runs
         let kind = interpreter(exe)?;
+        if kind == Interpreter::Workshop {
+            // (listed: a parent allowed it, or it would have stopped above)
+            let allowed = self.terminal || self.names.contains_key(&*exe.to_string_lossy());
+            return (!allowed).then(|| Stop::Code(file_name(exe)));
+        }
         if kind == Interpreter::Tool {
             return tool_files(base_name(exe)?, &process.args)
                 .into_iter()
@@ -165,8 +184,12 @@ impl Policy {
         }
         match (kind, script(exe, &process.args)) {
             (_, Script::File(file)) => match place(file) {
-                Place::Theirs => Some(Stop::Downloaded(file_name(Path::new(file)))),
-                Place::System => None,
+                Place::Theirs => loaded(file),
+                Place::System => match option_files(&process.args, file).find(theirs) {
+                    Some(option) => loaded(option),
+                    None if kind == Interpreter::Loader => self.through_loader(Path::new(file)),
+                    None => None,
+                },
                 // Not a file: a class name (Java), a module of its own, or
                 // its input
                 Place::Missing | Place::Input if kind == Interpreter::Code => {
@@ -182,6 +205,39 @@ impl Policy {
             (_, _) => None,
         }
     }
+
+    fn not_allowed(&self, program: &Path) -> Stop {
+        let key = program.to_string_lossy().into_owned();
+        Stop::App(self.names.get(&key).cloned().unwrap_or(key))
+    }
+
+    /// A program of the system started by its loader, which would hide it: an
+    /// interpreter, or an application not allowed, by any of its paths
+    fn through_loader(&self, program: &Path) -> Option<Stop> {
+        let same = |other: &&PathBuf| other.file_name() == program.file_name();
+        match self.programs.iter().find(same) {
+            Some(program) => Some(self.not_allowed(program)),
+            None => interpreter(program).map(|_| Stop::Code(file_name(program))),
+        }
+    }
+}
+
+/// The files that an interpreter's options name, before its script
+fn option_files<'a>(args: &'a [String], script: &str) -> impl Iterator<Item = &'a str> {
+    args.iter()
+        .skip(1)
+        .take_while(move |word| *word != script)
+        .flat_map(|word| word.split([':', ';', '=', ',']))
+        .filter_map(|part| {
+            let slash = part.find('/')?;
+            // (-I/a, -I./a)
+            let start = part[..slash].trim_end_matches('.').len();
+            Some(if part.starts_with('-') {
+                &part[start..]
+            } else {
+                part
+            })
+        })
 }
 
 fn file_name(path: &Path) -> String {
@@ -218,6 +274,9 @@ pub enum Interpreter {
     /// those of the child's folders are stopped, not the ones typed on its
     /// command line (the system's scripts use it so)
     Tool,
+    /// What someone who programs uses, which runs any code: nothing in a
+    /// session needs it
+    Workshop,
 }
 
 const SHELLS: &[&str] = &[
@@ -228,10 +287,14 @@ const CODE: &[&str] = &[
     "gjs", "guile", "julia", "Rscript", "expect",
 ];
 const TOOLS: &[&str] = &["awk", "gawk", "mawk", "nawk", "sed", "m4"];
+const WORKSHOP: &[&str] = &[
+    "vi", "vim", "nvim", "gvim", "view", "ex", "rvim", "rview", "vimdiff", "emacs", "make",
+    "gmake", "gdb",
+];
 
 /// A program's file name without its version (python3.14, perl5.40.2 and
 /// lua5.4 are python, perl and lua)
-fn base_name(program: &Path) -> Option<&str> {
+pub(super) fn base_name(program: &Path) -> Option<&str> {
     let name = program.file_name()?.to_str()?;
     if TOOLS.contains(&name) {
         return Some(name);
@@ -255,6 +318,8 @@ pub fn interpreter(program: &Path) -> Option<Interpreter> {
         Some(Interpreter::Code)
     } else if TOOLS.contains(&base) {
         Some(Interpreter::Tool)
+    } else if WORKSHOP.contains(&base) || base.starts_with("emacs-") {
+        Some(Interpreter::Workshop)
     } else {
         None
     }
@@ -387,8 +452,9 @@ fn options(kind: Interpreter, base: &str) -> Options {
             inline_letters: &['c', 'm'],
             ..none
         },
+        // (-I, -M and -m: a module of its own)
         (_, "perl") => Options {
-            inline_letters: &['e', 'E'],
+            inline_letters: &['e', 'E', 'I', 'M', 'm'],
             ..none
         },
         (_, "ruby") => Options {
@@ -537,6 +603,8 @@ pub struct Process {
     /// Its program is the system's file at that path, root's (not a file of
     /// a sandbox that has the same path)
     pub host_program: bool,
+    /// What it takes code from besides its command line (parental_loads.rs)
+    pub loads: Vec<String>,
 }
 
 impl Process {
@@ -581,7 +649,7 @@ impl Process {
                     .collect()
             })
             .unwrap_or_default();
-        Some(Process {
+        let mut process = Process {
             pid,
             exe,
             exe_owner,
@@ -589,20 +657,34 @@ impl Process {
             args,
             host_root,
             host_program,
-        })
+            loads: Vec::new(),
+        };
+        // (not for what runs in a sandbox: its files are its own)
+        if host_root || host_program {
+            process.loads = loads::loads(&process);
+        }
+        Some(process)
+    }
+
+    /// A file as the process names it: its whole path, and how to reach it
+    /// from here (in the process's own mount namespace)
+    pub(super) fn real(&self, file: &str) -> Option<(PathBuf, PathBuf)> {
+        let dir = crate::host::file(&format!("/proc/{}", self.pid));
+        match file.strip_prefix('/') {
+            Some(inside) => Some((PathBuf::from(file), dir.join("root").join(inside))),
+            None => {
+                let cwd = std::fs::read_link(dir.join("cwd")).ok()?;
+                Some((cwd.join(file), dir.join("cwd").join(file)))
+            }
+        }
     }
 
     /// Where a file one of its arguments names is, as the process sees it
     /// (relative to its current folder, in its own mount namespace)
     pub fn place(&self, file: &str) -> Place {
         use std::os::unix::fs::MetadataExt;
-        let dir = crate::host::file(&format!("/proc/{}", self.pid));
-        let (seen, real) = match file.strip_prefix('/') {
-            Some(inside) => (PathBuf::from(file), dir.join("root").join(inside)),
-            None => match std::fs::read_link(dir.join("cwd")) {
-                Ok(cwd) => (cwd.join(file), dir.join("cwd").join(file)),
-                Err(_) => return Place::Missing,
-            },
+        let Some((seen, real)) = self.real(file) else {
+            return Place::Missing;
         };
         let seen = without_dots(&seen);
         // (/proc/self/cwd/..., another way to name any file)

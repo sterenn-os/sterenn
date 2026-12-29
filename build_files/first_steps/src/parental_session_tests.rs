@@ -27,10 +27,10 @@ fn the_agent_is_the_system_s_program() {
         pid: 1,
         exe: Some(exe.into()),
         exe_owner: Some(0),
-        cgroup: String::new(),
         args: args.iter().map(|arg| (*arg).to_owned()).collect(),
         host_root: true,
         host_program: host,
+        ..Default::default()
     };
     let parental = "/usr/libexec/sterenn-parental-controls";
     assert!(agent_among(&[process(AGENT, &[parental, "--agent"], true)]));
