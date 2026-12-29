@@ -2437,6 +2437,9 @@ msgstr "Ontkoppelen…"
 msgid "Photos of the phone"
 msgstr "Foto’s van de telefoon"
 
+msgid "The phone’s files could not be opened."
+msgstr "De bestanden van de telefoon konden niet worden geopend."
+
 msgid "Its camera folder opens in Files: copy the ones you want."
 msgstr "De cameramap opent in Bestanden: kopieer de foto’s die je wilt."
 

@@ -45,5 +45,4 @@ torrenta
 Torrenty
 torrenty
 torrentów
-Tuxem
 Write

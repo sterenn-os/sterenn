@@ -44,6 +44,7 @@ on:
       - 'tests/vm-iso-install-test.sh'
       - '.github/workflows/check-app-sources.yml'
       - 'tests/check-app-sources.sh'
+      - 'tests/check-kids-apps.py'
       - '.github/workflows/check-site.yml'
       - '.github/workflows/check-details.yml'
       - '.github/workflows/check-next-fedora.yml'

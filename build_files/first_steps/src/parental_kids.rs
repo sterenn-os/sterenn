@@ -10,7 +10,8 @@
 use super::*;
 
 /// The apps for children: Flathub id (also the launcher's), name, what it
-/// is for. One list for every age: a parent unticks what does not fit.
+/// is for. One list for every age, so nothing that Flathub rates above 6
+/// (tests/check-kids-apps.py, every week).
 pub(super) const KIDS_APPS: &[(&str, &str, &str)] = &[
     (
         "edu.mit.Scratch",
@@ -33,11 +34,6 @@ pub(super) const KIDS_APPS: &[(&str, &str, &str)] = &[
         "Learning to type, as a game",
     ),
     ("com.tux4kids.tuxmath", "Tux Math", "Arithmetic, as a game"),
-    (
-        "net.supertuxkart.SuperTuxKart",
-        "SuperTuxKart",
-        "Kart racing",
-    ),
 ];
 
 /// Installs apps for children from Flathub, system-wide as the tour's
@@ -46,7 +42,9 @@ pub(super) const KIDS_APPS: &[(&str, &str, &str)] = &[
 pub(super) fn install_kids_apps(ids: Vec<String>) -> Task<Message> {
     let mut args = vec![HELPER.to_owned(), "install-apps".to_owned()];
     args.extend(ids.iter().cloned());
-    Task::perform(failure::run("pkexec", args, None), move |result| {
+    let run = failure::run("pkexec", args, None);
+    let run = after_close::told(tr("Apps for children"), run);
+    Task::perform(run, move |result| {
         cosmic::Action::App(Message::KidsInstalled(ids.clone(), result))
     })
 }

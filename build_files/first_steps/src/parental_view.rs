@@ -8,9 +8,11 @@ use super::*;
 use crate::i18n::tr_n;
 
 /// The parent's window: high enough for the first page of a family of
-/// three children. The child's page is in tabs so that it fits. As narrow as a third of a 1920-pixel screen: the five tabs still fit, the
-/// widest being German's chosen first one
+/// three children. The child's page is in tabs so that it fits
 pub(super) const SIZE: (f32, f32) = (760.0, 800.0);
+/// The narrowest it gets: the whole width of its pages (style::page_frame)
+/// and a margin on each side
+pub(super) const NARROW: (f32, f32) = (640.0 + 2.0 * 12.0, SIZE.1);
 /// A child's small windows: the child's picture, the title, the amounts,
 /// bedtime, when the session closes and the buttons (wide enough for the
 /// amounts in German, "15 Min." to "Kein Limit")
@@ -42,40 +44,15 @@ impl App {
         action: Option<Element<'a, Message>>,
         content: Element<'a, Message>,
     ) -> Element<'a, Message> {
-        let cosmic_theme::Spacing {
-            space_xxs,
-            space_m,
-            space_l,
-            ..
-        } = theme::spacing();
         let header = style::page_header_with(picture, title, under, action);
-        // (the way up has its own padding, without it, the same space)
-        let top = match self.up() {
-            Some(up) => style::below_up_link(up, header),
-            None => widget::column::with_capacity(2)
-                .push(widget::space::vertical().height(space_xxs))
-                .push(header)
-                .into(),
-        };
-        widget::column::with_capacity(5)
-            .push(top)
-            .push(widget::space::vertical().height(space_m))
-            .push(content)
-            .push(widget::space::vertical().height(space_l))
-            .max_width(640.0)
-            .width(640.0)
-            .apply(widget::container)
-            .center_x(Length::Fill)
-            .apply(widget::scrollable)
-            .id(widget::Id::new(sterenn_apps::page_keys::PAGE))
-            .into()
+        style::page_frame(self.up(), header, content)
     }
 
     /// The way up, above the title (style::up_link): from a child's lists
     /// to the child's page, from the second step of "Add a child account"
     /// to the first one, from the others to the first page. Not on the
     /// first page. Off while the account is created
-    fn up(&self) -> Option<Element<'_, Message>> {
+    pub(super) fn up(&self) -> Option<Element<'_, Message>> {
         if self.locked() {
             return None;
         }
@@ -140,6 +117,25 @@ pub(super) fn two_lines<'a>(first: impl Into<String>, caption: String) -> Elemen
         .into()
 }
 
+/// The same with a mark after the first line (pill)
+pub(super) fn two_lines_marked<'a>(
+    first: &'static str,
+    mark: Element<'a, Message>,
+    caption: &'static str,
+) -> Element<'a, Message> {
+    let first = widget::row::with_capacity(2)
+        .spacing(theme::spacing().space_s)
+        .align_y(Alignment::Center)
+        .push(style::row_title(first))
+        .push(mark);
+    widget::column::with_capacity(2)
+        .spacing(2)
+        .push(first)
+        .push(style::dim_caption(caption).wrapping(Wrapping::Word))
+        .width(Length::Fill)
+        .into()
+}
+
 /// The same with what asks for something to be done, in the warning color
 pub(super) fn two_lines_warned<'a>(
     first: impl Into<String>,
@@ -156,7 +152,7 @@ pub(super) fn two_lines_warned<'a>(
 /// The sites a parent blocked, by name: "roblox.com, twitch.tv", then
 /// how many more past three
 fn blocked_caption(rules: &Rules) -> String {
-    let names: Vec<&str> = rules.blocked_sites.iter().map(String::as_str).collect();
+    let names: Vec<String> = rules.blocked_sites.iter().map(|s| readable(s)).collect();
     match names.len() {
         0 => tr("None. For a site you want blocked.").to_owned(),
         1..=3 => names.join(", "),
@@ -761,21 +757,11 @@ impl App {
         let internet = settings::section()
             .add(style::switch_row(
                 settings::item_row(vec![
-                    widget::column::with_capacity(2)
-                        .spacing(2)
-                        .push(
-                            widget::row::with_capacity(2)
-                                .spacing(space_s)
-                                .align_y(Alignment::Center)
-                                .push(style::row_title(tr("Block unsuitable websites")))
-                                .push(pill("Recommended", true)),
-                        )
-                        .push(
-                            style::dim_caption(tr("Adult content and malicious sites."))
-                                .wrapping(Wrapping::Word),
-                        )
-                        .width(Length::Fill)
-                        .into(),
+                    two_lines_marked(
+                        tr("Block unsuitable websites"),
+                        pill("Recommended", true),
+                        tr("Adult content and malicious sites."),
+                    ),
                     toggle(rules.web_filter, |r, v| r.web_filter = v).into(),
                 ])
                 .spacing(space_s),
@@ -842,12 +828,12 @@ impl App {
             .add(self.downloads_row(account, &rules));
         // Only the sites of a list, with the list under it
         let youngest = settings::section()
-            .title(tr("For the youngest"))
             .add(style::switch_row(
                 settings::item_row(vec![
-                    two_lines(
+                    two_lines_marked(
                         tr("Only allowed sites"),
-                        tr("Online games and video calls do not work.").to_owned(),
+                        pill("For the youngest", false),
+                        tr("Online games and video calls do not work."),
                     ),
                     toggle(rules.only_allowed, |r, v| r.only_allowed = v).into(),
                 ])

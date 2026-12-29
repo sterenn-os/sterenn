@@ -58,7 +58,7 @@ impl App {
                         settings::item_row(vec![
                             two_lines(
                                 tr("Password"),
-                                tr("The child logs in with this name and password.").to_owned(),
+                                tr("The child uses it to log in.").to_owned(),
                             ),
                             widget::secure_input(
                                 tr("Password"),

@@ -25,7 +25,7 @@ Elk kind heeft zijn eigen account: zijn bestanden, zijn achtergrond en zijn rege
 
 !shot parental-add-child-rules | Een kinderaccount toevoegen, stap 2 van 2: de schermtijd op schooldagen en in het weekend, de bedtijd, het webfilter, de apps goedgekeurd door een ouder en de apps voor kinderen. | De regels waarmee het account begint.
 
-Het account verschijnt op het aanmeldscherm, en zijn pagina gaat open: elke regel kan daar later worden gewijzigd. Laat je ze zoals ze zijn, dan zijn de regels: 2 u per dag (3 u op zaterdag en zondag), geen computer van 20:30 tot 07:00 (21:30 op vrijdag en zaterdag), ongeschikte websites geblokkeerd, en alleen de gewone apps. **Apps voor kinderen** biedt gratis apps aan om met het account te installeren en toe te staan: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math en SuperTuxKart. Vink aan wat je wilt: er is vooraf niets aangevinkt.
+Het account verschijnt op het aanmeldscherm, en zijn pagina gaat open: elke regel kan daar later worden gewijzigd. Laat je ze zoals ze zijn, dan zijn de regels: 2 u per dag (3 u op zaterdag en zondag), geen computer van 20:30 tot 07:00 (21:30 op vrijdag en zaterdag), ongeschikte websites geblokkeerd, en alleen de gewone apps. **Apps voor kinderen** biedt gratis apps aan om met het account te installeren en toe te staan: Scratch, GCompris, Tux Paint, Tux Typing en Tux Math. Vink aan wat je wilt: er is vooraf niets aangevinkt.
 
 > note: **Een account dat al bestaat?** Klik onder **Andere accounts** op **Limieten instellen** ernaast. Zijn pagina begint met elke regel uit: zet aan wat je wilt, het webfilter en **Apps goedgekeurd door een ouder** inbegrepen. Een melding laat het die persoon weten. Om ook de volwassenen in huis toe te voegen, zie [Een account voor iedereen](../family/#accounts).
 
@@ -61,7 +61,7 @@ Het tabblad **Internet** bepaalt wat het kind kan openen, in elke browser en elk
 - **Andere geblokkeerde sites** voegt je eigen sites toe, zoals gokken of chats met een AI, die het filter niet dekt. Een bericht laat het kind weten wanneer het een site probeert te openen die je hebt geblokkeerd.
 - **Uitzonderingen op het filter** laat een site door die het filter per vergissing blokkeert.
 - **Video’s en torrents**, eerst uit: met **Wijzigen…** mag het kind met **Downloads** de video’s opslaan van de sites die het kan openen, en torrents downloaden. Het webfilter kan torrents niet controleren, want die komen van de computers van andere mensen: met **Alleen toegestane sites** blijven ze uit.
-- **Alleen toegestane sites**, voor de jongsten: het kind opent alleen de sites op je lijst, ingesteld bij **Toegestane sites** net eronder. De sites onder **Onlangs geblokkeerd** zet je met één klik op de lijst. Onlinegames, videobellen en vpn’s werken niet. Deze handleiding opent altijd. Een bericht laat het kind weten wanneer een andere site niet op je lijst staat.
+- **Alleen toegestane sites**, voor de jongsten: het kind opent alleen de sites op je lijst, ingesteld bij **Toegestane sites** net eronder. De sites onder **Onlangs geblokkeerd** zet je met één klik op de lijst. Onlinegames, videobellen en vpn’s werken niet. Deze handleiding opent altijd, en de pagina’s op je lijst laden nog steeds de lettertypen en hulpmiddelen die veel sites delen. Een bericht laat het kind weten wanneer een andere site niet op je lijst staat.
 
 !shot parental-internet | Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, VPN’s van browsers blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s en torrents en, voor de jongsten, Alleen toegestane sites. | Het tabblad Internet van een kind.
 
@@ -76,13 +76,13 @@ Met **Apps goedgekeurd door een ouder** gebruikt het kind alleen de apps die je 
 
 !shot parental-apps | Het tabblad Apps van Léa: apps goedgekeurd door een ouder, met Kiezen…, en dan, onder het account van Léa, Map Familie, Een telefoon koppelen, Gezinsprikbord en Ontdekkersmissies. | Het tabblad Apps van een kind.
 
-Een app die later wordt geïnstalleerd, blijft geblokkeerd tot je hem aanvinkt, en het installeren van een app vraagt om het wachtwoord van een ouder. Gedownloade programma’s (AppImages, uitvoerbare bestanden) en scripts draaien niet op het account van een kind.
+Een app die later wordt geïnstalleerd, blijft geblokkeerd tot je hem aanvinkt, en het installeren van een app vraagt om het wachtwoord van een ouder. Gedownloade programma’s (AppImages, uitvoerbare bestanden) en scripts draaien niet op het account van een kind, en een programma dat code uit de bestanden van het kind moet laden evenmin.
 
 Naast sommige apps staat een leeftijd zoals 15+: de leeftijd die de appwinkel (Flathub) aanraadt, op basis van wat de app zegt te tonen: geweld, aankopen, chatten met onbekenden… Ze beschrijft de inhoud van de app, niet wat de app het kind laat openen: een webbrowser heeft geen leeftijd, maar opent elke site.
 
 !shot parental-apps-list | De apps van Léa: Firefox, OpenTTD met 13+ en Thunderbird toegestaan, en dan de geblokkeerde. | De apps van een kind, met de leeftijd die de appwinkel aanraadt.
 
-> warn: **Belangrijk.** Een terminal kan opdrachten uitvoeren die de regels niet controleren. Als er een is toegestaan, zegt de pagina het je: klik op **Blokkeren** als het kind hem niet nodig heeft.
+> warn: **Belangrijk.** Een terminal kan opdrachten uitvoeren die de regels niet controleren. Als er een is toegestaan, zegt de pagina het je: klik op **Blokkeren** als het kind hem niet nodig heeft. Sluit de sessie van het kind daarna meteen weer, dan laadt een van zijn bestanden code die de regels stoppen: sta de terminal weer toe tot dat bestand verwijderd is.
 
 Hetzelfde tabblad stelt de **Map Familie** in: staat die uit, dan kan het kind de bestanden erin alleen openen. Zie [Bestanden delen in de map Familie](../family/#family-folder).
 
@@ -208,9 +208,10 @@ Het account wordt een standaardaccount, zonder tijdslimiet, zonder filter en zon
 Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het ouderlijk toezicht van Sterenn OS dekt, en wat niet.
 
 - Schermtijd, bedtijd en de toegestane apps werken zonder internet: de computer controleert ze zelf. Een kind kan de klok of de tijdzone niet wijzigen zonder het wachtwoord van een ouder. Start de computer met een klok die achterloopt (een lege batterij), dan blijft de al gebruikte tijd geteld en begint er 12 uur lang geen nieuwe dag.
-- Het filter weigert de gewone manieren om eromheen te gaan: andere DNS-servers, versleutelde DNS naar de bekendste openbare resolvers, en vpn’s die een kind zou toevoegen. Antwoordt het filter niet, dan openen alleen de uitzonderingen op het filter.
+- Het filter weigert de meest voorkomende manieren om eromheen te gaan: andere DNS-servers, versleutelde DNS naar de bekendste openbare resolvers, en vpn’s die een kind zou toevoegen. Het houdt versleutelde DNS naar een weinig bekende server niet tegen, en ook geen site die met zijn nummer (IP-adres) in plaats van zijn naam wordt geopend: **Alleen toegestane sites** wel. Antwoordt het filter niet, dan openen alleen de uitzonderingen op het filter.
 - Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn in Opera, Vivaldi, Edge, LibreWolf of Waterfox, komt langs het filter. **Alleen toegestane sites** houdt ze allemaal tegen. **Apps goedgekeurd door een ouder** voorkomt dat ze draaien: vink deze browsers niet aan.
 - Een toegestane app kan zelf andere programma’s openen: Steam opent zijn games, een terminal voert de opdrachten uit die erin worden getypt. Sta zulke apps alleen toe als wat ze openen bij je kind past.
+- Een tiener die programmeert, kan nog steeds eigen code laten draaien in een toegestane app. Schermtijd, bedtijd en het webfilter gelten daar ook voor.
 - Een tekstconsole ([[Ctrl]] + [[Alt]] + [[F3]]) volgt dezelfde tijden, en gaat alleen open voor een kind dat een terminal mag gebruiken.
 - Iemand met de computer in handen kan hem vanaf een USB-stick starten, met een ander systeem.
 - In de opstartinstellingen van de computer (BIOS, UEFI) kan iemand de datum wijzigen: zolang de computer offline blijft, telt elke latere datum als een nieuwe dag. Is de computer weer online en staat zijn klok goed, dan toont de gezinscontrole de verkeerde datum, met de gebruikte tijd eronder.

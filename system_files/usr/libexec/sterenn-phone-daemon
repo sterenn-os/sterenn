@@ -15,10 +15,7 @@ set -euo pipefail
 # A child's rules (parental_rules.rs), readable by that child: rules that
 # cannot be read keep it off too
 rules="/var/lib/sterenn/parental-rules/$(id -un).json"
-if [[ -e "${rules}" ]] && ! python3 -I -c '
-import json, sys
-sys.exit(0 if json.load(open(sys.argv[1])).get("phone", True) is not False else 1)
-' "${rules}" 2>/dev/null; then
+if [[ -e "${rules}" ]] && ! HOME=/ jq -e '.phone != false' "${rules}" >/dev/null 2>&1; then
     exit 0
 fi
 

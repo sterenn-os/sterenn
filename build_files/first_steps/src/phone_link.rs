@@ -4,6 +4,7 @@
 // otherwise only runs for an account that linked a phone
 // (sterenn-phone-daemon).
 
+use crate::i18n::tr;
 use serde_json::Value;
 use std::path::PathBuf;
 use std::process::Stdio;
@@ -275,7 +276,7 @@ pub fn photos(id: &str) -> Result<PathBuf, String> {
         let error = call(&path, interface, "getMountError", "", &[])?;
         return Err(error
             .as_str()
-            .unwrap_or("The phone's files could not be opened.")
+            .unwrap_or_else(|| tr("The phone’s files could not be opened."))
             .to_owned());
     }
     let mount = call(&path, interface, "mountPoint", "", &[])?

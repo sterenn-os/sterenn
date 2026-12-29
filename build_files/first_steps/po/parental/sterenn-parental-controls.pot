@@ -142,7 +142,7 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-msgid "The child logs in with this name and password."
+msgid "The child uses it to log in."
 msgstr ""
 
 msgid "Create"
@@ -477,6 +477,9 @@ msgid "No site yet."
 msgstr ""
 
 msgid "Remove from the list"
+msgstr ""
+
+msgid "{} removed from the list."
 msgstr ""
 
 msgid "Remove {}"
@@ -923,9 +926,6 @@ msgstr ""
 msgid "Arithmetic, as a game"
 msgstr ""
 
-msgid "Kart racing"
-msgstr ""
-
 msgid "Installing the apps for children…"
 msgstr ""
 
@@ -1344,6 +1344,9 @@ msgid "Typed on the child’s screen"
 msgstr ""
 
 msgid "From a parent’s account"
+msgstr ""
+
+msgid "From a linked computer"
 msgstr ""
 
 # Under a parent's password, typed in a child's session (parental_password_view.rs)

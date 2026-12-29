@@ -40,6 +40,7 @@ pub const TEXTS: &[&str] = &[
     "Ring",
     "Unlink…",
     "Photos of the phone",
+    "The phone’s files could not be opened.",
     "Its camera folder opens in Files: copy the ones you want.",
     "Open",
     "Send files to the phone",

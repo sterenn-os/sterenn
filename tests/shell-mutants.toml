@@ -2,7 +2,7 @@
 # a fault in each. Those outside /usr/libexec by their path in the image
 
 [tests]
-sterenn-parental-helper = ["tests/helpers/parental.sh", "tests/helpers/umask.sh"]
+sterenn-parental-helper = ["tests/helpers/parental.sh", "tests/helpers/umask.sh", "tests/helpers/twice.sh"]
 sterenn-tools-helper = ["tests/helpers/tools.sh", "tests/helpers/umask.sh"]
 sterenn-updates-helper = ["tests/helpers/updates.sh", "tests/helpers/umask.sh", "tests/helpers/twice.sh"]
 sterenn-bootc = ["tests/helpers/bootc.sh", "tests/check-update-versions.sh"]

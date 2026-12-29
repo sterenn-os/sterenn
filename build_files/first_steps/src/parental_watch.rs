@@ -97,12 +97,12 @@ impl Watching {
             self.admins = super::admins();
         }
         let known_ids = &mut self.ids.1;
-        let children: Vec<(String, Ids, Rules, bool)> =
+        let children: Vec<(String, Ids, Rules, Option<Rules>)> =
             watched(parental_rules::children(), &self.admins, &school, |user| {
                 Rules::load(user).map(|rules| parental_requests::with_grants_now(user, rules))
             })
             .into_iter()
-            .filter_map(|(user, rules, in_school)| {
+            .filter_map(|(user, rules, usual)| {
                 let known = match known_ids.get(&user) {
                     Some(known) => known.clone(),
                     None => {
@@ -111,12 +111,11 @@ impl Watching {
                         known
                     }
                 };
-                Some((user, known, rules, in_school))
+                Some((user, known, rules, usual))
             })
             .collect();
         if children.is_empty() {
-            self.watcher.children.clear();
-            self.watcher.browsing.clear();
+            self.watcher = Watcher::default();
             return;
         }
         // (asked first: one that comes meanwhile is seen at the next turn)
@@ -148,13 +147,20 @@ impl Watching {
                 .filter_map(|(_, ids, rules, _)| rules.blocks_browser_vpns().then_some(ids.uid)),
         );
         watcher.ids = children.iter().map(|(_, ids, _, _)| ids.clone()).collect();
+        let policy = |rules: &Rules| {
+            if rules.apps_enabled {
+                parental_apps::Policy::new(list, &rules.allowed_apps)
+            } else {
+                parental_apps::Policy::own_only(system, &rules.allowed_apps)
+            }
+        };
         watcher.children = children
             .into_iter()
-            .map(|(user, ids, rules, in_school)| {
-                let policy = if rules.apps_enabled {
-                    parental_apps::Policy::new(list, &rules.allowed_apps)
-                } else {
-                    parental_apps::Policy::own_only(system, &rules.allowed_apps)
+            .map(|(user, ids, rules, usual)| {
+                let in_school = usual.is_some();
+                let policy = match &usual {
+                    Some(usual) => policy(&rules).for_school(&policy(usual)),
+                    None => policy(&rules),
                 };
                 // (with the applications validated, KDE Connect is stopped
                 // however it starts, otherwise it only does not start,
@@ -176,22 +182,24 @@ impl Watching {
 
 /// The children whose applications are checked (all of them: the apps
 /// installed for a child alone wait for a parent), with the rules that
-/// apply now: never an administrator. The time up with the applications
-/// for school kept (true)
+/// apply now: never an administrator. Its time up with the applications for
+/// school kept, its rules of the rest of the day come too.
 fn watched(
     users: Vec<String>,
     admins: &BTreeSet<String>,
     school: &BTreeSet<String>,
     load: impl Fn(&str) -> Option<Rules>,
-) -> Vec<(String, Rules, bool)> {
+) -> Vec<(String, Rules, Option<Rules>)> {
     users
         .into_iter()
         .filter(|user| !admins.contains(user))
         .filter_map(|user| {
-            let in_school = school.contains(&user);
-            let rules =
-                load(&user).map(|rules| if in_school { rules.for_school() } else { rules })?;
-            Some((user, rules, in_school))
+            let rules = load(&user)?;
+            Some(if school.contains(&user) {
+                (user, rules.for_school(), Some(rules))
+            } else {
+                (user, rules, None)
+            })
         })
         .collect()
 }
@@ -208,9 +216,10 @@ struct Watcher {
     /// Those whose browsers have rules, and since when
     browsing: BTreeMap<u32, Instant>,
     /// Last message per child and reason, not to repeat it every 2 s
-    told: std::collections::BTreeMap<(u32, parental_apps::Stop), Instant>,
-    /// The processes asked to quit (see how), and when
-    quitting: std::collections::BTreeMap<u32, Instant>,
+    told: BTreeMap<(u32, parental_apps::Stop), Instant>,
+    /// What was asked to quit, by child, its browsers apart: their rules can
+    /// come at any time
+    quitting: BTreeMap<(u32, bool), Quitting>,
     /// The last look at every program
     scanned: Option<Instant>,
 }
@@ -223,7 +232,8 @@ type Told = (String, parental_apps::Stop, bool);
 /// for the child's session to link to them (parental_agent.rs)
 const RULES_WITHIN: Duration = Duration::from_secs(30);
 
-/// An application asked to quit has this long to save and close
+/// What a child has open has this long in all to save and close, once asked
+/// to quit
 const QUIT_WITHIN: Duration = Duration::from_secs(10);
 
 #[derive(Debug, PartialEq)]
@@ -236,25 +246,30 @@ enum How {
     Kill,
 }
 
-/// How a program that may not run is stopped. An application that was open
-/// when the time ran out (`school`: only the applications for school are
-/// left) is asked to quit first: it was allowed until then, and may hold
-/// homework that is not saved. So is a browser open when its rules came.
+/// The programs of a child asked to quit
+struct Quitting {
+    /// When the first one was: they all have until 10 s later, also one that
+    /// starts itself again or changes its name
+    first: Instant,
+    /// When one still ran, for the last time
+    seen: Instant,
+    /// Those asked
+    pids: BTreeSet<u32>,
+}
+
+/// Whether a program that may not run is asked to quit first. An application
+/// that was open when the time ran out (`school`: only the applications for
+/// school are left) is: it was allowed until then, and may hold homework that
+/// is not saved. So is what runs code (an editor), and a browser open when
+/// its rules came.
 /// Anything else should not run at all, as what starts once the time is up.
-fn how(stop: &parental_apps::Stop, school: bool, at_start: bool, asked: Option<Duration>) -> How {
+fn asked_first(stop: &parental_apps::Stop, school: bool, at_start: bool) -> bool {
     let was_allowed = match stop {
-        parental_apps::Stop::App(_) => school,
+        parental_apps::Stop::App(_) | parental_apps::Stop::Code(_) => school,
         parental_apps::Stop::Browser(_) => true,
-        _ => false,
+        parental_apps::Stop::Downloaded(_) => false,
     };
-    if at_start || !was_allowed {
-        return How::Kill;
-    }
-    match asked {
-        None => How::Quit,
-        Some(since) if since < QUIT_WITHIN => How::Wait,
-        Some(_) => How::Kill,
-    }
+    was_allowed && !at_start
 }
 
 impl Watcher {
@@ -324,8 +339,9 @@ impl Watcher {
         }
         self.told
             .retain(|_, at| at.elapsed() < Duration::from_secs(60));
+        // (after the look, which can come late)
         self.quitting
-            .retain(|_, at| at.elapsed() < Duration::from_secs(60));
+            .retain(|_, asked| asked.seen.elapsed() < QUIT_WITHIN);
     }
 
     fn check(&mut self, uid: u32, process: &parental_apps::Process, at_start: bool) {
@@ -378,14 +394,14 @@ impl Watcher {
             .check(process, &|file| process.place(file))
             .or_else(|| self.browser(uid, process))?;
         let (user, school) = (user.clone(), *school);
-        let asked = self.quitting.get(&process.pid).map(Instant::elapsed);
-        let how = how(&stop, school, at_start, asked);
-        match how {
-            How::Quit => {
-                self.quitting.insert(process.pid, Instant::now());
-            }
-            How::Wait => return Some((how, None)),
-            How::Kill => {}
+        let how = if asked_first(&stop, school, at_start) {
+            let browser = matches!(stop, parental_apps::Stop::Browser(_));
+            self.quit((uid, browser), process.pid)
+        } else {
+            How::Kill
+        };
+        if how == How::Wait {
+            return Some((how, None));
         }
         let key = (uid, stop.clone());
         if self
@@ -397,6 +413,24 @@ impl Watcher {
         }
         self.told.insert(key, Instant::now());
         Some((how, Some((user, stop, school))))
+    }
+
+    /// Whether to ask a process to quit (once), leave it its time, or stop it
+    fn quit(&mut self, whose: (u32, bool), pid: u32) -> How {
+        let now = Instant::now();
+        let asked = self.quitting.entry(whose).or_insert_with(|| Quitting {
+            first: now,
+            seen: now,
+            pids: BTreeSet::new(),
+        });
+        asked.seen = now;
+        if now - asked.first >= QUIT_WITHIN {
+            How::Kill
+        } else if asked.pids.insert(pid) {
+            How::Quit
+        } else {
+            How::Wait
+        }
     }
 }
 
@@ -412,7 +446,7 @@ fn unix_now() -> u64 {
 /// A notification in the child's session saying what was stopped and why
 fn tell_child(user: &str, uid: u32, stop: &parental_apps::Stop, school: bool) {
     let (title, body) = match stop {
-        parental_apps::Stop::App(name) if school => (
+        parental_apps::Stop::App(name) | parental_apps::Stop::Code(name) if school => (
             tr("{} is closed for now").replacen("{}", name, 1),
             tr("Your screen time is over: only the apps for school stay open.").to_owned(),
         ),

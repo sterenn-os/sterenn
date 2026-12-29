@@ -3,6 +3,7 @@ use sterenn_core::host::Host;
 use sterenn_core::parental_rules::Rules;
 
 use crate::tests::{family, now, set_rules};
+use crate::tick;
 
 fn asked(host: &Host) -> usize {
     host.calls().len()
@@ -141,4 +142,98 @@ fn rules_follow_every_new_name() {
     note(&passwd("max", "tom"), 120);
     let_go("alex", &now());
     assert!(!rules("max") && !rules("alex"));
+}
+
+/// An account deleted and made again between two ticks, with the same name
+/// and number: not the rules of the one before, nor its time. The same home
+/// folder, one moved while the account stays, or rules written since (a child
+/// added again): they stay
+#[test]
+fn a_name_given_again_at_once() {
+    let host = family("who-again");
+    let people = |users: &[&str]| -> Vec<family_board::Person> {
+        let lines: Vec<String> = users
+            .iter()
+            .map(|user| format!("{user}:x:1003:1003::/home/{user}:/bin/bash"))
+            .collect();
+        family_board::people(&lines.join("\n"))
+    };
+    let note = |people: &[family_board::Person], unix: i64| {
+        let before = Accounts::load();
+        before.with(people, unix).save(&before).unwrap();
+    };
+    let written = |ago: u64| {
+        let rules = std::fs::File::open(host.path("/var/lib/sterenn/parental-rules/tom.json"));
+        let date = std::time::SystemTime::now() - Duration::from_secs(ago);
+        rules.unwrap().set_modified(date).unwrap();
+    };
+    let rules = || host.exists("/var/lib/sterenn/parental-rules/tom.json");
+    let extra = || host.exists("/var/lib/sterenn/parental-controls/tom.extra");
+    let home = host.path("/home/tom");
+    // Whether the rules are still there, for a name free meanwhile or not, a
+    // home folder made again, and rules written this many seconds ago
+    let clock = std::cell::Cell::new(0);
+    let again = |free: bool, new_home: bool, ago: u64| {
+        clock.set(clock.get() + 1000);
+        set_rules(&host, "tom", &Rules::default());
+        host.write("/var/lib/sterenn/parental-controls/tom.extra", "1 30 late");
+        std::fs::create_dir_all(&home).unwrap();
+        let mut applied = Applied::default();
+        note(&people(&["tom"]), clock.get());
+        tick(&now(), 15, &mut applied);
+        // The tick may come while it is not there
+        if free {
+            note(&people(&[]), clock.get() + 100);
+            tick(&now(), 15, &mut applied);
+        }
+        assert!(rules() && extra());
+        if new_home {
+            // (its number is not the one just freed)
+            let old = host.path("/home/gone");
+            std::fs::rename(&home, &old).unwrap();
+            std::fs::create_dir_all(&home).unwrap();
+            std::fs::remove_dir_all(&old).unwrap();
+        }
+        written(ago);
+        note(&people(&["tom"]), clock.get() + 200);
+        tick(&now(), 15, &mut applied);
+        assert_eq!(rules(), extra());
+        rules()
+    };
+    assert!(!again(true, true, 3600));
+    assert!(again(true, true, 0));
+    assert!(again(true, false, 3600));
+    assert!(again(false, true, 3600));
+}
+
+/// What was being written about a child at the moment its rules were erased
+/// goes too, not what a child has
+#[test]
+fn nothing_is_left_of_a_child() {
+    let host = family("who-late");
+    let time = |user: &str| format!("/var/lib/sterenn/parental-controls/{user}.json");
+    let mut applied = Applied::default();
+    let mut turn = || tick(&now(), 15, &mut applied);
+    set_rules(&host, "lea", &Rules::default());
+    set_rules(&host, "tom", &Rules::default());
+    turn();
+    parental_rules::forget("tom").unwrap();
+    for late in 0..2 {
+        host.write(&time("tom"), "{}");
+        host.write(
+            "/var/lib/sterenn/parental-controls/tom.history/2026-12.json",
+            "[]",
+        );
+        host.write(&time("lea"), "{}");
+        turn();
+        assert!(!host.exists(&time("tom")), "tick {late}");
+        assert!(!host.exists("/var/lib/sterenn/parental-controls/tom.history"));
+        assert!(host.exists(&time("lea")));
+    }
+    // Rules again meanwhile: they stay, with the time used
+    set_rules(&host, "tom", &Rules::default());
+    host.write(&time("tom"), "{}");
+    parental_rules::forget_late("tom").unwrap();
+    assert!(host.exists(&time("tom")));
+    assert!(host.exists("/var/lib/sterenn/parental-rules/tom.json"));
 }

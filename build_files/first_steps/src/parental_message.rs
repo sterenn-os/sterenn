@@ -32,8 +32,9 @@ pub(super) enum Message {
     KidsInstalled(Vec<String>, Outcome),
     /// A change to the rules of the account shown
     Rules(Rules),
-    /// End of saving the rules: whether it worked (None: canceled)
-    Saved(String, Rules, Outcome),
+    /// End of saving these rules: those written, as the helper prints them
+    /// (None: canceled)
+    Saved(String, Rules, failure::Printed),
     Name(String),
     Password(String),
     TogglePassword,
@@ -98,8 +99,8 @@ pub(super) enum Message {
     BlockTerminals,
     /// "Allow all" (true) or "Block all": the applications the search finds
     AllowAll(bool),
-    /// A toast's Undo: the allowed applications as they were
-    Undo(widget::ToastId, BTreeSet<String>),
+    /// A toast's Undo: the child, and what comes back
+    Undo(widget::ToastId, String, Before),
     /// "Change…": a child's list of sites
     OpenSites(String, SiteList),
     /// Typing a site, then adding it to the list shown
@@ -131,10 +132,19 @@ pub(super) enum Message {
     OpenAsked,
 }
 
+/// What a toast's Undo brings back
+#[derive(Clone, Debug)]
+pub(super) enum Before {
+    /// Applications allowed at once (true), or blocked
+    Apps(BTreeSet<String>, bool),
+    /// A site removed from a list
+    Site(SiteList, String),
+}
+
 /// What a card's "Try again" does again
 #[derive(Clone, Debug)]
 pub(super) enum Retry {
-    Save(String, Box<Rules>),
+    Save(String, Box<Change>),
     Create,
     Give,
     Remove(String),

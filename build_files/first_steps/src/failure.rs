@@ -146,6 +146,9 @@ impl<M> Failed<M> {
 /// the password wrong three times: pkexec's 126 and 127), or a failure
 pub type Outcome = Option<Result<(), Failure>>;
 
+/// The same with what the command printed
+pub type Printed = Option<Result<Vec<u8>, Failure>>;
+
 /// True when pkexec's exit code and error output say that the password
 /// prompt was dismissed or the password refused. The same codes also come
 /// from a shell that did not find a command (127) or could not run it
@@ -173,7 +176,7 @@ pub async fn output(
     args: Vec<String>,
     input: Option<String>,
     keep: bool,
-) -> Option<Result<Vec<u8>, Failure>> {
+) -> Printed {
     let mut command = tokio::process::Command::from(crate::host::program(program));
     let printed = if keep { Stdio::piped() } else { Stdio::null() };
     command.args(&args).stdout(printed);

@@ -115,6 +115,11 @@ impl<M: Clone + Send + 'static> Toasts<M> {
         self.shown.remove(id);
     }
 
+    /// What the Undo buttons on screen send
+    pub fn undos(&self) -> Vec<M> {
+        self.undo.borrow().clone()
+    }
+
     /// The window's page, with its toasts over it and the keys every window
     /// has (space_key.rs)
     pub fn over<'a>(&'a self, page: impl Into<Element<'a, M>>) -> Element<'a, M> {
@@ -326,5 +331,6 @@ mod tests {
         };
         toasts.remove(id);
         assert_eq!(newest(&toasts), Some(1));
+        assert_eq!(toasts.undos().len(), 1);
     }
 }

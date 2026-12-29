@@ -141,7 +141,7 @@ msgstr "Nombre"
 msgid "Password"
 msgstr "Contraseña"
 
-msgid "The child logs in with this name and password."
+msgid "The child uses it to log in."
 msgstr "Para iniciar la sesión del niño."
 
 msgid "Create"
@@ -331,7 +331,7 @@ msgstr "Hora de dormir, antes de un día de clase"
 
 # {}: the end of bedtime, "07:00"
 msgid "Sunday to Thursday, until {} the next morning"
-msgstr "De domingo a jueves, hasta las {} de la mañana siguiente"
+msgstr "De domingo a jueves, hasta las {} del día siguiente"
 
 msgid "Bedtime, Friday and Saturday"
 msgstr "Hora de dormir, viernes y sábado"
@@ -474,6 +474,9 @@ msgstr "Todavía no hay ningún sitio."
 
 msgid "Remove from the list"
 msgstr "Quitar de la lista"
+
+msgid "{} removed from the list."
+msgstr "{} quitado de la lista."
 
 msgid "Remove {}"
 msgstr "Quitar {}"
@@ -919,9 +922,6 @@ msgstr "Aprender a teclear jugando"
 msgid "Arithmetic, as a game"
 msgstr "Aritmética jugando"
 
-msgid "Kart racing"
-msgstr "Carreras de karts"
-
 msgid "Installing the apps for children…"
 msgstr "Instalando las aplicaciones para niños…"
 
@@ -1340,6 +1340,9 @@ msgstr "Escrito en la pantalla del niño"
 
 msgid "From a parent’s account"
 msgstr "Desde la cuenta de un padre o una madre"
+
+msgid "From a linked computer"
+msgstr "Desde un ordenador vinculado"
 
 # Under a parent's password, typed in a child's session (parental_password_view.rs)
 msgid "On a child’s account, the parental code is safer."

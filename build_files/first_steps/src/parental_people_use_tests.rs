@@ -269,6 +269,41 @@ fn a_parent_who_hesitates_adds_one_child() {
     });
 }
 
+/// The window closed while the account is made: what was chosen for it does
+/// not come by itself, and that is what will be said
+#[test]
+fn a_window_closed_leaves_an_account_to_finish() {
+    let test = "people_use_tests::a_window_closed_leaves_an_account_to_finish";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        i18n::init(&i18n::PARENTAL);
+        let makes = r#"while [ ! -e "$ROOT/go" ]; do sleep 0.02; done"#;
+        for (picked, more) in [(false, "false"), (true, "true")] {
+            gives(host, "pkexec", makes);
+            let mut lea = Person::<App>::opens(PARENT, SIZE);
+            lea.clicks("Add…");
+            lea.fills("Name", "Tom");
+            lea.fills("Password", "moonlight");
+            lea.clicks("Next");
+            if picked {
+                let (app, ..) = parental_kids::KIDS_APPS[0];
+                lea.window.app.kids.insert(app.to_owned());
+            }
+            let before = host.calls().len();
+            lea.clicks("Create");
+            lea.until(|_| {
+                host.calls()[before..]
+                    .iter()
+                    .any(|call| call.contains("add-child"))
+            });
+            let left = lea.leaves_running(host);
+            assert!(left.contains("\"title\":\"Add a child account\""), "{left}");
+            assert!(left.contains(&format!("\"more\":{more}")), "{left}");
+        }
+        host.write("/go", "");
+    });
+}
+
 /// The link above the title of "Add a child account": the first step again,
 /// with what was typed, then the first page
 #[test]
@@ -286,7 +321,11 @@ fn the_link_leads_out_of_adding_a_child() {
         assert!(lea.presses_named("Step 1 of 2: the account"));
         lea.sees("Next");
         lea.clicks("Next");
-        lea.sees("Create");
+        // In the room that a 1080p screen leaves the window, the end of the
+        // page is further down, but its buttons are there
+        lea.resizes(cosmic::iced::Size::new(SIZE.0, 693.0));
+        assert_eq!(lea.sees("Create").hidden_by(), 0.0);
+        assert_eq!(lea.sees("Back").hidden_by(), 0.0);
         lea.presses(Named::Escape);
         lea.sees("Next");
         assert!(lea.presses_named("Parental controls"));
@@ -555,7 +594,7 @@ fn a_finger_scrolls_again_at_once() {
         use_check::gives_all(host);
         tom(host);
         let scrolled = |times: u64| {
-            let mut lea = Person::<App>::opens(PARENT, (760.0, 420.0));
+            let mut lea = Person::<App>::opens(PARENT, (760.0, 400.0));
             lea.clicks("Tom");
             let top = lea.sees("Limit screen time").at.y;
             // (on the words of a row, which its switch takes)
@@ -640,9 +679,14 @@ fn a_parent_chooses_the_apps() {
         lea.sees("2 of 4.");
         assert_eq!(allowed(), [kart, paint]);
 
-        // Found by its name, all of them at once, then a mistake undone
+        // All of them at once, or those found by their name, then a mistake
+        // undone
         lea.clicks("Choose…");
         lea.sees("2 allowed out of 4");
+        lea.clicks("Block all");
+        lea.until(|_| allowed().is_empty());
+        lea.clicks_in_message();
+        lea.until(|_| allowed() == [kart, paint]);
         lea.clicks_field();
         lea.types("kart");
         lea.sees("One app found");

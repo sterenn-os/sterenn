@@ -185,7 +185,7 @@ pub fn same_account(stream: &UnixStream) -> bool {
 fn allowed() -> bool {
     let user = std::env::var("USER").unwrap_or_default();
     let rules = sterenn_core::parental_rules::Rules::load(&user);
-    !rules.is_some_and(|rules| rules.apps_enabled && !rules.allowed_apps.contains(list::APP_ID))
+    rules.is_none_or(|rules| rules.allows_app(list::APP_ID))
 }
 
 fn videos_off() -> bool {

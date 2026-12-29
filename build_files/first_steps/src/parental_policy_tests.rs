@@ -282,26 +282,6 @@ fn scripts() {
         ),
         downloaded("Minecraft.jar")
     );
-    // The system's loader starting a downloaded program
-    assert_eq!(
-        check(
-            "/usr/lib64/ld-linux-x86-64.so.2",
-            &["/lib64/ld-linux-x86-64.so.2", "/var/home/lea/Downloads/jeu"]
-        ),
-        downloaded("jeu")
-    );
-    assert_eq!(
-        check(
-            "/usr/lib64/ld-linux-x86-64.so.2",
-            &[
-                "ld.so",
-                "--library-path",
-                "/var/home/lea/lib",
-                "/usr/bin/true"
-            ]
-        ),
-        None
-    );
     // Scripts of the system run, whatever their options (Fedora's
     // shebangs: -sP, -Es)
     assert_eq!(
@@ -372,6 +352,34 @@ fn scripts() {
         code("perl")
     );
     assert_eq!(check("/usr/bin/node", &["node", "-e", "1"]), code("node"));
+    // A script of the system, with a module of the child
+    for option in ["-I.", "-Mgame", "-mgame", "-d:game"] {
+        let args = ["perl", option, "/usr/bin/x"];
+        assert_eq!(check("/usr/bin/perl", &args), code("perl"), "{option}");
+    }
+    for module in [
+        "-I/var/home/lea/lib",
+        "-I./lib",
+        "-I=/usr/lib:/var/home/lea/lib",
+    ] {
+        let args = ["gjs", module, "/usr/share/x.js"];
+        assert_eq!(check("/usr/bin/gjs", &args), downloaded("lib"));
+    }
+    assert_eq!(
+        check("/usr/bin/gjs", &["gjs", "-I/usr/lib", "/usr/share/x.js"]),
+        None
+    );
+    // Java: its folders of classes, not a property that names no code
+    let java = |option: &[&str]| {
+        let args = [&["java"], option, &["-jar", "/usr/share/x.jar"]].concat();
+        check("/usr/bin/java", &args)
+    };
+    assert_eq!(
+        java(&["-Djava.library.path=/var/home/lea/lib"]),
+        downloaded("lib")
+    );
+    assert_eq!(java(&["-Djava.io.tmpdir=/var/home/lea/tmp"]), None);
+    assert_eq!(java(&["-cp", "/usr/share/java"]), None);
     // (a class of its own, here, a name is a file of the child)
     assert!(check("/usr/bin/java", &["java", "-cp", "/var/home/lea", "Game"]).is_some());
     assert_eq!(
@@ -394,6 +402,91 @@ fn scripts() {
     );
 }
 
+/// A program of the system that takes code from the child's files, an editor
+/// that runs any code and what the loader starts: only for a child who may
+/// use a terminal, or that very program
+#[test]
+fn code_brought_into_a_program_of_the_system() {
+    let session = "0::/user.slice/user-1001.slice/session-3.scope\n";
+    let mut apps = [
+        app("term", None, Some("/usr/bin/cosmic-term")),
+        app("files", None, Some("/usr/bin/cosmic-files")),
+        app("vim", None, Some("/usr/bin/vim")),
+    ];
+    apps[0].categories = vec!["TerminalEmulator".to_owned()];
+    let policy = |allowed: &[&str]| {
+        let allowed = allowed.iter().map(|id| (*id).to_owned()).collect();
+        Policy::new(&apps, &allowed)
+    };
+    let loading = |loads: &[&str]| Process {
+        loads: loads.iter().map(|file| (*file).to_owned()).collect(),
+        ..process(Some("/usr/bin/cosmic-files"), 0, session, &["cosmic-files"])
+    };
+    let theirs = loading(&["/usr/lib64/x.so", "/var/home/lea/game.so"]);
+    let stop = Some(Stop::Downloaded("game.so".to_owned()));
+    assert_eq!(policy(&["files"]).check(&theirs, &place), stop);
+    assert_eq!(policy(&["files", "term"]).check(&theirs, &place), None);
+    let system = loading(&["/usr/lib64/x.so", "/nowhere"]);
+    assert_eq!(policy(&["files"]).check(&system, &place), None);
+    // Applications not validated: a downloaded program runs, this too
+    let own = Policy::own_only(&BTreeSet::new(), &BTreeSet::new());
+    assert_eq!(own.check(&theirs, &place), None);
+
+    let run = |allowed: &[&str], program: &str, args: &[&str]| {
+        policy(allowed).check(&process(Some(program), 0, session, args), &place)
+    };
+    let make = Some(Stop::Code("make".to_owned()));
+    assert_eq!(run(&["files"], "/usr/bin/make", &["make"]), make);
+    assert_eq!(run(&["term"], "/usr/bin/make", &["make"]), None);
+    assert_eq!(run(&["vim"], "/usr/bin/vim", &["vim"]), None);
+    let vim = Some(Stop::App("VIM".to_owned()));
+    assert_eq!(run(&["term"], "/usr/bin/vim", &["vim"]), vim);
+    // What starts any program under its own name, and the system's scripts
+    // that run any other
+    let loader = "ld-linux-x86-64.so.2";
+    for (program, args, name) in [
+        (loader, &[loader, "/bin/cosmic-term"][..], loader),
+        ("qemu-aarch64-static", &["game"], "qemu-aarch64-static"),
+        ("python3.15", &["python3", "/usr/bin/pip-3.15"], "pip-3.15"),
+        ("python3.15", &["python3", "/usr/bin/pydoc3"], "pydoc3"),
+    ] {
+        let program = format!("/usr/bin/{program}");
+        let stop = Some(Stop::Code(name.to_owned()));
+        assert_eq!(run(&["files"], &program, args), stop, "{program}");
+        assert_eq!(run(&["term"], &program, args), None, "{program}");
+    }
+    // What cannot be told has the program's name
+    let unknown = loading(&["/proc/42/environ/LD_AUDIT"]);
+    let of_proc = |file: &str| match file {
+        "/proc/42/environ/LD_AUDIT" => Place::Theirs,
+        file => place(file),
+    };
+    let stop = Some(Stop::Downloaded("cosmic-files".to_owned()));
+    assert_eq!(policy(&["files"]).check(&unknown, &of_proc), stop);
+    let here = loading(&["."]);
+    assert_eq!(policy(&["files"]).check(&here, &place), stop);
+    let gjs = ["gjs", "-I", "/var/home/lea/..", "/usr/share/x.js"];
+    let stop = Some(Stop::Downloaded("gjs".to_owned()));
+    assert_eq!(run(&["files"], "/usr/bin/gjs", &gjs), stop);
+
+    // Time up with the applications for school kept: what the desktop loads
+    // is judged as it was the rest of the day
+    let school = |usual: &Policy| policy(&["files"]).for_school(usual).check(&theirs, &place);
+    let stop = Some(Stop::Downloaded("game.so".to_owned()));
+    assert_eq!(school(&policy(&["files"])), stop);
+    assert_eq!(school(&policy(&["term"])), None);
+    assert_eq!(school(&own), None);
+    // ... not what the child starts
+    for program in ["/usr/bin/make", "/usr/lib64/ld-linux-x86-64.so.2"] {
+        let started = process(Some(program), 0, session, &["x", "/var/home/lea/game"]);
+        let name = program.rsplit('/').next().unwrap().to_owned();
+        for usual in [&own, &policy(&["term"])] {
+            let stop = policy(&["files"]).for_school(usual).check(&started, &place);
+            assert_eq!(stop, Some(Stop::Code(name.clone())));
+        }
+    }
+}
+
 #[test]
 fn interpreters() {
     let kind = |p: &str| interpreter(Path::new(p));
@@ -406,22 +499,21 @@ fn interpreters() {
     );
     assert_eq!(kind("/usr/bin/bash"), Some(Interpreter::Shell));
     assert_eq!(kind("/usr/bin/sh"), Some(Interpreter::Shell));
-    assert_eq!(
-        kind("/usr/lib64/ld-linux-x86-64.so.2"),
-        Some(Interpreter::Loader)
-    );
-    assert_eq!(
-        kind("/usr/lib/ld-linux-aarch64.so.1"),
-        Some(Interpreter::Loader)
-    );
-    // The loader by any of its names, a library is none
-    for loader in [
+    // (the loader by any of its names, a library is none)
+    for program in [
+        "/usr/lib64/ld-linux-x86-64.so.2",
+        "/usr/lib/ld-linux-aarch64.so.1",
         "/usr/lib/ld-linux",
         "/usr/lib64/ld-2.39.so",
         "/usr/lib/ld.so",
+        "/usr/bin/vim",
+        "/usr/bin/vi",
+        "/usr/bin/emacs-30.2-pgtk",
+        "/usr/bin/qemu-aarch64_be-static",
     ] {
-        assert_eq!(kind(loader), Some(Interpreter::Loader), "{loader}");
+        assert_eq!(kind(program), Some(Interpreter::Workshop), "{program}");
     }
+    assert_eq!(kind("/usr/bin/qemu-ga"), None);
     assert_eq!(kind("/usr/lib64/libgame.so"), None);
     assert_eq!(kind("/usr/bin/ld-tool"), None);
     assert_eq!(kind("/usr/bin/cosmic-term"), None);
@@ -435,6 +527,11 @@ fn downloaded() {
         "/var/home/lea/Downloads/tor-browser/firefox"
     )));
     assert!(is_downloaded(Path::new("/tmp/.mount_torbrXYZ/AppRun")));
+    // (the folder itself, where libraries are looked for)
+    for folder in ["/tmp", "/var/tmp", "/home"] {
+        assert!(is_downloaded(Path::new(folder)), "{folder}");
+    }
+    assert!(!is_downloaded(Path::new("/tmpfiles/x")));
     assert!(!is_downloaded(Path::new("/usr/bin/cosmic-term")));
     assert!(!is_downloaded(Path::new("/app/bin/discord")));
 }
@@ -464,6 +561,16 @@ fn each_interpreter_s_options() {
             "x.py",
         ),
         ("/usr/bin/python3", &["python3", "--", "-x.py"], "-x.py"),
+        // (a value in the same word, or after the last letter of one)
+        ("/usr/bin/python3", &["python3", "-Wignore", "x.py"], "x.py"),
+        (
+            "/usr/bin/python3",
+            &["python3", "-sW", "once", "x.py"],
+            "x.py",
+        ),
+        ("/usr/bin/python3", &["python3", "-si", "x.py"], "inline"),
+        ("/usr/bin/bash", &["bash", "-euo", "pipefail", "x"], "x"),
+        ("/usr/bin/java", &["java", "-Xshare:dump", "x.jar"], "x.jar"),
         // (what follows an option for a file is one, whatever its name)
         ("/usr/bin/php", &["php", "-f", "-x.php"], "-x.php"),
         ("/usr/bin/java", &["java", "-jar", "-x.jar"], "-x.jar"),
@@ -598,11 +705,19 @@ fn reads_a_process() {
     std::os::unix::fs::symlink(&host.root, dir.join("root")).unwrap();
     std::fs::write(dir.join("cmdline"), "true\0--x\0\0").unwrap();
     std::fs::write(dir.join("cgroup"), "0::/user.slice/app.scope\n").unwrap();
+    std::fs::write(dir.join("environ"), "LD_PRELOAD=/home/lea/a.so\0").unwrap();
     let process = Process::read(42, me).unwrap();
     assert_eq!(process.exe.as_deref(), Some(program.as_path()));
     assert_eq!(process.exe_owner, Some(0));
     assert_eq!(process.args, ["true", "--x"]);
+    // (its own name can be empty)
+    std::fs::write(dir.join("cmdline"), "\0/home/lea/x\0").unwrap();
+    let nameless = Process::read(42, me).unwrap();
+    assert_eq!(nameless.args, ["", "/home/lea/x"]);
+    std::fs::write(dir.join("cmdline"), "\0").unwrap();
+    assert!(Process::read(42, me).unwrap().args.is_empty());
     assert!(process.host_root && process.host_program);
+    assert_eq!(process.loads, ["/home/lea/a.so"]);
     assert_eq!(process.cgroup, "0::/user.slice/app.scope\n");
     assert!(Process::read(42, me + 1).is_none());
     assert!(Process::read(43, me).is_none());
@@ -610,14 +725,19 @@ fn reads_a_process() {
         processes(me).iter().map(|p| p.pid).collect::<Vec<_>>(),
         [42]
     );
-    // A program removed while running. A sandbox's root
-    std::fs::remove_file(dir.join("exe")).unwrap();
-    std::os::unix::fs::symlink("/usr/bin/gone (deleted)", dir.join("exe")).unwrap();
+    // A program of the system under another root (unshare)
     std::fs::remove_file(dir.join("root")).unwrap();
     std::fs::create_dir_all(dir.join("root")).unwrap();
     let process = Process::read(42, me).unwrap();
+    assert!(!process.host_root && process.host_program);
+    assert_eq!(process.loads, ["/home/lea/a.so"]);
+    // A program removed while running, in a sandbox
+    std::fs::remove_file(dir.join("exe")).unwrap();
+    std::os::unix::fs::symlink("/usr/bin/gone (deleted)", dir.join("exe")).unwrap();
+    let process = Process::read(42, me).unwrap();
     assert_eq!(process.exe.as_deref(), Some(Path::new("/usr/bin/gone")));
     assert!(!process.host_root && !process.host_program);
+    assert!(process.loads.is_empty());
     // Files it names: the system's (root's), its own, none
     std::fs::remove_dir_all(dir.join("root")).unwrap();
     std::os::unix::fs::symlink("/", dir.join("root")).unwrap();
@@ -661,6 +781,15 @@ fn reads_a_process() {
     std::fs::remove_file(dir.join("root")).unwrap();
     std::os::unix::fs::symlink(&host.root, dir.join("root")).unwrap();
     assert_eq!(process.place("/opt/game/start"), Place::Theirs);
+    // /dev/null has nothing to read, unless a file of its own took its place
+    // (a file of root's stands for the device: a container's belongs to nobody)
+    let null = host.path("/dev/null");
+    std::fs::create_dir_all(null.parent().unwrap()).unwrap();
+    std::os::unix::fs::symlink("/usr/bin/true", &null).unwrap();
+    assert_eq!(process.place("/dev/null"), Place::System);
+    std::fs::remove_file(&null).unwrap();
+    std::os::unix::fs::symlink(&game, &null).unwrap();
+    assert_eq!(process.place("/dev/null"), Place::Theirs);
     std::fs::remove_file(dir.join("exe")).unwrap();
     std::os::unix::fs::symlink(&game, dir.join("exe")).unwrap();
     let process = Process::read(42, me).unwrap();

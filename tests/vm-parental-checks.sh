@@ -25,7 +25,9 @@ cp "${rules}" "${work}/rules.json" || { echo "FAIL ${child} has no rules"; exit 
 clean() {
     kill "${LISTEN_PID:-}" 2>/dev/null
     pkill -KILL -u "${child}" -x stick-game
-    rm -rf "${probe}" "${stick}" "${home}/.ssh"
+    pkill -KILL -u "${child}" -f '^sleep 30[12]$'
+    rm -rf "${probe}" "${stick}" "${home}/.ssh" "${home}/brought"
+    [[ ! -e "${work}/bashrc" ]] || cat "${work}/bashrc" > "${home}/.bashrc"
     rmdir --ignore-fail-on-non-empty "${stick%/*}"
     /usr/libexec/sterenn-parental-helper set "${child}" < "${work}/rules.json" >/dev/null \
         || echo "FAIL could not give ${child} its rules back"
@@ -183,6 +185,30 @@ logged "${child}: stopped ${stick}/stick-game" \
     || echo "FAIL the service did not stop a program on a USB stick"
 ! pgrep -u "${child}" -x stick-game >/dev/null \
     || echo "FAIL a program on a USB stick still runs on a child's account"
+
+# A library and a module of the child's in programs of the system, brought by
+# a line of ~/.bashrc, which a session reads as it opens. Without that line,
+# the same programs run
+brought="${home}/brought"
+install -d -o "${child}" "${brought}"
+install -m 0755 -o "${child}" /usr/lib64/libz.so.1 "${brought}/game.so"
+[[ -e "${home}/.bashrc" ]] || install -m 0644 -o "${child}" /dev/null "${home}/.bashrc"
+cp "${home}/.bashrc" "${work}/bashrc"
+as_login() { runuser -l "${child}" -c "setsid -f $* >/dev/null 2>&1 </dev/null" 2>/dev/null; }
+as_login sleep 301
+sleep 3
+pgrep -u "${child}" -f '^sleep 301' >/dev/null || echo "FAIL the service stops a program of the system"
+echo "export PYTHONPATH=${brought}" >> "${home}/.bashrc"
+as_login python3 "${probe}"
+logged "${child}: stopped /usr/bin/python3.*brought" \
+    || echo "FAIL the service did not stop a script of the system with a module of the child"
+echo "export LD_PRELOAD=${brought}/game.so" >> "${home}/.bashrc"
+as_login sleep 302
+logged "${child}: stopped .*game.so" \
+    || echo "FAIL the service did not stop a program of the system with a library of the child"
+! pgrep -u "${child}" -f '^sleep 302' >/dev/null \
+    || echo "FAIL a program of the system runs with a library of the child"
+cat "${work}/bashrc" > "${home}/.bashrc"
 
 # No terminal among the child's apps: a text console and SSH refuse it, also
 # when it may use the computer (no time limit nor bedtime for this check)
