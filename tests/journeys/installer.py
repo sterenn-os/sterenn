@@ -29,8 +29,7 @@ def tries_it(person):
     screen.press("ret")
     computer.expects("no live desktop", "pgrep -u liveuser -x cosmic-panel", 300)
     screen.on_black = False
-    # (the welcome of the live session)
-    screen.still(30)
+    screen.see("Welcome to Sterenn OS", within=120)
     screen.shot("live-session")
     person.closes_everything()
 

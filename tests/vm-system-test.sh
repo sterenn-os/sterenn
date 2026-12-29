@@ -19,8 +19,8 @@ OUT="$(realpath -m "$3")"
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
 SYSTEM="${TESTS_DIR}/system"
-# shellcheck disable=SC2034 # Read by vm_check_crashes: some parts restart
-CRASHES_SINCE=all
+# Read by vm_check_crashes, from the journeys too: some parts restart
+export CRASHES_SINCE=all
 errors=0
 # A finding: the other checks of the part still run
 problem() { echo "::error::${PART}: $*"; errors=1; }

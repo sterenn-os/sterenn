@@ -162,7 +162,7 @@ def differences(known, now):
         lines += [f"{part}: {name}: {answer}, not on the list" for name, answer in have.items()]
     for part in ("sudo", "groups"):
         lines += [f"{part}: {kind}: {may}, not {known[part].get(kind)}" for kind, may in now[part].items()
-                  if may != known[part].get(kind)]
+                  if sorted(may) != sorted(known[part].get(kind, []))]
     raised = listed(known["raised"])
     lines += [f"raised: {name}: not on the list" for name in now["raised"] if name not in raised]
     lines += [f"raised: {name} is no longer there: take it off the list" for name in raised

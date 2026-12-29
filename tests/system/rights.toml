@@ -61,12 +61,13 @@
     "net.hadess.PowerProfiles.release-profile", "net.hadess.PowerProfiles.switch-profile",
     "org.freedesktop.UPower.PowerProfiles.hold-profile", "org.freedesktop.UPower.PowerProfiles.release-profile",
     "org.freedesktop.UPower.PowerProfiles.switch-profile", "org.freedesktop.UPower.enable-charging-limit",
+    "org.freedesktop.UPower.set-charge-strategy",
     # Disks and keys that are plugged in, not the computer's own
     "org.freedesktop.udisks2.ata-check-power", "org.freedesktop.udisks2.ata-smart-update",
     "org.freedesktop.udisks2.ata-standby", "org.freedesktop.udisks2.cancel-job",
     "org.freedesktop.udisks2.eject-media", "org.freedesktop.udisks2.encrypted-change-passphrase",
     "org.freedesktop.udisks2.encrypted-unlock", "org.freedesktop.udisks2.filesystem-mount",
-    "org.freedesktop.udisks2.loop-setup", "org.freedesktop.udisks2.modify-device",
+    "org.freedesktop.udisks2.modify-device",
     "org.freedesktop.udisks2.nvme-smart-update", "org.freedesktop.udisks2.power-off-drive",
     "org.freedesktop.udisks2.rescan",
     # systemd's defaults: containers that hold only the account's own rights, and
