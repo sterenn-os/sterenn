@@ -270,10 +270,14 @@ build or the tests is not listed. The Full Changelog link covers it.
 `build-live-iso.yml` builds one ISO per image (with the live session files,
 `iso_files/`, of the commit the image was built from) and installs each in
 a virtual machine. `promote-stable.yml` runs it on the image about to become
-`stable` and uploads the ISOs to Cloudflare R2 once `stable` has moved. Run
-by hand, it rebuilds the ISOs of the current `stable` and uploads them if
-the installed systems start.
+`stable` and uploads the ISOs to Cloudflare R2 once `stable` has moved.
 
+- **By hand on `main`**, it rebuilds the ISOs of the current `stable` and
+  puts them online if the installed systems start.
+- **By hand on another branch**, made from `main`, it puts the `testing`
+  image in the ISOs, with the branch's `iso_files/`, installs them the same
+  way and publishes nothing. They stay for a week in the run's artifacts, to
+  try them on a computer: `gh workflow run build-live-iso.yml --ref <branch>`.
 - Both ISOs together must stay under **10 GB**, R2's free tier. Over
   9.5 GB in the bucket, the upload warns and opens an issue. Over 10 GB, the
   new ISOs are not published. Each upload counts both ISOs of the run at
@@ -453,10 +457,12 @@ the login screen's `sterenn-vm-display`.
 `check-cosmic-version.yml` follows the Fedora release of Fedora's `latest`
 bootable image, once Universal Blue builds NVIDIA's modules for it. Its pull
 request for a new Fedora release is **merged by hand**: the
-pull request build only boot-tests the image, not the ISO install. Before
-merging, run `build-live-iso.yml` by hand on the branch (or right after the
-merge) and check the install test. A Fedora release that ships an older
-COSMIC than the pinned one is never proposed.
+pull request build only boot-tests the image, not the ISO install, which
+needs a published image. Once the merged commit is in `testing`, run
+`build-live-iso.yml` by hand on a branch ("Live ISOs", above) and check the
+install test: the next promotion stops there if the installer is broken.
+A Fedora release that ships an older COSMIC than the pinned one is never
+proposed.
 What that release breaks shows months before: see the "What the next Fedora
 breaks" issue, which `check-next-fedora.yml` writes again each week.
 

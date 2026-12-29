@@ -5,7 +5,7 @@
 # see: clean boot, updates followed, btrfs, time zone, keyboard, clock, login.
 # Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
 #   <image ref>: the image installed systems should follow (e.g. ...:stable)
-#   EXPECTED_VERSION: the version of the image in the ISO, when known
+#   EXPECTED_VERSION: the version of the image in the ISO
 #   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the layout
 #     chosen in the installer. With 4 GB of memory and 2 processors
 #   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone, the
@@ -17,6 +17,7 @@ trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 ISO="$(realpath "$1")"
 IMAGE_REF="$2"
 OUT="$(realpath -m "$3")"
+: "${EXPECTED_VERSION:?The version of the image in the ISO is not given}"
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
 
@@ -393,11 +394,9 @@ fi
 booted="$(vm_status | jq -r '.status.booted.image.image | "\(.transport) \(.image)"')"
 [[ "${booted}" == "registry ${IMAGE_REF}" ]] \
     || error "The installed system follows '${booted}', not 'registry ${IMAGE_REF}': updates would not come from GHCR"
-if [[ -n "${EXPECTED_VERSION:-}" ]]; then
-    version="$(vm_status | jq -r '.status.booted.image.version // empty')"
-    [[ "${version}" == "${EXPECTED_VERSION}" ]] \
-        || error "The installed system runs version '${version}', not ${EXPECTED_VERSION} (the image in the ISO)"
-fi
+version="$(vm_status | jq -r '.status.booted.image.version // empty')"
+[[ "${version}" == "${EXPECTED_VERSION}" ]] \
+    || error "The installed system runs version '${version}', not ${EXPECTED_VERSION} (the image in the ISO)"
 vm_check_system installed || errors=1
 vm_check_tuning installed || errors=1
 
