@@ -203,6 +203,9 @@ fn the_header_bars_tooltips_cover_nothing() {
                 lea.moves_to(Point::new(1.0, lea.size.height - 1.0));
                 let before = lea.pixels();
                 lea.moves_to(button.at.center());
+                let passing = lea.pixels();
+                assert_eq!(changed(lea.size, button.at, &before, &passing), None);
+                std::thread::sleep(sterenn_apps::tip::A_MOMENT);
                 let after = lea.pixels();
                 let words = changed(lea.size, button.at, &before, &after).expect(name);
                 for other in controls.iter().filter(|it| it.at != button.at) {
