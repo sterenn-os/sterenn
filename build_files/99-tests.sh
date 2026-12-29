@@ -1306,8 +1306,16 @@ dnsmasq --version | grep -qw nftset || { echo "dnsmasq has no nftset support"; e
 # ... and SELinux lets it fill the sets (build_files/26-parental-controls.sh)
 semodule -l | grep -qx sterenn_parental_dns \
     || { echo "The SELinux module for the web filter's nftables sets is missing"; exit 1; }
-semodule -l | grep -qx sterenn_parental_login \
-    || { echo "The SELinux module for the login check is missing"; exit 1; }
+# ... and, of the programs that log in, the login screen, the text consoles
+# and SSH read the children's rules, no other
+readers="$(python3 -c '
+import glob, setools
+policy = setools.SELinuxPolicy(glob.glob("/etc/selinux/targeted/policy/policy.*")[0])
+rules = setools.TERuleQuery(policy, ruletype=["allow"], target="var_lib_t", tclass=["file"], perms=["read"])
+readers = {str(kind) for rule in rules.results() for kind in rule.source.expand()}
+print(*sorted(readers & {str(kind) for kind in policy.lookup_typeattr("login_pgm").expand()}))')"
+[[ "${readers}" == "local_login_t sshd_session_t xdm_t" ]] \
+    || { echo "SELinux lets these login programs read the rules: ${readers}"; exit 1; }
 test -f /usr/lib/systemd/system/sterenn-family-dns@.service
 test ! -e /usr/lib/systemd/system/sterenn-family-dns.service
 for service in cosmic-greeter greetd; do
