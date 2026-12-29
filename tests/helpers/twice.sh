@@ -112,6 +112,8 @@ for delay in 0 0.2 0.5 0.8 1.2 1.6 2; do
         && if logged staged; then [[ "$(cat "${T}/hold/update-dropped")" == "sha256:newer 45.20261129" ]]; fi; } \
         && ok || fail "rollback ${delay} s after the start of an update: ${output} $(jq -c .status "${versions}") $(cat "${LOG}")"
 done
+# (an update stopped while it asked bootc leaves a file in /run until the restart)
+rm -f "${T}/run"/*
 
 twice "sterenn-login-pictures" "sterenn-login-pictures"
 
