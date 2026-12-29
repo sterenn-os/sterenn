@@ -6,10 +6,12 @@ a small change to the code. A test notices it when it fails or never ends.
 Those that do not build, or that .cargo/mutants.toml excludes, do not count.
 
 Prints the mutants missed, the files under the floor, then the total. With
---check, exits with 1 under the floor. With --exclusions, reads the list of
-every mutant and names the lines of mutants.toml that match none any more.
+--check, exits with 1 under the floor, or without any mutant unless --change
+says that the outcomes are those of a change. With --exclusions, reads the
+list of every mutant and names the lines of mutants.toml that match none any
+more.
 
-Usage: tests/mutants.py [--check] <outcomes.json>...
+Usage: tests/mutants.py [--check [--change]] <outcomes.json>...
        cargo mutants --list --no-config -p <package>... | tests/mutants.py --exclusions
 """
 import json
@@ -36,7 +38,8 @@ def exclusions(mutants):
 def main():
     if sys.argv[1:] == ["--exclusions"]:
         exclusions(sys.stdin.read().splitlines())
-    paths = [arg for arg in sys.argv[1:] if arg != "--check"]
+    options = {arg for arg in sys.argv[1:] if arg.startswith("--")}
+    paths = [arg for arg in sys.argv[1:] if arg not in options]
     noticed, missed, names = Counter(), Counter(), []
     for path in paths:
         for outcome in json.loads(Path(path).read_text(encoding="utf-8"))["outcomes"]:
@@ -58,10 +61,11 @@ def main():
             print(f"{share:5.1f} %  {file} ({missed[file]} missed of {noticed[file] + missed[file]})")
     total = sum(noticed.values()) + sum(missed.values())
     if not total:
-        sys.exit("mutants.py: no mutant was tested (cargo mutants first runs the tests on the unchanged code)")
+        print("No mutant was tested")
+        sys.exit(1 if options == {"--check"} else 0)
     share = 100.0 * sum(noticed.values()) / total
     print(f"Root programs and linked computers: {share:.2f} % of {total} mutants noticed (floor {FLOOR:.0f} %)")
-    if "--check" in sys.argv[1:] and share < FLOOR:
+    if "--check" in options and share < FLOOR:
         sys.exit(1)
 
 

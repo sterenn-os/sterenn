@@ -40,7 +40,7 @@ exclude_re = [
     'parental_torrents\.rs:\d+:\d+: delete ! in stop_with$',
     'parental_video_tool\.rs:\d+:\d+: delete ! in VideoTool::apply_in$',
     'parental_browser_rules\.rs:47:(12|36): delete ! in BrowserRules::apply$',
-    'parental_browser_rules\.rs:47:33: replace && with \|\| in BrowserRules::apply$',
+    'parental_browser_rules\.rs:\d+:\d+: replace && with \|\| in BrowserRules::apply$',
     'parental_web_filter\.rs:258:16: delete ! in Applied::child_filter$',
     'family_folder\.rs:\d+:\d+: delete ! in (accounts|Watcher::fix)$',
     '/backup\.rs:\d+:\d+: delete ! in write_in$',

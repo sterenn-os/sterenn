@@ -588,7 +588,8 @@ step. The usual causes:
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
-| "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
+| "All checks" | Another workflow of the same commit failed (the log names the first one, while others can still run), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
+| "All checks": "Did not start on …" | GitHub missed the pull request (`lint.yml`), or its change from a draft to ready for review (the others) | Push the next commit. For the others, making it a draft and ready again is enough |
 | "All checks": "screen(s) changed that the description does not name" | The pull request changes how a screen of our apps looks | See "The screens of our apps" below |
 | "All checks": "GitHub did not start CodeQL" | GitHub missed the pull request | Merge `main` into the branch, or push the next commit: each push starts an analysis |
 | "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code, or GitHub lacks the result of a language ("configuration not found") | Fix the problem. For a false alarm, dismiss the alert with its reason, then re-run "All checks". For a missing result, merge `main` into the branch |
@@ -624,6 +625,14 @@ image goes through what people do with it:
   changed test, or for a line "No test: ..." in the Tests section that says
   why there is none (`tests/check-fix-has-test.py`).
 
+On a draft, the image build leaves out the journeys and the update from
+stable, and its boot test is the short one. The update test
+(`test-update.yml`) waits too. Marking the pull request as ready for review
+builds its last commit again with all of them, and only then does it get the
+check that the rule on `main` asks for. A draft suits a change that still
+moves, with its review before the long tests. A change that is ready from the
+start is merged sooner without one.
+
 These jobs run beside the boot test, which takes longer. Each one builds the
 image for itself: waiting for a shared copy would take longer than that. A
 defect that got past them all needs a new check in the one that could have
@@ -636,7 +645,8 @@ The apps' unit tests draw every screen they lay out (`fits_check.rs`), and
 each pull request compares them to the pixel with those of `main`
 (`tests/app-screens.py`, the job "Screens of our apps" of the image build).
 A change that only one page needed can move another one: "All checks" fails
-until the description names each screen that changed.
+until the description names each screen that changed, as soon as that job has
+their list.
 
 1. Open the run "Build container image" of the pull request. Its summary
    lists the screens, and its `changed-screens` artifact shows each one
@@ -749,9 +759,11 @@ is missing there.
 `just coverage`, `just mutants` and `just shell-mutants` measure them
 (`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
 [test measures](../.github/workflows/test-measures.yml) run, which opens an
-issue when a measure falls below its floor. After a change to a root
-program, `just mutants 3 main` shows what its tests miss in what changed
-since `main`, and after one to a script, `just shell-mutants <script>`. A
+issue when a measure falls below its floor. Started by hand on a branch, that
+run takes only the mutants of the code that the branch changes, or all of them
+with `all_mutants`. After a change to a root program, `just mutants 3 main`
+shows what its tests miss in what changed since `main`, and after one to a
+script, `just shell-mutants <script>`. A
 mutant of the programs that no test can notice (only what is logged changes,
 an endless loop) goes in `build_files/first_steps/.cargo/mutants.toml` with
 its reason. The lint fails when a line of that file names no mutant any more.
@@ -1165,8 +1177,9 @@ directly, force a push or delete it, maintainers included. "All checks"
 waits for CodeQL's result and for every other workflow run of the commit, so
 it is the only check the rule names. The others run only when their files
 change, and a check the rule names but that does not run keeps a pull
-request waiting forever. GitHub does not run CodeQL on the pull requests of
-forks, so theirs are merged without its result.
+request waiting forever. On a draft, it has another name ("Checks of the
+draft"), which the rule does not count. GitHub does not run CodeQL on the pull
+requests of forks, so theirs are merged without its result.
 
 A branch pushed with the workflow token starts no workflow, and the runs of
 a pull request opened with it wait for a person's approval ("All checks"

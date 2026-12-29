@@ -7,11 +7,17 @@ name: Test measures
 # (tests/shell-mutants.py), and those scripts started twice at once, many
 # times. Thousands of random days against the screen time rules. A shortfall
 # fails the run, which opens a "CI failure" issue. Never on pull requests:
-# the unit tests themselves run in the image build.
+# the unit tests themselves run in the image build. By hand on a branch, only
+# the mutants of the code that the branch changes, or all of them if asked.
 on:
   schedule:
     - cron: '23 2 * * 0'
   workflow_dispatch:
+    inputs:
+      all_mutants:
+        description: On a branch, the mutants of the code it does not change too
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,6 +28,8 @@ permissions: {}
 
 env:
   CARGO_TERM_COLOR: never
+  # The mutants of what changed since then, all of them without it
+  SINCE: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && !inputs.all_mutants && format('origin/{0}', github.event.repository.default_branch) || '' }}
 
 jobs:
   coverage:
@@ -84,41 +92,37 @@ jobs:
       fail-fast: false
       matrix:
         shard: [0, 1, 2, 3, 4]
-    env:
-      PACKAGES: -p sterenn-core -p sterenn-family-keys -p sterenn-family-link -p sterenn-pam-parental
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # The commit where a branch left main
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Install just
+        uses: ./.github/actions/install-just
 
       - name: cargo-mutants
         uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         with:
           tool: cargo-mutants@27.1.0
 
+      # (the total decides, below)
       - name: Mutants, a fifth of them
-        working-directory: build_files/first_steps
         env:
           SHARD: ${{ matrix.shard }}
           CARGO_PROFILE_DEV_DEBUG: "0"
-          # Copies the crate there: some tests read ../../system_files
-          TMPDIR: ${{ github.workspace }}/output
-        run: |
-          mkdir -p "${TMPDIR}"
-          # A mutant that loops for ever fails at 4 GB, before the runner stops
-          ulimit -v 4194304
-          # (missed mutants make it end with 2, timeouts with 3: the total decides, below)
-          status=0
-          # shellcheck disable=SC2086 # one word per package
-          cargo mutants ${PACKAGES} --shard "${SHARD}/5" -j 3 -o "${RUNNER_TEMP}" || status=$?
-          [[ "${status}" == 0 || "${status}" == 2 || "${status}" == 3 ]]
+        run: just mutants 3 "${SINCE}" --shard "${SHARD}/5"
 
       - name: Keep the outcomes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutants-${{ matrix.shard }}
-          path: ${{ runner.temp }}/mutants.out/outcomes.json
+          path: build_files/first_steps/mutants.out/outcomes.json
+          # A change can have less than five mutants, or none
+          if-no-files-found: ${{ env.SINCE && 'ignore' || 'error' }}
           retention-days: 14
 
   mutants-total:
@@ -142,7 +146,10 @@ jobs:
           path: ${{ runner.temp }}/mutants
 
       - name: Total
-        run: python3 -I tests/mutants.py --check "${RUNNER_TEMP}"/mutants/*/outcomes.json
+        run: |
+          # (a single artifact comes without a folder of its own)
+          shopt -s nullglob globstar
+          python3 -I tests/mutants.py --check ${SINCE:+--change} "${RUNNER_TEMP}"/mutants/**/outcomes.json
 
   # The scripts that run as root, each fault in a copy of its own, with stubs
   # for what changes the system. Most of a test's time is waiting, hence more

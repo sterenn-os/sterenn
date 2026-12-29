@@ -12,11 +12,13 @@
 #   tests/vm-lib.sh alone (the boot test of every image build runs it), nor of
 #   the image: build.yml updates `stable` to the pull request's own.
 name: Test image updates
+run-name: "${{ github.event.pull_request.draft && format('Without the long tests: {0}', github.event.pull_request.title) || '' }}"
 
 on:
   pull_request:
     branches:
       - main
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'tests/vm-update-test.sh'
       - 'tests/vm-family.sh'
@@ -95,6 +97,8 @@ jobs:
   update_test:
     name: Update ${{ matrix.image_suffix && format('{0} ', matrix.image_suffix) || '' }}${{ inputs.from_tag || 'stable' }} to ${{ inputs.to_tag || 'testing' }}
     needs: images
+    # A draft has it once it is ready for review
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 170
     strategy:

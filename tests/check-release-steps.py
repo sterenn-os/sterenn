@@ -6,9 +6,10 @@ registry and GitHub are stand-ins kept in a file, so a fault in these steps
 shows on the pull request that brings it, not at the next promotion.
 
 Also checks that a workflow called by another one gets each secret it uses:
-one that is not passed is empty, and the run only fails once on main. And
-that the provenance of the images and ISOs still says all of what made them. And
-that what a person types in the form of a workflow is checked before its use.
+one that is not passed is empty, and the run only fails once on main. That
+the provenance of the images and ISOs still says all of what made them. That
+what a person types in the form of a workflow is checked before its use. And
+that the long tests a draft leaves out run before its merge.
 
 Usage: tests/check-release-steps.py (needs bash, git, jq and PyYAML)
 """
@@ -19,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,8 +38,11 @@ RECALL = "stable was recalled: the weekly promotion waits"
 
 # gh, skopeo, cosign, podman and sleep: one program, under each name
 STAND_IN = r'''#!/usr/bin/env python3
-import json, os, subprocess, sys
+import fcntl, json, os, subprocess, sys
 path = os.environ["STATE"]
+# One call at a time: some steps run two scripts side by side
+alone = open(path + ".lock", "w")
+fcntl.flock(alone, fcntl.LOCK_EX)
 state = json.load(open(path))
 name, args = os.path.basename(sys.argv[0]), sys.argv[1:]
 state["calls"].append([name, *args])
@@ -163,6 +168,8 @@ if name == "gh":
         end()
     if what == "run view":
         end({"status": "completed", "conclusion": state["all_checks"]})
+    if what == "pr diff":
+        end(state["files"])
     if what == "pr list":
         end(state["pulls"])
     if what == "pr create":
@@ -200,7 +207,7 @@ class World:
             (bin_dir / name).write_text(STAND_IN)
             (bin_dir / name).chmod(0o755)
         self.state = {"calls": [], "signed": [], "issues": [], "runs": [], "pulls": [], "unknown_people": [],
-                      "down": [], "artifacts": [], "screens": None, "event": "schedule",
+                      "down": [], "artifacts": [], "screens": None, "files": "", "event": "schedule",
                       "compare": "ahead", "all_checks": "success", "images": {}, "manifests": {}, "tags": {STD: {}, NV: {}},
                       "releases": [{"tagName": "stable-20261220", "body": "old notes",
                                     "name": "Sterenn OS Polaris (F45.20261220, stable 2026-12-20)"}]}
@@ -650,33 +657,93 @@ def older_journeys(world):
     check("the weekly journeys do not guess it when the registry does not answer", built_from()[0] != 0)
 
 
+def a_run(name, conclusion, actor="someone", number=1, created="2026-12-23T00:00:00Z", title="Area: Change",
+          event="pull_request"):
+    """A run of a workflow, as GitHub lists it. Without a conclusion, it goes on."""
+    return {"id": number, "workflow_id": name, "name": name, "path": f".github/workflows/{name}.yml",
+            "status": "completed" if conclusion else "in_progress", "conclusion": conclusion,
+            "actor": {"login": actor}, "created_at": created, "display_title": title, "event": event, "html_url": "https://github.com"}
+
+
+ALL_CHECKS = ".github/scripts/all-checks.sh " + "c" * 40
+SHORT = "Without the long tests: Area: Change"
+
+
 def all_checks(world):
     """What "All checks" counts, the README's pull request included."""
-    script = ".github/scripts/all-checks.sh " + "c" * 40
-    lint = {"GH_TOKEN": "t", "GITHUB_EVENT_NAME": "pull_request"}
-
-    def run(name, conclusion, actor="someone", number=1, created="2026-12-23T00:00:00Z"):
-        return {"id": number, "workflow_id": name, "name": name, "path": f".github/workflows/{name}.yml",
-                "status": "completed", "conclusion": conclusion, "actor": {"login": actor}, "created_at": created,
-                "html_url": "https://github.com"}
     for what, passes, runs in (
-            ("runs that passed", True, [run("lint", "success"), run("build", "skipped")]),
-            ("a run that failed", False, [run("lint", "failure")]),
-            ("a run stopped by a newer one", True, [run("lint", "cancelled", number=2), run("lint", "success")]),
-            ("a run stopped alone", False, [run("lint", "cancelled")]),
-            ("the held runs of a bot's pull request", True, [run("sign-off", "action_required", "github-actions[bot]")]),
-            ("a held run of a person", False, [run("sign-off", "action_required")])):
+            ("runs that passed", True, [a_run("lint", "success"), a_run("build", "skipped")]),
+            ("a run that failed", False, [a_run("lint", "failure")]),
+            ("a run stopped by a newer one", True, [a_run("lint", "cancelled", number=2), a_run("lint", "success")]),
+            ("a run stopped alone", False, [a_run("lint", "cancelled")]),
+            ("the short tests of a draft", False, [a_run("build", "success", title=SHORT)]),
+            ("the held runs of a bot's pull request", True, [a_run("sign-off", "action_required", "github-actions[bot]")]),
+            ("a held run of a person", False, [a_run("sign-off", "action_required")])):
         world.state["runs"] = runs
         world.write()
-        status, text, _ = world.run(script, {"GH_TOKEN": "t", "GITHUB_EVENT_NAME": "workflow_dispatch"})
+        status, text, _ = world.run(ALL_CHECKS, {"GH_TOKEN": "t", "GITHUB_EVENT_NAME": "workflow_dispatch"})
         check(f"All checks, {what}", (status == 0) == passes, text)
-    for what, passes, runs in (("a pull request with its lint", True, [run("lint", "success")]),
-                               ("a pull request without its lint", False, [run("build", "success")]),
-                               ("a pull request without any run", False, [])):
-        world.state["runs"] = runs
+
+
+def all_checks_of_a_pull_request(world):
+    """What it waits for there, and what ends it before the last run does."""
+    event = world.dir / "event.json"
+    lint, going, passed = a_run("lint", "success"), a_run("build", None), a_run("build", "success")
+    later = {"number": 2, "created": "2026-12-23T01:00:00Z"}
+    by_hand = later | {"event": "workflow_dispatch"}
+    named, other = "## Screens\n\n- `tools/Backup`: one more button\n", "tools/Backup\ntools/Update\n"
+    for what, says, runs, draft, screens, body in (
+            ("its lint", "passed", [lint], False, None, ""),
+            ("no lint", "Did not start", [a_run("fuzz", "success")], False, None, ""),
+            ("no run at all", "Did not start", [], False, None, ""),
+            ("a failure while the build goes on", "lint.yml did not pass", [a_run("lint", "failure"), going], False, None, ""),
+            ("a failure, then a run by hand", "fuzz.yml did not pass",
+             [lint, a_run("fuzz", "failure"), a_run("fuzz", "success", **by_hand)], False, None, ""),
+            ("a run by hand while its own goes on", "fuzz.yml did not pass",
+             [lint, going, a_run("fuzz", "failure", **by_hand)], False, None, ""),
+            ("a draft", "passed", [lint, a_run("build", "success", title=SHORT)], True, "", ""),
+            ("a draft's short tests once it is ready", "Did not start",
+             [lint, a_run("build", "success", title=SHORT)], False, "", ""),
+            ("a draft's short tests, the long ones stopped", "Did not start",
+             [lint, a_run("build", "success", title=SHORT), a_run("build", "cancelled", **later)], False, "", ""),
+            ("a draft's failure before the long tests start", "Did not start",
+             [lint, a_run("build", "failure", title=SHORT)], False, "", ""),
+            ("a draft's failure, then the long tests", "passed",
+             [lint, a_run("build", "failure", title=SHORT), a_run("build", "success", **later)], False, "", ""),
+            ("a screen to name while the build goes on", "does not name: tools/Update", [lint, going], False, other, named),
+            ("a screen named", "passed", [lint, passed], False, "tools/Backup\n", named),
+            ("a build without its list", "No list of changed screens", [lint, passed], False, None, "")):
+        world.state |= {"runs": runs, "screens": screens}
         world.write()
-        status, text, _ = world.run(script, lint)
-        check(f"All checks, {what}", (status == 0) == passes, text)
+        event.write_text(json.dumps({"pull_request": {"body": body}}))
+        status, text, _ = world.run(ALL_CHECKS, {"GH_TOKEN": "t", "GITHUB_EVENT_NAME": "pull_request",
+                                                 "GITHUB_EVENT_PATH": str(event), "DRAFT": str(draft).lower()})
+        check(f"All checks of a pull request, {what}", (status == 0) == (says == "passed") and says in text, text)
+    # The screens of a build by hand are not compared with the same main
+    world.state |= {"runs": [lint, passed, a_run("build", "success", **by_hand)], "screens": "", "calls": []}
+    world.write()
+    world.run(ALL_CHECKS, {"GH_TOKEN": "t", "GITHUB_EVENT_NAME": "pull_request", "GITHUB_EVENT_PATH": str(event)})
+    check("All checks of a pull request, the screens of its own build",
+          {call[3] for call in world.called("download")} == {"1"}, world.called("download"))
+
+
+def all_checks_and_codeql(world):
+    """Side by side: the first of them that fails ends the wait."""
+    lint, going = a_run("lint", "success"), a_run("build", None)
+    analyzed = a_run("codeql", "success") | {"path": "dynamic/github-code-scanning/codeql"}
+    for what, says, runs, result, fork in (
+            ("both pass", "passed", [lint, analyzed], "success", "false"),
+            ("a problem that CodeQL found while the build goes on", "CodeQL did not pass",
+             [lint, analyzed, going], "failure", "false"),
+            ("a failure beside CodeQL's result", "lint.yml did not pass", [a_run("lint", "failure"), analyzed], "success", "false"),
+            ("a fork, without CodeQL", "passed", [lint], "none", "true")):
+        world.state |= {"runs": runs, "codeql": [] if result == "none" else [
+            {"app": {"slug": "github-advanced-security"}, "conclusion": result, "html_url": "https://github.com",
+             "output": {"title": ""}}]}
+        world.write()
+        status, text, _ = world.step("all-checks.yml", "wait", "Wait for the other workflows and CodeQL",
+                                     {"GH_TOKEN": "t", "SHA": "c" * 40, "DRAFT": "false", "FORK": fork})
+        check(f"All checks and CodeQL, {what}", (status == 0) == (says == "passed") and says in text, text)
 
 
 def codeql(world):
@@ -706,23 +773,114 @@ def codeql(world):
 
 def changed_screens(world):
     """The screens of our apps that a pull request may change."""
-    script = ".github/scripts/changed-screens.sh " + "c" * 40
+    script = ".github/scripts/changed-screens.sh 1"
     event = world.dir / "event.json"
     env = {"GH_TOKEN": "t", "GITHUB_EVENT_PATH": str(event), "RUNNER_TEMP": str(world.dir)}
     named = "## Screens\n\n- `tools/Backup`: one more button\n"
-    build = {"id": 1, "conclusion": "success", "created_at": "2026-12-23T00:00:00Z"}
-    for what, passes, runs, screens, body in (
-            ("no image build", True, [], None, None),
-            ("no change", True, [build], "", None),
-            ("a change the description names", True, [build], "tools/Backup\n", named),
-            ("a change it does not name", False, [build], "tools/Backup\ntools/Update\n", named),
-            ("a change and no description", False, [build], "tools/Backup\n", None),
-            ("a build without its list", False, [build], None, named)):
-        world.state |= {"runs": runs, "screens": screens}
+    for what, wanted, screens, body in (
+            ("no change", 0, "", None),
+            ("a change the description names", 0, "tools/Backup\n", named),
+            ("a change it does not name", 1, "tools/Backup\ntools/Update\n", named),
+            ("a change and no description", 1, "tools/Backup\n", None),
+            ("a build without its list yet", 3, None, named)):
+        world.state["screens"] = screens
         world.write()
         event.write_text(json.dumps({"pull_request": {"body": body}}))
         status, text, _ = world.run(script, env)
-        check(f"Changed screens, {what}", (status == 0) == passes, text)
+        check(f"Changed screens, {what}", status == wanted, text)
+
+
+def changes_image(world):
+    """Which files of a pull request ask for the longer tests of the image."""
+    crate = "build_files/first_steps/"
+    for files, wanted in (
+            ([crate + "src/main.rs"], "true"),
+            ([crate + "src/parental_code_check.rs"], "true"),
+            (["Containerfile", crate + ".cargo/mutants.toml"], "true"),
+            ([crate + ".cargo/config.toml"], "true"),
+            (["system_files/etc/hosts"], "true"),
+            ([crate + ".cargo/mutants.toml", crate + "src/main_tests.rs", crate + "src/people_check.rs"], "false"),
+            (["build_files/99-tests.sh", "tests/vm-lib.sh"], "false")):
+        world.state["files"] = "\n".join(files)
+        world.write()
+        status, text, _ = world.run(".github/scripts/changes-image.sh 1", {"GH_TOKEN": "t"})
+        check(f"changes the image: {', '.join(files)}", status == 0 and text.strip() == wanted, text)
+    world.state["down"] = ["pr diff"]
+    world.write()
+    _, text, _ = world.run(".github/scripts/changes-image.sh 1", {"GH_TOKEN": "t"})
+    check("changes the image: no list of files", text.strip().endswith("true"), text)
+
+
+def mutants_total(world):
+    """The mutants of a branch are those of its change, which can have none."""
+    def total(since, *shards):
+        shutil.rmtree(world.dir / "mutants", ignore_errors=True)
+        for number in range(5):
+            (world.dir / f"mutants/mutants-{number}").mkdir(parents=True)
+        for number, found in enumerate(shards):
+            outcomes = [{"scenario": "Baseline", "summary": "Success"}] + [
+                {"scenario": {"Mutant": {"file": "core/../src/a.rs", "name": f"core/../src/a.rs:{line}:1: x"}}, "summary": each}
+                for line, each in enumerate(found)]
+            # download-artifact makes no folder for a single one
+            folder = world.dir / ("mutants" if len(shards) == 1 else f"mutants/mutants-{number}")
+            (folder / "outcomes.json").write_text(json.dumps({"outcomes": outcomes}))
+        return world.step("test-measures.yml", "mutants-total", "Total", {"SINCE": since})[:2]
+    caught, missed = ["CaughtMutant"] * 9, ["MissedMutant"]
+    for what, passes, seen in (
+            ("all of them, nine noticed out of ten", True, ("", caught, missed)),
+            ("all of them, two missed", False, ("", caught, missed, missed)),
+            ("all of them, none tested", False, ("", [], [])),
+            ("all of them, no outcome", False, ("",)),
+            ("those of a change", True, ("origin/main", caught)),
+            ("those of a change, one missed", False, ("origin/main", missed)),
+            ("those of a change, one missed in the second job", False, ("origin/main", ["Unviable"], missed)),
+            ("a change with none that builds", True, ("origin/main", ["Unviable"])),
+            ("a change without any", True, ("origin/main",))):
+        status, text = total(*seen)
+        check(f"mutants, {what}", (status == 0) == passes, text)
+
+
+def mutants_recipe(world):
+    """`just mutants`, which the test measures use too, with a stand-in for cargo mutants."""
+    lines = (ROOT / "Justfile").read_text().splitlines()
+    first = next(i for i, line in enumerate(lines) if line.startswith("mutants "))
+    recipe = "\n".join(line.removeprefix("    ") for line in lines[first + 1:lines.index("", first)])
+    work, git = world.dir / "work", world.git
+    crate = work / "build_files/first_steps"
+    (crate / "src").mkdir(parents=True)
+    (work / "tests").mkdir()
+    shutil.copy(ROOT / "tests/mutants.py", work / "tests")
+    source = crate / "src/a.rs"
+    source.write_text("one\n")
+    git("init", "-q", "-b", "main", str(work))
+    git("-C", str(work), "add", ".")
+    git("-C", str(work), "commit", "-qm", "one")
+    git("-C", str(work), "checkout", "-qb", "change")
+    source.write_text("one\ntwo\n")
+    git("-C", str(work), "commit", "-qam", "two")
+    git("-C", str(work), "checkout", "-q", "main")
+    (crate / "src/b.rs").write_text("three\n")
+    git("-C", str(work), "add", ".")
+    git("-C", str(work), "commit", "-qm", "three")
+    git("-C", str(work), "checkout", "-q", "change")
+    cargo = world.dir / "bin/cargo"
+    cargo.write_text('#!/usr/bin/bash\necho "cargo $* memory $(ulimit -v)"\nexit "${ENDS}"\n')
+    cargo.chmod(0o755)
+
+    def run(since, ends="0"):
+        text = recipe
+        for name, value in {"jobs": "3", "since": since, "more": "--shard 1/5", "justfile_directory()": str(work)}.items():
+            text = text.replace(f"{{{{ {name} }}}}", value)
+        return world.run(text, {"ENDS": ends}, work)[:2]
+    status, text = run("")
+    check("just mutants, all of them", status == 0 and "--in-diff" not in text and "--shard 1/5" in text
+          and "memory 4194304" in text, text)
+    for ends, passes in (("2", True), ("3", True), ("1", False), ("4", False), ("70", False)):
+        check(f"just mutants, cargo mutants ends with {ends}", (run("", ends)[0] == 0) == passes)
+    status, text = run("main")
+    change = (work / "output/since.diff").read_text()
+    check("just mutants, those of a branch", status == 0 and "--in-diff" in text and "+two" in change
+          and "three" not in change and "+++ b/core/../src/a.rs" in change, (text, change))
 
 
 def failure_issue(world):
@@ -1054,6 +1212,116 @@ def typed(world):
         check(f"typed by hand: {what} is refused", typed_faults(changed))
 
 
+def value(expression, known):
+    """What GitHub computes from an expression of these workflows, with what
+    is known of the run: anything else is empty."""
+    text = str(expression).strip().removeprefix("${{").removesuffix("}}").strip()
+    text = re.sub(r"!(?!=)", " not ", text.replace("&&", " and ").replace("||", " or "))
+    text = re.sub(r"\b(?:github|inputs|needs)\.[\w.]+", lambda name: f"known.get({name[0]!r})", text)
+    return eval(f"({text})", {"known": known, "cancelled": lambda: False,
+                              "format": lambda form, *what: form.format(*what)})
+
+
+# A run of each kind, as its expressions see it
+REPO, MAIN_REF = "sterenn-os/sterenn", "refs/heads/main"
+RUN = {"github.repository": REPO, "github.event.repository.default_branch": "main", "github.ref": MAIN_REF,
+       "inputs.image_suffix": "", "needs.version.outputs.changes_image": "true", "needs.helpers.result": "success"}
+READY = RUN | {"github.event_name": "pull_request", "github.ref": "refs/pull/5/merge",
+               "github.event.pull_request.head.repo.full_name": REPO, "github.event.pull_request.title": "Area: Change",
+               "github.event.pull_request.draft": False}
+DRAFT = READY | {"github.event.pull_request.draft": True}
+FORK = READY | {"github.event.pull_request.head.repo.full_name": "someone/sterenn"}
+MERGED, DAILY = RUN | {"github.event_name": "push"}, RUN | {"github.event_name": "schedule"}
+BRANCH = RUN | {"github.event_name": "workflow_dispatch", "github.ref": "refs/heads/change"}
+
+
+def draft_faults(flows):
+    """Tests that a draft leaves out and that could be missing at the merge,
+    and what "All checks" could take for a pass."""
+    faults = []
+    build, image, gate = flows["build.yml"], flows["build-image.yml"], flows["all-checks.yml"]["jobs"]
+    # GitHub counts a job left out as passed
+    if [job.get("if") for job in gate.values()] != [None]:
+        faults.append("all-checks.yml: the job that the rule on main requires can be left out")
+    wait = next(step for step in gate["wait"]["steps"] if "all-checks.sh" in step.get("run", ""))["env"]
+    boot = next(step for step in image["jobs"]["build"]["steps"] if step.get("name") == "Boot test")["env"]["BOOT_TEST"]
+    update = flows["test-update.yml"]
+    mark = re.search(r'startswith\("(.+?)"\)', (ROOT / ".github/scripts/all-checks.sh").read_text())[1]
+    title = f"{mark}Area: Change"
+    # Each expression, and what it gives on a draft, once ready, after a
+    # merge, every day and by hand on a branch
+    for what, expression, wanted in (
+            ("the name of the check", gate["wait"]["name"], ("Checks of the draft", *["All checks"] * 4)),
+            ("what all-checks.sh knows of a draft", wait["DRAFT"], (True, False, None, None, None)),
+            ("the boot test", boot, ("short", "full", "short", "full", "full")),
+            ("the journeys", build["jobs"]["journeys"]["if"], (False, True, True, True, True)),
+            ("the update from stable", build["jobs"]["update"]["if"], (False, True, True, True, True)),
+            ("the update test", update["jobs"]["update_test"].get("if", True), (False, True, True, True, True)),
+            ("the title of a build", build.get("run-name"), (title, "", "", "", "")),
+            ("the title of an update test", update.get("run-name"), (title, "", "", "", ""))):
+        given = tuple(value(expression, known) for known in (DRAFT, READY, MERGED, DAILY, BRANCH))
+        if given != wanted:
+            faults.append(f"{what}: {given}, not {wanted}")
+    if [value(wait["FORK"], known) for known in (READY, FORK, BRANCH)] != [False, True, False]:
+        faults.append("all-checks.yml: CodeQL's result is not awaited, or is on a fork")
+    # The events that start them: one more in the list replaces GitHub's own
+    usual = {"opened", "synchronize", "reopened", "ready_for_review"}
+    for name, needs in (("build.yml", usual), ("test-update.yml", usual), ("all-checks.yml", usual | {"edited"})):
+        missing = needs - set(flows[name][True]["pull_request"].get("types", []))
+        faults += [f"{name}: does not start when a pull request is {each}" for each in sorted(missing)]
+
+    def calls(name):
+        uses = [str(job.get("uses", "")) for job in flows[name]["jobs"].values()]
+        return {name}.union(*(calls(Path(each).name) for each in uses if each.startswith("./")))
+    known = calls("build.yml") | {"test-update.yml", "all-checks.yml"}
+    faults += [f"{name}: leaves something out on a draft, which nothing here checks" for name, flow in flows.items()
+               if "pull_request.draft" in str(flow) and name not in known]
+    return faults
+
+
+def drafts():
+    real = {f.name: yaml.safe_load(f.read_text()) for f in sorted(FLOWS.glob("*.yml"))}
+    check("what a draft leaves out runs before its merge", not draft_faults(real), draft_faults(real))
+
+    def turned(part, key):
+        """The condition on a draft the other way round"""
+        text = part[key]
+        draft = "github.event.pull_request.draft"
+        part[key] = text.replace(f"!{draft}", draft) if f"!{draft}" in text else text.replace(draft, f"!{draft}")
+        assert part[key] != text, text
+
+    def step(flows, name, job, word):
+        return next(step for step in flows[name]["jobs"][job]["steps"] if word in str(step.get("run", "")))["env"]
+    for what, change in (
+            ("a condition on the required check", lambda flows: flows["all-checks.yml"]["jobs"]["wait"].update({"if": "true"})),
+            ("the required check on a draft", lambda flows: flows["all-checks.yml"]["jobs"]["wait"].update(name="${{ 'All checks' }}")),
+            ("a draft that all-checks.sh takes for another", lambda flows: turned(
+                step(flows, "all-checks.yml", "wait", "all-checks.sh"), "DRAFT")),
+            ("CodeQL never awaited", lambda flows: step(flows, "all-checks.yml", "wait", "all-checks.sh").update(
+                FORK="${{ github.event_name == 'pull_request' }}")),
+            ("a short boot test before a merge", lambda flows: turned(
+                step(flows, "build-image.yml", "build", "vm-boot-test.sh"), "BOOT_TEST")),
+            ("no journeys before a merge", lambda flows: turned(flows["build.yml"]["jobs"]["journeys"], "if")),
+            ("no update from stable before a merge", lambda flows: turned(flows["build.yml"]["jobs"]["update"], "if")),
+            ("no update test before a merge", lambda flows: turned(flows["test-update.yml"]["jobs"]["update_test"], "if")),
+            ("a build with the title of the other", lambda flows: turned(flows["build.yml"], "run-name")),
+            ("a short test without its title", lambda flows: flows["test-update.yml"].update({"run-name": "''"})),
+            ("a ready draft that starts no build", lambda flows: flows["build.yml"][True]["pull_request"].pop("types")),
+            ("a push that starts no build", lambda flows: flows["build.yml"][True]["pull_request"]["types"].remove(
+                "synchronize")),
+            ("an edit that starts no check", lambda flows: flows["all-checks.yml"][True]["pull_request"]["types"].remove(
+                "edited")),
+            ("another workflow", lambda flows: flows["fuzz.yml"]["jobs"].update(
+                more={"if": "!github.event.pull_request.draft"}))):
+        changed = copy.deepcopy(real)
+        change(changed)
+        check(f"drafts: {what} is refused", draft_faults(changed))
+    # The mutants of a branch started by hand, all of them on main
+    since = real["test-measures.yml"]["env"]["SINCE"]
+    given = [value(since, known) for known in (BRANCH, BRANCH | {"inputs.all_mutants": True}, DAILY)]
+    check("mutants: those of a branch's change, all of them on main", given == ["origin/main", "", ""], given)
+
+
 def main():
     def run(case):
         with tempfile.TemporaryDirectory() as folder:
@@ -1061,11 +1329,13 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, promote, summary, recall, release_files, stable_outside,
-                            site_shots, readme, older_journeys, all_checks, codeql, changed_screens, failure_issue,
-                            typed)))
+                            site_shots, readme, older_journeys, all_checks, all_checks_of_a_pull_request,
+                            all_checks_and_codeql, codeql, changed_screens, changes_image, mutants_total,
+                            mutants_recipe, failure_issue, typed)))
     secrets()
     artifacts()
     provenance()
+    drafts()
     for problem in problems:
         print(f"release steps: {problem}")
     print(f"release steps: {checks} checks, {len(problems)} problem(s) found")
