@@ -357,6 +357,12 @@ msgstr[0] "I jeszcze {} pominięty link."
 msgstr[1] "I jeszcze {} pominięte linki."
 msgstr[2] "I jeszcze {} pominiętych linków."
 
+msgid "{} link left aside: too many downloads are waiting. Try again once some have arrived."
+msgid_plural "{} links left aside: too many downloads are waiting. Try again once some have arrived."
+msgstr[0] "{} pominięty link: zbyt wiele pobrań już czeka. Spróbuj ponownie, gdy część z nich się zakończy."
+msgstr[1] "{} pominięte linki: zbyt wiele pobrań już czeka. Spróbuj ponownie, gdy część z nich się zakończy."
+msgstr[2] "{} pominiętych linków: zbyt wiele pobrań już czeka. Spróbuj ponownie, gdy część z nich się zakończy."
+
 msgid "Download"
 msgstr "Pobierz"
 

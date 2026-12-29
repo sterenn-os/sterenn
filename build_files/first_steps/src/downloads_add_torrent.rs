@@ -5,6 +5,7 @@
 // still open while it downloads.
 
 use crate::downloads_add::{self, Adding, caption, note};
+use crate::downloads_asks;
 use crate::downloads_client::{self as client, TorrentLook};
 use crate::downloads_words::torrent_problem_words;
 use crate::{App, Dialog, Message};
@@ -200,7 +201,7 @@ pub fn look(adding: &mut Adding, (off, _): (bool, bool)) -> Option<Task<Message>
         .collect();
     let at = adding.typed;
     Some(Task::perform(
-        client::ask_waiting(
+        downloads_asks::ask_links(
             json!({ "do": "torrent", "links": links, "files": files }),
             LOOK_WAIT,
         ),

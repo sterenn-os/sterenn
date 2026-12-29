@@ -241,6 +241,58 @@ fn what_cannot_come_is_said() {
     });
 }
 
+/// Léa pastes more links than one request takes: every one is looked at and
+/// comes, in the order pasted. The list has no room for the last ones: that is
+/// said, and they are there again to try later
+#[test]
+fn every_link_pasted_comes() {
+    let test = "use_tests::add::every_link_pasted_comes";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let asked = engine_that_says(json!({}), |request, says| {
+            let links = request["links"].as_array().cloned().unwrap_or_default();
+            let taken = &links[..links.len().min(list::MOST_LINKS)];
+            let first: Vec<Value> = taken
+                .iter()
+                .map(|link| json!({ "link": link, "name": "a.jpg", "size": 1_000_000 }))
+                .collect();
+            if request["do"] == "look" {
+                return json!({ "ok": true, "files": first });
+            }
+            // (the list takes 100 more)
+            let had = says["added"].as_u64().unwrap_or_default() as usize;
+            let room = taken.len().min(100 - had);
+            says["added"] = json!(had + room);
+            json!({ "ok": room > 0, "ids": vec![1; room], "left": taken[room..] })
+        });
+        let links: Vec<String> = (0..102)
+            .map(|at| format!("https://example.org/{at}.jpg"))
+            .collect();
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.is_answered(Message::Pasted(Some(links.join("\n"))));
+        lea.sees("Files: 102 · 102\u{a0}MB in all · 120\u{a0}GB free");
+        lea.clicks("Download");
+        lea.sees(
+            "2 links left aside: too many downloads are waiting. Try again once some have arrived.",
+        );
+        let added: Vec<Value> = asked
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|request| request["do"] == "add")
+            .flat_map(|request| request["links"].as_array().cloned().unwrap_or_default())
+            .collect();
+        assert_eq!(added, links);
+        lea.clicks("Try again");
+        lea.sees("Files: 2 · 2.0\u{a0}MB in all · 120\u{a0}GB free");
+        let Some(Dialog::Add(adding)) = &lea.window.app.dialog else {
+            panic!("Add links is closed");
+        };
+        assert_eq!(adding.links.text().trim(), links[100..].join("\n"));
+    });
+}
+
 /// The engine cannot be reached to look at a link: only what says so closes,
 /// the link typed stays
 #[test]

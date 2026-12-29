@@ -785,7 +785,7 @@ fn answers_the_window() {
         .collect();
     assert_eq!(
         super::links(&json!({ "links": many })).len(),
-        super::MOST_LINKS
+        super::list::MOST_LINKS
     );
     // Its commands, and the settings asked
     assert_eq!(

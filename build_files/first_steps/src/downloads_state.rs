@@ -327,24 +327,20 @@ impl Engine {
     }
 
     /// A new line for a link. The window looked at it just before, most
-    /// of the time, which tells its size for the queue
+    /// of the time, which tells its size for the queue. None: the list has no
+    /// room for it (or it is no web link)
     pub fn add(&mut self, link: &str) -> Option<u64> {
         let link = link.trim();
-        let unfinished = self
-            .items
-            .iter()
-            .filter(|item| item.state.is_unfinished() && !item.mirror)
-            .count();
-        if !list::is_web_link(link) || unfinished >= MOST_UNFINISHED {
-            return None;
-        }
+        let unfinished = || {
+            let items = self.items.iter();
+            items.filter(|item| item.state.is_unfinished() && !item.mirror)
+        };
         // Already on its way: the same line stays, never a second copy
-        if let Some(item) = self
-            .items
-            .iter()
-            .find(|item| item.state.is_unfinished() && !item.mirror && item.link == link)
-        {
+        if let Some(item) = unfinished().find(|item| item.link == link) {
             return Some(item.id);
+        }
+        if !list::is_web_link(link) || unfinished().count() >= MOST_UNFINISHED {
+            return None;
         }
         let id = self.next_id();
         let mut item = Item::new(id, link, &self.target(), list::now());

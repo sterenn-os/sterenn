@@ -29,6 +29,7 @@ use sterenn_apps::{i18n, process, units};
 mod downloads_add;
 mod downloads_add_torrent;
 mod downloads_add_video;
+mod downloads_asks;
 mod downloads_band;
 mod downloads_client;
 mod downloads_dialogs;
@@ -898,7 +899,7 @@ impl App {
             }
             Message::Send(on) => return App::ask(json!({ "do": "set", "send": on })),
             Message::CloseDialog => self.close_dialog(),
-            Message::Answered(Ok(_)) => {}
+            Message::Answered(Ok(answer)) => downloads_add::left_aside(self, &answer),
             Message::Answered(Err(error)) => self.failed(&error),
             Message::Trashed(id, Ok(())) => {
                 let forget = App::ask(downloads_client::command("forget", id));
