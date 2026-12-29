@@ -376,6 +376,65 @@ fn inner_pages_show_the_way_back() {
     assert!(app.page_above().is_none());
 }
 
+/// The accounts can be read before a change is saved, and come after it (just
+/// after a child is added, on a slow computer): the change stays
+#[test]
+fn a_change_outlives_the_accounts_read_before_it() {
+    let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+    let read = |app: &mut App, since, rules: &Rules| {
+        let accounts = ["lea", "tom"].map(|user| Account {
+            user: user.to_owned(),
+            rules: Some(rules.clone()),
+            ..account((user, false))
+        });
+        let _ = app.update(Message::Accounts(since, accounts.into(), Box::default()));
+    };
+    let ends = |app: &App| {
+        ["lea", "tom"].map(|user| {
+            app.account(user)
+                .unwrap()
+                .rules
+                .as_ref()
+                .unwrap()
+                .limit_end()
+        })
+    };
+    let saves = |app: &mut App, user: &str, rules: &Rules, result| {
+        let _ = app.update(Message::Saved(user.to_owned(), rules.clone(), result));
+    };
+    let first = Rules::default();
+    let warned = Rules {
+        warn_only: true,
+        ..Rules::default()
+    };
+    let (before, warn, close) = (Instant::now(), LimitEnd::Warn, LimitEnd::Close);
+    read(&mut app, before, &first);
+    app.page = Page::Child("tom".to_owned());
+    let _ = app.update(Message::LimitEnd(warn));
+    // Not saved yet, then saved. Another child changed meanwhile is next
+    read(&mut app, before, &first);
+    assert_eq!(ends(&app), [close, warn]);
+    app.page = Page::Child("lea".to_owned());
+    let _ = app.update(Message::LimitEnd(warn));
+    saves(&mut app, "tom", &warned, Some(Ok(())));
+    assert!(app.saving, "Lea's rules are saved next");
+    read(&mut app, before, &first);
+    assert_eq!(ends(&app), [warn, warn]);
+    saves(&mut app, "lea", &warned, Some(Ok(())));
+    assert!(!app.saving);
+    read(&mut app, before, &first);
+    assert_eq!(ends(&app), [warn, warn]);
+    // Read since: what another parent changed shows
+    read(&mut app, Instant::now(), &first);
+    assert_eq!(ends(&app), [close, close]);
+    // Refused (no password): what is on the disk shows
+    let _ = app.update(Message::LimitEnd(warn));
+    saves(&mut app, "lea", &warned, None);
+    read(&mut app, before, &first);
+    assert_eq!(ends(&app), [close, close]);
+    assert!(!app.saving);
+}
+
 /// As the build of the image checks (`--check`)
 #[test]
 fn every_text_is_translated() {
