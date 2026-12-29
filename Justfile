@@ -76,6 +76,13 @@ build $target_image=image_name $tag=default_tag $version="":
         LABELS+=("--label" "org.opencontainers.image.url=https://github.com/{{ repo_organization }}/{{ repo_name }}/tree/${GIT_SHA}")
     fi
 
+    # The image of Fedora's that this one is built from, as build_files/verify-base
+    # checked it (CI)
+    if [[ -n "${BASE_IMAGE_REF:-}" ]]; then
+        LABELS+=("--label" "org.opencontainers.image.base.name=${BASE_IMAGE_REF%@*}")
+        LABELS+=("--label" "org.opencontainers.image.base.digest=${BASE_IMAGE_REF#*@}")
+    fi
+
     # Image metadata for https://artifacthub.io/ - This is optional but is highly recommended so we all can get a index of all the custom images
     # The metadata by itself is not going to do anything, you choose if you want your image to be on ArtifactHub or not.
     LABELS+=("--label" "io.artifacthub.package.deprecated=false")
@@ -309,12 +316,17 @@ chunkah-rechunk $target_image=image_name $tag=default_tag:
       --output oci:/run/out/chunked
 
     chunked="$(podman pull -q "oci:${work}/out/chunked")"
-    # The label is already there: it only makes podman commit a new config
+    # The label is already there: it only makes podman commit a new config. Its
+    # base is Fedora's image, not the one that chunkah made
+    readarray -t base < <(jq -r '.[0].Annotations | to_entries[]
+      | select(.key | startswith("org.opencontainers.image.base.")) | "--annotation=\(.key)=\(.value)"' "${work}/config.json")
     printf 'FROM %s\nLABEL containers.bootc=1\n' "${chunked}" > "${work}/Containerfile"
-    podman build --pull=never --tag "${image}" "${work}"
+    podman build --pull=never "${base[@]}" --tag "${image}" "${work}"
     podman image inspect "${image}" --format '{{ '{{len .RootFS.Layers}}' }} layers'
-    podman image inspect "${image}" | jq -e '.[0] | .Annotations["ostree.commit"] == null
-      and .Annotations["org.opencontainers.image.version"] == .Labels["org.opencontainers.image.version"]' >/dev/null
+    podman image inspect "${image}" | jq -e --arg base "${BASE_IMAGE_REF:-}" '.[0] | .Annotations["ostree.commit"] == null
+      and .Annotations["org.opencontainers.image.version"] == .Labels["org.opencontainers.image.version"]
+      and ($base == "" or ([.Labels, .Annotations]
+        | all(."org.opencontainers.image.base.name" + "@" + ."org.opencontainers.image.base.digest" == $base)))' >/dev/null
 
 # Fedora release of the image (BASE_TAG in the Containerfile)
 [group('Utility')]
