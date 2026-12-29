@@ -534,12 +534,16 @@ does most of its work there, right after `ostree-finalize-staged.service`.
   written. "The boot menu stays as it is" comes with its reason.
 - **To have libostree's names back**: `sudo systemctl disable --now
   sterenn-boot-names`. They come with the next update.
-- **A kernel option to take away**: `sterenn-boot-names --without <option>`
-  takes it from the version that runs, in the same way and for good: the next
-  updates take their options from that version. The hooks that run at start
-  (`system-setup.hooks.d`) use it, in `unshare --mount`. `rpm-ostree kargs`
-  would write the version that runs a second time, and the earlier one would
-  leave the disk, with "Go back". The image's tests refuse it in a hook.
+- **A kernel option to take away**: `sudo unshare --mount
+  /usr/libexec/sterenn-boot-names --without <option>` takes it from the
+  version that runs, in the same way and for good: the next updates take
+  their options from that version. An update that already waits for the
+  restart has its options: restart first. The hooks that run at start
+  (`system-setup.hooks.d`) use it. `rpm-ostree kargs` would write the version
+  that runs a second time, and the earlier one would leave the disk, with "Go
+  back". The image's tests refuse it in a hook. With a `/boot` on another file
+  system than ext4 or btrfs, which only the installer's manual choices give,
+  the option stays and the hook fails at each start.
 
 ### The return to the earlier version
 
@@ -749,8 +753,8 @@ computers' service (`link`).
 The same goes for the Shell scripts that run as root: at least 90% of the
 small faults put in each make a check fail (`tests/shell-mutants.py`).
 `tests/shell-mutants.toml` names their tests. The lint fails when a setup
-hook, or a script that a system service, a polkit action or a udev rule starts,
-is missing there.
+hook, a script that a system service, a polkit action or a udev rule starts, or
+a file that one of these reads with `source` is missing there.
 
 `just coverage`, `just mutants` and `just shell-mutants` measure them
 (`tests/coverage.py`, `tests/mutants.py`), and so does the weekly

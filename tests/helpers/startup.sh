@@ -256,7 +256,49 @@ for word in systemd.unit=emergency.target emergency -b; do opens "root=UUID=1 ${
 opens "rescue emergency" "emergency rescue"
 
 # --- The setup hooks, each run once ------------------------------------------
-# $DONE: the versions recorded already. Those recorded by the hook go in the log
+# What says which ones are done: libsetup.sh, by itself first
+setup="${PWD}/system_files/usr/lib/ublue/setup-services"
+printf '#!/usr/bin/bash\nsource "%s/libsetup.sh"\n"$@"\n' "${setup}" > "${T}/library"
+chmod +x "${T}/library"
+stub mv 'sleep "${SLOW:-0}"; [[ " ${FAILING:-} " != *" mv "* ]] && exec /usr/bin/mv "$@"'
+export HOME="${T}/home"
+records="${HOME}/.local/share/ublue/setup_versioning.json"
+holds() { [[ "$(jq -c .version "${records}")" == "$1" && "$(find "${records%/*}" -type f | wc -l)" == 2 ]]; }
+to_do() { run library version-script-check "$@" && [[ "${status}" == 0 ]]; }
+is_done() { run library version-script-check "$@" && [[ "${status}" == 1 ]] && says "Exiting as current version ($3) for $2-$1"; }
+{ to_do one system 1 && [[ -z "${output}" ]] && holds null; } && ok || fail "library, nothing done yet: ${output}"
+rm -r "${HOME}"
+run library version-script-commit one system 1
+{ quiet && holds '{"system":{"one":"1"}}'; } && ok || fail "library, the first one: ${output}"
+# (in one step: from a file beside it, not from another file system)
+grep -q "^mv ${records}\.[^ /]* ${records}$" "${LOG}" && ok || fail "library, how it is written: $(cat "${LOG}")"
+{ is_done one system 1 && to_do one system 2 && to_do one user 1 && to_do two system 1; } && ok || fail "library, one is done: ${output}"
+run library version-script-commit one system 2
+{ quiet && holds '{"system":{"one":"2"}}' && to_do one system 1; } && ok || fail "library, a new version: ${output}"
+# Two at once: none is lost, and a question waits for the answer
+both "library version-script-commit one user 1" "library version-script-commit two system 1"
+{ quiet && holds '{"system":{"one":"2","two":"1"},"user":{"one":"1"}}'; } && ok || fail "library, two at once: ${output}"
+DELAY=0.2 both "library version-script-commit three system 1" "library version-script-check three system 1"
+[[ "${status}" == 1 ]] && ok || fail "library, asked while it is written: ${output}"
+# What cannot be written is not done, and leaves nothing behind
+before="$(jq -c .version "${records}")"
+FAILING="mv" run library version-script-commit four system 1
+{ [[ "${status}" == 1 ]] && says "failed to install version update for system-four" && holds "${before}"; } \
+    && ok || fail "library, not written: ${output}"
+echo '{"version":"another shape"}' > "${records}"
+run library version-script-commit four system 1
+{ [[ "${status}" == 1 ]] && says "failed to write version update for system-four" && holds '"another shape"'; } \
+    && ok || fail "library, another shape: ${output}"
+# A damaged file starts over
+for damaged in '{"version":' ""; do
+    for asked in to_do "run library version-script-commit"; do
+        echo "${damaged}" > "${records}"
+        { ${asked} one system 1 && says "is malformed; resetting"; } && ok || fail "library, '${damaged}' in the file: ${output}"
+    done
+done
+holds '{"system":{"one":"1"}}' && ok || fail "library, after a damaged file: $(cat "${records}")"
+
+# $DONE: what was done before. What the hook records then goes in the log
 hook() { # name, its path
     sed -e "s|^source /usr/lib/ublue/setup-services/libsetup.sh$|source ${T}/libsetup.sh|" \
         -e "s|/usr/libexec/sterenn-boot-names|sterenn-boot-names|" \
@@ -264,10 +306,13 @@ hook() { # name, its path
     chmod +x "${T}/$1"
     grep -qxE "source (${T}/libsetup.sh|\"\\$\{LIBSETUP\}\")" "${T}/$1" || fail "$1: not the library of this test"
 }
-cat > "${T}/libsetup.sh" <<'EOT'
-version-script-check() { [[ "|${DONE:-}|" != *"|$*|"* ]]; }
-version-script-commit() { [[ " ${FAILING:-} " != *" record "* ]] && echo "recorded $*" >> "${LOG}"; }
-version-script() { version-script-check "$@"; }
+{ echo "source '${setup}/libsetup.sh'"; cat <<'EOT'; } > "${T}/libsetup.sh"
+mktemp() { command -p mktemp "$@"; }
+mv() { command -p mv "$@"; }
+rm -f "${SETUP_CHECKER_FILE}"
+while read -r one; do [[ -z "${one}" ]] || version-script-commit ${one}; done <<< "${DONE:-}"
+eval "really-$(declare -f version-script-commit)"
+version-script-commit() { [[ " ${FAILING:-} " != *" record "* ]] && really-version-script-commit "$@" && echo "recorded $*" >> "${LOG}"; }
 EOT
 # "Basic Graphics Mode" does not outlive the installation
 hook basic-graphics system-setup.hooks.d/05-basic-graphics.sh
@@ -291,9 +336,9 @@ OPTIONS="root=UUID=1 quiet nomodeset2" run basic-graphics
 recorded basic-graphics system 1"; } && ok || fail "no basic graphics: ${output}"
 # Put there later, on purpose: it stays
 DONE="basic-graphics system 1" OPTIONS=nomodeset run basic-graphics
-{ quiet && ran ""; } && ok || fail "basic graphics, a second time: ${output}"
+{ [[ "${status}" == 0 ]] && ran ""; } && ok || fail "basic graphics, a second time: ${output}"
 DONE="framework system 2" OPTIONS=nomodeset run basic-graphics
-{ quiet && ran "" "recorded basic-graphics system 1"; } && ok || fail "basic graphics, an older computer: ${output}"
+{ [[ "${status}" == 0 ]] && ran "" "recorded basic-graphics system 1"; } && ok || fail "basic graphics, an older computer: ${output}"
 # Tried again at the next start when it failed, without a restart
 for failing in boot-names record; do
     FAILING="${failing}" OPTIONS=nomodeset run basic-graphics
@@ -302,9 +347,12 @@ done
 
 # The first account may use Tailscale without a password
 hook tailscale-hook privileged-setup.hooks.d/10-tailscale.sh
-stub tailscale
+stub tailscale '[[ " ${FAILING:-} " != *" tailscale "* ]]'
 PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
-{ [[ "${status}" == 0 ]] && ran "^tailscale" "tailscale set --operator=1000"; } && ok || fail "tailscale: ${output}"
+{ [[ "${status}" == 0 ]] && ran "^(tailscale|recorded)" "tailscale set --operator=1000
+recorded tailscale privileged 1"; } && ok || fail "tailscale: ${output}"
+FAILING=tailscale PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
+{ [[ "${status}" != 0 ]] && ran "^recorded"; } && ok || fail "tailscale, not running: ${output}"
 DONE="tailscale privileged 1" PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
 { [[ "${status}" == 0 && ! -s "${LOG}" ]]; } && ok || fail "tailscale, a second time: ${output}"
 
@@ -430,7 +478,7 @@ asus "another maker"
 
 # What the services and pkexec start: each hook of its folder, in order, even
 # after one that fails
-export HOOKRUNNER="${PWD}/system_files/usr/lib/ublue/setup-services/hookrunner.sh"
+export HOOKRUNNER="${setup}/hookrunner.sh"
 export SETUP_CONFIG_FILE="${T}/setup.json"
 for kind in system privileged; do
     cp "system_files/usr/bin/ublue-${kind}-setup" "${T}/${kind}-setup"
@@ -447,5 +495,20 @@ privileged two") && ok || fail "privileged-setup: $(cat "${LOG}")"
 echo '{"system-hooks-directory": "/nowhere"}' > "${SETUP_CONFIG_FILE}"
 run system-setup
 { quiet && ran ""; } && ok || fail "system-setup, no folder: ${output}"
+mkdir "${T}/none"
+jq -n --arg folder "${T}/none" '{"system-hooks-directory": $folder}' > "${SETUP_CONFIG_FILE}"
+run system-setup
+{ quiet && ran ""; } && ok || fail "system-setup, an empty folder: ${output}"
+# Without these settings, the folder of the image. They can ask for each command
+printf '#!/usr/bin/bash\numask 022\nsource "${HOOKRUNNER}"\nrun_setup_hooks system-hooks-directory "${T}/system hooks"\n' > "${T}/runner"
+chmod +x "${T}/runner"
+for settings in "" "{" "{}" '{"verbose": true}'; do
+    rm -f "${SETUP_CONFIG_FILE}"
+    [[ -z "${settings}" ]] || echo "${settings}" > "${SETUP_CONFIG_FILE}"
+    run runner
+    { ran "" "system one 0022
+system two" && if [[ "${settings}" == *verbose* ]]; then says "+ bash"; else quiet; fi; } \
+        && ok || fail "the hooks, settings '${settings}': ${output}"
+done
 
 finish
