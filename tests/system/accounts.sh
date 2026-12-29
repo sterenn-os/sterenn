@@ -48,6 +48,8 @@ account_goes() {
     wait_for 60 "[ \"\$(stat -c %U:%a /var/home/zoe)\" = root:700 ]" \
         || problem "the home folder of a deleted account is not root's alone"
     vm "useradd -m -u ${uid} -c Max max" || fail "The next account could not be made"
+    # (made once what the number left is removed)
+    wait_for 60 "test -d /var/lib/sterenn/board/max" || problem "the next account has no family board"
     vm "test -s /var/home/zoe/letter.txt && ! runuser -u max -- cat /var/home/zoe/letter.txt" \
         || problem "the next account reads the files of the deleted one, or they are gone"
     vm "runuser -u max -- logger 'a line of Max' && journalctl --sync"

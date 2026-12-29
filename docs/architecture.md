@@ -298,13 +298,13 @@ year, or when another account gets its user id, `sterenn-family-folder
 sync` removes these four: the torrents, the journal and the crashes are
 kept under a user id, and the next account made gets the same one. For the
 same reason the home folder, which Settings leaves there, becomes root's
-alone. It is given back when the account is there again, with the same
-group: in the version before, or made again. A child's account that got a
-new name keeps its rules and times, however many times it changes: after 15
-to 30 seconds, the service gives them to the account with the same user id
-and the same home folder, even moved (`parental_who.rs`). `accounts.json`
-keeps that folder's number and the account's former names. `usermod` moves
-the folder after it has written the new name: an account noted without its
+alone. It is given back when the account is there again, with the same user
+id: in the version before, or made again. A child's account that got a new
+name keeps its rules and times, however many times it changes: after 15 to
+30 seconds, the service gives them to the account with the same user id and
+the same home folder, even moved (`parental_who.rs`). `accounts.json` keeps
+that folder's number and the account's former names. `usermod` moves the
+folder after it has written the new name: an account noted without its
 folder keeps under `awaited` the folder and the names of the account that
 had its user id just before, the same one if that folder becomes its own.
 The rules stay with the old name when another account gets it before the

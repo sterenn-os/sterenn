@@ -330,8 +330,8 @@ impl Accounts {
         self.0
             .iter()
             .filter_map(|(user, seen)| {
-                let theirs = people.iter().filter(|person| person.uid == seen.uid);
-                let taken = theirs.clone().count() > 0;
+                let mut theirs = people.iter().filter(|p| p.uid == seen.uid).peekable();
+                let taken = theirs.peek().is_some();
                 let gone = if taken {
                     // (one with no home folder yet: maybe this one, which
                     // usermod is renaming)
@@ -340,9 +340,12 @@ impl Accounts {
                             && seen.home.is_some()
                             && home_id(person).is_some_and(|home| Some(home) != seen.home)
                     };
-                    theirs.clone().all(another)
+                    theirs.all(another)
                 } else {
-                    !now.waiting().any(|(name, _)| name == user)
+                    // (usermod gives an account another user id, then its
+                    // files)
+                    let lives_there = |p: &Person| seen.home.is_some() && home_id(p) == seen.home;
+                    !people.iter().any(lives_there) && !now.waiting().any(|(name, _)| name == user)
                 };
                 gone.then(|| Gone {
                     user,
@@ -474,6 +477,8 @@ mod tests {
         assert_eq!(gone(&seen, &renamed), []);
         std::fs::rename(host.path("/home/tom"), host.path("/home/alex")).unwrap();
         assert_eq!(gone(&seen, &renamed), []);
+        // Given another user id
+        assert_eq!(gone(&seen, &[("lea", 1001), ("alex", 1003)]), []);
         // Of another version: waited for half a year, unless its user id is
         // given
         start_version(&host, "new", "old");

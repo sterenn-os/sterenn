@@ -107,8 +107,20 @@ fn sync() -> io::Result<()> {
         return Ok(());
     }
     let before = Accounts::load();
-    let (seen, back) = note_accounts(&before, &people);
-    if back {
+    wait_for_homes(&before, &people);
+    let now = unix_time();
+    let seen = now.map_or_else(|| before.clone(), |now| before.with(&people, now));
+    let gone = before.gone(&people, &seen);
+    let known = known_uids(&passwd, &seen);
+    // (an account of a directory may be in no list: asked for by its uid)
+    let exists = |uid: u32| {
+        known.contains(&uid)
+            || !getent(&["passwd", &uid.to_string()]).is_ok_and(|account| account.is_empty())
+    };
+    // (before they are noted: a uid given again is told from there)
+    open_homes(&people);
+    close_homes(&gone, exists);
+    if now.is_some_and(|now| note_accounts(&before, &seen, &people, now)) {
         // (the rules that came back say whether their child may write there)
         share()?;
     }
@@ -117,8 +129,10 @@ fn sync() -> io::Result<()> {
         .filter(|person| Rules::load(&person.user).is_some_and(|rules| !rules.board))
         .map(|person| person.user.clone())
         .collect();
-    open_homes(&people);
-    forget_gone(&before.gone(&people, &seen), &passwd, &seen);
+    forget_gone(&gone, exists);
+    if let Err(error) = backup_files::forget_left_out(|user| is_gone(user, &passwd, &seen)) {
+        eprintln!("The family backup's set-up could not be written: {error}");
+    }
     family_board::sync(
         &host::file(family_board::BOXES),
         &host::file(family_board::OFF),
@@ -128,10 +142,24 @@ fn sync() -> io::Result<()> {
     )
 }
 
+/// useradd makes an account's home folder after the account, and that folder
+/// tells whose account it is (accounts_seen.rs): waits for those of the new
+/// accounts, two seconds at most
+fn wait_for_homes(before: &Accounts, people: &[Person]) {
+    let ready = |person: &Person| {
+        before.uid(&person.user) == Some(person.uid) || host::file(&person.home).exists()
+    };
+    for _ in 0..20 {
+        if people.iter().all(ready) {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+}
+
 /// What removed accounts leave, `gone` among them: the next account given
 /// the same uid would find it
-fn forget_gone(gone: &[Gone], passwd: &str, seen: &Accounts) {
-    let known = known_uids(passwd, seen);
+fn forget_gone(gone: &[Gone], exists: impl Fn(u32) -> bool) {
     // A uid given again is that of a gone account until this is noted: what
     // comes next is the new account's
     let noted = Accounts::load();
@@ -139,22 +167,16 @@ fn forget_gone(gone: &[Gone], passwd: &str, seen: &Accounts) {
         gone.iter()
             .any(|gone| gone.taken && gone.uid == uid && noted.uid(gone.user) != Some(uid))
     };
-    // (an account of a directory may be in no list: asked for by its uid)
-    let listed =
-        |uid: u32| !getent(&["passwd", &uid.to_string()]).is_ok_and(|account| account.is_empty());
-    let left = |uid| taken(uid) || (!known.contains(&uid) && !listed(uid));
-    close_homes(gone, left);
+    let left = |uid| taken(uid) || !exists(uid);
     forget(&host::file(TORRENTS), left, torrents_of);
     forget(&host::file(CORES), left, |name, _| core_of(name));
     forget_journals(left);
-    if let Err(error) = backup_files::forget_left_out(|user| is_gone(user, passwd, seen)) {
-        eprintln!("The family backup's set-up could not be written: {error}");
-    }
 }
 
 /// The home folder of a removed account stays, as Settings leaves it, and
-/// becomes root's alone
-fn close_homes(gone: &[Gone], left: impl Fn(u32) -> bool) {
+/// becomes root's alone. Its group is then the account's uid, which tells
+/// whose it was (see open_homes)
+fn close_homes(gone: &[Gone], exists: impl Fn(u32) -> bool) {
     for entry in fs::read_dir(host::file(HOMES))
         .into_iter()
         .flatten()
@@ -165,13 +187,14 @@ fn close_homes(gone: &[Gone], left: impl Fn(u32) -> bool) {
         let Ok(found) = entry.metadata() else {
             continue;
         };
-        let theirs = |gone: &&Gone| gone.uid == found.uid() && gone.lived_in(&path);
-        if !found.is_dir() || !gone.iter().find(theirs).is_some_and(|gone| left(gone.uid)) {
+        let theirs = |gone: &Gone| {
+            gone.uid == found.uid() && gone.lived_in(&path) && (gone.taken || !exists(gone.uid))
+        };
+        if !found.is_dir() || !gone.iter().any(theirs) {
             continue;
         }
-        // (its group stays: see open_homes)
         let closed = fs::set_permissions(&path, Permissions::from_mode(CLOSED))
-            .and_then(|()| host::lchown(&path, Some(0), None));
+            .and_then(|()| host::lchown(&path, Some(0), Some(found.uid())));
         match closed {
             Ok(()) => println!("{}: root's, its account is gone", path.display()),
             Err(error) => eprintln!("{}: {error}", path.display()),
@@ -189,10 +212,10 @@ fn open_homes(people: &[Person]) {
         let path = host::file(&person.home);
         let closed = fs::symlink_metadata(&path).is_ok_and(|home| {
             home.is_dir()
-                && (home.uid(), home.gid()) == (root, person.gid)
+                && (home.uid(), home.gid()) == (root, person.uid)
                 && home.mode() & 0o7777 == CLOSED
         });
-        if closed && let Err(error) = host::lchown(&path, Some(person.uid), None) {
+        if closed && let Err(error) = host::lchown(&path, Some(person.uid), Some(person.gid)) {
             eprintln!("{}: {error}", path.display());
         }
     }
@@ -225,11 +248,7 @@ fn share() -> io::Result<()> {
 /// Notes the accounts of the version that runs (accounts_seen.rs), and
 /// gives a child back the rules set aside while another version ran:
 /// whether one got them
-fn note_accounts(before: &Accounts, people: &[Person]) -> (Accounts, bool) {
-    let Some(now) = unix_time() else {
-        return (before.clone(), false);
-    };
-    let seen = before.with(people, now);
+fn note_accounts(before: &Accounts, seen: &Accounts, people: &[Person], now: i64) -> bool {
     if let Err(error) = seen.save(before) {
         eprintln!("The accounts could not be noted: {error}");
     }
@@ -251,7 +270,7 @@ fn note_accounts(before: &Accounts, people: &[Person]) -> (Accounts, bool) {
             .args(["--no-block", "start", "sterenn-parental-controls.service"])
             .status();
     }
-    (seen, back)
+    back
 }
 
 /// Seconds since 1970

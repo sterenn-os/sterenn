@@ -408,7 +408,9 @@ esac"#,
         r#"[ "$1" = -M ] && echo "sterenn-family:x:977:$2" > "$ROOT/group""#,
     );
     host.program("restorecon", "exit 0");
-    fs::create_dir_all(host.path("/var/home")).unwrap();
+    for user in ["marie", "paul", "lea"] {
+        fs::create_dir_all(host.path(&format!("/var/home/{user}"))).unwrap();
+    }
     host
 }
 
@@ -521,6 +523,7 @@ fn a_child_of_another_version_keeps_everything() {
 /// alone then. Her own again once she is there again
 #[test]
 fn a_removed_account_s_home_is_closed() {
+    use std::slice::from_ref;
     let host = Host::new("family-homes");
     host.program("getent", "exit 2");
     let folders = ["/var/home/lea", "/var/home/paul", "/var/home/Family"];
@@ -528,44 +531,47 @@ fn a_removed_account_s_home_is_closed() {
         fs::create_dir_all(host.path(folder)).unwrap();
         fs::set_permissions(host.path(folder), Permissions::from_mode(0o750)).unwrap();
     }
-    std::os::unix::fs::symlink("lea", host.path("/var/home/max")).unwrap();
+    std::os::unix::fs::symlink("lea", host.path("/var/home/zoe")).unwrap();
+    std::os::unix::fs::symlink("var/home", host.path("/home")).unwrap();
     // (the tests' files are all of one account)
     let me = fs::metadata(&host.root).unwrap();
     let person = |user: &str, uid: u32| Person {
         user: user.to_owned(),
         uid,
-        gid: me.gid(),
+        gid: 100,
         home: format!("/home/{user}"),
     };
-    std::os::unix::fs::symlink("var/home", host.path("/home")).unwrap();
     let (lea, paul) = (person("lea", me.uid()), person("paul", 1001));
     let before = Accounts::default().with(&[lea.clone(), paul.clone()], 0);
+    let gone = |people: &[Person]| before.gone(people, &before.with(people, 60));
     let modes = || folders.map(|folder| mode(&host, folder));
     let changes = || {
         let calls = host.calls();
         let owners = calls.iter().filter(|call| call.starts_with("lchown"));
         owners.cloned().collect::<Vec<_>>()
     };
-    let gone = |people: &[Person]| before.gone(people, &before.with(people, 60));
     // There, or known to the system in another way
-    close_homes(&gone(&[lea.clone(), paul.clone()]), |_| true);
-    close_homes(&gone(&[paul.clone()]), |_| false);
-    open_homes(&[lea.clone(), paul.clone()]);
+    close_homes(&gone(&[lea.clone(), paul.clone()]), |_| false);
+    close_homes(&gone(from_ref(&paul)), |_| true);
+    open_homes(&[lea, paul.clone()]);
     assert_eq!((modes(), changes()), ([0o750; 3], vec![]));
-    close_homes(&gone(&[paul.clone()]), |_| true);
+    close_homes(&gone(from_ref(&paul)), |_| false);
     assert_eq!(modes(), [CLOSED, 0o750, 0o750]);
-    let closed = "lchown 0:- /var/home/lea".to_owned();
-    assert_eq!(changes(), [closed.clone()]);
-    // Not to the next account of her name, with another group
-    let mut other = lea.clone();
-    other.gid += 1;
-    open_homes(&[other, paul.clone()]);
-    assert_eq!(changes(), [closed.clone()]);
-    open_homes(&[lea, paul]);
-    assert_eq!(
-        changes(),
-        [closed, format!("lchown {}:- /home/lea", me.uid())]
-    );
+    let closed = format!("lchown 0:{} /var/home/lea", me.uid());
+    assert_eq!(changes(), from_ref(&closed));
+    // Not to the next account of her name, with another uid
+    open_homes(&[person("lea", me.gid() + 1), paul.clone()]);
+    assert_eq!(changes(), from_ref(&closed));
+    // (the group of the tests' files is the uid she had)
+    open_homes(&[person("lea", me.gid()), paul]);
+    let open = format!("lchown {}:100 /home/lea", me.gid());
+    assert_eq!(changes(), [closed, open]);
+    // Another account has her uid: closed all the same
+    let max = person("max", me.uid());
+    fs::create_dir_all(host.path("/var/home/max")).unwrap();
+    close_homes(&gone(&[max]), |_| true);
+    assert_eq!(changes().len(), 3);
+    assert_ne!(mode(&host, "/var/home/max"), CLOSED);
 }
 
 /// Léa is an account of another version, and Max gets her uid in this one:
@@ -576,8 +582,9 @@ fn the_next_account_with_the_same_uid_finds_nothing() {
     let host = family_host("family-same-uid");
     let core = format!("{CORES}/core.firefox.1002.5f1c2ab8.42.1796575212000000.zst");
     start_version(&host, "", "new");
-    fs::create_dir_all(host.path("/var/home/lea")).unwrap();
+    let paul_s = core.replace(".1002.", ".1001.");
     host.write(&core, "");
+    host.write(&paul_s, "");
     assert_eq!(command(Some("sync")), 0);
     start_version(&host, "new", "old");
     let max = PASSWD.replace("lea", "max");
@@ -587,10 +594,32 @@ fn the_next_account_with_the_same_uid_finds_nothing() {
     fs::create_dir_all(host.path("/var/home/max")).unwrap();
     host.write("/passwd", &max);
     assert_eq!(command(Some("sync")), 0);
-    assert!(!host.exists(&core));
+    assert!(!host.exists(&core) && host.exists(&paul_s));
     host.write(&core, "");
     assert_eq!(command(Some("sync")), 0);
     assert!(host.exists(&core));
+}
+
+/// useradd makes the home folder of an account after the account: it is
+/// waited for, and noted
+#[test]
+fn a_new_account_is_noted_with_its_home() {
+    let host = family_host("family-late-home");
+    let home = host.path("/var/home/lea");
+    fs::remove_dir(&home).unwrap();
+    let late = std::thread::spawn({
+        let home = home.clone();
+        move || {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            fs::create_dir(home).unwrap();
+        }
+    });
+    assert_eq!(command(Some("sync")), 0);
+    late.join().unwrap();
+    let people = family_board::people(&PASSWD[..PASSWD.find("lea:").unwrap()]);
+    let noted = Accounts::load();
+    let gone = noted.gone(&people, &noted);
+    assert!(gone.iter().any(|gone| gone.lived_in(&home)));
 }
 
 /// An account list read empty, damaged for example, is no account removed
