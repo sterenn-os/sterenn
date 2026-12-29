@@ -29,7 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         # The ISO that holds both images: the standard one must be installed
-        kind: [titanoboa-both]
+        kind: [both]
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -73,6 +73,15 @@ jobs:
         run: >-
           tests/vm-iso-install-test.sh output/sterenn-live.iso
           "ghcr.io/sterenn-os/sterenn:${IMAGE_TAG}" "${RUNNER_TEMP}/iso-install-test"
+
+      # The artifacts cannot be read from everywhere: the start of the live
+      # desktop goes to the log
+      - name: Show how the live desktop started
+        if: always() && steps.install-test.outcome != 'skipped'
+        run: |
+          journal="${RUNNER_TEMP}/iso-install-test/journal-live.log"
+          grep -a -n -i -E 'greetd|cosmic-comp|cosmic-session|start-cosmic|live-start|sterenn-tour|panic|segfault|dumped core|out of memory|oom-kill' \
+              "${journal}" | cut -c1-300 | head -n 200 || true
 
       - name: Keep the install test results
         if: always() && steps.install-test.outcome != 'skipped'
