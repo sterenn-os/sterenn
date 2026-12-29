@@ -292,19 +292,27 @@ first one is damaged. Both name accounts that are gone, so only
 administrators read them. What `/var` holds for an account of another
 version stays there until that version runs again, for half a year at most:
 a child's rules and times in `/var/lib/sterenn/parental-aside/<user>/`
-(`parental_aside.rs`), its box on the family board and its torrents where
-they are. A child's account that got a new name keeps its rules and times,
-however many times it changes: after 15 to 30 seconds, the service gives
-them to the account with the same user id and the same home folder, even
-moved (`parental_who.rs`). `accounts.json` keeps that folder's number and
-the account's former names. `usermod` moves the folder after it has written
-the new name: an account noted without its folder keeps under `awaited` the
-folder and the names of the account that had its user id just before, the
-same one if that folder becomes its own. The rules stay with the old name
-when another account gets it before the service has moved them, and are set
-aside when the new name has a capital letter or a dot, which the parental
-controls do not accept. After "Go back", a version that still has the old
-name does not find the rules if the home folder was moved.
+(`parental_aside.rs`), its box on the family board, its torrents, its
+journal and the memory of its programs that crashed where they are. Once
+the account is removed from the version that last had it, after that half
+year, or when another account gets its user id, `sterenn-family-folder
+sync` removes these four: the torrents, the journal and the crashes are
+kept under a user id, and the next account made gets the same one. For the
+same reason the home folder, which Settings leaves there, becomes root's
+alone. It is given back when the account is there again, with the same user
+id: in the version before, or made again. A child's account that got a new
+name keeps its rules and times, however many times it changes: after 15 to
+30 seconds, the service gives them to the account with the same user id and
+the same home folder, even moved (`parental_who.rs`). `accounts.json` keeps
+that folder's number and the account's former names. `usermod` moves the
+folder after it has written the new name: an account noted without its
+folder keeps under `awaited` the folder and the names of the account that
+had its user id just before, the same one if that folder becomes its own.
+The rules stay with the old name when another account gets it before the
+service has moved them, and are set aside when the new name has a capital
+letter or a dot, which the parental controls do not accept. After "Go
+back", a version that still has the old name does not find the rules if the
+home folder was moved.
 
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in
@@ -398,7 +406,7 @@ and can only open them.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, makes the family board's boxes and notes the accounts there are (`accounts_seen.rs`), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
+| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, makes the family board's boxes, notes the accounts there are (`accounts_seen.rs`), removes what is left of those that are gone (their torrents, journal and crashes, their name among those left out of the family backup) and closes their home folders, at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
 | `sterenn-family-folder session` | Each person (`sterenn-family-folder-session.service`, at login) | Adds the folder to the file manager's places once the computer has two accounts, and keeps the person's files there writable by the group |
 
 A file moved into the folder keeps the rights it had, so each session gives
@@ -721,39 +729,46 @@ a child's torrent service whenever it runs without that right
 Protect your files, in Control Center, copies the files of every account
 and the Family folder to a USB drive a parent chose, each time it is
 plugged in and once a day while it stays, with or without a session open.
-The copies are restic's, in a folder of their own on the drive
-(`Sterenn backup`): what was on the drive stays. Each account and the
-Family folder are a snapshot of their own, tagged with their name and
-made under this computer's name (restic's host, fixed at set-up: its
-host name and the start of its machine id), so that a copy is found by
-whose it is, then by its date, and two computers can share a drive. Each
-computer's copies of each person are kept one a day for a week, then one
-a week for a month and one a month for a year. Caches, the trash, games
-and the tools that run them (Steam's saves and settings stay), the AI
-assistant's models, containers, virtual machines' disks, and disks'
-images and installers in Downloads are left out (`backup_copy.rs`). When
-the drive has little room left (less than a tenth of the family's files,
-never less than 5 GB), the copies too old go before the copy. Under 1 GB,
-no copy starts and the drive is said to be full. A copy only goes to the
-drive that holds the copies made at set-up, known by their id (restic's,
-kept in `repository`): a drive with the same filesystem id but without
-them, or with other copies, gets none until a parent starts a new backup
-on it (`renew`). The drive is mounted without following its links
-(`nosymfollow`), and the note next to the copies is never written over
-what is there. Once a month, after a copy, a twelfth of the copies is read again
-(`restic check --read-data-subset`): all of them in a year. Damage found
-twice in a row is kept until a parent starts a new backup (`renew`: the
-old folder set aside on the drive, nothing deleted). A parent's session
-tells these, copies that fail with the drive plugged in, and files that
-could not be read because of a failing disk (`unread` in `state.json`,
-`housekeeping_backup.rs`). A note in the site's languages sits
-next to the copies' folder, for whoever opens the drive.
+The copies are restic's, in a folder of their own on the drive (`Sterenn
+backup`): what was on the drive stays. Each account and the Family folder
+are a snapshot of their own, tagged with their name and made under this
+computer's name (restic's host, fixed at set-up: its host name and the
+start of its machine id), so that a copy is found by whose it is, then by
+its date, and two computers can share a drive. Each computer's copies of
+each person are kept one a day for a week, then one a week for a month and
+one a month for a year. Caches, the trash, games and the tools that run
+them, the AI assistant's models, containers, virtual machines' disks, and
+disks' images and installers in Downloads are left out of a home
+(`backup_copy.rs`). The games' saves are in the copy: Steam's, and
+`drive_c/users` of each Wine prefix in the folders of games, where Heroic,
+Lutris, umu and Bottles keep Windows' own folders. A game that writes its
+saves beside its program is not covered, nor is what is on other disks,
+with the saves of a Steam library there. The Family folder is copied whole.
+When the drive has little room left (less than a tenth of the family's
+files, never less than 5 GB), the copies too old go before the copy. Under
+1 GB, no copy starts and the drive is said to be full. A copy only goes to
+the drive that holds the copies made at set-up, known by their id
+(restic's, kept in `repository`): a drive with the same filesystem id but
+without them, or with other copies, gets none until a parent starts a new
+backup on it (`renew`). Another drive chosen while a copy runs stops that
+copy, once the new drive is ready. The drive is mounted without following
+its links (`nosymfollow`), and the note next to the copies is never written
+over what is there. Once a month, after a copy, a twelfth of the copies is
+read again (`restic check --read-data-subset`): all of them in a year.
+Damage found twice in a row is kept until a parent starts a new backup
+(`renew`: a new folder made, then the old one set aside on the drive,
+nothing deleted). A parent's session tells these, copies that fail with the
+drive plugged in, and files that could not be read because of a failing
+disk (`unread` in `state.json`, `housekeeping_backup.rs`). A note in the
+site's languages sits next to the copies' folder, for whoever opens the
+drive.
 
 A copy that did not end is tried again by the timer a day after Stop or a
-full drive, three hours after another failure. Plugging the drive in and
-Back up now start one at once. `/run/sterenn-backup/copying` is there
-while a copy runs: a copy cut short by a power cut is not shown as under
-way after the restart.
+full drive, three hours after another failure, at its next look (every
+hour) when the computer shut down or lost its power meanwhile. Plugging the
+drive in and Back up now start one at once. `/run/sterenn-backup/copying`
+is there while a copy runs: a copy cut short by a power cut is not shown as
+under way after the restart.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
@@ -764,7 +779,9 @@ way after the restart.
 the copy stands (`state.json`), which everyone may read: the window, the
 row of The essentials and the parental check-up show them
 (`backup_status.rs`). The password, root's alone (`password`), is never
-asked again on this computer: it opens the copies on another one. The
+asked again on this computer: it opens the copies on another one. An
+account that is removed is no longer among those left out
+(`sterenn-family-folder sync`): a new one with its name is in the copy. The
 service may only read the homes, mount the drive and write in its own
 folders: no network, no new privileges (`sterenn-backup.service`).
 
@@ -962,7 +979,8 @@ version" is also what a change of format may count on.
 | `family-link/` | The linked computers ("Linked computers", above) | As `parental-controls/`. A message of a newer version is refused, and the check-up asks for an update | That computer has to be linked again. With the signing key damaged (`answer.key`, kept as `answer.key.unreadable`), all of them |
 | `backup/config.json` | The family backup's set-up | Keeps the keys it does not know when a parent changes the set-up | Protect your files and the check-up ask to set it up again. The copies stay on the drive |
 | `backup/state.json`, `ended`, `pruned` | Where the copy stands | As `parental-controls/` | The next copy writes them |
-| `backup/password`, `repository`, `disks/` | The password and the id of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
+| `backup/password`, `disks/` | The password of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
+| `backup/repository` | The id of the copies, root's alone | Reads it whole | Missing: the next copy takes it again from the drive, once the password has opened the copies there. Damaged: the drive is said to hold other copies, until a parent starts a new backup |
 | `update-hold`, `update-dropped`, `update-newest`, `starts/tried` | The versions of updates and starts, one line each | Reads the first words of the line, in the order they have today | As on a new computer |
 | `starts/good` | The versions whose login screen showed | Reads a digest alone on each line | None is known: the computer does not go back by itself until one is noted |
 | `starts/never-shown` | The versions left by themselves, still on the disk | Reads the first two words of each line. An older version does not know the file | "Go back" can offer such a version again |

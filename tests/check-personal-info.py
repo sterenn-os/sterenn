@@ -35,7 +35,9 @@ TEST_ACCOUNTS = {"a", "admin", "alex", "demo", "family", "gone", "lea", "linuxbr
 PROJECT_ADDRESS = "contact@sterenn-os.org"
 # Not anyone's address: an add-on id and URLs from the site filter's tests
 NOT_ADDRESSES = {"ublock0@raymondhill.net", "user@m.youtube.com", "evil.com@laposte.fr"}
-SYSTEMD_UNITS = {"service", "socket", "timer", "path", "target", "mount", "slice", "scope"}
+# What follows "@" in the names of systemd's units and of the journal's files
+SYSTEMD_NAMES = {"service", "socket", "timer", "path", "target", "mount", "slice", "scope",
+                 "journal"}
 EXAMPLE_DOMAINS = ("example.com", "example.org", "example.net", "localhost", ".example",
                    ".test", ".invalid", ".localhost", "sterenn-os.github.io")
 
@@ -50,8 +52,8 @@ def allowed_address(address):
     if noreply(address) or address.lower() in NOT_ADDRESSES | {PROJECT_ADDRESS}:
         return True
     domain = address.rsplit("@", 1)[1].lower()
-    unit_type = domain.rsplit(".", 1)[-1]  # sterenn-login-screen@7.service
-    return unit_type in SYSTEMD_UNITS or domain.endswith(EXAMPLE_DOMAINS)
+    kind = domain.rsplit(".", 1)[-1]  # sterenn-login-screen@7.service
+    return kind in SYSTEMD_NAMES or domain.endswith(EXAMPLE_DOMAINS)
 
 
 def fold(text):

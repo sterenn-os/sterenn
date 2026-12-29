@@ -22,6 +22,8 @@ Kopia plików całej rodziny na dysku USB, robiona samoczynnie od nowa przy każ
 
 Potem nic więcej nie trzeba robić. Przy każdym podłączeniu dysku i każdym uruchomieniu komputera z podłączonym dyskiem, nawet gdy nikt nie jest zalogowany, kopia jest robiona od nowa, a do tego raz dziennie, dopóki dysk jest podłączony. Gdy ostatnia kopia się zestarzeje, powie ci o tym wiersz **Chroń swoje pliki** na stronie **Najważniejsze**. Raz w miesiącu część kopii jest odczytywana ponownie: jeśli są uszkodzone, rodzic dostaje informację, a **Zacznij nową kopię zapasową** robi je od nowa.
 
+Nie są kopiowane gry, reszta folderu Gry, kosz, maszyny wirtualne, zawartość innych dysków ani to, co można pobrać ponownie, na przykład instalatory w folderze Pobrane. Zapisy gier są kopiowane, oprócz tych, które gra trzyma we własnym folderze: skopiuj je samodzielnie do folderu Dokumenty.
+
 > note: **Dobrze wiedzieć.** Zapisz hasło w bezpiecznym miejscu. Ten komputer je pamięta, ale inny komputer potrzebuje go do odczytania kopii: **Hasło kopii zapasowej** pokazuje je ponownie.
 
 Aby kopiować swoje pliki także do folderu udostępnionego w sieci domowej (NAS), na Dysk Google lub OneDrive, kliknij **Otwórz** obok pozycji **W sieci lub online**: aplikacja **Kopie zapasowe** poprowadzi cię krok po kroku.

@@ -2871,8 +2871,8 @@ msgstr "Kopieën van de laatste dagen, weken en maanden."
 msgid "The copy is made again each time it is plugged in."
 msgstr "De kopie wordt opnieuw gemaakt elke keer dat de schijf wordt aangesloten."
 
-msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
-msgstr "De documenten, foto’s, instellingen en opgeslagen spellen van elk account. Niet de games zelf, de map Spellen of de prullenbak."
+msgid "Documents, photos, settings and game saves of each account. Not the games, the rest of the Games folder, virtual machines or the trash."
+msgstr "Documenten, foto’s, instellingen en opgeslagen spellen van elk account. Niet de games, de rest van de map Spellen, virtuele machines of de prullenbak."
 
 msgid "The drive is not plugged in."
 msgstr "De schijf is niet aangesloten."

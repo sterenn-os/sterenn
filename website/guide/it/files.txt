@@ -22,6 +22,8 @@ Una copia dei file di tutta la famiglia su un disco USB, rifatta da sola ogni vo
 
 Poi non c'è più niente da fare. Ogni volta che il disco viene collegato o il computer si avvia con il disco collegato, anche senza aprire una sessione, la copia si rifà, e una volta al giorno finché resta collegato. Quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** in **L'essenziale** te lo dice. Una volta al mese, una parte delle copie viene riletta: se sono danneggiate, un genitore viene avvisato, e **Inizia un nuovo backup** le rifà.
 
+Non vengono copiati i giochi, il resto della cartella Giochi, il cestino, le macchine virtuali, ciò che si trova su altri dischi e ciò che si scarica di nuovo, come i programmi di installazione in Scaricati. I salvataggi dei tuoi giochi vengono copiati, tranne quelli che un gioco tiene nella propria cartella: copiali tu in Documenti.
+
 > note: **Buono a sapersi.** Annota la password in un posto sicuro. Questo computer la conserva, ma un altro computer ne ha bisogno per leggere le copie: **Password del backup** la mostra di nuovo.
 
 Per copiare anche i tuoi file in una cartella condivisa sulla tua rete (NAS), su Google Drive o OneDrive, fai clic su **Apri** accanto a **In rete o online**: l'app **Backup** ti guida.

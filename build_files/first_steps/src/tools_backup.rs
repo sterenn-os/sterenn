@@ -895,7 +895,7 @@ fn preview() -> Read {
                 ..State::default()
             },
             plugged: true,
-            last: Some((1, "18:02".to_owned())),
+            last: Some((1, sterenn_apps::hours::clock(18 * 60 + 2))),
         }),
         ..Read::default()
     }

@@ -2891,8 +2891,8 @@ msgstr "Kopien der letzten Tage, Wochen und Monate."
 msgid "The copy is made again each time it is plugged in."
 msgstr "Die Kopie erneuert sich bei jedem Anschließen."
 
-msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
-msgstr "Die Dokumente, Fotos, Einstellungen und Spielstände jedes Kontos. Nicht die Spiele selbst, nicht der Ordner „Spiele“ und nicht der Papierkorb."
+msgid "Documents, photos, settings and game saves of each account. Not the games, the rest of the Games folder, virtual machines or the trash."
+msgstr "Dokumente, Fotos, Einstellungen und Spielstände jedes Kontos. Ohne die Spiele, den Rest des Ordners „Spiele“, virtuelle Maschinen und den Papierkorb."
 
 msgid "The drive is not plugged in."
 msgstr "Das Laufwerk ist nicht angeschlossen."

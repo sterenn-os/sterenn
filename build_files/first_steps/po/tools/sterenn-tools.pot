@@ -2893,7 +2893,7 @@ msgstr ""
 msgid "The copy is made again each time it is plugged in."
 msgstr ""
 
-msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
+msgid "Documents, photos, settings and game saves of each account. Not the games, the rest of the Games folder, virtual machines or the trash."
 msgstr ""
 
 msgid "The drive is not plugged in."

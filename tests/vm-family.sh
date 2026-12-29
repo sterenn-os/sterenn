@@ -268,20 +268,16 @@ family_apps_open() {
 }
 
 # Usage: family_backup_kept
-#   The copy made by the version before opens, and a new one is made. Returns
-#   1 when something is wrong.
+#   The copy made by the version before opens, and a new one was made by
+#   itself, the drive in at startup. Returns 1 when something is wrong.
 family_backup_kept() {
-    local backup_failed=0 uid copies="" oldest shown state=/var/lib/sterenn/backup/state.json
+    local backup_failed=0 uid copies="" oldest shown
     local backup=/usr/libexec/sterenn-backup
     problem() { echo "::error::The family's backup, after the update: $*"; backup_failed=1; }
     log "The family's backup after the update"
     uid="$(vm 'id -u marie')"
-    vm "runuser -u marie -- sh -c 'echo new > ~/Documents/new.txt'" || problem "could not write a new file"
-    # (waits for the copy that starts with the computer, the drive in)
-    vm "systemctl start sterenn-backup.service" || problem "its service failed"
-    vm "jq -e '.last != null and .problem == null' ${state} >/dev/null" \
-        || { problem "no copy: $(vm "cat ${state}" 2>&1)"
-             vm "journalctl -b -u sterenn-backup.service --no-pager -n 30" || true; }
+    backup_copied "$(vm "awk '\$1 == \"btime\" { print \$2 }' /proc/stat")" \
+        || problem "no copy was made at startup, with the drive in"
     copies="$(vm "PKEXEC_UID=${uid} ${backup} dates marie" | sort)" || copies=""
     (( $(grep -c . <<< "${copies}") >= 2 )) || problem "fewer than two copies: ${copies:-none}"
     oldest="$(awk 'NF { print $2; exit }' <<< "${copies}")"
