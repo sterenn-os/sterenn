@@ -53,7 +53,7 @@ elif [[ "${kind}" == titanoboa-new ]]; then
     podman export "${container}" | tar --xattrs-include='*' -p -xf - -C "${root}"
     podman rm "${container}" > /dev/null
     podman run --rm --privileged --security-opt label=disable --tmpfs /tmp --tmpfs /run \
-        -v /var/lib/containers/storage:/host-storage:ro --rootfs "${root}" \
+        -v /var/lib/containers/storage:/host-storage --rootfs "${root}" \
         skopeo copy "containers-storage:[overlay@/host-storage+/run/host-storage]${image}" "containers-storage:${image}"
     sed 's/-comp zstd -Xcompression-level 19/-comp xz -b 1M/' "${TITANOBOA_NEW:?}/build_iso.sh" > "${work}/build_iso.sh"
     grep -q 'comp xz -b 1M' "${work}/build_iso.sh"

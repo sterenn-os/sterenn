@@ -23,9 +23,9 @@ env:
   # ghcr.io/osbuild/image-builder-cli:v93.0.0
   BUILDER_DIGEST: sha256:f2e7b53ece78943f58afa15d6bae020f96643d7a51dce8e1bed2c463dbf094b8
 
+# Runs do not cancel each other: each one gives its own measures
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.sha }}
 
 permissions: {}
 
@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [titanoboa, titanoboa-new, stock, xz]
+        kind: [stock, titanoboa-new, xz]
         image: [sterenn]
     steps:
       - name: Maximize build space
@@ -91,6 +91,19 @@ jobs:
             stat -c '%s bytes: %n' output/sterenn-live.iso
           } | tee output/times.txt
 
+      # Ubuntu's AppArmor profile for bubblewrap also applies inside
+      # containers, and refuses the mounts of osbuild's stages
+      - name: Let osbuild mount in its sandbox
+        if: matrix.kind == 'stock' || matrix.kind == 'xz'
+        run: |
+          set -euo pipefail
+          sudo aa-status | grep -i bwrap || echo "No AppArmor profile for bubblewrap"
+          grep -ls bwrap /etc/apparmor.d/* | while read -r profile; do
+            echo "${profile}"
+            sudo apparmor_parser -R "${profile}" || true
+          done
+          sudo aa-status | grep -i bwrap || echo "None left"
+
       - name: Build the ISO from the live image
         if: matrix.kind != 'titanoboa'
         env:
@@ -110,6 +123,7 @@ jobs:
         run: |
           sudo chown -R "$(id -u):$(id -g)" output || true
           df -h /
+          sudo dmesg | grep -i 'apparmor="DENIED"' | tail -n 5 || true
           {
             echo "### ${NAME}"
             echo '```'
@@ -137,7 +151,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [titanoboa, titanoboa-new, stock, xz]
+        kind: [stock, titanoboa-new, xz]
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
