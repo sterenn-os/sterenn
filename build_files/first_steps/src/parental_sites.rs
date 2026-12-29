@@ -10,7 +10,7 @@
 // addresses to the nftables sets the account may connect to, and logs the
 // names it refused for "Recently blocked".
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
 use std::path::PathBuf;
 
@@ -233,7 +233,7 @@ const SECOND_LEVELS: &[&str] = &[
 
 /// How long a refused site stays under "Recently blocked", and how many
 /// are kept
-const ATTEMPTS_FOR: u64 = 24 * 3600;
+pub const ATTEMPTS_FOR: u64 = 24 * 3600;
 const ATTEMPTS_KEPT: usize = 20;
 
 /// The site of what a parent typed: "https://www.Roblox.com/games?x" ->
@@ -570,15 +570,6 @@ pub fn asked_blocked(queries: &[(Option<u32>, String)], blocked: &BTreeSet<Strin
         }
     }
     sites
-}
-
-/// The site to tell the child about now, if any: one at a time, and once
-/// a day (`told`: when it was told about each)
-pub fn to_tell(told: &mut BTreeMap<String, u64>, asked: &[String], unix: u64) -> Option<String> {
-    told.retain(|_, when| when.saturating_add(ATTEMPTS_FOR) > unix);
-    let site = asked.iter().find(|site| !told.contains_key(*site))?.clone();
-    told.insert(site.clone(), unix);
-    Some(site)
 }
 
 /// The site to show under "Recently blocked" for a name refused with "Only
@@ -944,7 +935,7 @@ mod tests {
     }
 
     #[test]
-    fn tells_the_child_once_a_day_about_a_site_it_tried_to_open() {
+    fn finds_the_sites_a_child_tried_to_open() {
         let log = "Nov 30 16:42:01 dnsmasq[812]: query[A] vikidia.org from 127.0.0.1\n\
             Nov 30 16:42:03 dnsmasq[812]: query[A] cdn.adverts.net from 127.0.0.1\n\
             Nov 30 16:50:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
@@ -962,19 +953,5 @@ mod tests {
         // told about
         let asked = asked_for(&queries, &reachable);
         assert_eq!(asked, ["roblox.com", "youtube.com"]);
-        let mut told = BTreeMap::new();
-        assert_eq!(
-            to_tell(&mut told, &asked, 100_000).as_deref(),
-            Some("roblox.com")
-        );
-        assert_eq!(
-            to_tell(&mut told, &asked, 100_015).as_deref(),
-            Some("youtube.com")
-        );
-        assert_eq!(to_tell(&mut told, &asked, 100_030), None);
-        assert_eq!(
-            to_tell(&mut told, &asked, 100_000 + ATTEMPTS_FOR).as_deref(),
-            Some("roblox.com")
-        );
     }
 }

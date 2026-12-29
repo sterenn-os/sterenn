@@ -387,3 +387,53 @@ fn reads_a_long_log_in_pieces() {
     assert_eq!((offset, length(&path)), (0, 0));
     let _ = std::fs::remove_file(&path);
 }
+
+/// Two sites refused at the same time: the child is told of each, one after
+/// the other, and once a day
+#[test]
+fn each_site_refused_is_told_in_its_turn() {
+    let asked = ["roblox.com".to_owned(), "youtube.com".to_owned()];
+    let mut told = Told::default();
+    let roblox = Some("roblox.com".to_owned());
+    assert_eq!(told.next(&asked, 100_000), roblox);
+    // The other one is told next, though nobody asks for it again
+    assert_eq!(told.next(&[], 100_015).as_deref(), Some("youtube.com"));
+    assert_eq!(told.next(&asked, 100_030), None);
+    assert_eq!(
+        told.next(&asked, 100_000 + parental_sites::ATTEMPTS_FOR),
+        roblox
+    );
+    // Not a minute later, nor once the rules changed
+    assert_eq!(
+        told.next(&[], 100_000 + parental_sites::ATTEMPTS_FOR + WAITS_FOR),
+        None
+    );
+    told = Told::default();
+    assert_eq!(told.next(&asked, 100_000), roblox);
+    told.forget_waiting();
+    assert_eq!(told.next(&[], 100_015), None);
+}
+
+/// The first one looked up by a program, the second one opened by the child:
+/// both can be asked for
+#[test]
+fn a_site_is_told_after_another_one() {
+    let host = family("filter-two-sites");
+    let rules = Rules {
+        only_allowed: true,
+        ..Rules::default()
+    };
+    let mut applied = Applied::default();
+    applied.web_filter(filtered(&rules), &now());
+    asked(&host, &["mirror.example", "games.example"]);
+    applied.web_filter(filtered(&rules), &now());
+    applied.web_filter(filtered(&rules), &now());
+    let blocked = sterenn_core::parental_requests::load_blocked("lea");
+    for site in ["mirror.example", "games.example"] {
+        let item = sterenn_core::parental_requests::Item::new("site", site).unwrap();
+        let unix = now().unix as u64;
+        assert!(sterenn_core::parental_requests::askable(
+            &blocked, &item, unix
+        ));
+    }
+}

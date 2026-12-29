@@ -122,6 +122,45 @@ fn conf_path(uid: u32) -> String {
     filter_file(uid, "conf")
 }
 
+/// What a child is told of the sites refused: which ones it was told of, and
+/// when, then those asked for at the same time, which wait for their turn
+#[derive(Default)]
+pub(super) struct Told {
+    sites: BTreeMap<String, u64>,
+    waiting: Vec<(String, u64)>,
+}
+
+/// Seconds a site waits for its turn. Past them, nobody thinks of it any more
+const WAITS_FOR: u64 = 60;
+
+impl Told {
+    /// The site to tell the child about now, if any: one at a time, and once
+    /// a day
+    fn next(&mut self, asked: &[String], unix: u64) -> Option<String> {
+        self.sites
+            .retain(|_, when| when.saturating_add(parental_sites::ATTEMPTS_FOR) > unix);
+        for site in asked {
+            if !self.sites.contains_key(site) && self.waiting.iter().all(|(other, _)| other != site)
+            {
+                self.waiting.push((site.clone(), unix));
+            }
+        }
+        self.waiting
+            .retain(|(_, since)| since.saturating_add(WAITS_FOR) > unix);
+        if self.waiting.is_empty() {
+            return None;
+        }
+        let (site, _) = self.waiting.remove(0);
+        self.sites.insert(site.clone(), unix);
+        Some(site)
+    }
+
+    /// The rules changed: a site that waits may be allowed now
+    fn forget_waiting(&mut self) {
+        self.waiting.clear();
+    }
+}
+
 impl Applied {
     /// Whether the filter's rules are in place for the children who have
     /// one (they are tried again at each tick)
@@ -254,6 +293,7 @@ impl Applied {
         let _ = std::fs::remove_file(filter_file(uid, "env"));
         let _ = std::fs::remove_file(&log);
         self.logs.insert(uid, 0);
+        self.told.entry(uid).or_default().forget_waiting();
         if run_quiet("systemctl", &["restart", &unit]) {
             self.filters.insert(uid, args);
         } else {
@@ -283,8 +323,7 @@ impl Applied {
         let queries = self.new_queries(uid);
         let asked = parental_sites::asked_blocked(&queries, &parental_sites::blocked(rules));
         let unix = u64::try_from(now.unix).unwrap_or(0);
-        if let Some(site) = parental_sites::to_tell(self.told.entry(uid).or_default(), &asked, unix)
-        {
+        if let Some(site) = self.told.entry(uid).or_default().next(&asked, unix) {
             parental_watch::notify_child(
                 user,
                 uid,
@@ -312,8 +351,7 @@ impl Applied {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .contains(user);
-        if let Some(site) = parental_sites::to_tell(self.told.entry(uid).or_default(), &asked, unix)
-        {
+        if let Some(site) = self.told.entry(uid).or_default().next(&asked, unix) {
             let agent_tells = parental_requests::Item::new("site", &site)
                 .filter(|_| !school)
                 .is_some_and(|item| parental_asks::note(user, uid, item, unix));

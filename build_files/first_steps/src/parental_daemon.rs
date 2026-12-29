@@ -231,8 +231,8 @@ struct Applied {
     filters: BTreeMap<u32, String>,
     /// How far each "Only allowed sites" filter's log was read
     logs: BTreeMap<u32, u64>,
-    /// The sites refused that each child was told about, and when
-    told: BTreeMap<u32, BTreeMap<String, u64>>,
+    /// The sites refused that each child was told about
+    told: BTreeMap<u32, parental_web_filter::Told>,
     /// Whether each child account was on screen at the last tick (logged
     /// when it changes)
     on_screen: std::collections::BTreeMap<String, bool>,
