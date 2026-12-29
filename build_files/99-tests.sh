@@ -1801,14 +1801,16 @@ grep -qx 'HOMEBREW_NO_ANALYTICS=1' /etc/homebrew/brew.env
 # How exposed our system services are (systemd-analyze security, from 0.0,
 # the most confined, to 10.0): none may get worse than its score below, so
 # a confinement line cannot go unnoticed (a better score is written in, and
-# a new unit gets its line). Template units through one instance. Checked
-# after the list below.
+# a new unit gets its line). Template units through one instance. "user/": a
+# service of the session. Checked after the list below.
 worse=""
 scored=" "
 while read -r unit most; do
-    [[ -e "/usr/lib/systemd/system/${unit/@*./@.}" ]] || continue
-    scored+="${unit/@*./@.} "
-    score="$(systemd-analyze security --offline=true --no-pager "${unit}" 2>&1 \
+    path="${unit/@*./@.}" manager=system
+    [[ "${unit}" == user/* ]] && manager=user || path="system/${path}"
+    [[ -e "/usr/lib/systemd/${path}" ]] || continue
+    scored+="${path} "
+    score="$(XDG_RUNTIME_DIR=/tmp systemd-analyze security "--${manager}" --offline=true --no-pager "${unit#user/}" 2>&1 \
         | sed -nE 's/.*Overall exposure level for [^:]+: ([0-9.]+).*/\1/p')"
     echo "Exposure of ${unit}: ${score:-?} (at most ${most})"
     if [[ -z "${score}" ]] || awk -v s="${score}" -v m="${most}" 'BEGIN { exit !(s > m) }'; then
@@ -1843,14 +1845,28 @@ sterenn-manual-index.service 8.4
 sterenn-backup-daily.service 9.4
 sterenn-crypto-policies.service 9.4
 sterenn-login-screen@tty2.service 9.6
+user/sterenn-downloads-browser@0.service 7.3
+user/sterenn-keyring-import.service 7.3
+user/sterenn-downloads.service 7.6
+user/sterenn-appimage-update.service 9.2
+user/sterenn-backup-notice.service 9.2
+user/sterenn-downloads-browsers.service 9.2
+user/sterenn-downloads-resume.service 9.2
+user/sterenn-family-folder-session.service 9.2
+user/sterenn-games-folder.service 9.2
+user/sterenn-housekeeping.service 9.2
+user/sterenn-llmman.service 9.2
+user/sterenn-opentabletdriver.service 9.2
+user/sterenn-session-watch.service 9.2
 UNITS
-for unit in /usr/lib/systemd/system/sterenn-*.service; do
-    [[ "${scored}" == *" ${unit##*/} "* ]] || worse+=" ${unit##*/} (no score)"
+for unit in /usr/lib/systemd/{system,user}/sterenn-*.service; do
+    [[ "${scored}" == *" ${unit#/usr/lib/systemd/} "* ]] || worse+=" ${unit#/usr/lib/systemd/} (no score)"
 done
-# One that runs once has no limit unless it gives one: what waits for it
-# would wait for ever
+# One that runs once has no limit unless it gives one ("infinity" and "0" are
+# none either): what waits for it would wait for ever
 for unit in $(grep -lx 'Type=oneshot' /usr/lib/systemd/system/{sterenn-*,flatpak-nuke-fedora}.service); do
-    grep -q '^TimeoutStartSec=' "${unit}" || { echo "${unit##*/}: no TimeoutStartSec"; exit 1; }
+    [[ "$(sed -n 's/^TimeoutStartSec=//p' "${unit}" | tail -n 1)" == *[1-9]* ]] \
+        || { echo "${unit##*/}: no TimeoutStartSec"; exit 1; }
 done
 
 # The base (02-desktop-base.sh): what it starts by itself and gives rights
