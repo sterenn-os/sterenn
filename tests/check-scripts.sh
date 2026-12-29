@@ -10,7 +10,7 @@
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
-# - pick-parts.sh (CI) picks the parts of the system test for a change.
+# - pick-parts.sh (CI) picks test parts, vm-lib.sh tells a new SELinux refusal.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -1082,6 +1082,27 @@ tests/system/windows.py [${every}]
 PARTS
 run "${PWD}/.github/scripts/pick-parts.sh" "looks loks"
 [[ "${status}" == 1 && "${output}" == *'no part "loks"'* ]] && ok || fail "pick-parts.sh, no such part: ${output}"
+
+# --- vm-lib.sh: an SELinux refusal nobody explained ---
+refusal() { # <program> <what> <on what>
+    echo "avc:  denied  { $2 } for  pid=812 comm=\"$1\" capability=33 scontext=system_u:system_r:a_t:s0 tcontext=b tclass=$3 permissive=0"
+}
+unexplained() { # the refusals on the input
+    # shellcheck source=/dev/null
+    (export TESTS_DIR=tests && source <(sed -n '/^selinux_.*() {$/,/^}$/p' tests/vm-lib.sh) && selinux_unknown)
+}
+output="$(sed -n 's/^\([^ #]*\) { \(.*\) } \([^ ]*\) # .*/\1|\2|\3/p' tests/selinux-refusals.txt \
+    | while IFS='|' read -r program what on; do refusal "${program}" "${what}" "${on}"; done | tee "${T}/explained" | unexplained)"
+[[ -s "${T}/explained" && -z "${output}" ]] && ok || fail "SELinux: explained, yet told: ${output}"
+for other in "chcon mac_admin capability" "bootupctl write file" "mandb read file"; do
+    # shellcheck disable=SC2086
+    output="$({ cat "${T}/explained"; refusal ${other}; } | unexplained)"
+    # shellcheck disable=SC2086
+    [[ "${output}" == "$(refusal ${other})" ]] && ok || fail "SELinux: ${other} gives: ${output}"
+done
+# (a program whose name has a space comes in hexadecimal, without quotes)
+output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
+[[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

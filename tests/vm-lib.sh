@@ -366,6 +366,23 @@ vm_wait_ssh() {
 vm_status() { vm 'timeout 60 bootc status --json' | sed -n '/^{/,$p'; }
 vm_booted_digest() { vm_status | jq -r '.status.booted.image.imageDigest'; }
 
+# The SELinux refusals on the input ("avc: denied …"), each as its kind: the
+# program, what it was refused, on what
+selinux_kinds() {
+    sed -nE 's/.*denied +(\{[^}]*\}).* comm="([^"]*)".* tclass=([^ ]*).*/\2 \1 \3/p'
+}
+
+# Those on the input that tests/selinux-refusals.txt gives no reason for
+selinux_unknown() {
+    local refusal kind known
+    known="$(sed -n 's/^\([^#].*\) # .*/\1/p' "${TESTS_DIR}/selinux-refusals.txt")"
+    while IFS= read -r refusal; do
+        [[ "${refusal}" == *denied* ]] || continue
+        kind="$(selinux_kinds <<< "${refusal}")"
+        grep -qxF -- "${kind:-no program}" <<< "${known}" || echo "${refusal}"
+    done
+}
+
 # The units that failed, without those that fail because of the CI machine:
 # - EXTRA_IGNORED_UNITS (e.g. "nvidia-persistenced|nvidia-cdi-refresh"): units
 #   that need hardware the virtual machine lacks, such as an NVIDIA GPU
@@ -428,14 +445,19 @@ vm_check_system() {
     vm_check_secure_boot "${label}" || errors=1
 
     # SELinux as Fedora sets it, and what it refused since the start
-    local selinux denials
+    local selinux denials unknown
     selinux="$(vm 'getenforce')" || selinux=""
     [[ "${selinux}" == Enforcing ]] \
         || { echo "::${level}::${label}: SELinux is '${selinux}', not Enforcing"; errors=1; }
     denials="$(vm "journalctl -b -q --no-pager -o cat -g 'avc: +denied'" || true)"
     log "${label}: SELinux ${selinux:-unknown}, $(grep -c . <<< "${denials}" || true) refusals since the start"
-    sed -nE 's/.*denied +(\{[^}]*\}).* comm="([^"]*)".* tclass=([^ ]*).*/  \2 \1 \3/p' <<< "${denials}" \
-        | sort | uniq -c | sort -rn | head -n 10
+    selinux_kinds <<< "${denials}" | sort | uniq -c | sort -rn
+    unknown="$(selinux_unknown <<< "${denials}")"
+    if [[ -n "${unknown}" ]]; then
+        echo "::${level}::${label}: SELinux refused what tests/selinux-refusals.txt does not explain:"
+        echo "${unknown}"
+        errors=1
+    fi
 
     vm 'systemctl is-active cosmic-greeter.service' \
         || { echo "::${level}::${label}: cosmic-greeter.service is not active"; errors=1; }
