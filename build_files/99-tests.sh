@@ -25,6 +25,8 @@ jq -e '.transports.docker."ghcr.io/ublue-os"' /etc/containers/policy.json >/dev/
 for key in $(jq -r '.. | objects | .keyPath?, .keyPaths[]?, .rekorPublicKeyPath? | values' /etc/containers/policy.json); do
     test -s "${key}" || { echo "/etc/containers/policy.json: no key ${key}"; exit 1; }
 done
+# (without a rule for one of its entries, nothing can read the policy)
+jq -e 'all(.transports[][]; length > 0)' /etc/containers/policy.json >/dev/null
 # Profile pictures: the 22 Sterenn OS avatars only (512x512 PNG), and the
 # picture COSMIC Settings uses for accounts without one (pop-robot.png, a
 # Pop!_OS file) is the planet avatar

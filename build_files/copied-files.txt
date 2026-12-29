@@ -104,30 +104,31 @@ a7ca6186a796 LICENSE usr/share/licenses/tailscale/LICENSE
 
 # https://codeberg.org/fabiscafe/game-devices-udev (MIT, in
 # /usr/share/licenses/game-devices-udev)
-e48e973a533f src/8bitdo-gdu.rules usr/lib/udev/rules.d/71-8bitdo-gdu.rules
+e0fbdcf6e22d src/8bitdo-gdu.rules usr/lib/udev/rules.d/71-8bitdo-gdu.rules
 996ea3c3f94b src/alpha_imaging_technology_co-gdu.rules usr/lib/udev/rules.d/71-alpha_imaging_technology_co-gdu.rules
 7cb7db5d13b9 src/astro_gaming-gdu.rules usr/lib/udev/rules.d/71-astro_gaming-gdu.rules
 c9cfaaecf6dc src/betop-gdu.rules usr/lib/udev/rules.d/71-betop-gdu.rules
 92da3b11898b src/bigscreen-gdu.rules usr/lib/udev/rules.d/71-bigscreen-gdu.rules
-749784266069 src/cypress_semiconductor_corp-gdu.rules usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules
-7f5a375be50d src/google-gdu.rules usr/lib/udev/rules.d/71-google-gdu.rules
-eba1bcabf1a7 src/hori-gdu.rules usr/lib/udev/rules.d/71-hori-gdu.rules
+31b1a0bbb9fb src/cypress_semiconductor_corp-gdu.rules usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules
+07b1ec314309 src/google-gdu.rules usr/lib/udev/rules.d/71-google-gdu.rules
+0fdb4e580525 src/hori-gdu.rules usr/lib/udev/rules.d/71-hori-gdu.rules
 5e19844e8a7d src/htc-gdu.rules usr/lib/udev/rules.d/71-htc-gdu.rules
 1ff45a458e19 src/logitech-gdu.rules usr/lib/udev/rules.d/71-logitech-gdu.rules
 b903659ef447 src/mad_catz-gdu.rules usr/lib/udev/rules.d/71-mad_catz-gdu.rules
-d28fd8a7660c src/microsoft-gdu.rules usr/lib/udev/rules.d/71-microsoft-gdu.rules
+1e89f02356fb src/microsoft-gdu.rules usr/lib/udev/rules.d/71-microsoft-gdu.rules
 3a8fc67400a4 src/nacon-gdu.rules usr/lib/udev/rules.d/71-nacon-gdu.rules
-3101166f9b04 src/nintendo-gdu.rules usr/lib/udev/rules.d/71-nintendo-gdu.rules
+9ea24fb59a4f src/nintendo-gdu.rules usr/lib/udev/rules.d/71-nintendo-gdu.rules
 c2fb9df8927b src/nvidia-gdu.rules usr/lib/udev/rules.d/71-nvidia-gdu.rules
-8a771b73d3cd src/pdp-gdu.rules usr/lib/udev/rules.d/71-pdp-gdu.rules
+2b17ab8a8636 src/pdp-gdu.rules usr/lib/udev/rules.d/71-pdp-gdu.rules
 9ed2b3130a4b src/personal_communication_systems_inc-gdu.rules usr/lib/udev/rules.d/71-personal_communication_systems_inc-gdu.rules
 b1b8aadc8484 src/pid_codes-gdu.rules usr/lib/udev/rules.d/71-pid_codes-gdu.rules
-4f230ea9cf4d src/powera-gdu.rules usr/lib/udev/rules.d/71-powera-gdu.rules
-f327d9d8f97d src/raspberry_pi_ltd-gdu.rules usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules
+3041d9fc5ea9 src/powera-gdu.rules usr/lib/udev/rules.d/71-powera-gdu.rules
+c85d6109d39f src/raspberry_pi_ltd-gdu.rules usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules
 a28520e485cb src/razer-gdu.rules usr/lib/udev/rules.d/71-razer-gdu.rules
-a8a64b7edf4c src/sony-gdu.rules usr/lib/udev/rules.d/71-sony-gdu.rules
+623ab7c5b043 src/saitek-gdu.rules usr/lib/udev/rules.d/71-saitek-gdu.rules
+1e6634d9813e src/sony-gdu.rules usr/lib/udev/rules.d/71-sony-gdu.rules
 ca4b097607f6 src/thrustmaster-gdu.rules usr/lib/udev/rules.d/71-thrustmaster-gdu.rules
-5183445ebd71 src/uinput-dev-early-creation.rules usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules
-139f1b25429a src/valve-gdu.rules usr/lib/udev/rules.d/71-valve-gdu.rules
+c1a3f24f9315 src/uinput-dev-early-creation.rules usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules
+ba7ce5e030bd src/valve-gdu.rules usr/lib/udev/rules.d/71-valve-gdu.rules
 a10746e36f24 src/vkb_sim-gdu.rules usr/lib/udev/rules.d/71-vkb_sim-gdu.rules
-4db215f77201 src/zeroplus_technology_corporation-gdu.rules usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules
+1010e0ccddb1 src/zeroplus_technology_corporation-gdu.rules usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules
