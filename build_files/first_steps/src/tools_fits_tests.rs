@@ -360,8 +360,7 @@ fn tiles(wrong: &mut Vec<String>) {
             wrong.append(&mut found);
         }
     }
-    tiles_header(wrong);
-    let mut app = new();
+    app.tiles.fit(SIZE.0);
     for section in SECTIONS {
         if section == Section::Essentials || !tools_account::section_offered(section) {
             continue;
@@ -372,6 +371,7 @@ fn tiles(wrong: &mut Vec<String>) {
         let _ = app.on_escape();
         assert!(app.on_tiles(), "{section:?}");
     }
+    tiles_header(wrong);
     let _ = app.update(Message::Tiles(false));
     assert!(new().nav_model().is_some());
 }
