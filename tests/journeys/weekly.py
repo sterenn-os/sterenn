@@ -11,6 +11,28 @@ from screen import Missing
 BLOCKED_SITE = "example.com"
 
 
+# --- Nobody at the computer
+
+
+def away_from_the_computer(person):
+    """Nobody is there any more: the screen goes off and the session locks by
+    itself. Its password opens it again."""
+    screen, computer = person.screen, person.computer
+    session = computer.does(f"loginctl show-user {PARENT} -p Display --value")
+    locked = f"loginctl show-session {session} -p LockedHint --value | grep -qx"
+    # (half a minute, in place of a quarter of an hour)
+    settings = f"/home/{PARENT}/.config/cosmic/com.system76.CosmicIdle/v1"
+    computer.does(f"runuser -u {PARENT} -- sh -c 'mkdir -p {settings} && echo \"Some(30000)\" > {settings}/screen_off_time'")
+    computer.expects("the session does not lock by itself", f"{locked} yes", 120)
+    computer.does(f"rm {settings}/screen_off_time")
+    screen.press("shift")
+    screen.see(PARENT_NAME)
+    screen.shot("locked-by-itself")
+    screen.type(PARENT_PASSWORD)
+    screen.press("ret")
+    computer.expects("the password does not open the session again", f"{locked} no")
+
+
 # --- A child's evening
 
 
@@ -271,7 +293,7 @@ def nvidia_edition(person):
 
 
 PARTS = {
-    "evening": [blocked_site, end_of_screen_time, bedtime],
+    "evening": [away_from_the_computer, blocked_site, end_of_screen_time, bedtime],
     "versions": [family_moves_in, new_features_early, back_from_early, nvidia_edition, back_from_nvidia],
 }
 NEEDS = {
