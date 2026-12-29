@@ -127,7 +127,16 @@ fn a_version_comes_and_is_left() {
         );
         let hold = format!("sha256:{NEW} {NEW}");
         host.write("/var/lib/sterenn/update-hold", &hold);
+        // The row waits in its place, and nothing moves under it
+        let under = lea.sees("How it works").at;
+        let waits = host.write("/waits", "");
         lea.clicks("Go back to it");
+        lea.until(|lea| {
+            let mut all = lea.all_controls().into_iter();
+            all.any(|control| control.words == "Go back to it" && control.disabled)
+        });
+        assert_eq!(lea.sees("How it works").at, under);
+        std::fs::remove_file(waits).expect("a file");
         lea.sees("Going back at the next restart");
         lea.sees("To the version of December 15.");
         // Not after all, then yes
@@ -151,6 +160,22 @@ fn a_version_comes_and_is_left() {
         let mut lea = on(Tool::Rollback);
         lea.sees("The version of December 22 (F45.20261222) is set aside");
         lea.sees("You went back from it: it will not be installed again.");
+        // ... unless one asks for it: that is no going back
+        assert!(!lea.shows("Go back to it") && !lea.shows("How it works"));
+        lea.sees("Changed your mind?");
+        host.write("/fails", "Another change of version is under way");
+        lea.clicks("Use it again");
+        lea.sees("“Use it again” did not work");
+        host.write(
+            "/next",
+            &versions(&[(NEW, "stable", ""), (OLD, "stable", "booted")]),
+        );
+        host.write(
+            "/var/lib/sterenn/update-hold",
+            &format!("sha256:{OLD} {OLD}"),
+        );
+        lea.clicks("Try again");
+        lea.sees("To the version of December 22.");
     });
 }
 
@@ -162,13 +187,17 @@ fn an_older_version_is_kept() {
         computer(host);
         host.write("/status", &versions(&[(NEW, "stable", "booted")]));
         host.write("/var/lib/sterenn/update-checked", "");
+        // (the list of the registry comes in two pages)
         gives(
             host,
             "curl",
             r#"case "$*" in
                 *token*) echo '{"token": "t"}' ;;
+                *"%header{link}"*"https://ghcr.io/v2/sterenn-os/sterenn/tags/list?last=dev&n=1000")
+                   echo '{"tags": ["stable-20261215", "stable-20261222"]}' ;;
                 *) [ -e "$ROOT/online" ] || { echo "Could not resolve host: ghcr.io" >&2; exit 6; }
-                   echo '{"tags": ["stable-20261222", "stable-20261215", "stable-20261208", "dev"]}' ;;
+                   echo '{"tags": ["stable-20261208", "dev"]}'
+                   printf %s '</v2/sterenn-os/sterenn/tags/list?last=dev&n=1000>; rel="next"' ;;
             esac"#,
         );
         let mut lea = on(Tool::Advanced);

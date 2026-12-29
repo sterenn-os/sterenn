@@ -85,14 +85,7 @@ impl Page {
     }
 
     fn turn_on_button<'a>(&self) -> Element<'a, Message> {
-        if self.busy == Some(Busy::Automatic(true)) {
-            return widget::progress_bar::indeterminate_circular().into();
-        }
-        crate::common::admin_only(
-            widget::button::standard(tr("Turn them back on"))
-                .on_press_maybe(self.busy.is_none().then_some(Message::Automatic(true)))
-                .into(),
-        )
+        self.admin_button(tr("Turn them back on"), Job::Automatic(true))
     }
 }
 

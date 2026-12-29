@@ -48,6 +48,12 @@ msgstr "Herstarten"
 msgid "Go back to it"
 msgstr "Ernaar teruggaan"
 
+msgid "Changed your mind?"
+msgstr "Toch van gedachten veranderd?"
+
+msgid "Use it again"
+msgstr "Weer gebruiken"
+
 msgid "To {}."
 msgstr "Naar {}."
 

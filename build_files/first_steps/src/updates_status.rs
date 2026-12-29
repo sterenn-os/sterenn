@@ -355,6 +355,7 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
 /// is the current stable, which the "Get new features early" switch covers.
 /// The error: what the registry (or curl) said, when the list could not be
 /// read. An image that is not from the registry has no older versions.
+/// The registry gives 1,000 tags at a time, whatever is asked.
 pub fn stable_tags(image: &str) -> Result<Vec<String>, String> {
     let Some(path) = image
         .strip_prefix("ghcr.io/")
@@ -363,9 +364,10 @@ pub fn stable_tags(image: &str) -> Result<Vec<String>, String> {
     else {
         return Ok(Vec::new());
     };
-    let curl = |args: &[&str]| -> Result<serde_json::Value, String> {
+    // An answer, and its Link header
+    let curl = |args: &[&str]| -> Result<(serde_json::Value, String), String> {
         let output = std::process::Command::new("curl")
-            .args(["-fsSL", "--max-time", "20"])
+            .args(["-fsSL", "--max-time", "20", "-w", "\\n%header{link}"])
             .args(args)
             .output()
             .map_err(|error| format!("curl: {error}"))?;
@@ -378,26 +380,41 @@ pub fn stable_tags(image: &str) -> Result<Vec<String>, String> {
             eprintln!("{error}");
             return Err(error);
         }
-        serde_json::from_slice(&output.stdout).map_err(|error| format!("ghcr.io: {error}"))
+        let answer = String::from_utf8_lossy(&output.stdout);
+        let (body, link) = answer.rsplit_once('\n').unwrap_or((&answer, ""));
+        let body = serde_json::from_str(body).map_err(|error| format!("ghcr.io: {error}"))?;
+        Ok((body, link.to_owned()))
     };
-    let token = curl(&[&format!(
+    let (token, _) = curl(&[&format!(
         "https://ghcr.io/token?scope=repository:{path}:pull"
     )])?;
     let token = token["token"]
         .as_str()
         .ok_or("ghcr.io: no token in the answer")?;
-    let list = curl(&[
-        "-H",
-        &format!("Authorization: Bearer {token}"),
-        &format!("https://ghcr.io/v2/{path}/tags/list?n=10000"),
-    ])?;
-    Ok(older_stable(
-        list["tags"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|tag| tag.as_str()),
-    ))
+    let mut tags: Vec<String> = Vec::new();
+    let mut next = Some(format!("/v2/{path}/tags/list?n=1000"));
+    for _ in 0..TAG_PAGES {
+        let Some(page) = next else { break };
+        let (list, link) = curl(&[
+            "-H",
+            &format!("Authorization: Bearer {token}"),
+            &format!("https://ghcr.io{page}"),
+        ])?;
+        let list = list["tags"].as_array().into_iter().flatten();
+        tags.extend(list.filter_map(|tag| tag.as_str().map(str::to_owned)));
+        next = next_page(&link);
+    }
+    Ok(older_stable(tags.iter().map(String::as_str)))
+}
+
+/// A list that never ends is not followed for ever: years of tags
+const TAG_PAGES: usize = 50;
+
+/// The path of the page that follows, from the registry's Link header:
+/// `</v2/.../tags/list?last=...&n=...>; rel="next"`
+fn next_page(link: &str) -> Option<String> {
+    let (page, kind) = link.trim().strip_prefix('<')?.split_once('>')?;
+    (page.starts_with("/v2/") && kind.contains("rel=\"next\"")).then(|| page.to_owned())
 }
 
 /// The stable-YYYYMMDD tags among an image's, newest first, without the
@@ -453,6 +470,23 @@ mod tests {
             },
         ] {
             assert_eq!(later.went_back_from(), None, "{later:?}");
+        }
+    }
+
+    #[test]
+    fn the_next_page_of_tags_is_on_the_registry() {
+        let page = "/v2/sterenn-os/sterenn/tags/list?last=dev&n=1000";
+        assert_eq!(
+            next_page(&format!("<{page}>; rel=\"next\"\r\n")).as_deref(),
+            Some(page)
+        );
+        for link in [
+            "",
+            "<https://example.org/v2/tags>; rel=\"next\"",
+            "</v2/tags>; rel=\"prev\"",
+            "/v2/tags",
+        ] {
+            assert_eq!(next_page(link), None, "{link}");
         }
     }
 

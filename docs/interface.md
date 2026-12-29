@@ -514,6 +514,7 @@ Few sizes, so that the windows of the product line up:
   other than a dialog's third action, and tabs without `style::tabs`.
 - A text field other than `style::text_field` (the password and search
   fields apart).
+- A spinner without a size: the toolkit's own, 48 px, makes a row grow.
 - A window that ends without `sterenn_apps::quit`.
 - An SVG filter in a picture of `system_files`.
 - A launcher's icon (`sterenn-tour-*`) in front of a row, where a symbol

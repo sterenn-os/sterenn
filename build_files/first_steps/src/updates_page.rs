@@ -67,6 +67,8 @@ pub const TEXTS: &[&str] = &[
     "It starts at the next restart.",
     "Restart",
     "Go back to it",
+    "Changed your mind?",
+    "Use it again",
     "To {}.",
     "Going back at the next restart",
     "Version {} is set aside",
@@ -149,7 +151,9 @@ pub enum Job {
     Download,
     /// Follow the testing channel (true) or the stable one
     Early(bool),
-    Rollback,
+    /// Go back to the other version on the disk. True: to use again the one
+    /// set aside
+    Rollback(bool),
     CancelRollback,
     Keep,
     Pin(String),
@@ -163,7 +167,7 @@ impl Job {
             Job::Check => Busy::Checking,
             Job::Download => Busy::Downloading,
             Job::Early(early) => Busy::Switching(*early),
-            Job::Rollback => Busy::RollingBack,
+            Job::Rollback(_) => Busy::RollingBack,
             Job::CancelRollback => Busy::Cancelling,
             Job::Keep => Busy::Keeping,
             Job::Pin(_) => Busy::Pinning,
@@ -177,7 +181,8 @@ impl Job {
             Job::Check => tr("Check now"),
             Job::Download => tr("Download"),
             Job::Early(_) => tr("Get new features early"),
-            Job::Rollback => tr("Go back to it"),
+            Job::Rollback(false) => tr("Go back to it"),
+            Job::Rollback(true) => tr("Use it again"),
             Job::CancelRollback => tr("Cancel"),
             Job::Keep => tr("Keep it"),
             Job::Pin(_) => tr("Use this one"),
@@ -199,7 +204,7 @@ impl Job {
             Job::Early(false) => Some("ujust switch-channel stable"),
             // (it asks whether to turn them on or off)
             Job::Automatic(_) => Some("ujust toggle-updates"),
-            Job::Rollback | Job::CancelRollback | Job::Keep | Job::Pin(_) => None,
+            Job::Rollback(_) | Job::CancelRollback | Job::Keep | Job::Pin(_) => None,
         }
     }
 
@@ -208,7 +213,7 @@ impl Job {
             Job::Check => Message::CheckNow,
             Job::Download => Message::Download,
             Job::Early(early) => Message::Early(*early),
-            Job::Rollback => Message::Rollback,
+            Job::Rollback(again) => Message::Rollback(*again),
             Job::CancelRollback => Message::CancelRollback,
             Job::Keep => Message::Keep,
             Job::Pin(tag) => Message::Pin(tag.clone()),
@@ -223,7 +228,8 @@ pub enum Message {
     Status(Box<Result<Status, String>>),
     CheckNow,
     Download,
-    Rollback,
+    /// Go back, or (true) use the version set aside again
+    Rollback(bool),
     /// Stay on this version after all, before the restart
     CancelRollback,
     /// Keep the version chosen in the boot menu
@@ -334,7 +340,7 @@ fn background(job: Job) -> Task<Message> {
                 Job::Early(early) => {
                     helper(&["channel", if *early { "testing" } else { "stable" }]).await
                 }
-                Job::Rollback => helper(&["rollback"]).await,
+                Job::Rollback(_) => helper(&["rollback"]).await,
                 Job::CancelRollback => helper(&["cancel-rollback"]).await,
                 Job::Keep => helper(&["keep"]).await,
                 Job::Pin(tag) => helper(&["pin", tag]).await,
@@ -406,7 +412,7 @@ impl Page {
             Message::Status(status) => self.set_status(*status),
             Message::CheckNow => return self.start(Job::Check),
             Message::Download => return self.start(Job::Download),
-            Message::Rollback => return self.start(Job::Rollback),
+            Message::Rollback(again) => return self.start(Job::Rollback(again)),
             Message::CancelRollback => return self.start(Job::CancelRollback),
             Message::Keep => return self.start(Job::Keep),
             Message::Early(early) => return self.start(Job::Early(early)),
@@ -867,7 +873,7 @@ impl Page {
             return None;
         }
         let button: Element<'a, Message> = if self.downloading() {
-            widget::progress_bar::indeterminate_circular().into()
+            crate::style::button_at_work(tr("Resume updates"))
         } else {
             crate::common::admin_only(
                 widget::button::standard(tr("Resume updates"))

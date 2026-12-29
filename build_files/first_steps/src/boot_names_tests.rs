@@ -337,10 +337,14 @@ fn a_failure_leaves_every_entry_whole() {
             .filter(|place| host.exists(&format!("{}.new", entry_path(*place))))
             .count()
     };
+    let second = "exchange /boot/loader/entries/ostree-1.conf";
     for (name, call, passes, titles_after, left_after) in [
         ("names-full", "settle", 0, [was[0], was[1]], 0),
         ("names-first", "exchange", 0, [was[0], was[1]], 0),
-        ("names-second", "exchange", 1, [now[0], was[1]], 0),
+        // One is named, the other cannot be: the first gets its name back,
+        // or keeps it when that fails too
+        ("names-second", second, 0, [was[0], was[1]], 0),
+        ("names-stuck", "exchange", 1, [now[0], was[1]], 0),
         // The disk may still list the earlier files: they stay
         ("names-unsettled", "settle", 1, [now[0], now[1]], 2),
     ] {
@@ -363,6 +367,37 @@ fn a_failure_leaves_every_entry_whole() {
         assert_eq!(left(&host), 0);
         assert!(!host.exists(LOCK));
     }
+}
+
+/// A version that cannot be read keeps every name: without it, another one
+/// would take its place in the menu. One that is not there is another system's
+#[test]
+fn a_version_that_cannot_be_read_changes_no_name() {
+    let versions = [("sterenn", "45.20261227.2"), ("sterenn", "45.20261225.2")];
+    let host = computer("names-unreadable", &versions);
+    let release = "/sysroot/ostree/deploy/default/deploy/0.0/usr/lib/os-release";
+    std::fs::remove_file(host.path(release)).unwrap();
+    std::fs::create_dir(host.path(release)).unwrap();
+    let error = speaking("en", named_now).unwrap_err().to_string();
+    assert!(error.contains("os-release: "), "{error}");
+    assert_eq!(
+        titles(&host, 2),
+        [
+            "Sterenn OS Polaris (F45.20261227.2) (ostree:0)",
+            "Sterenn OS Polaris (F45.20261225.2) (ostree:1)",
+        ]
+    );
+    let host = computer("names-no-release", &versions);
+    let release = "/sysroot/ostree/deploy/default/deploy/1.0/usr/lib/os-release";
+    std::fs::remove_file(host.path(release)).unwrap();
+    speaking("en", named_now).unwrap();
+    assert_eq!(
+        titles(&host, 2),
+        [
+            "Sterenn OS, current version of December 27 (F45.20261227.2)",
+            "Sterenn OS Polaris (F45.20261225.2) (ostree:1)",
+        ]
+    );
 }
 
 /// "Go back" at the same time: libostree makes a new set of entries and
