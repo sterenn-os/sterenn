@@ -681,6 +681,11 @@ fn homes_out_of_reach_are_still_told() {
     host.write("/passwd", &max);
     assert_eq!(command(Some("sync")), 1);
     assert_eq!(Accounts::load(), noted);
+    // (or only the folder that the disk is mounted on)
+    fs::create_dir(host.path(HOMES)).unwrap();
+    assert_eq!(command(Some("sync")), 0);
+    assert_eq!(Accounts::load(), noted);
+    fs::remove_dir_all(host.path(HOMES)).unwrap();
     fs::rename(host.path("/away"), host.path(HOMES)).unwrap();
     fs::create_dir(host.path("/var/home/max")).unwrap();
     let gone = noted.gone(&family_board::people(&max), &noted);

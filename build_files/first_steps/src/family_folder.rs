@@ -268,9 +268,9 @@ fn share() -> io::Result<()> {
 /// gives a child back the rules set aside while another version ran:
 /// whether one got them
 fn note_accounts(before: &Accounts, seen: &Accounts, people: &[Person], now: i64) -> bool {
-    // (a home folder tells whose account it is: not while they are out of
-    // reach)
-    if host::file(HOMES).is_dir()
+    // (a home folder tells whose account it is: not while none is in reach,
+    // on a disk that is not there for example)
+    if people.iter().any(|p| host::file(&p.home).exists())
         && let Err(error) = seen.save(before)
     {
         eprintln!("The accounts could not be noted: {error}");
