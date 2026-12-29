@@ -12,8 +12,9 @@
 
 use sterenn_apps::host;
 
-/// The version left behind by the last rollback: "<digest> <version>", and
-/// "by-itself" when this computer went back from it (sterenn-start-watch)
+/// The version set aside by the last rollback: "<digest> <version>", then
+/// "by-itself" when this computer went back from it (sterenn-start-watch), or
+/// "again" when it was asked for again and starts next
 const HOLD: &str = "/var/lib/sterenn/update-hold";
 /// The versions this computer went back from by itself, until they leave
 /// the disk: "<digest> <version>" a line (sterenn-start-watch). HOLD is
@@ -300,8 +301,8 @@ pub fn parse_found(json: &str) -> Option<Found> {
     (!version.is_empty()).then_some(Found { version, digest })
 }
 
-/// The status from rpm-ostree's JSON and from the note the last rollback
-/// left ("<digest of the version left behind> <its version>")
+/// The status from rpm-ostree's JSON and from the note of the last rollback
+/// (HOLD)
 pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     let value: serde_json::Value = serde_json::from_str(json).map_err(|error| error.to_string())?;
     let deployments: Vec<Deployment> = value["deployments"]

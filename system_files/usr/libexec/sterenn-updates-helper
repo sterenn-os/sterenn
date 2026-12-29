@@ -165,7 +165,8 @@ write_note() { # file "digest version [why]"
 rollback_and_hold() { # digest version, digest that starts next [by-itself]
     local before="" held="" version="" waiting aside=false code=0
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
-    read -r held version _ <<<"${before}" || true
+    # (put aside for another image, whose version this rollback drops)
+    read -r held version _ <<<"${before:-$(cat "${LEFT}/${HOLD##*/}" 2>/dev/null)}" || true
     if [[ -n "${held}" && "${held}" == "$3" ]]; then
         write_note "${HOLD}" "${held} ${version} again" || true
     elif [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2${4:+ $4}"; then
@@ -183,6 +184,8 @@ rollback_and_hold() { # digest version, digest that starts next [by-itself]
         [[ "${waiting%% *}" == "" ]] || rm -f "${DROPPED}"
         exit 1
     fi
+    rm -f "${LEFT}/${HOLD##*/}"
+    bring_notes_back
     [[ "${aside}" != true ]] || echo "Version $2 is set aside: updates start again with the next one."
 }
 
@@ -224,6 +227,10 @@ follow() { # image
 case "$1" in
     rollback)
         if [[ "$(jq -r '.status.rollbackQueued // false' <<<"${status}")" == true ]]; then
+            if jq -e .status.staged <<<"${status}" >/dev/null; then
+                echo "A new version starts at the next restart, before the previous one: restart first." >&2
+                exit 1
+            fi
             echo "The previous version already starts at the next restart."
             exit 0
         fi
@@ -232,8 +239,6 @@ case "$1" in
             echo "There is no previous version to go back to." >&2
             exit 1
         fi
-        # (a version of another image, waiting for the restart, is dropped)
-        bring_notes_back
         # The one this computer went back from by itself (sterenn-start-watch)
         read -r held _ why _ 2>/dev/null < "${HOLD}" || held=""
         if [[ "${held}" == "${previous}" && "${why:-}" == by-itself ]] \

@@ -30,8 +30,9 @@ for image in ghcr.io/sterenn-os/sterenn:stable GHCR.io/Sterenn-OS/sterenn-nvidia
         && ok || fail "signed-updates, ${image}: ${output}"
 done
 follows ghcr.io/sterenn-os/sterenn:stable
+rm "${T}/versions.lock"
 run sterenn-signed-updates --dry-run
-{ [[ "${status}" == 0 ]] && says "would turn on the signature check" && ran "bootc switch"; } \
+{ [[ "${status}" == 0 && ! -e "${T}/versions.lock" ]] && says "would turn on the signature check" && ran "bootc switch"; } \
     && ok || fail "signed-updates --dry-run: ${output}"
 for policy in '{"transports": {"docker": {"ghcr.io/sterenn-os": [{"type": "insecureAcceptAnything"}]}}}' '{}'; do
     echo "${policy}" > "${T}/policy.other"

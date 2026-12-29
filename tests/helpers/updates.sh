@@ -148,6 +148,10 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper rollback
 { [[ "${status}" == 0 ]] && ! logged "bootc rollback" && says "already starts at the next restart"; } \
     && ok || fail "rollback queued twice: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing sha256:previous true ghcr.io/sterenn-os/sterenn:stable)" \
+    run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 ]] && ! logged "bootc rollback" && says "restart first"; } \
+    && ok || fail "rollback queued, then another version: ${output}"
 # Go back canceled before the restart: the order put back, the note gone
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
     run sterenn-updates-helper cancel-rollback
@@ -240,7 +244,7 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous tr
 { [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127 again" ]] && logged "bootc rollback"; } \
     && ok || fail "keep a version set aside: ${output}"
 # Another channel waits for the restart: going back drops it, so the notes put
-# aside for it come back first, on a full disk or not
+# aside for it come back, on a full disk or not. Not when it fails or is refused
 rm "${T}/hold/update-hold"
 moved="$(status_json ghcr.io/sterenn-os/sterenn:testing sha256:previous false ghcr.io/sterenn-os/sterenn:stable)"
 for room in yes no; do
@@ -254,6 +258,16 @@ for room in yes no; do
     { [[ "${status}" == 0 && "$(notes)" == "${want}" && ! -e "${T}/left/update-hold" ]] && logged "bootc rollback"; } \
         && ok || fail "rollback with another channel waiting, room: ${room}: $(notes) ${output}"
     rm -rf "${T}/left" "${T}/hold/update-hold" "${T}/hold/update-dropped"
+done
+for failing in rollback none; do
+    mkdir -p "${T}/left"
+    echo "sha256:previous 45.20261126" > "${T}/left/update-hold"
+    echo "sha256:waited 45.20261128" > "${T}/left/update-dropped"
+    [[ "${failing}" == rollback ]] || echo "sha256:previous 45.20261126" > "${T}/hold/never-shown"
+    FAILING="${failing}" BOOTC_STATUS="${moved}" run sterenn-updates-helper rollback
+    [[ "${status}" == 1 && -z "$(notes)" && -s "${T}/left/update-hold" && -s "${T}/left/update-dropped" ]] \
+        && ok || fail "rollback that does not work, another channel waiting: $(notes) ${output}"
+    rm -rf "${T}/left" "${T}/hold/never-shown"
 done
 
 # Go back while a new version waits for the restart: the rollback drops it,
