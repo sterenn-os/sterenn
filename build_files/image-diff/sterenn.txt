@@ -273,7 +273,6 @@
 + package libell
 + package libfakekey
 + package libfprint
-+ package libgit2_1.9
 + package libhandy
 + package libi2c
 + package libinput
@@ -292,7 +291,6 @@
 + package librsync
 + package libseat
 + package libspelling
-+ package libssh2
 + package libsss_autofs
 + package libstdc++-devel
 + package libtraceevent
@@ -305,7 +303,6 @@
 + package libxcrypt-devel
 + package libxkbcommon-x11
 + package libxml2_2.13
-+ package llhttp
 + package lm_sensors
 + package lsb_release
 + package make
@@ -458,7 +455,6 @@
 + package python3-pydantic
 + package python3-pydantic+email
 + package python3-pydantic-core
-+ package python3-pygit2
 + package python3-pyinotify
 + package python3-pynacl
 + package python3-pyparsing
@@ -531,7 +527,6 @@
 + package usbip
 + package virt-what
 + package vpnc-script
-+ package waypipe
 + package wlr-randr
 + package wsdd
 + package xcb-util-cursor

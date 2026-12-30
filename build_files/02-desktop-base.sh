@@ -315,8 +315,6 @@ packages+=(
 )
 # Command line and containers
 packages+=(
-    apr
-    apr-util
     audit
     bc
     default-editor

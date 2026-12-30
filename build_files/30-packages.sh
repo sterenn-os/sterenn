@@ -49,7 +49,6 @@ FEDORA_PACKAGES=(
     powertop
     pulseaudio-utils
     python3-pip
-    python3-pygit2
     rclone
     restic
     rsync
@@ -63,7 +62,6 @@ FEDORA_PACKAGES=(
     switcheroo-control
     tmux
     usbip
-    waypipe
     wl-clipboard
     xdg-terminal-exec
     xprop
