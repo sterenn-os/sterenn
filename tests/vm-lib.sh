@@ -781,7 +781,7 @@ window_open() {
 #   The error cards ("... did not work") of one of our programs since
 #   demo_start (failure.rs writes them on its error output)
 error_cards() {
-    vm "journalctl -b --no-pager -o cat -t ${1##*/} --after-cursor='${OPENED_AT}' | grep -A2 '^Did not work: '" || true
+    vm "journalctl -b --no-pager -o cat -t ${1##*/} --after-cursor='${OPENED_AT}' | grep '^Did not work: '" || true
 }
 
 # Usage: app_shown <program> [watched]

@@ -200,7 +200,7 @@ fn essentials(wrong: &mut Vec<String>) {
 }
 
 /// Free up space on an almost full disk and while it works, Repair with
-/// apps to put back
+/// apps to put back or still coming, then Help with this computer
 fn cleaning_up_and_repairing(wrong: &mut Vec<String>) {
     use maintenance::Message as Do;
     let mut app = opened_on(Some(Tool::Space));
