@@ -68,7 +68,7 @@ def languages(home):
                 (30, False, {}), (40, None, {}), (60, None, {}), (80, True, {}),
                 (80, False, {"WAYLAND_DISPLAY": ""}), (80, False, {"NO_COLOR": "1"})):
             said = show(home, width=width, **{**desktop, **variables})
-            guide = next(line for line in said.split("\n") if "sterenn-os.org/" in line)
+            guide = next(line for line in said.split("\n") if "/docs" in line)
             hint = guide.endswith(f"\x1b]8;;\x1b\\ \x1b[2m({lines[6]})\x1b[0m")
             check(wanted in (hint, None) and (hint or f"({lines[6]})" not in guide)
                   and len(terminal.ESCAPES.sub("", guide)) <= width,
