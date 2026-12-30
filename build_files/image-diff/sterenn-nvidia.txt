@@ -115,6 +115,7 @@
 + package egl-wayland
 + package egl-wayland2
 + package egl-x11
++ package enchant2
 + package evtest
 + package f45-backgrounds-base
 + package fastfetch
@@ -561,6 +562,7 @@
 + package virt-what
 + package vpnc-script
 + package waypipe
++ package wl-clipboard
 + package wlr-randr
 + package wsdd
 + package xcb-util-cursor

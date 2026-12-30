@@ -4,20 +4,21 @@ set -euox pipefail
 
 KVER="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1)"
 
-# Nouveau takes the newest version of the firmware of an NVIDIA card's own
-# processor (GSP). An older one, for when that one is missing, is 38 MB here
-# and as much in the initramfs. Only that file goes: the newer version uses
-# some of the small ones beside it.
+# Nouveau takes the newest version it finds of the firmware of an NVIDIA card's
+# own processor (GSP). The older one, for when that one is missing, is 38 MB
+# here and as much in the initramfs. Only these large files go: the newer
+# version uses some of the small ones beside them. Most are links to another
+# chip's, which stays as long as one chip needs it.
+firmware=/usr/lib/firmware
 declare -A newest=()
-while IFS=/ read -r _ chip _ file; do
-    newest["${chip}"]="${file}"
+while IFS=/ read -r vendor chip folder file; do
+    path="${firmware}/${vendor}/${chip}/${folder}/${file}.xz"
+    [[ ! -s "${path}" ]] || newest["${chip}"]="$(realpath "${path}")"
 done < <(modinfo -k "${KVER}" -F firmware nouveau | grep -E '^nvidia/[^/]+/gsp/gsp-[0-9.]+\.bin$' | sort -V)
-[[ "${#newest[@]}" -gt 0 ]] || { echo "No GSP firmware in nouveau's list"; exit 1; }
-for chip in "${!newest[@]}"; do
-    gsp="/usr/lib/firmware/nvidia/${chip}/gsp"
-    [[ -s "${gsp}/${newest[${chip}]}.xz" ]] || { echo "Missing: ${gsp}/${newest[${chip}]}.xz"; exit 1; }
-    find "${gsp}/" -name 'gsp-*.bin.xz' ! -name "${newest[${chip}]}.xz" -print -delete
-done
+[[ "${#newest[@]}" -gt 0 ]] || { echo "None of the GSP firmware that nouveau lists is there"; exit 1; }
+while IFS= read -r file; do
+    [[ " ${newest[*]} " == *" $(realpath -m "${file}") "* ]] || rm -v "${file}"
+done < <(find "${firmware}/nvidia" -path '*/gsp/gsp-*.bin.xz')
 
 export DRACUT_NO_XATTR=1
 # The initramfs keeps a copy of os-release (initrd-release). Without the

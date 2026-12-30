@@ -109,6 +109,7 @@
 + package docbook-style-xsl
 + package double-conversion
 + package duplicity
++ package enchant2
 + package evtest
 + package f45-backgrounds-base
 + package fastfetch
@@ -533,6 +534,7 @@
 + package virt-what
 + package vpnc-script
 + package waypipe
++ package wl-clipboard
 + package wlr-randr
 + package wsdd
 + package xcb-util-cursor

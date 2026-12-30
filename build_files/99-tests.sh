@@ -435,21 +435,22 @@ if find /boot -maxdepth 1 -type f | grep .; then
     echo "Files left in /boot"; exit 1
 fi
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
-# One version of the large firmware of NVIDIA's cards, the newest that nouveau
-# asks for (60-initramfs.sh), with every file it needs, here and in the
-# initramfs
+# The large firmware of NVIDIA's cards (60-initramfs.sh): for each chip that
+# nouveau lists, the newest version there is, in the initramfs too, and none
+# that no chip takes
 broken="$(find /usr/lib/firmware/nvidia -xtype l)"
 [[ -z "${broken}" ]] || { echo "Firmware links to nothing: ${broken}"; exit 1; }
-gsp="$(modinfo -k "${KVER}" -F firmware nouveau | grep -E '^nvidia/[^/]+/gsp/gsp-' | sort -V \
-    | awk -F/ '{ last[$2] = $0 } END { for (chip in last) print last[chip] }')"
-test -n "${gsp}"
-while IFS= read -r file; do
-    # (most of them are links to the same two files)
-    real="$(realpath -e "/usr/lib/firmware/${file}.xz")"
-    grep -qF " ${real#/}" /tmp/initramfs.txt || { echo "Not in the initramfs: ${file}"; exit 1; }
-    [[ "$(find "/usr/lib/firmware/${file%/*}/" -name 'gsp-*.bin.xz' | wc -l)" == 1 ]] \
-        || { echo "More than one version beside ${file}"; exit 1; }
-done <<< "${gsp}"
+wanted=()
+while IFS= read -r chip; do
+    file="$(find "/usr/lib/firmware/nvidia/${chip}/gsp/" -name 'gsp-*.bin.xz' | sort -V | tail -n1)"
+    [[ -n "${file}" ]] || { echo "No GSP firmware for ${chip}"; exit 1; }
+    wanted+=("$(realpath -e "${file}")")
+done < <(modinfo -k "${KVER}" -F firmware nouveau | sed -nE 's|^nvidia/([^/]+)/gsp/gsp-[0-9.]+\.bin$|\1|p' | sort -u)
+[[ "${#wanted[@]}" -gt 0 ]]
+diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
+    <(find /usr/lib/firmware/nvidia -path '*/gsp/gsp-*.bin.xz' -type f | sort)
+diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
+    <(sed -nE 's|^-.* (usr/lib/firmware/nvidia/[^/]+/gsp/gsp-.*\.bin\.xz)$|/\1|p' /tmp/initramfs.txt | sort)
 grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/sterenn.plymouth' /tmp/initramfs.txt
 # TPM2 disk unlock (`ujust toggle-tpm2`): the recipe, our checks, the script
@@ -921,7 +922,9 @@ if rpm -q openh264 || grep -h excludepkgs /etc/dnf/repos.override.d/*; then exit
 # Chinese, Japanese and Korean: one set of fonts, regular and bold
 for language in ja ko zh-cn zh-hk zh-tw; do
     for font in sans-serif sans-serif:bold monospace monospace:bold serif serif:bold; do
-        [[ "$(fc-match "${font}:lang=${language}" file)" == *CJK-VF* ]] \
+        weight=80
+        [[ "${font}" != *:bold ]] || weight=200
+        [[ "$(fc-match -f '%{file} %{weight}' "${font}:lang=${language}")" == *CJK-VF*" ${weight}" ]] \
             || { echo "${language}: no ${font} font"; exit 1; }
     done
 done
