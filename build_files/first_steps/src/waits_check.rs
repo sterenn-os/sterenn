@@ -202,16 +202,8 @@ where
             if !first.left() {
                 tells("the window does not close".to_owned());
             }
-            // The page once all is there. None: the window closed, or no longer
-            // has this button
-            let answered = || {
-                let_go();
-                let mut to = way.to_vec();
-                to.push(name.clone());
-                let mut person = goes(open, &to)?;
-                settles(host, &mut person);
-                (!person.left()).then_some(person)
-            };
+            let mut then = way.to_vec();
+            then.push(name.clone());
             let closes_alone = || {
                 let Some(mut person) = waiting() else {
                     return true;
@@ -241,7 +233,12 @@ where
                     }
                     // The same once all is there: "nothing" may be right, as
                     // for the tab that shows already. None: it is not there
-                    let nothing = |mut person: Person<A>| {
+                    let nothing = |way: &[String]| {
+                        let mut person = goes(open, way)?;
+                        settles(host, &mut person);
+                        if person.left() {
+                            return None;
+                        }
                         let all = person.all_controls();
                         // (what is chosen already, once that is read, may do nothing)
                         if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
@@ -250,10 +247,11 @@ where
                         let same = all.iter().find(|it| it.words == other.words)?;
                         Some(!same.disabled && !does_something(host, &mut person, &other.words))
                     };
+                    let_go();
                     // (the answer closed its page: the pages before tell)
-                    let nothing = answered().and_then(nothing).unwrap_or_else(|| {
+                    let nothing = nothing(&then).unwrap_or_else(|| {
                         let mut pages = (0..=way.len()).rev();
-                        pages.any(|to| goes(open, &way[..to]).and_then(nothing) == Some(true))
+                        pages.any(|to| nothing(&way[..to]) == Some(true))
                     });
                     (!nothing && !closes_alone())
                         .then(|| format!("then {}: does nothing", other.words))
