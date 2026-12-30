@@ -1649,12 +1649,12 @@ first_steps_shots() {
 # (tests/screenshot-sheet.py).
 TERMINAL_PROJECT=projects/hello
 
-# The welcome banner as a terminal of user $1's desktop prints it
+# The welcome message as a terminal of user $1's desktop prints it
 # (tests/vm-banner-check.sh): its log, with "FAIL <reason>" lines
 banner_check() {
     local log
     log="$(vm "bash -s -- $1" < "${TESTS_DIR}/vm-banner-check.sh" 2>&1)" \
-        || log="FAIL could not check the welcome banner: ${log}"
+        || log="FAIL could not check the welcome message: ${log}"
     echo "${log}"
 }
 
@@ -1664,10 +1664,10 @@ terminal_checks() {
         < "${TESTS_DIR}/vm-terminal-checks.sh" 2>&1)" \
         || result="FAIL could not run the checks as ${DEMO_USER}: ${result}"
     # Terminals opened from the desktop inherit the session's environment:
-    # the welcome banner's guard must not be in it, or no terminal greets
+    # the welcome message's guard must not be in it, or no terminal greets
     if vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
-            | grep -q '^UWELCOME_SHOWN='; then
-        result+=$'\nFAIL the desktop session exports UWELCOME_SHOWN, so terminals show no welcome banner'
+            | grep -q '^STERENN_WELCOME_SHOWN='; then
+        result+=$'\nFAIL the desktop session exports STERENN_WELCOME_SHOWN, so terminals show no welcome message'
     fi
     banner="$(banner_check "${DEMO_USER}")"
     echo "${banner}"

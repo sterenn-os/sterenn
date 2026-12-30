@@ -1,12 +1,10 @@
 #!/usr/bin/bash
-# The terminal's welcome banner (uwelcome) as a terminal opened on the desktop
-# of user $1 prints it: in the environment of that user's session, read from
-# its panel. uwelcome colors commands and links with the accent color it asks
-# the desktop portal for, and prints them in black when it gets none within
-# 2 seconds, as in a session started without COSMIC's portal.
+# The terminal's welcome message as a terminal opened on the desktop of user
+# $1 prints it: in the environment of that user's session, read from its
+# panel. And the desktop portal of that session, which gives applications the
+# accent color, and does not answer in a session started without COSMIC's.
 # Run as root in the test virtual machine (vm-lib.sh, banner_check). Prints
-# what the banner and the portal did, and one "FAIL <reason>" line per
-# problem. Always exits 0.
+# what both did, and one "FAIL <reason>" line per problem. Always exits 0.
 set -uo pipefail
 user="$1"
 
@@ -20,19 +18,16 @@ as_user() { (cd / && runuser -u "${user}" -- env -i "${session_env[@]}" "$@"); }
 ms() { echo $(( $(date +%s%N) / 1000000 )); }
 
 start="$(ms)"
-banner="$(as_user timeout 30 uwelcome 2>&1)"
-echo "Banner printed in $(( $(ms) - start )) ms, text colors: $(grep -aoE '38;2;[0-9]+;[0-9]+;[0-9]+' <<< "${banner}" | sort | uniq -c | xargs)"
-[[ -n "${banner}" ]] || echo "FAIL uwelcome printed nothing"
-if grep -aqE '38;2;0;0;0[;m]' <<< "${banner}"; then
-    echo "FAIL the welcome banner prints commands and links in black (no accent color from the desktop portal)"
-fi
+message="$(as_user timeout 30 sterenn-welcome 2>&1)"
+echo "Welcome message printed in $(( $(ms) - start )) ms"
+[[ "${message}" == *sterenn-os.org/*"ujust --choose"* ]] || echo "FAIL the terminal's welcome message is not right: ${message}"
 
-# The portal, as the session sees it
 echo "Session: $(printf '%s\n' "${session_env[@]}" | grep -aE '^(XDG_CURRENT_DESKTOP|DBUS_SESSION_BUS_ADDRESS)=' | xargs)"
 start="$(ms)"
 accent="$(as_user timeout 10 busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop \
     org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance accent-color 2>&1)"
 echo "Portal accent color: ${accent} ($(( $(ms) - start )) ms)"
+[[ "${accent}" == "v (ddd) "* ]] || echo "FAIL the desktop portal gives no accent color"
 as_user systemctl --user --no-pager --lines=0 status graphical-session.target \
     xdg-desktop-portal.service 2>&1 | grep -aE '●|×|Active:' || true
 exit 0

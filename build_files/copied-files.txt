@@ -69,7 +69,6 @@ d8e4b6b883a9 usr/share/bash-completion/completions/ujust
 ca4ce4a82e25 usr/share/color/icc/colord/framework16.icc
 e2774aaba8dc usr/share/factory/var/lib/flatpak/overrides/org.mozilla.firefox
 c57b38104d9d usr/share/fish/vendor_completions.d/ujust.fish
-a3714e0fd708 usr/share/fish/vendor_conf.d/fish_greeting.fish
 6ce5e7c58f6e usr/share/fish/vendor_conf.d/starship.fish
 d3496c087667 usr/share/fish/vendor_conf.d/ublue-fastfetch.fish
 1bd4baab55d9 usr/share/fish/vendor_functions.d/fish_prompt.fish

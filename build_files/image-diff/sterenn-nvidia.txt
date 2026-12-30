@@ -142,7 +142,6 @@
 + package gettext
 + package git-credential-libsecret
 + package glibc-devel
-+ package glow
 + package glx-utils
 + package gnome-disk-utility
 + package gnome-epub-thumbnailer

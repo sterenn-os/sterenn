@@ -26,7 +26,7 @@ Er is een x86_64-computer met 16 GB geheugen of meer nodig. Homebrew hoort bij h
 De modellen, Goose en llmman vallen onder de licentie Apache 2.0. linux-mcp-server valt onder Apache 2.0 en GPL 3.0.
 
 ## De terminal {#terminal}
-**Terminal** staat in het dock, of [[Ctrl]] + [[Alt]] + [[T]]. Elke nieuwe terminal toont een welkomstbericht met een tip: `uwelcome toggle` zet het uit of aan. `fastfetch` toont de informatie van het systeem.
+**Terminal** staat in het dock, of [[Ctrl]] + [[Alt]] + [[T]]. Elke nieuwe terminal toont een welkomstbericht met een tip: `sterenn-welcome toggle` zet het uit of aan. `fastfetch` toont de informatie van het systeem.
 
 ## ujust-opdrachten {#ujust}
 `ujust` voert de snelkoppelingen uit die met het systeem meekomen. Typ `ujust` om ze allemaal op te sommen, of `ujust --choose` om er een uit een menu te kiezen. Bij elke opdracht `install-…` hoort een `remove-…`. De handigste:

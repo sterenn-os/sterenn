@@ -124,7 +124,7 @@ def self_test():
     assert packages[0]["externalRefs"][0]["referenceLocator"] == "pkg:cargo/serde@1.0.230"
     assert packages[1]["downloadLocation"].startswith("git+https://github.com/pop-os/libcosmic")
     names = {p["name"] for p in packages[2:]}
-    assert {"starship", "7zip", "nerd-fonts", "uupd", "uwelcome"} <= names, names
+    assert {"starship", "7zip", "nerd-fonts", "uupd"} <= names, names
     assert len({p["SPDXID"] for p in packages}) == len(packages)
 
     def relation(one, other):

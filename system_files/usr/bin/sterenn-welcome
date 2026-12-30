@@ -1,0 +1,139 @@
+#!/usr/bin/bash
+# The welcome message of a terminal (/etc/profile.d/sterenn-welcome.sh, and
+# fish's vendor_conf.d): where to find help, a tip, and an update that waits
+# for a restart. Only what bash does by itself: the prompt comes right after.
+#
+# Usage: sterenn-welcome [on | off | toggle]
+#
+# The texts are in /usr/share/sterenn/welcome, one file per language (en.txt,
+# fr.txt, pt_BR.txt for a regional variant...): the six texts of `texts` below,
+# an empty line, then one tip per line, with `commands` and **bold** words. To
+# add a language, add its file with the same lines in the same order.
+set -euo pipefail
+
+dir="${STERENN_WELCOME_DIR:-/usr/share/sterenn/welcome}"
+config="${XDG_CONFIG_HOME:-${HOME}/.config}"
+# The second file is the one of uwelcome, which printed the message before
+off="${config}/sterenn/welcome-off"
+off_before="${config}/uwelcome/disabled"
+
+action="${1:-}"
+if [[ "${action}" == toggle ]]; then
+    action=off
+    [[ ! -e "${off}" && ! -e "${off_before}" ]] || action=on
+fi
+case "${action}" in
+    "") [[ ! -e "${off}" && ! -e "${off_before}" ]] || exit 0 ;;
+    on) rm -f "${off}" "${off_before}" ;;
+    off)
+        mkdir -p "${off%/*}"
+        : > "${off}"
+        exit 0 ;;
+    *)
+        echo "Usage: sterenn-welcome [on | off | toggle]" >&2
+        exit 2 ;;
+esac
+
+# The file of a locale name (de_CH.UTF-8): same language and region, else
+# same language, else another region of that language
+texts_file() {
+    local name="${1%%[.@]*}" lang candidate
+    lang="${name%%_*}"
+    for candidate in "${dir}/${name}.txt" "${dir}/${lang}.txt" "${dir}/${lang}"_*.txt; do
+        if [[ -f "${candidate}" ]]; then
+            file="${candidate}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# The messages locale, as gettext reads it. English when there is no file
+file="${dir}/en.txt"
+IFS=: read -r -a names <<< "${LANGUAGE:-}"
+for name in "${names[@]}" "${LC_ALL:-}" "${LC_MESSAGES:-}" "${LANG:-}"; do
+    [[ -n "${name}" ]] || continue
+    if texts_file "${name}" || [[ "${name}" == C* || "${name}" == POSIX ]]; then
+        break
+    fi
+done
+mapfile -t texts < "${file}"
+tips=("${texts[@]:7}")
+
+# The site's folder of a language: fr, pt-br, none for English
+folder="${file##*/}"
+folder="${folder%.txt}"
+folder="${folder,,}/"
+folder="${folder/_/-}"
+guide="sterenn-os.org/${folder#en/}docs"
+
+# The terminal's own colors: readable in its dark and light themes
+title="" command="" link="" note="" bold="" reset="" open='`' close='`'
+if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-dumb}" != dumb ]]; then
+    title=$'\e[1;34m' command=$'\e[1;34m' link=$'\e[4;34m' note=$'\e[33m' bold=$'\e[1m' reset=$'\e[0m'
+    open=$'\1' close=$'\2'
+fi
+# The logo is in our own font: not on a text console, nor through SSH
+logo=""
+[[ -z "${WAYLAND_DISPLAY:-}" ]] || logo=$'\U10CB00  '
+
+# The terminal's width: bash learns it after a command of its own
+shopt -s checkwinsize
+(:)
+width=$(( ${COLUMNS:-80} - 4 ))
+(( width <= 76 )) || width=76
+
+# Prints a text folded to the width, after a mark. In it, \1 and \2 are around
+# a command (` without colors), whose spaces are \3 so that it stays on one
+# line, \4 and \5 around bold words
+fold() { # mark, its color, text
+    local text="$3" line="$1" done_part="" plain word out="$2$1${reset}"
+    while [[ "${text}" =~ ^([^\`]*)\`([^\`]*)\`(.*)$ ]]; do
+        done_part+="${BASH_REMATCH[1]}${open}${BASH_REMATCH[2]// /$'\3'}${close}"
+        text="${BASH_REMATCH[3]}"
+    done
+    text="${done_part}${text}"
+    while [[ "${text}" =~ ^([^*]*)\*\*([^*]*)\*\*(.*)$ ]]; do
+        text="${BASH_REMATCH[1]}"$'\4'"${BASH_REMATCH[2]}"$'\5'"${BASH_REMATCH[3]}"
+    done
+    local -a words
+    IFS=' ' read -r -a words <<< "${text}"
+    for word in "${words[@]}"; do
+        plain="${word//[$'\1\2\4\5']/}"
+        if (( ${#line} + 1 + ${#plain} > width )); then
+            out+=$'\n  '"${word}"
+            line="${plain}"
+        else
+            out+=" ${word}"
+            line+=" ${plain}"
+        fi
+    done
+    out="${out//$'\1'/"${command}"}"
+    out="${out//$'\4'/"${bold}"}"
+    out="${out//[$'\2\5']/"${reset}"}"
+    printf '  %s\n\n' "${out//$'\3'/ }"
+}
+
+labels=("${texts[@]:1:3}")
+values=("${guide}" "ujust --choose" "sterenn-welcome off")
+column=0
+for label in "${labels[@]}"; do
+    (( ${#label} <= column )) || column=${#label}
+done
+printf '\n  %s%s%s%s\n\n' "${title}" "${logo}" "${texts[0]}" "${reset}"
+for i in 0 1 2; do
+    shown="${command}${values[i]}${reset}"
+    if [[ "${values[i]}" == "${guide}" && -n "${link}" ]]; then
+        shown=$'\e]8;;'"https://${guide}/"$'\e\\'"${link}${guide}${reset}"$'\e]8;;\e\\'
+    fi
+    if (( column + 3 + 25 > width )); then
+        printf '  %s\n    %s\n' "${labels[i]}" "${shown}"
+    else
+        printf '  %s%*s%s\n' "${labels[i]}" $(( column + 3 - ${#labels[i]} )) "" "${shown}"
+    fi
+done
+echo
+fold "${texts[4]}" "${bold}" "${tips[RANDOM % ${#tips[@]}]}"
+if [[ -e "${STERENN_STAGED:-/run/ostree/staged-deployment}" ]]; then
+    fold "●" "${note}" "${texts[5]}"
+fi

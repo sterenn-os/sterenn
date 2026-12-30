@@ -117,30 +117,20 @@ if LC_ALL=C.UTF-8 grep -q '[▁▂▃▄▅▆▇█▏▎▍▌▋▊▉▐▖�
     echo "fastfetch logo uses glyphs that leave gaps in COSMIC Terminal"; exit 1
 fi
 grep -q "alias ff='ublue-fastfetch'" /etc/profile.d/sterenn-fastfetch.sh
-# Terminal welcome banner (uwelcome, built in Containerfile.helpers): it runs,
-# with Sterenn OS links and tips
-uwelcome version
-[[ "$(grep -E '^url = ' /etc/uwelcome/config.toml)" == 'url = "https://github.com/sterenn-os/sterenn/issues"
-url = "https://github.com/sterenn-os/sterenn/discussions"
-url = "https://sterenn-os.org/docs/"' ]]
-grep -qx 'commands = \["sterenn-tips"\]' /etc/uwelcome/config.toml
-# The banner's guard is only set in interactive shells (not in the shell
-# that starts the desktop session, whose environment every terminal inherits)
-grep -qx 'case \$- in' /etc/profile.d/uwelcome.sh
-# Tips: every language has all the tips, and the session language picks them
-tips_dir=/usr/share/sterenn/tips
-for tips in "${tips_dir}"/*.txt; do
-    [[ "$(grep -c . "${tips}")" == "$(grep -c . "${tips_dir}/en.txt")" ]] \
-        || { echo "${tips}: not the same number of tips as en.txt"; exit 1; }
+# The terminal's welcome message, in each shell and in the language of the
+# session (its texts and options: tests/check-welcome.py). Its guard is only
+# set in interactive shells, not in the shell that starts the desktop session,
+# whose environment every terminal inherits
+install -d -o nobody /tmp/greeted
+install -o nobody /dev/null /tmp/greeted/.zshrc  # (or zsh asks for its settings)
+for start in "bash -lic exit" "zsh -ic exit" "fish -c fish_greeting"; do
+    greeting="$(timeout 60 env HOME=/tmp/greeted LANG=fr_FR.UTF-8 TERM=xterm setpriv --reuid=nobody --clear-groups \
+        python3 -Ic 'import pty, sys; pty.spawn(sys.argv[1:])' ${start} < /dev/null)"
+    [[ "${greeting}" == *"Bienvenue sur Sterenn OS"*"Astuce"* ]] \
+        || { echo "No welcome message with ${start}: ${greeting}"; exit 1; }
 done
-for locale in en_US fr_FR de_DE es_ES it_IT nl_NL pl_PL pt_BR ja_JP; do
-    tip="$(env -u LANGUAGE -u LC_ALL -u LC_MESSAGES LANG="${locale}.UTF-8" sterenn-tips)"
-    test -n "${tip}"
-    file="${tips_dir}/${locale}.txt"
-    [[ -f "${file}" ]] || file="${tips_dir}/${locale%%_*}.txt"
-    [[ -f "${file}" ]] || file="${tips_dir}/en.txt"
-    grep -qF -- "${tip%%(*}" "${file}" || { echo "sterenn-tips: ${locale} tip not from ${file}"; exit 1; }
-done
+rm -r /tmp/greeted
+grep -qx 'case \$- in' /etc/profile.d/sterenn-welcome.sh
 grep -q '^Exec=/usr/bin/sterenn-docs$' /usr/share/applications/documentation.desktop
 grep -qx 'Icon=sterenn-docs' /usr/share/applications/documentation.desktop
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-docs.svg
