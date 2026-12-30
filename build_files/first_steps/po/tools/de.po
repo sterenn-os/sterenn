@@ -1795,14 +1795,38 @@ msgstr "Ohne sie sehen Dokumente aus Windows manchmal anders aus."
 msgid "Secure Boot does not let it load yet."
 msgstr "Secure Boot lässt ihn noch nicht laden."
 
-msgid "Allowed at the next restart"
-msgstr "Beim nächsten Neustart erlaubt"
+msgid "NVIDIA’s own driver is available"
+msgstr "Der Treiber von NVIDIA ist verfügbar"
 
-msgid "Follow the steps below on the blue screen."
-msgstr "Folgen Sie auf dem blauen Bildschirm den Schritten unten."
+msgid "Faster for games and 3D. About 2 GB to download."
+msgstr "Schneller bei Spielen und 3D. Etwa 2 GB zum Laden."
 
-msgid "Linux’s own driver works with this card."
-msgstr "Der eigene Treiber von Linux funktioniert mit dieser Karte."
+msgid "NVIDIA’s driver starts at the next restart"
+msgstr "Der NVIDIA-Treiber startet beim nächsten Neustart"
+
+msgid "Downloading the NVIDIA edition…"
+msgstr "Die NVIDIA-Ausgabe wird heruntergeladen…"
+
+msgid "A blue screen asks for your OK first."
+msgstr "Ein blauer Bildschirm bittet zuerst um Ihr OK."
+
+msgid "It is downloaded and ready."
+msgstr "Er ist heruntergeladen und bereit."
+
+msgid "No thanks"
+msgstr "Nein danke"
+
+msgid "You will find it in Your computer."
+msgstr "Sie finden ihn unter Ihr Computer."
+
+msgid "On the blue screen"
+msgstr "Auf dem blauen Bildschirm"
+
+msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
+msgstr "Jedes Mal: Pfeiltaste nach unten, dann Eingabe. Als Passwort sterennos tippen, dann Eingabe: Beim Tippen ist nichts zu sehen."
+
+msgid "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "Danach bietet der Computer den Neustart an (Reboot): Eingabe. Fotografieren Sie diese Seite mit dem Handy, beim Neustart ist sie nicht zu sehen."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Keine NVIDIA-Grafikkarte in diesem Computer: Sein freier Treiber ist bereits der richtige."
@@ -1889,24 +1913,6 @@ msgstr "Erlauben Sie den Treiber einmal, falls gefragt"
 
 msgid "With Secure Boot on, this page then shows how, step by step."
 msgstr "Mit aktivem Secure Boot zeigt diese Seite dann Schritt für Schritt, wie."
-
-msgid "Click “Allow”, then restart"
-msgstr "Klicken Sie auf „Erlauben“ und starten Sie neu"
-
-msgid "Your password is asked first."
-msgstr "Zuerst wird Ihr Passwort abgefragt."
-
-msgid "On the blue screen, choose Enroll MOK"
-msgstr "Wählen Sie auf dem blauen Bildschirm Enroll MOK"
-
-msgid "Then Continue and Yes. The keyboard may be in QWERTY."
-msgstr "Dann Continue und Yes. Die Tastatur kann auf QWERTY stehen."
-
-msgid "Type sterennos, then choose Reboot"
-msgstr "Tippen Sie sterennos und wählen Sie dann Reboot"
-
-msgid "The driver loads from then on. This is asked only once."
-msgstr "Ab dann lädt der Treiber. Das wird nur einmal gefragt."
 
 msgid "Nothing to install"
 msgstr "Nichts zu installieren"

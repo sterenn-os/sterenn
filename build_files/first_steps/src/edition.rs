@@ -4,6 +4,7 @@
 use crate::host;
 use crate::os_release;
 use std::path::Path;
+use std::process::Stdio;
 
 const IMAGE_INFO: &str = "/usr/share/ublue-os/image-info.json";
 /// The PCI device id of the oldest graphics card that NVIDIA's driver
@@ -72,6 +73,8 @@ pub enum NvidiaCard {
     Older,
     /// The standard edition runs, the NVIDIA edition has its driver
     Offered,
+    /// The same, and the NVIDIA edition waits for the next restart
+    Ready,
     /// The NVIDIA edition runs, which has its driver
     InUse,
 }
@@ -87,6 +90,33 @@ pub fn nvidia() -> Option<NvidiaCard> {
         true if image_name().ends_with("-nvidia") => NvidiaCard::InUse,
         true => NvidiaCard::Offered,
     })
+}
+
+/// The same, and whether the NVIDIA edition is there for the next restart
+/// (asks rpm-ostree once an update waits: off the window's thread)
+pub fn nvidia_and_next() -> Option<NvidiaCard> {
+    match nvidia()? {
+        NvidiaCard::Offered if nvidia_is_next() => Some(NvidiaCard::Ready),
+        card => Some(card),
+    }
+}
+
+fn nvidia_is_next() -> bool {
+    host::file("/run/ostree/staged-deployment").exists()
+        && host::program("rpm-ostree")
+            .args(["status", "--json"])
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .output()
+            .ok()
+            .and_then(|output| serde_json::from_slice(&output.stdout).ok())
+            .is_some_and(|status: serde_json::Value| {
+                let deployments = status["deployments"].as_array();
+                deployments.into_iter().flatten().any(|next| {
+                    let image = next["container-image-reference"].as_str();
+                    next["staged"] == true && image.is_some_and(|image| image.contains("-nvidia:"))
+                })
+            })
 }
 
 /// Whether NVIDIA's driver supports the graphics card with this PCI device
@@ -152,6 +182,37 @@ mod tests {
         assert_eq!(name_in(r#"{"image-name": 3}"#), None);
         assert_eq!(name_in("{}"), None);
         assert_eq!(name_in("not JSON"), None);
+    }
+
+    /// The driver is offered until the NVIDIA edition waits for the restart,
+    /// not any other version
+    #[test]
+    fn the_nvidia_edition_waits_for_the_restart() {
+        let host = host::Host::new("edition-next");
+        let card = "/sys/bus/pci/devices/0000:01:00.0";
+        for (file, value) in [
+            ("vendor", "0x10de"),
+            ("class", "0x030000"),
+            ("device", "0x2786"),
+        ] {
+            host.write(&format!("{card}/{file}"), value);
+        }
+        assert_eq!(nvidia_and_next(), Some(NvidiaCard::Offered));
+        assert!(host.calls().is_empty(), "{:?}", host.calls());
+        host.write("/run/ostree/staged-deployment", "");
+        for (image, staged, card) in [
+            ("sterenn-nvidia", true, NvidiaCard::Ready),
+            ("sterenn-nvidia", false, NvidiaCard::Offered),
+            ("sterenn", true, NvidiaCard::Offered),
+        ] {
+            let image = format!("ostree-image-signed:docker://ghcr.io/sterenn-os/{image}:stable");
+            let status = serde_json::json!({"deployments": [
+                {"container-image-reference": image, "staged": staged}]});
+            host.program("rpm-ostree", &format!("echo '{status}'"));
+            assert_eq!(nvidia_and_next(), Some(card), "{image}, {staged}");
+        }
+        host.program("rpm-ostree", "exit 1");
+        assert_eq!(nvidia_and_next(), Some(NvidiaCard::Offered));
     }
 
     /// Only a graphics card counts: not the sound of an NVIDIA card (its

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Checks the pages that website/render.py writes. Every link to a page or a
 part ("#updates") leads to one that exists, from the image's programs too
-("?" of Tools and the apps, tours, guide launcher, terminal tips), in every
-language. A language menu's entry has its language's name and leads to the
-same page in it. In every language, a page has the same parts (id), the same
-commands, and as many paragraphs, notes, steps, list items, links, pictures
-and titles: a line missing in one shows there. Every picture has an alt text,
-empty when it says no more than the text beside it. One described on a page is
-described as in the guide.
+("?" of Tools and the apps, tours, guide launcher), in every language. A
+language menu's entry has its language's name and leads to the same page in
+it. In every language, a page has the same parts (id), the same commands, and
+as many paragraphs, notes, steps, list items, links, pictures and titles: a
+line missing in one shows there. Every picture has an alt text, empty when it
+says no more than the text beside it. One described on a page is described as
+in the guide.
 
 website/build.sh checks the images. Run by tests/lint.sh.
 """

@@ -267,6 +267,9 @@ while IFS= read -r -d '' file; do
     fi
 done < <(find /usr/share/backgrounds -mindepth 1 \( -type f -o -type l \) -print0)
 find /usr/share/backgrounds -mindepth 1 -type d -empty -delete
+# KDE's wallpaper, that Breeze (the look of its apps) brings: 38 MB that only
+# the Plasma desktop shows
+rm -rf /usr/share/wallpapers/Next
 echo "Wallpapers in Settings:"
 find /usr/share/backgrounds -printf '%y %p %l\n' | sort
 # Every wallpaper a COSMIC setting names is there

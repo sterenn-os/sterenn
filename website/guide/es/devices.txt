@@ -66,7 +66,7 @@ Los espacios y las tildes se convierten en lo que acepta una red: *Portátil de 
 ## Tarjetas gráficas NVIDIA {#nvidia | NVIDIA}
 Con una tarjeta NVIDIA (GTX 16xx, RTX 20xx y posteriores), los juegos y las aplicaciones gráficas funcionan mejor con el controlador propio de NVIDIA, que viene con la edición NVIDIA de Sterenn OS. Para una tarjeta más antigua, el controlador libre es el adecuado: no hay nada que hacer.
 
-1. Abre el **Centro de control**, luego **Controlador NVIDIA** en **Tu ordenador**, y haz clic en **Usarla**. La edición NVIDIA se descarga en segundo plano. Tus archivos y tus aplicaciones se quedan como están.
+1. Abre el **Centro de control**, luego **Controlador NVIDIA** en **Tu ordenador**, y haz clic en **Usarlo**. La edición NVIDIA se descarga en segundo plano. Tus archivos y tus aplicaciones se quedan como están.
 2. Reinicia cuando esté lista.
 3. Si el ordenador usa Secure Boot, la página pide después permitir el controlador una vez: haz clic en **Permitir** y reinicia. En la pantalla azul, elige **Enroll MOK**, luego **Continue** y **Yes**, escribe `sterennos` y elige **Reboot**.
 

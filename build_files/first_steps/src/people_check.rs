@@ -381,7 +381,15 @@ where
 /// or of a form that leads out of it, where there is one
 const ESCAPE: &str = "Escape";
 const ALT_LEFT: &str = "Alt + Left";
-const LEAVES: &[&str] = &["Cancel", "Close", "Not now", "Refuse", "Later", "Back"];
+const LEAVES: &[&str] = &[
+    "Cancel",
+    "Close",
+    "Not now",
+    "Refuse",
+    "Later",
+    "No thanks",
+    "Back",
+];
 
 /// The way out of a dialog that has none of them: its choices are made at
 /// once

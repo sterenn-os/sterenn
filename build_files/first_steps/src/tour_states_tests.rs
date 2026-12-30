@@ -146,8 +146,17 @@ fn needs() -> Vec<(&'static str, Computer, Nvidia)> {
         ),
         (
             "an NVIDIA card, at the next restart",
-            nvidia,
+            nvidia.clone(),
             Nvidia::Switched,
+        ),
+        (
+            "an NVIDIA card, its driver ready",
+            Computer {
+                nvidia: Some(NvidiaCard::Ready),
+                driver_key: false,
+                ..nvidia
+            },
+            Nvidia::Idle,
         ),
         ("everything", everything, Nvidia::Idle),
     ]

@@ -462,7 +462,7 @@ msgid "The Sterenn OS look"
 msgstr "L’aspetto di Sterenn OS"
 
 msgid "Use it"
-msgstr "Usala"
+msgstr "Usalo"
 
 msgid "NVIDIA’s own driver, for games and graphics apps."
 msgstr "Il driver di NVIDIA, per giochi e app di grafica."
@@ -1795,14 +1795,38 @@ msgstr "Senza, i documenti creati su Windows possono apparire diversi."
 msgid "Secure Boot does not let it load yet."
 msgstr "Secure Boot non gli permette ancora di caricarsi."
 
-msgid "Allowed at the next restart"
-msgstr "Consentito al prossimo riavvio"
+msgid "NVIDIA’s own driver is available"
+msgstr "Il driver di NVIDIA è disponibile"
 
-msgid "Follow the steps below on the blue screen."
-msgstr "Segui i passaggi qui sotto sulla schermata blu."
+msgid "Faster for games and 3D. About 2 GB to download."
+msgstr "Più veloce nei giochi e nel 3D. Circa 2 GB da scaricare."
 
-msgid "Linux’s own driver works with this card."
-msgstr "Il driver di Linux funziona con questa scheda."
+msgid "NVIDIA’s driver starts at the next restart"
+msgstr "Il driver di NVIDIA parte al prossimo riavvio"
+
+msgid "Downloading the NVIDIA edition…"
+msgstr "Download dell’edizione NVIDIA…"
+
+msgid "A blue screen asks for your OK first."
+msgstr "Una schermata blu chiede prima il tuo OK."
+
+msgid "It is downloaded and ready."
+msgstr "È scaricato e pronto."
+
+msgid "No thanks"
+msgstr "No, grazie"
+
+msgid "You will find it in Your computer."
+msgstr "Lo ritrovi in Il tuo computer."
+
+msgid "On the blue screen"
+msgstr "Nella schermata blu"
+
+msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
+msgstr "Ogni volta: la freccia giù, poi Invio. Come password scrivi sterennos, poi Invio: mentre scrivi non si vede nulla."
+
+msgid "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "Il computer propone poi di riavviare (Reboot): Invio. Fotografa questa pagina con il telefono, durante il riavvio non si vede."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Nessuna scheda grafica NVIDIA in questo computer: il suo driver libero è già quello giusto."
@@ -1873,13 +1897,13 @@ msgid "They see the new fonts once started again."
 msgstr "Vedono i nuovi caratteri una volta riavviate."
 
 msgid "Click “Use it”"
-msgstr "Fai clic su «Usala»"
+msgstr "Fai clic su «Usalo»"
 
 msgid "It downloads in the background. Your files and apps stay."
 msgstr "Si scarica in background. I tuoi file e le tue app restano."
 
 msgid "Restart when it is ready"
-msgstr "Riavvia quando è pronta"
+msgstr "Riavvia quando è pronto"
 
 msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "Il computer si avvia allora con il driver di NVIDIA."
@@ -1889,24 +1913,6 @@ msgstr "Consenti il driver una volta, se richiesto"
 
 msgid "With Secure Boot on, this page then shows how, step by step."
 msgstr "Con Secure Boot attivo, questa pagina mostra poi come, passo dopo passo."
-
-msgid "Click “Allow”, then restart"
-msgstr "Fai clic su «Consenti», poi riavvia"
-
-msgid "Your password is asked first."
-msgstr "Prima viene chiesta la tua password."
-
-msgid "On the blue screen, choose Enroll MOK"
-msgstr "Sulla schermata blu, scegli Enroll MOK"
-
-msgid "Then Continue and Yes. The keyboard may be in QWERTY."
-msgstr "Poi Continue e Yes. La tastiera può essere in QWERTY inglese."
-
-msgid "Type sterennos, then choose Reboot"
-msgstr "Digita sterennos, poi scegli Reboot"
-
-msgid "The driver loads from then on. This is asked only once."
-msgstr "Da allora il driver si carica. Viene chiesto una volta sola."
 
 msgid "Nothing to install"
 msgstr "Niente da installare"

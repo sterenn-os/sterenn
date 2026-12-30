@@ -1797,13 +1797,37 @@ msgstr ""
 msgid "Secure Boot does not let it load yet."
 msgstr ""
 
-msgid "Allowed at the next restart"
+msgid "NVIDIA’s own driver is available"
 msgstr ""
 
-msgid "Follow the steps below on the blue screen."
+msgid "Faster for games and 3D. About 2 GB to download."
 msgstr ""
 
-msgid "Linux’s own driver works with this card."
+msgid "NVIDIA’s driver starts at the next restart"
+msgstr ""
+
+msgid "Downloading the NVIDIA edition…"
+msgstr ""
+
+msgid "A blue screen asks for your OK first."
+msgstr ""
+
+msgid "It is downloaded and ready."
+msgstr ""
+
+msgid "No thanks"
+msgstr ""
+
+msgid "You will find it in Your computer."
+msgstr ""
+
+msgid "On the blue screen"
+msgstr ""
+
+msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
+msgstr ""
+
+msgid "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."
 msgstr ""
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
@@ -1890,24 +1914,6 @@ msgid "Allow the driver once, if asked"
 msgstr ""
 
 msgid "With Secure Boot on, this page then shows how, step by step."
-msgstr ""
-
-msgid "Click “Allow”, then restart"
-msgstr ""
-
-msgid "Your password is asked first."
-msgstr ""
-
-msgid "On the blue screen, choose Enroll MOK"
-msgstr ""
-
-msgid "Then Continue and Yes. The keyboard may be in QWERTY."
-msgstr ""
-
-msgid "Type sterennos, then choose Reboot"
-msgstr ""
-
-msgid "The driver loads from then on. This is asked only once."
 msgstr ""
 
 msgid "Nothing to install"

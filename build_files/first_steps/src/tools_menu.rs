@@ -192,7 +192,7 @@ impl App {
             .flatten();
         let mut under = vec![if section == Section::Essentials {
             let shown = elsewhere.as_deref().filter(|_| !working);
-            self.verdict(&tiles, elsewhere.is_some(), shown.map_or(0, <[Alert]>::len))
+            self.verdict(&tiles, elsewhere.is_some(), shown.map_or(0, warnings))
         } else {
             // (the trial session's computer has no name to change, nor
             // anything to move to another one)
@@ -214,13 +214,14 @@ impl App {
         }
         // One suggested button on the page: the card's, else the first
         // warning's action
-        let (card, card_asks) = match self.card(elsewhere.as_deref()) {
+        let warns = |(_, summary): &(Tool, Summary)| matches!(summary, Summary::Warns(_));
+        let (card, card_asks) = match self.card(elsewhere.as_deref(), tiles.iter().any(warns)) {
             Some((card, asks)) => (Some(card), asks && !working),
             None => (None, false),
         };
         let first_warning = tiles
             .iter()
-            .find(|(_, summary)| matches!(summary, Summary::Warns(_)))
+            .find(|row| warns(row))
             .map(|(tool, _)| *tool)
             .filter(|_| !card_asks);
         let header = crate::style::page_header_with(
@@ -326,7 +327,7 @@ impl App {
         let shown: Vec<(Tool, Summary)> =
             all.into_iter().filter(|(tool, _)| among(*tool)).collect();
         let mut alerts = self.alerts(&shown);
-        alerts.retain(|alert| !self.overview.is_aside(alert.tool));
+        alerts.retain(|alert| !self.overview.hides(alert));
         Some(alerts)
     }
 
@@ -353,21 +354,30 @@ impl App {
     /// The card above the rows: apps being installed, wherever the person
     /// went meanwhile. On The essentials, else, the most urgent thing that
     /// needs attention on the other pages, or the one just put aside
-    /// (whether it asks for something: the page's suggested button)
-    fn card(&self, elsewhere: Option<&[Alert]>) -> Option<(Element<'_, Message>, bool)> {
+    /// (whether it has the page's suggested button)
+    fn card(
+        &self,
+        elsewhere: Option<&[Alert]>,
+        warns: bool,
+    ) -> Option<(Element<'_, Message>, bool)> {
         if let Summary::Working(caption) = self.tile(Tool::Apps) {
             let card = overview::working_card(Tool::Apps, caption).map(Message::Overview);
             return Some((card, false));
         }
-        if let Some(card) = self.overview.alert_view(elsewhere?) {
-            return Some((card.map(Message::Overview), true));
+        if let Some(first) = elsewhere?.first() {
+            let suggested = first.suggested(warns);
+            let card = self.overview.alert_view(elsewhere?, suggested)?;
+            return Some((card.map(Message::Overview), suggested));
         }
-        let held = self
+        let (held, said) = self
             .overview
             .held()
-            .filter(|tool| !Section::Essentials.tools().contains(tool))?;
+            .filter(|(tool, _)| !Section::Essentials.tools().contains(tool))?;
         let alert = self.alerts(&[(held, self.tile(held))]).into_iter().next()?;
-        Some((overview::held_card(&alert).map(Message::Overview), false))
+        Some((
+            overview::held_card(&alert, said).map(Message::Overview),
+            false,
+        ))
     }
 
     /// A tool's row: its round symbol, its title over what it says (in the
@@ -490,6 +500,11 @@ impl App {
             PAGE_WIDTH,
         )
     }
+}
+
+/// How many alerts ask for something (an offer does not)
+pub(super) fn warnings(alerts: &[Alert]) -> usize {
+    alerts.iter().filter(|alert| !alert.offer).count()
 }
 
 /// All is well, or how many things need attention (None: not known yet)

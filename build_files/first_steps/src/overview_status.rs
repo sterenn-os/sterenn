@@ -5,7 +5,8 @@
 // attention (tools_status.rs). A tool's own row says its warning, with
 // "Later" too. "Later" puts a warning aside for a week, the card's and the
 // row's: the row's caption then shows without the warning color (a family
-// that does not want backups is not warned forever).
+// that does not want backups is not warned forever). An offer (NVIDIA's
+// driver) has the card too, without that color, until "No thanks".
 
 use super::*;
 use crate::i18n::tr_n;
@@ -13,8 +14,10 @@ use std::collections::BTreeMap;
 
 pub const TEXTS: &[&str] = &[
     "Later",
+    "No thanks",
     "Also: {}",
-    "Put aside for a week.",
+    ASIDE,
+    TURNED_DOWN,
     // (the backups')
     "Your files are not protected yet",
     "The backup’s settings could not be read.",
@@ -40,6 +43,8 @@ pub const TEXTS: &[&str] = &[
 
 /// How long "Later" puts a tool's warning aside
 const LATER: u64 = 7 * 86_400;
+/// An offer turned down does not come back
+const NEVER: u64 = u64::MAX;
 
 /// Something that needs attention, said in plain words (tools_status.rs):
 /// its tool, a sentence, a second line, its button (a text of the
@@ -51,6 +56,36 @@ pub struct Alert {
     pub caption: String,
     pub button: &'static str,
     pub action: Message,
+    /// Something to take or leave (Summary::Offers), not a warning: "No
+    /// thanks" in place of "Later"
+    pub offer: bool,
+}
+
+impl Alert {
+    /// Whether its card has the page's suggested button: an offer leaves it
+    /// to a row that `warns`
+    pub fn suggested(&self, warns: bool) -> bool {
+        !(self.offer && warns)
+    }
+
+    /// The quiet button beside its own, and what it does
+    pub fn leave(&self) -> (&'static str, Message) {
+        if self.offer {
+            ("No thanks", Message::NoThanks(self.tool))
+        } else {
+            ("Later", Message::Later(self.tool))
+        }
+    }
+}
+
+/// Said in place of what was just put aside or turned down
+const ASIDE: &str = "Put aside for a week.";
+const TURNED_DOWN: &str = "You will find it in Your computer.";
+
+/// The name of a tool's offer among what is put aside: its warnings keep
+/// their own
+fn offer_of(tool: Tool) -> String {
+    format!("{}-offer", tool.name())
 }
 
 /// The buttons an alert can have: one kept for the next window
@@ -86,7 +121,7 @@ pub fn read_later() -> BTreeMap<String, u64> {
         .unwrap_or_default()
         .into_iter()
         // (further than that, the clock was ahead when it was put aside)
-        .filter(|(_, until)| (1..=LATER).contains(&until.saturating_sub(now)))
+        .filter(|(_, until)| *until == NEVER || (1..=LATER).contains(&until.saturating_sub(now)))
         .collect()
 }
 
@@ -113,7 +148,9 @@ fn keep_later(later: &BTreeMap<String, u64>) {
 /// A first letter in lower case, after "Also:" (not in German, where
 /// nouns and the polite "Ihre" keep theirs)
 fn continued(sentence: &str) -> String {
-    if crate::i18n::rules().is_some_and(|language| language.capital_nouns) {
+    // ("NVIDIA’s own driver" keeps its name)
+    let name = sentence.chars().nth(1).is_some_and(char::is_uppercase);
+    if name || crate::i18n::rules().is_some_and(|language| language.capital_nouns) {
         return sentence.to_owned();
     }
     let mut chars = sentence.chars();
@@ -185,6 +222,7 @@ fn family_alert(family: &Family) -> Option<Alert> {
         caption,
         button: "Open",
         action: Message::Go(Tool::Backup),
+        offer: false,
     })
 }
 
@@ -207,6 +245,7 @@ impl Page {
                         .to_owned(),
                     button: "Set up",
                     action: Message::Backups,
+                    offer: false,
                 }),
                 // The Backups app's copy of this account (its row on
                 // Protect your files opens the app)
@@ -223,6 +262,7 @@ impl Page {
                     caption: tr("Plug in the drive your copies go to.").to_owned(),
                     button: "Open",
                     action: Message::Go(tool),
+                    offer: false,
                 }),
                 (None, Some(Backup::Last(_))) => None,
                 (None, _) => Some(Alert {
@@ -232,6 +272,7 @@ impl Page {
                         .to_owned(),
                     button: "Set up",
                     action: Message::Backups,
+                    offer: false,
                 }),
             },
             Tool::Space => {
@@ -246,6 +287,7 @@ impl Page {
                         .to_owned(),
                     button: "Free up space",
                     action: Message::Go(Tool::Space),
+                    offer: false,
                 })
             }
             _ => None,
@@ -254,9 +296,18 @@ impl Page {
 
     /// "Later" on a tool's warning: aside for a week
     pub(super) fn put_aside(&mut self, tool: Tool) {
-        self.later.insert(tool.name().to_owned(), now() + LATER);
+        self.leave(tool.name().to_owned(), now() + LATER, (tool, ASIDE));
+    }
+
+    /// "No thanks" on a tool's offer
+    pub(super) fn turn_down(&mut self, tool: Tool) {
+        self.leave(offer_of(tool), NEVER, (tool, TURNED_DOWN));
+    }
+
+    fn leave(&mut self, name: String, until: u64, held: (Tool, &'static str)) {
+        self.later.insert(name, until);
         keep_later(&self.later);
-        self.held = Some(tool);
+        self.held = Some(held);
     }
 
     /// Another page shown: the card of a warning just put aside goes
@@ -264,26 +315,42 @@ impl Page {
         self.held = None;
     }
 
-    /// The warning just put aside, whose card stays until the page changes
-    pub fn held(&self) -> Option<Tool> {
+    /// What was just put aside, whose card stays until the page changes, and
+    /// what it says then
+    pub fn held(&self) -> Option<(Tool, &'static str)> {
         self.held
     }
 
     /// Whether a tool's warning is put aside (tools_menu.rs shows its row
     /// without the warning color)
     pub fn is_aside(&self, tool: Tool) -> bool {
-        self.later
-            .get(tool.name())
-            .is_some_and(|until| *until > now())
+        self.is_left(tool.name())
+    }
+
+    /// Whether an alert is put aside, or an offer turned down
+    pub fn hides(&self, alert: &Alert) -> bool {
+        if alert.offer {
+            self.is_left(&offer_of(alert.tool))
+        } else {
+            self.is_aside(alert.tool)
+        }
+    }
+
+    fn is_left(&self, name: &str) -> bool {
+        self.later.get(name).is_some_and(|until| *until > now())
     }
 
     /// The card of what needs attention: the first alert not put aside,
     /// the next one named under it (None: nothing, or all put aside)
-    pub fn alert_view<'a>(&'a self, alerts: &[Alert]) -> Option<Element<'a, Message>> {
-        let mut shown = alerts.iter().filter(|alert| !self.is_aside(alert.tool));
+    pub fn alert_view<'a>(
+        &'a self,
+        alerts: &[Alert],
+        suggested: bool,
+    ) -> Option<Element<'a, Message>> {
+        let mut shown = alerts.iter().filter(|alert| !self.hides(alert));
         let first = shown.next()?;
         let next = shown.next().map(also);
-        Some(alert_card(first, next))
+        Some(alert_card(first, next, suggested))
     }
 }
 
@@ -315,7 +382,7 @@ fn card_row<'a>(
 }
 
 /// The most urgent alert, the next one named under it
-fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
+fn alert_card<'a>(alert: &Alert, next: Option<String>, suggested: bool) -> Element<'a, Message> {
     let space_xxs = theme::spacing().space_xxs;
     let caption: Element<'a, Message> = match next {
         None => dim_caption(alert.caption.clone())
@@ -324,12 +391,22 @@ fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
         // Named only: its row shows it too, and "Later" brings it here
         Some(also) => dim_caption(also).ellipsize(ONE_LINE).into(),
     };
+    let (leave, left) = alert.leave();
+    let open = if suggested {
+        widget::button::suggested(tr(alert.button))
+    } else {
+        widget::button::standard(tr(alert.button))
+    };
     let buttons = widget::row::with_capacity(2)
         .spacing(space_xxs)
         .align_y(Alignment::Center)
-        .push(widget::button::suggested(tr(alert.button)).on_press(alert.action.clone()))
-        .push(crate::style::quiet_button(tr("Later")).on_press(Message::Later(alert.tool)));
-    let symbol = warning(crate::common::symbol("dialog-warning-symbolic", 24).into());
+        .push(open.on_press(alert.action.clone()))
+        .push(crate::style::quiet_button(tr(leave)).on_press(left));
+    let symbol = if alert.offer {
+        offer_symbol(alert)
+    } else {
+        warning(crate::common::symbol("dialog-warning-symbolic", 24).into())
+    };
     card(
         card_row(
             symbol,
@@ -337,21 +414,28 @@ fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
             caption,
             buttons.into(),
         ),
-        true,
+        !alert.offer,
     )
+}
+
+/// The symbol of an offer's tool, as in its row
+fn offer_symbol<'a>(alert: &Alert) -> Element<'a, Message> {
+    crate::common::tool_icon(alert.tool.icon(), 32)
 }
 
 /// A warning just put aside: its card stays where it was, without the
 /// warning color, its button kept and "Later" gone (as a row put aside)
-pub fn held_card<'a>(alert: &Alert) -> Element<'a, Message> {
-    let symbol = crate::common::symbol("dialog-warning-symbolic", 24).into();
+pub fn held_card<'a>(alert: &Alert, said: &'static str) -> Element<'a, Message> {
+    let symbol = if alert.offer {
+        offer_symbol(alert)
+    } else {
+        crate::common::symbol("dialog-warning-symbolic", 24).into()
+    };
     card(
         card_row(
             symbol,
             alert.title.trim_end_matches('.').to_owned(),
-            dim_caption(tr("Put aside for a week."))
-                .ellipsize(ONE_LINE)
-                .into(),
+            dim_caption(tr(said)).ellipsize(ONE_LINE).into(),
             widget::button::standard(tr(alert.button))
                 .on_press(alert.action.clone())
                 .into(),
@@ -389,6 +473,8 @@ mod tests {
                 "your files are not protected yet"
             );
         }
+        let named = "NVIDIA’s own driver is available";
+        assert_eq!(continued(named), named);
         assert_eq!(continued(""), "");
     }
 
@@ -443,6 +529,21 @@ mod tests {
         assert!(page.is_aside(Tool::Backup));
         assert!(!page.is_aside(Tool::Space));
         assert!(!page.is_aside(Tool::Repair));
+
+        // An offer turned down leaves the tool's later warnings
+        let alert = |offer| Alert {
+            tool: Tool::Nvidia,
+            title: String::new(),
+            caption: String::new(),
+            button: "Open",
+            action: Message::Go(Tool::Nvidia),
+            offer,
+        };
+        assert!(alert(false).suggested(true));
+        assert!(alert(true).suggested(false) && !alert(true).suggested(true));
+        assert!(!page.hides(&alert(true)));
+        page.later.insert(offer_of(Tool::Nvidia), NEVER);
+        assert!(page.hides(&alert(true)) && !page.hides(&alert(false)));
     }
 
     /// A warning is put aside for a week at most, whatever the clock said

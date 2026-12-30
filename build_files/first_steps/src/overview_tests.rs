@@ -132,6 +132,16 @@ fn alert_captions_fit() {
         ),
         ("The family backup does not work", "", "Open"),
         ("Try Back up now in Protect your files.", "", "Open"),
+        ("NVIDIA’s own driver is available", "", "Open"),
+        (
+            "Faster for games and 3D. About 2 GB to download.",
+            "",
+            "Open",
+        ),
+    ];
+    let offers = [
+        "NVIDIA’s own driver is available",
+        "Faster for games and 3D. About 2 GB to download.",
     ];
     // The warnings of The essentials' own tools: their rows say them, the
     // card does not
@@ -152,7 +162,15 @@ fn alert_captions_fit() {
         let button = |label: &str| width(in_catalog(catalog, label), 14.0) + 32.0;
         for (text, value, label) in alerts {
             let shown = fill(in_catalog(catalog, text), value);
-            let room = 640.0 - 76.0 - button(label) - 8.0 - button("Later");
+            let room = 640.0
+                - 76.0
+                - button(label)
+                - 8.0
+                - button(if offers.contains(&text) {
+                    "No thanks"
+                } else {
+                    "Later"
+                });
             // (a title, its first letter in capitals, or a caption)
             let px = if shown.ends_with('.') {
                 width(&shown, sterenn_apps::style::CAPTION)
