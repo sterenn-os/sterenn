@@ -30,8 +30,8 @@ Apps with write access to the repository:
   ([docs/architecture.md](docs/architecture.md#dependencies)).
 - Claude, a coding assistant. It writes most changes at the maintainer's
   request, pushes branches and opens pull requests, and the maintainer
-  decides what is merged. Its commits and the merges made from them name it
-  (`Co-Authored-By`).
+  decides what is merged. Its commits, which a check looks at, and the
+  merges made from them name it (`Co-Authored-By`).
 
 This list is updated when someone's access changes.
 

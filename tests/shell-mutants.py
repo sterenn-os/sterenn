@@ -319,6 +319,8 @@ def main():
         parser.error("a script is not in tests/shell-mutants.toml")
     if options.scripts:
         check_scripts(config)
+    if not names:
+        sys.exit("shell-mutants.py: tests/shell-mutants.toml lists no script")
     if options.list:
         for name in names:
             for fault in faults(name)[1]:

@@ -142,6 +142,7 @@ done < <(git ls-files 'build_files/*/src/*.rs')
 # the apps (Containerfile.helpers), so that they build on a fresh Fedora
 build_packages="$(awk '/dnf5 -y install cargo/,/&&/' Containerfile.helpers \
     | sed 's/&&.*//; s/RUN dnf5 -y install//; s/\\//g' | xargs)"
+[[ -n "${build_packages}" ]] || { echo "Containerfile.helpers: no package found"; exit 1; }
 doc_packages=" $(grep -m 1 '^sudo dnf install cargo' CONTRIBUTING.md | sed 's/^sudo dnf install//') "
 for package in ${build_packages}; do
     [[ "${doc_packages}" == *" ${package} "* ]] \
@@ -158,7 +159,9 @@ for package in ${build_packages}; do
 done
 grep -qxF "ARG BASE_TAG=\"${fedora}\"" "${container}" \
     || { echo "${container}: the image is on Fedora ${fedora} (Containerfile)"; exit 1; }
-for image in $(sed -n 's|^ *uses: docker://\([^ ]*\).*|\1|p' .github/workflows/lint.yml); do
+lint_images="$(sed -n 's|^ *uses: docker://\([^ ]*\).*|\1|p' .github/workflows/lint.yml)"
+[[ -n "${lint_images}" ]] || { echo ".github/workflows/lint.yml: no image found"; exit 1; }
+for image in ${lint_images}; do
     grep -qF "${image}" "${container}" \
         || { echo "${container}: ${image} is missing (.github/workflows/lint.yml)"; exit 1; }
 done
@@ -198,7 +201,9 @@ grep -qF "tool: ${mutants_tool}" .github/workflows/lint.yml \
 
 # The image enables a socket for each browser that Downloads knows, and
 # checks it (the apps' tests cannot: the image builds them without these)
-for id in $(sed -n 's/^ *id: "\([^"]*\)",$/\1/p' build_files/first_steps/src/downloads_browser_list.rs); do
+browsers="$(sed -n 's/^ *id: "\([^"]*\)",$/\1/p' build_files/first_steps/src/downloads_browser_list.rs)"
+[[ -n "${browsers}" ]] || { echo "downloads_browser_list.rs: no browser found"; exit 1; }
+for id in ${browsers}; do
     for script in build_files/50-services.sh build_files/99-tests.sh; do
         grep -qF "${id}" "${script}" || { echo "${script}: no socket for ${id}"; exit 1; }
     done

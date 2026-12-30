@@ -9,7 +9,8 @@
 - each of these modules on its own, 50%, or the share LOW gives it.
 - the whole code, windows included, 80%.
 
-The tests' own lines (*_tests.rs, HANDS, #[cfg(test)] modules) are left out.
+Each share is worth what it was measured on, so it has a least number of
+lines too. The tests' own lines (*_tests.rs, HANDS, #[cfg(test)] modules) are left out.
 Prints the modules under their floor, then the shares.
 
 Usage: cargo llvm-cov --workspace --lcov | tests/coverage.py [--check]
@@ -23,6 +24,9 @@ ROOT = 90.0
 WINDOWLESS = 70.0
 MODULE_FLOOR = 50.0
 WHOLE = 80.0
+# A tenth less than what there was: code is missing from a shorter report. To
+# lower when as much code is removed on purpose
+LINES = {"root": 9600, "windowless": 15400, "all": 55700}
 # These mostly start programs, follow the session or talk to the network,
 # which the tests in a virtual machine check (tests/vm-lib.sh), or hold texts
 # only. None may go under the share it has here
@@ -127,9 +131,6 @@ def main():
             low.append(path.stem)
     if gone:
         print(f"Left out: {gone} files of the report that are not in this copy of the repository")
-    for kind, what in (("root", "the root programs"), ("windowless", "the other windowless code")):
-        if not totals[kind][1]:
-            sys.exit(f"coverage.py: no line of {what} in this report")
     for share, name, count, kind in sorted(rows):
         print(f"{share:5.1f} %  {name} ({count} lines, {kind})")
     short = bool(low)
@@ -142,9 +143,9 @@ def main():
         ("windowless", WINDOWLESS, "Other windowless code"),
         ("all", WHOLE, "Whole workspace"),
     ]:
-        share = percent(*totals[kind])
-        short |= share < floor
-        print(f"{label}: {share:.2f} % of {totals[kind][1]} lines (floor {floor:.0f} %)")
+        share, count = percent(*totals[kind]), totals[kind][1]
+        short |= share < floor or count < LINES[kind]
+        print(f"{label}: {share:.2f} % of {count} lines (floor {floor:.0f} % of {LINES[kind]} lines)")
     if "--check" in sys.argv[1:] and short:
         sys.exit(1)
 

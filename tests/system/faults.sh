@@ -159,7 +159,7 @@ update_cut() {
     # Once it writes: a part of the layers is there
     sleep "$(( 60 + RANDOM % 60 ))"
     vm 'systemctl is-active update.service' \
-        || warning "The update was over before the power cut: $(vm_status | jq -c '.status.staged.image.version')"
+        || problem "the update was over before the power cut: $(vm_status | jq -c '.status.staged.image.version')"
     power_cut
     after="$(vm_booted_digest)"
     [[ -n "${after}" ]] || problem "bootc no longer says its versions after a power cut in an update"

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """A pull request that fixes something changes a test too, one that would have
 seen the defect. A "Fix:" line of its Release note (docs/maintaining.md) tells
-that it does. When no test can see it, its Tests section says why, on a line
-"No test: ...".
+that it does. With several of them, its Tests section has one line for each:
+"Test: ..." with a file or a function of a test that changes, between `. When
+no test can see a fix, its line says why: "No test: ...".
 
 Usage: check-fix-has-test.py <files>
          files: one JSON object per line, filename, status and patch, as
@@ -15,7 +16,8 @@ import os
 import re
 import sys
 
-TEST_FILES = re.compile(r"^tests/|(?:^|/)99-tests\.sh$|_(?:tests?|check)\.rs$|-test\.(?:sh|py)$")
+# (the lists that tests read, as words or packages, are no tests)
+TEST_FILES = re.compile(r"^tests/.+\.(?:sh|py|js|rs)$|(?:^|/)99-tests\.sh$|_(?:tests?|check)\.rs$|-test\.(?:sh|py)$")
 # Among the added lines, a test written beside the code it tests, or more in one
 ADDED_TEST = re.compile(r"^\+\s*(?:#\[test\]|assert(?:_eq|_ne)?!\()", re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -30,15 +32,42 @@ def fixes(body):
     return re.findall(r"^\s*[-*] Fix: *(.+)$", section(body, "Release note"), re.MULTILINE)
 
 
-def reason(body):
-    found = re.search(r"^\s*(?:[-*] )?No test: *(\S.{9,})$", section(body, "Tests"), re.MULTILINE)
-    return found[1].strip() if found else ""
+def lines(body, start):
+    return re.findall(rf"^\s*(?:[-*] )?{start}: *(\S.*)$", section(body, "Tests"), re.MULTILINE)
 
 
-def has_test(files):
-    return any(file["status"] != "removed"
-               and (TEST_FILES.search(file["filename"]) or ADDED_TEST.search(file.get("patch") or ""))
-               for file in files)
+def reasons(body):
+    return [why.strip() for why in lines(body, "No test") if len(why.strip()) > 9]
+
+
+def tests_of(files):
+    return [file for file in files if file["status"] != "removed"
+            and (TEST_FILES.search(file["filename"]) or ADDED_TEST.search(file.get("patch") or ""))]
+
+
+def named(line, tests):
+    """Whether a "Test:" line names one of these files, or what one gains"""
+    return any(
+        re.search(rf"(?:^|/){re.escape(name)}$", file["filename"])
+        or re.search(rf"^\+.*(?<![\w-]){re.escape(name)}(?![\w-])", file.get("patch") or "", re.MULTILINE)
+        for name in re.findall(r"`([^`\s]+)`", line) for file in tests)
+
+
+def missing(body, files):
+    """What the pull request lacks, nothing when each fix has its test"""
+    count, tests, whys = len(fixes(body)), tests_of(files), reasons(body)
+    if not count or count == 1 and (tests or whys):
+        return ""
+    if count == 1:
+        return "This pull request fixes something and changes no test (tests/, *_tests.rs, #[test]). Add one that sees " \
+               "the defect without the fix, or say in the Tests section why there is none, on a line \"No test: ...\""
+    unknown = [line for line in lines(body, "Test") if not named(line, tests)]
+    if unknown:
+        return f"No test that this pull request changes is named in \"Test: {unknown[0]}\": give its file or its function, between `"
+    if (given := len(lines(body, "Test")) + len(whys)) < count:
+        return f"{count} fixes and {given} lines about their tests: in the Tests section, each fix has a line \"Test: ...\" with " \
+               "a file or a function of a test that sees the defect without it, between `, or a line \"No test: ...\" with the reason"
+    return ""
 
 
 def self_test():
@@ -47,16 +76,32 @@ def self_test():
     assert fixes(body) == ["Tour: It opens"]
     assert fixes("## Release note\n\n- Added: Tour: A page\n") == []
     assert fixes("## Release note\n\n<!-- - Fix: an example -->\nnone\n") == []
-    assert reason(body.format("- No test: only a real printer shows it")) == "only a real printer shows it"
-    assert reason(body.format("- No test: no")) == "" and reason(body.format("")) == ""
-    assert not has_test([code])
-    assert not has_test([{**code, "filename": "tests/old.sh", "status": "removed"}])
-    assert has_test([code, {**code, "filename": "tests/vm-lib.sh"}])
-    assert has_test([{**code, "filename": "build_files/first_steps/src/tour_tests.rs"}])
-    assert has_test([{**code, "patch": "+    #[test]\n+    fn opens() {}"}])
-    assert has_test([{**code, "patch": "+        assert_eq!(name(), \"a\");"}])
+    assert reasons(body.format("- No test: only a real printer shows it")) == ["only a real printer shows it"]
+    assert reasons(body.format("- No test: no")) == [] and reasons(body.format("")) == []
+    assert not tests_of([code])
+    assert not tests_of([{**code, "filename": "tests/old.sh", "status": "removed"}])
+    assert not tests_of([{**code, "filename": "tests/spelling/en.txt"}, {**code, "filename": "tests/system/network.toml"}])
+    assert tests_of([code, {**code, "filename": "tests/vm-lib.sh"}])
+    assert tests_of([{**code, "filename": "build_files/first_steps/src/tour_tests.rs"}])
+    assert tests_of([{**code, "patch": "+    #[test]\n+    fn opens() {}"}])
+    assert tests_of([{**code, "patch": "+        assert_eq!(name(), \"a\");"}])
     # GitHub leaves the patch out of a long file
-    assert not has_test([{"filename": "a.rs", "status": "modified"}])
+    assert not tests_of([{"filename": "a.rs", "status": "modified"}])
+
+    files = [code, {"filename": "tests/vm-lib.sh", "status": "modified"},
+             {**code, "filename": "src/sky_tests.rs", "patch": " fn old() {}\n+    fn stars_show() {"}]
+    assert "changes no test" in missing(body, [code]) and not missing(body, files)
+    assert not missing(body.format("- No test: only a real printer shows it"), [code])
+    three = body + "- Fix: Sky: The stars show\n- Fix: Backup: It ends\n"
+    for tests, wanted in (
+            ("", "3 fixes and 0 lines"),
+            ("- Test: `vm-lib.sh`, a second start\n- Test: `stars_show`\n", "3 fixes and 2 lines"),
+            ("- Test: `vm-lib.sh`\n- Test: `stars_show`\n- No test: only a real printer shows it\n", ""),
+            ("- Test: `tests/vm-lib.sh`\n- Test: `sky_tests.rs`\n- Test: `lib.sh`\n", "`lib.sh`"),
+            ("- Test: `vm-lib.sh`\n- Test: `old`\n- Test: `stars`\n", "`old`"),
+            ("- Test: vm-lib.sh\n", "vm-lib.sh"), ("- Test: `tour.rs`\n", "`tour.rs`")):
+        said = missing(three.format(tests), files)
+        assert wanted in said and bool(wanted) == bool(said), (tests, said)
     print("check-fix-has-test.py: self-test OK")
 
 
@@ -70,17 +115,14 @@ def main():
         body = (json.load(event)["pull_request"]["body"] or "").replace("\r\n", "\n")
     with open(sys.argv[1], encoding="utf-8") as listed:
         files = [json.loads(line) for line in listed if line.strip()]
-    fixed = fixes(body)
-    if not fixed:
+    if not fixes(body):
         print("No fix in the Release note")
-    elif has_test(files):
-        print(f"{len(fixed)} fixes, and a test changes with them")
-    elif why := reason(body):
+        return
+    if fault := missing(body, files):
+        sys.exit(f"::error title=Fix without a test::{fault}")
+    for why in reasons(body):
         print(f"::notice title=Fix without a test::{why}")
-    else:
-        sys.exit("::error title=Fix without a test::This pull request fixes something and changes no test "
-                 "(tests/, *_tests.rs, #[test]). Add one that sees the defect without the fix, or say in the "
-                 "Tests section why there is none, on a line \"No test: ...\"")
+    print(f"Fixes in the Release note: {len(fixes(body))}, each with its test or the reason why it has none")
 
 
 if __name__ == "__main__":

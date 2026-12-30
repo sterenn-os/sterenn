@@ -378,13 +378,30 @@ def pick_env(**more):
             "GH_TOKEN": "t", "NAME": "sterenn", "DEFAULT_BRANCH": "main", **more}
 
 
-def promote_images(world, picked):
+def weekly_build(world, days=3):
+    """The daily build from some days before the Tuesday that the weekly run
+    counts from (3: the one it takes). Gives its version."""
+    today = datetime.now(timezone.utc).date()
+    day = f"{today - timedelta(days=(today.weekday() - 1) % 7 + days):%Y%m%d}"
+    world.publish(f"45.{day}.10", [day])
+    return f"45.{day}.10"
+
+
+def promote_images(world, picked, wanted=True):
     for image in json.loads(picked["images"]):
         status, text, _ = world.step("promote-stable.yml", "promote", "Promote", {
             "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "GH_ACTOR": "a", "GH_TOKEN": "t", "IMAGE": image["image"],
-            "DIGEST": image["digest"], "LEFT": image["stable"] if picked["recall"] == "true" else "",
+            "DIGEST": image["digest"], "STABLE": image["stable"], "LEFT": image["left"],
             "RELEASE_TAG": picked["release_tag"], "VERSION": picked["version"]})
-        check(f"{image['name']} is promoted", status == 0, text)
+        check(f"{image['name']} is promoted", status == 0, text) if wanted else check(
+            f"{image['name']} is not promoted once stable has moved", status != 0 and "stable has moved since" in text, text)
+
+
+def main_builds(calls):
+    """Whether each of these asks for the provenance of an image built by the
+    workflow, from that commit of main, on a runner of GitHub's."""
+    return all("c" * 40 in call and "refs/heads/main" in call and "--deny-self-hosted-runners" in call
+               and any(word.endswith("/build-image.yml") for word in call) for call in calls)
 
 
 def summary(world):
@@ -409,6 +426,11 @@ def promote(world):
     status, text, out = world.step(*pick, pick_env())
     check("by hand, the newest testing build is picked",
           status == 0 and (out["promote"], out["recall"], out["version"]) == ("true", "false", "45.20261222"), text)
+    signed, attested = world.called("cosign", "verify"), world.called("attestation", "verify")
+    check("the signature of both images is checked with our key",
+          len(signed) == 2 and all("cosign.pub" in call for call in signed), signed)
+    check("the provenance of both names the workflow, the branch and the commit",
+          len(attested) == 2 and main_builds(attested), attested)
     promote_images(world, out)
     check("both images are stable now", world.tag(STD, "stable") == world.digest(STD, "45.20261222")
           and world.tag(NV, "stable") == world.digest(NV, "45.20261222") == world.tag(NV, out["release_tag"]), world.state["tags"])
@@ -491,15 +513,93 @@ def recall(world):
     check("the weekly run goes on once the issue is closed", status == 0 and out["promote"] == str(newer).lower(), text)
 
     # Its build: 3 days before the last Tuesday, not a later one
-    today = datetime.now(timezone.utc).date()
-    tuesday = today - timedelta(days=(today.weekday() - 1) % 7)
-    for days in (7, 4, 3, 2):
-        day = f"{tuesday - timedelta(days=days):%Y%m%d}"
-        world.publish(f"45.{day}.10", [day])
+    builds = {days: weekly_build(world, days) for days in (7, 4, 3, 2)}
     world.write()
     status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
-    check("the weekly run takes the build of the Saturday before",
-          status == 0 and out["version"] == f"45.{tuesday - timedelta(days=3):%Y%m%d}.10", text)
+    check("the weekly run takes the build of the Saturday before", status == 0 and out["version"] == builds[3], text)
+
+
+def images_apart(world):
+    """stable where a promotion that failed for one image leaves it, and the
+    jobs of an old run started again."""
+    pick = ("promote-stable.yml", "pick", "Pick the version to promote")
+    old, weekly, newer = "45.20261220", weekly_build(world), weekly_build(world, 1)
+
+    def now(*versions):
+        """What stable is, or what it becomes with VERSIONS"""
+        for image, version in zip((STD, NV), versions):
+            world.state["tags"][image]["stable"] = world.digest(image, version)
+        world.write()
+        return [world.state["images"][world.tag(image, "stable")]["org.opencontainers.image.version"] for image in (STD, NV)]
+
+    for versions in ((old, newer), (newer, old)):
+        now(*versions)
+        status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
+        check("the weekly run takes neither image back", status == 0 and out["promote"] == "false"
+              and "stable differs between the images" in text and "stays where it is" in text, text)
+    status, text, out = world.step(*pick, pick_env(SOURCE_TAG=newer))
+    check("the image left behind can follow the other",
+          status == 0 and (out["promote"], out["recall"]) == ("true", "false"), text)
+    promote_images(world, out)
+    check("both images have the same stable again", now() == [newer, newer], now())
+
+    now(weekly, old)
+    status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
+    check("a promotion whose first image moved goes on", status == 0 and out["promote"] == "true", text)
+    promote_images(world, out)
+    check("... for the other one", now() == [weekly, weekly], now())
+
+    # A recall between the two: one image goes back, the other one forward
+    now(old, newer)
+    world.state["tags"][NV]["stable-20261229"] = world.digest(NV, newer)
+    world.write()
+    status, text, out = world.step(*pick, pick_env(SOURCE_TAG=weekly))
+    check("the version recalled is the newer of the two",
+          status == 0 and (out["recall"], out["recalled"]) == ("true", newer), text)
+    promote_images(world, out)
+    check("the dated tags follow for the image that goes back alone",
+          now() == [weekly, weekly] and world.tag(NV, "stable-20261229") == world.digest(NV, weekly)
+          and world.tag(STD, "stable-20261220") == world.digest(STD, old), world.state["tags"])
+
+    # Days later, stable moved by hand to a newer version
+    now(old, old)
+    _, _, out = world.step(*pick, pick_env(EVENT="schedule"))
+    now(newer, newer)
+    promote_images(world, out, wanted=False)
+    check("the jobs of an old run do not take stable back", now() == [newer, newer], now())
+    for versions, wanted in (((newer, newer), False), ((weekly, weekly), True)):
+        now(*versions)
+        for image in json.loads(out["images"]):
+            status, text, _ = world.step("promote-stable.yml", "publish-iso", "Check that stable is still the version of the ISO", {
+                "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": f"{image['name']}-live-amd64",
+                "IMAGE": image["image"], "DIGEST": image["digest"]})
+            check(f"the ISO of {image['name']} goes online only while stable is its version", (status == 0) == wanted, text)
+
+    del world.state["images"][world.digest(NV, weekly)]["org.opencontainers.image.version"]
+    world.write()
+    status, text, out = world.step(*pick, pick_env())
+    check("a stable without a version stops the run", status != 0 and not out and f"{NV}:stable has no version" in text, text)
+    for image in (STD, NV):
+        del world.state["tags"][image]["stable"]
+    world.write()
+    status, text, out = world.step(*pick, pick_env())
+    check("the first stable needs none before it", status == 0 and (out["promote"], out["recall"]) == ("true", "false"), text)
+    promote_images(world, out)
+
+
+def no_provenance(world):
+    """Only a tag given by hand goes on when an image lacks its provenance."""
+    pick = ("promote-stable.yml", "pick", "Pick the version to promote")
+    build = weekly_build(world)
+    world.state["down"] = [f"attestation verify oci://{NV}@"]
+    world.write()
+    for event in ("schedule", "workflow_dispatch"):
+        status, text, out = world.step(*pick, pick_env(EVENT=event))
+        check(f"nothing is promoted without a provenance ({event})",
+              status != 0 and not out and "No valid build provenance" in text, text)
+    status, text, out = world.step(*pick, pick_env(SOURCE_TAG=build))
+    check("a tag given by hand goes on without a provenance, and says so",
+          status == 0 and out["promote"] == "true" and f"::warning::No valid build provenance for {NV}@" in text, text)
 
 
 SPDX = "https://spdx.dev/Document/v2.3"
@@ -565,10 +665,9 @@ def stable_outside(world):
 
     status, text = look()
     check("a whole stable passes", status == 0 and "::error::" not in text, text)
-    checked = [call for call in world.called("attestation", "verify")]
-    check("each image's provenance names the workflow, the branch and the commit", len(checked) == 2 and all(
-        "c" * 40 in call and "refs/heads/main" in call and call[-1] == "--deny-self-hosted-runners"
-        and any(word.endswith("/build-image.yml") for word in call) for call in checked), checked)
+    checked = world.called("attestation", "verify")
+    check("each image's provenance names the workflow, the branch and the commit",
+          len(checked) == 2 and main_builds(checked), checked)
     check("each ISO's provenance is that of its checksum", len(
         [call for call in world.called("verify-blob-attestation") if "a" * 64 in call]) == 2, world.state["calls"])
     good = copy.deepcopy(world.state)
@@ -578,11 +677,14 @@ def stable_outside(world):
         status, text = look()
         check(f"stable, {what}: said", status == 1 and wanted in text, text)
 
-    missed("an image without a signature", "is not signed with our key",
+    # Each with the program's own words
+    missed("an image without a signature", f"Our signature of {NV}@{world.tag(NV, 'stable')} could not be verified: no signature",
            signed=[each for each in good["signed"] if each != world.tag(NV, "stable")])
-    missed("an image without a provenance", "has no valid build provenance", down=["gh attestation"])
-    missed("an ISO with another provenance", "is not that of the ISO online", down=["verify-blob-attestation"])
-    missed("a release without the ISO's provenance", "has no provenance for", down=["release download"])
+    missed("no answer about a signature", f"Our signature of {STD}@{world.tag(STD, 'stable')} could not be verified: received",
+           down=[f"cosign verify --key cosign.pub {STD}@"])
+    missed("an image without a provenance", "provenance of ghcr.io/sterenn-os/sterenn@", down=["gh attestation"])
+    missed("an ISO with another provenance", "for the sterenn-live-amd64.iso online: received", down=["verify-blob-attestation"])
+    missed("a release without the ISO's provenance", "could not be downloaded from stable-20261220: received", down=["release download"])
     missed("images of two versions", "different versions",
            tags={STD: good["tags"][STD], NV: good["tags"][NV] | {"stable": good["tags"][NV]["testing"]}})
     missed("no NVIDIA image", "sterenn-nvidia has no stable",
@@ -592,7 +694,7 @@ def stable_outside(world):
     readme.write_text("In the current `stable` image (Sterenn OS Polaris, F45.20261213):\n")
     missed("a README of another version", "The README does not name")
     (isos / "sterenn-live-amd64.iso.sha256").unlink()
-    missed("an ISO that is not online", "sterenn-live-amd64.iso has no checksum online")
+    missed("an ISO that is not online", "The checksum of sterenn-live-amd64.iso could not be downloaded: curl")
 
 
 def site_shots(world):
@@ -693,10 +795,14 @@ def older_journeys(world):
         check("the journeys never come from outside main",
               status != 0 and "is not a commit of main" in text and held == ["1"] * 3, (text, held))
 
-    def built_from():
-        return world.step("test-journeys.yml", "pick", "Read what testing was built from", {})
-    status, text, out = built_from()
-    check("the weekly journeys are those of testing's commit", status == 0 and out.get("revision") == "c" * 40, (text, out))
+    def built_from(name="test-journeys.yml", asked=""):
+        return world.step(name, "pick", "Read what testing was built from", {"ASKED": asked})
+    for name, some in (("test-journeys.yml", '["fr"]'), ("test-system.yml", "network")):
+        status, text, out = built_from(name)
+        check(f"{name}: the weekly tests are those of testing's commit, all of them",
+              status == 0 and out == {"revision": "c" * 40, "whole": "true"}, (text, out))
+        status, text, out = built_from(name, some)
+        check(f"{name}: some of them do not count as all", status == 0 and out == {"revision": "c" * 40}, (text, out))
     world.state["down"] = ["skopeo"]
     world.write()
     check("the weekly journeys do not guess it when the registry does not answer", built_from()[0] != 0)
@@ -879,17 +985,24 @@ def mutants_total(world):
         for number in range(5):
             (world.dir / f"mutants/mutants-{number}").mkdir(parents=True)
         for number, found in enumerate(shards):
-            outcomes = [{"scenario": "Baseline", "summary": "Success"}] + [
-                {"scenario": {"Mutant": {"file": "core/../src/a.rs", "name": f"core/../src/a.rs:{line}:1: x"}}, "summary": each}
-                for line, each in enumerate(found)]
+            outcomes = [{"scenario": "Baseline", "summary": "Success"}]
+            for line, each in enumerate(found):
+                *named, summary = each.split()
+                file = f"core/../src/{named[0] if named else 'a.rs'}"
+                outcomes.append({"scenario": {"Mutant": {"file": file, "name": f"{file}:{line}:1: x"}}, "summary": summary})
             # download-artifact makes no folder for a single one
             folder = world.dir / ("mutants" if len(shards) == 1 else f"mutants/mutants-{number}")
             (folder / "outcomes.json").write_text(json.dumps({"outcomes": outcomes}))
         return world.step("test-measures.yml", "mutants-total", "Total", {"SINCE": since})[:2]
-    caught, missed = ["CaughtMutant"] * 9, ["MissedMutant"]
+    caught, missed = ["CaughtMutant"], ["MissedMutant"]
+    hours, other = ["hours.rs CaughtMutant"] * 4, ["b.rs CaughtMutant"] * 4
     for what, passes, seen in (
-            ("all of them, nine noticed out of ten", True, ("", caught, missed)),
-            ("all of them, two missed", False, ("", caught, missed, missed)),
+            ("all of them, nine noticed out of ten", True, ("", caught * 3600, missed * 400)),
+            ("all of them, one more missed", False, ("", caught * 3600, missed * 401)),
+            ("all of them, some never tried", False, ("", caught * 1800, caught * 1800)),
+            ("all of them, a file under the floor", False, ("", caught * 4000, [*other, "b.rs MissedMutant"])),
+            ("all of them, a file that has a lower one", True, ("", caught * 4000, [*hours, "hours.rs MissedMutant"])),
+            ("all of them, a file under its lower one", False, ("", caught * 4000, [*hours, *["hours.rs MissedMutant"] * 2])),
             ("all of them, none tested", False, ("", [], [])),
             ("all of them, no outcome", False, ("",)),
             ("those of a change", True, ("origin/main", caught)),
@@ -901,6 +1014,30 @@ def mutants_total(world):
     for shards in ([missed], [["Unviable"], missed]):
         status, text = total("origin/main", *shards)
         check("mutants, one missed in a change", status == 0 and "missed: a.rs:0:1" in text and "0.00 %" in text, text)
+
+
+def lines_covered(world):
+    """The floors of tests/coverage.py, with made-up reports on three files of the repository."""
+    src = ROOT / "build_files/first_steps/src"
+    files = {"root": src / "hours.rs", "windowless": src / "extract.rs", "window": src / "help.rs"}
+    full = {"root": (9900, 10000), "windowless": (16000, 17000), "window": (30000, 34000)}
+
+    def measure(**lines):
+        report = "".join(
+            f"SF:{file}\n" + "".join(f"DA:{10 ** 6 + n},{int(n < covered)}\n" for n in range(count)) + "end_of_record\n"
+            for name, file in files.items() for covered, count in [lines.get(name, full[name])])
+        found = subprocess.run([sys.executable, "-I", ROOT / "tests/coverage.py", "--check"], input=report,
+                               capture_output=True, text=True, check=False)
+        return found.returncode, found.stdout + found.stderr
+    for what, passes, lines in (
+            ("everything", True, {}),
+            ("the root programs under their floor", False, {"root": (8900, 10000)}),
+            ("part of the root programs only", False, {"root": (9000, 9000)}),
+            ("part of the windowless code only", False, {"windowless": (15000, 15000), "window": (36000, 36000)}),
+            ("part of the windows only", False, {"window": (20000, 20000)}),
+            ("nothing", False, dict.fromkeys(files, (0, 0)))):
+        status, text = measure(**lines)
+        check(f"lines covered, {what}", (status == 0) == passes and "Whole workspace" in text, text)
 
 
 def mutants_recipe(world):
@@ -1289,7 +1426,7 @@ def value(expression, known):
     text = str(expression).strip().removeprefix("${{").removesuffix("}}").strip()
     text = re.sub(r"!(?!=)", " not ", text.replace("&&", " and ").replace("||", " or "))
     text = re.sub(r"\b(?:github|inputs|needs)\.[\w.]+", lambda name: f"known.get({name[0]!r})", text)
-    return eval(f"({text})", {"known": known, "cancelled": lambda: False,
+    return eval(f"({text})", {"known": known, "cancelled": lambda: False, "always": lambda: True,
                               "format": lambda form, *what: form.format(*what)})
 
 
@@ -1393,20 +1530,49 @@ def drafts():
     check("mutants: those of a branch's change, all of them on main", given == ["origin/main", "", ""], given)
 
 
+def weekly_by_hand():
+    """A weekly test started by hand on main, for `testing`, reports as the weekly one."""
+    hand = RUN | {"github.event_name": "workflow_dispatch", "inputs.tag": "testing"}
+    for name, tests in (("test-journeys.yml", "journeys"), ("test-system.yml", "system")):
+        jobs = yaml.safe_load((FLOWS / name).read_text())["jobs"]
+        reads = next(step for step in jobs["pick"]["steps"] if step.get("id") == "testing")["if"]
+        for known, wanted in ((DAILY, True), (hand, True), (hand | {"inputs.tag": "stable"}, False),
+                              (hand | {"github.ref": "refs/heads/change"}, False), (READY, False)):
+            check(f"{name}: which runs are the weekly one", bool(value(reads, known)) == wanted, known)
+        report = jobs["report"]
+        for event, revision, wanted in (("schedule", "", True), ("workflow_dispatch", "c", True),
+                                        ("workflow_dispatch", "", False), ("pull_request", "", False)):
+            known = {"github.event_name": event, "needs.pick.outputs.revision": revision}
+            check(f"{name}: which runs report", bool(value(report["if"], known)) == wanted, known)
+        for picked, passed, whole, wanted in (
+                ("success", "success", "true", "success"), ("success", "failure", "true", "failure"),
+                ("success", "success", "", "none"), ("success", "failure", "", "failure"),
+                ("success", "cancelled", "", "cancelled"), ("failure", "skipped", "", "failure")):
+            found = value(report["steps"][-1]["with"]["result"], {
+                "needs.pick.result": picked, f"needs.{tests}.result": passed, "needs.pick.outputs.whole": whole})
+            check(f"{name}: what a run reports", found == wanted, (picked, passed, whole, found))
+    languages = yaml.safe_load((FLOWS / "test-journeys.yml").read_text())["jobs"]["journeys"]["with"]["languages"]
+    for known, wanted in ((DAILY, 8), (hand, 8), (hand | {"inputs.build": True}, 2), (READY, 2),
+                          (hand | {"inputs.languages": '["pl"]'}, 1)):
+        check("the languages of the journeys", len(json.loads(value(languages, known))) == wanted, known)
+
+
 def main():
     def run(case):
         with tempfile.TemporaryDirectory() as folder:
             case(World(folder))
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
-        list(pool.map(run, (sign, publish, update_test, update_test_tags, promote, summary, recall, release_files,
-                            stable_outside, site_shots, readme, older_journeys, all_checks,
-                            all_checks_of_a_pull_request, all_checks_and_codeql, codeql, changed_screens,
-                            changes_image, mutants_total, mutants_recipe, failure_issue, typed)))
+        list(pool.map(run, (sign, publish, update_test, update_test_tags, promote, summary, recall, images_apart,
+                            no_provenance, release_files, stable_outside, site_shots, readme, older_journeys,
+                            all_checks, all_checks_of_a_pull_request, all_checks_and_codeql, codeql,
+                            changed_screens, changes_image, mutants_total, lines_covered, mutants_recipe,
+                            failure_issue, typed)))
     secrets()
     artifacts()
     provenance()
     drafts()
+    weekly_by_hand()
     for problem in problems:
         print(f"release steps: {problem}")
     print(f"release steps: {checks} checks, {len(problems)} problem(s) found")

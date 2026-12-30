@@ -34,6 +34,7 @@ jobs:
       # variable's value would show in the log
       - name: Check the files, the commits and the pull request's text
         env:
+          # (in no environment, whose approval each pull request would wait for)
           PERSONAL_TERMS: ${{ secrets.PERSONAL_TERMS }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
