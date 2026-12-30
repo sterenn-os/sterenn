@@ -427,11 +427,14 @@ fi
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
 # The large firmware of NVIDIA's cards (60-initramfs.sh): for each chip that
 # nouveau lists, the newest of its versions that is packaged, in the initramfs
-# too, and none that no chip takes
+# too with the files that go with it, and none that no chip takes
 broken="$(find /usr/lib/firmware/nvidia -xtype l)"
 [[ -z "${broken}" ]] || { echo "Firmware links to nothing: ${broken}"; exit 1; }
-listed="$(modinfo -k "${KVER}" -F firmware nouveau | grep -E '^nvidia/[^/]+/gsp/gsp-[0-9.]+\.bin$' | sort -V)"
+asked="$(modinfo -k "${KVER}" -F firmware nouveau)"
+listed="$(grep -E '^nvidia/[^/]+/gsp/gsp-[0-9.]+\.bin$' <<< "${asked}" | sort -V)"
 packaged="$(rpm -ql nvidia-gpu-firmware)"
+unpacked="$(mktemp -d)"
+(cd "${unpacked}" && lsinitrd --unpack "/usr/lib/modules/${KVER}/initramfs.img" 'usr/lib/firmware/nvidia/*')
 wanted=()
 for chip in $(cut -d/ -f2 <<< "${listed}" | sort -u); do
     kept=""
@@ -441,14 +444,18 @@ for chip in $(cut -d/ -f2 <<< "${listed}" | sort -u); do
         ! grep -qxF "${path}" <<< "${packaged}" || kept="${path}"
     done < <(grep "^nvidia/${chip}/" <<< "${listed}")
     [[ -s "${kept}" ]] || { echo "No GSP firmware for ${chip}: ${kept}"; exit 1; }
-    grep -qE "^[-l].* ${kept#/}( -> .*)?$" /tmp/initramfs.txt \
-        || { echo "Not in the initramfs: ${kept}"; exit 1; }
+    version="$(basename "${kept#*/gsp/gsp-}" .bin.xz)"
+    while IFS= read -r file; do
+        [[ -s "${unpacked}/usr/lib/firmware/${file}.xz" ]] \
+            || { echo "Not in the initramfs: ${file}"; exit 1; }
+    done < <(grep "^nvidia/${chip}/gsp/.*-${version}\.bin$" <<< "${asked}")
     wanted+=("$(realpath "${kept}")")
 done
 diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
     <(find /usr/lib/firmware/nvidia -path '*/gsp/gsp-*.bin.xz' -type f | sort)
 diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
-    <(sed -nE 's|^-.* (usr/lib/firmware/nvidia/[^/]+/gsp/gsp-.*\.bin\.xz)$|/\1|p' /tmp/initramfs.txt | sort)
+    <(cd "${unpacked}" && find usr/lib/firmware/nvidia -path '*/gsp/gsp-*.bin.xz' -type f -printf '/%p\n' | sort)
+rm -r "${unpacked}"
 grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/sterenn.plymouth' /tmp/initramfs.txt
 # TPM2 disk unlock (`ujust toggle-tpm2`): the recipe, our checks, the script
