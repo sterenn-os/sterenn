@@ -379,8 +379,10 @@ tests/check-release-steps.py
 # language, "Switch user" never shows the login screen over an unlocked
 # session (stubs too)
 tests/check-scripts.sh
-# ... and the terminal's welcome message fits every terminal
+# ... the terminal's welcome message fits every terminal, and a missing
+# command gets a message only when there is something to add
 python3 -I tests/check-welcome.py
+python3 -I tests/check-command-not-found.py
 
 # The website's links lead to pages and parts that exist, and so do the pages
 # the apps open ("?" in Control Center, the tours, the guide launcher)

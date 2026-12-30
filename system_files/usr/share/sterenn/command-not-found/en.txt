@@ -1,0 +1,4 @@
+{command} is not installed. To add it:
+{command} is not installed. To add it, one of these:
+{command} is not installed. The account {account} can add it:
+{command} is not installed. The account {account} can add it with one of these:

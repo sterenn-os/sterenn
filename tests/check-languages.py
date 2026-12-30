@@ -32,6 +32,7 @@ FILES = [
     "build_files/first_steps/po/boot/{code}.po",
     "build_files/downloads_extension/_locales/{code}/messages.json",
     "system_files/usr/share/sterenn/welcome/{code}.txt",
+    "system_files/usr/share/sterenn/command-not-found/{code}.txt",
     "website/i18n/{site}.po",
     "website/guide/{site}",
 ]

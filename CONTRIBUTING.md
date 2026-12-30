@@ -281,8 +281,9 @@ still missing.
 - Password prompts of the apps: add a `<description xml:lang="…">` and a
   `<message xml:lang="…">` to each action of
   `system_files/usr/share/polkit-1/actions/io.github.sterenn_os.*.policy`.
-- The terminal's welcome message: copy
-  `system_files/usr/share/sterenn/welcome/en.txt` to `<language>.txt`, the
+- The terminal's messages, the welcome and the one of a missing command: copy
+  `en.txt` of `system_files/usr/share/sterenn/welcome` and of
+  `system_files/usr/share/sterenn/command-not-found` to `<language>.txt`, the
   same lines in the same order.
 - Launchers: add `Name[<language>]` and `Comment[<language>]` (and
   `Keywords[<language>]`) to the `.desktop` files of `system_files/` and

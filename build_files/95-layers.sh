@@ -6,9 +6,9 @@
 # directories of /usr that time too, and fontconfig keeps its caches for a
 # directory at 0 (any other fixed time makes it write them again). The
 # files every build writes again (its version, catalogs and caches made by
-# the installs) form one component of their own, changed daily, so that a
-# rebuild changes their small layer rather than the packages' layers they
-# would share.
+# the installs, the list of Homebrew's commands) form one component of their
+# own, changed daily, so that a rebuild changes their small layer rather than
+# the packages' layers they would share.
 set -euox pipefail
 
 python3 -I - <<'PY'
@@ -21,6 +21,7 @@ paths = [
     "/usr/lib/bootupd/updates",
     "/usr/lib/fontconfig/cache",
     "/etc/sgml",
+    "/usr/share/sterenn/homebrew-commands.txt",
 ]
 for path in paths:
     if os.path.lexists(path):
