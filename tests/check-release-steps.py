@@ -617,7 +617,7 @@ def images_apart(world):
     check("promote may read the runs", "actions" in jobs["promote"]["permissions"])
     for recall, moved, wanted in (("true", "success", True), ("true", "failure", True), ("true", "cancelled", True),
                                   ("true", "skipped", False), ("false", "success", False)):
-        known = {"needs.pick.outputs.recall": recall, "needs.promote.result": moved}
+        known = {"needs.pick.outputs.recall": recall, "needs.promote.result": moved, "cancelled": moved == "cancelled"}
         check("a recall is reported, for one image too", bool(value(jobs["recall"]["if"], known)) == wanted, known)
     check("... once an image went back", jobs["recall"]["steps"][-1]["if"] == "steps.back.outputs.any == 'true'")
     check("the notes get the version left", jobs["release-notes"]["with"]["old"] == "${{ needs.pick.outputs.left }}")
@@ -1498,7 +1498,7 @@ def value(expression, known):
     text = str(expression).strip().removeprefix("${{").removesuffix("}}").strip()
     text = re.sub(r"!(?!=)", " not ", text.replace("&&", " and ").replace("||", " or "))
     text = re.sub(r"\b(?:github|inputs|needs)\.[\w.]+", lambda name: f"known.get({name[0]!r})", text)
-    return eval(f"({text})", {"known": known, "cancelled": lambda: False, "always": lambda: True,
+    return eval(f"({text})", {"known": known, "cancelled": lambda: known.get("cancelled", False), "always": lambda: True,
                               "format": lambda form, *what: form.format(*what)})
 
 
