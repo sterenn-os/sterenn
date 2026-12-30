@@ -33,7 +33,7 @@ jobs:
 
       # tests/lint.sh lists the mutants with it: the version of test-measures.yml
       - name: cargo-mutants
-        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-mutants@27.1.0
 
@@ -91,7 +91,7 @@ jobs:
       # The Python scripts' mistakes: an unused import or variable, a name
       # never defined (ruff.toml)
       - name: ruff
-        uses: docker://ghcr.io/astral-sh/ruff:0.17.7@sha256:4f73d03f5f22c169f1f2231c6e57f2122e2cd3d7079d2dcd373dd56ee8601e99
+        uses: docker://ghcr.io/astral-sh/ruff:0.17.8@sha256:49a800f3cfca89f992186078528dc5b8d331c25256b215b598dabcaa982f98fb
         with:
           args: check --no-cache .
 
@@ -181,7 +181,7 @@ jobs:
       pull-requests: read
     env:
       # Updated by Renovate (see .github/renovate.json5)
-      RENOVATE_VERSION: "45.28.5"
+      RENOVATE_VERSION: "45.51.3"
     steps:
       # Only when the pull request changes the config, or this workflow (a new
       # Node.js or Renovate version for the validator itself). The job is

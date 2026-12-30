@@ -36,7 +36,8 @@ ISOS = ("sterenn-live-amd64.iso", "sterenn-nvidia-live-amd64.iso")
 CERTIFICATE_DAYS = 21
 SECURITY_DAYS = 30
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; link check)"}
-# The repository's own pages on GitHub need no look, nor do examples
+# The repository's own pages on GitHub need no look, nor do examples, nor
+# the SPDX name of an attestation type, which is not a page
 NOT_READ = re.compile(r"https?://(github\.com/sterenn-os/sterenn/(new|edit|issues/new|security/advisories/new)"
                       r"|localhost|127\.|[^/]*example\.|spdx\.dev/Document/)|[@$<{]")
 problems = []
