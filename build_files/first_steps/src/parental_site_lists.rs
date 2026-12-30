@@ -1,8 +1,7 @@
 // Parental controls: a child's lists of sites: blocked (the social networks
 // are a switch of the Internet tab), exceptions to the family filter, allowed
 // (with the sites refused lately, for "Only allowed sites"), or for school
-// (the only ones once the screen time is used up, with "Keep the applications
-// for school").
+// (the only ones once the screen time is used up, with "Apps for school").
 
 use super::*;
 

@@ -261,7 +261,7 @@ impl Usage {
     /// not start a day at once. The day being counted goes on (one day back
     /// to a date the week does not have: see clock_went_back), until
     /// - network time sets the clock, or an administrator sets it back
-    ///   (`clock_set`): that day's time is today's, added to the week's,
+    ///   (`clock_set`): that day's time joins what the week has for today,
     /// - or, on a computer kept offline, the earlier date moves on, half a
     ///   day at least after it first came (EARLIER_FOR): its day starts. The
     ///   day left is kept aside with its time, in case its date comes back.
