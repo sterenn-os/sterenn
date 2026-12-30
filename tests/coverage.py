@@ -27,14 +27,11 @@ WHOLE = 80.0
 # lower when as much code is removed on purpose
 LINES = {"root": 9600, "windowless": 15400, "all": 55700}
 # These mostly start programs, follow the session or talk to the network,
-# which the tests in a virtual machine check (tests/vm-lib.sh), or hold texts
-# only. None may go under the share it has here
+# which the tests in a virtual machine check (tests/vm-lib.sh). None may go
+# under the share it has here
 LOW = {
-    "backup_status": 45, "devtools": 25, "downloads_relay": 35, "downloads_sandbox": 45,
-    "downloads_tool": 25, "downloads_video": 5, "extract": 35, "family_link_avahi": 25,
-    "flatpaks": 40, "missions_data": 0, "more_jobs": 45, "multicall": 15, "parental_agent": 45,
-    "parental_agent_asks": 30, "parental_texts": 0, "session_watch": 10,
-    "sky_sights": 5, "watch_board": 30, "webapp_icons": 45, "webapp_launcher": 40,
+    "downloads_relay": 35, "extract": 35, "family_link_avahi": 30, "multicall": 15, "parental_agent": 45,
+    "parental_agent_asks": 35, "session_watch": 10, "sky_sights": 35, "watch_board": 30,
 }
 # What the tests use the windows with
 HANDS = {"fits_check", "people_check", "press_check", "use_check", "use_hands"}

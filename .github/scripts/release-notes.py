@@ -299,8 +299,9 @@ def classify(commits, pulls=None):
     return changes, components
 
 
-def capital(text):
-    return text[:1].upper() + text[1:]
+def sentence(text, ref):
+    """A line of the notes: a capital first, a full stop last."""
+    return f"{text[:1].upper()}{text[1:].removesuffix('.')} ({ref})."
 
 
 def grouped(entries):
@@ -313,11 +314,9 @@ def grouped(entries):
     for area, items in sorted(groups.values(), key=lambda group: -len(group[1])):
         if len(items) > 1:
             lines.append(f"- **{area}**")
-            lines += [f"  - {capital(text)} ({ref})" for text, ref in items]
-        elif area:
-            lines.append(f"- **{area}:** {items[0][0]} ({items[0][1]})")
+            lines += [f"  - {sentence(*item)}" for item in items]
         else:
-            lines.append(f"- {capital(items[0][0])} ({items[0][1]})")
+            lines.append("- " + (f"**{area}:** " if area else "") + sentence(*items[0]))
     return lines
 
 
@@ -446,7 +445,8 @@ def check():
         "components": ["starship v1.28.1", "uupd v1.5.10"],
     }
     lines = grouped([c for c in changes if c[0] == "changed"])
-    if got != want or lines[0] != "- **Login screen**" or len(lines) != 5:
+    if got != want or lines != ["- **Login screen**", "  - A row of 4 (#1).", "  - Bigger pictures (#9).",
+                                "- **Sites:** An allow list (#18).", "- **Store:** Shown first (#12)."]:
         sys.exit(f"release-notes.py --check: expected {want}, got {got}, lines {lines}")
     if (release_note("## Release notes\n<!-- one line -->\n") is not None
             or release_note("No section") is not None):
@@ -502,9 +502,9 @@ def check_security():
                 f"- [FEDORA-2026-e]({BODHI}FEDORA-2026-e): expat", ""]
         if got != want:
             sys.exit(f"release-notes.py --check: expected {want}, got {got}")
-        ours = [("security", "Family link", "TLS 1.3 only", "#20")]
+        ours = [("security", "Family link", "only TLS 1.3 is accepted.", "#20")]
         got = security_section(ours, paths["old"], paths["new"])
-        if got[2:4] != ["- **Family link:** TLS 1.3 only (#20)", ""] or got[4] != want[2]:
+        if got[2:4] != ["- **Family link:** Only TLS 1.3 is accepted (#20).", ""] or got[4] != want[2]:
             sys.exit(f"release-notes.py --check: Sterenn's changes come first, got {got}")
         if security_section([], paths["same"], paths["old"]) != [
                 "## Security", "", "No security update in this version.", ""]:

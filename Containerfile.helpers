@@ -19,6 +19,12 @@ ARG BASE_TAG
 # dependencies from one build to the next (only the program itself is then
 # compiled again). Without it, /cargo is an ordinary directory of the stage.
 
+# Fedora's image for every stage but the theme's: a package step tries a
+# failed download again (build_files/bin/dnf5). In no cache key: nothing here
+# may change what a stage makes.
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS fedora
+COPY build_files/bin/dnf5 /usr/local/bin/dnf5
+
 # Default COSMIC themes with frosted glass (see build_files/theme/src/main.rs,
 # its unit tests check the colors, the glass and the text contrast). The
 # compiler's image is pinned by digest (Renovate moves it once a week).
@@ -48,7 +54,7 @@ COPY --from=theme-build /out /
 # the login screen's check, src/pam_parental.rs, and the linked computers'
 # keys and link service, src/family_keys.rs and src/family_link.rs:
 # packages built together, see build_files/first_steps/Cargo.toml
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS tour-build
+FROM fedora AS tour-build
 COPY build_files/first_steps /tour
 # COSMIC files that Tools changes or takes back (the app list's folders,
 # the dock's favorites, our shortcuts), and our launchers (each in the app
@@ -136,7 +142,7 @@ COPY --from=tour-build /out /
 # Login and lock screens, rebuilt from Fedora's source package with the
 # default wallpaper, the release's (branding/wallpaper/release.py), as their
 # built-in background (see build_files/greeter/build.sh)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS greeter-build
+FROM fedora AS greeter-build
 COPY build_files/greeter /greeter
 COPY build_files/english_only.py /greeter/
 COPY system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg /greeter/background.jpg
@@ -149,7 +155,7 @@ COPY --from=greeter-build /out /
 # background until the wallpaper is drawn and window captures that work
 # without a graphics card or with a virtual one (see
 # build_files/compositor/patch.py)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS compositor-build
+FROM fedora AS compositor-build
 COPY build_files/compositor /compositor
 COPY build_files/cosmic_source.py /compositor/
 ENV CARGO_CACHE_DIR=/cargo
@@ -160,7 +166,7 @@ COPY --from=compositor-build /out /
 # COSMIC Store, rebuilt from Fedora's source package with the system-wide
 # Flathub and COSMIC Flatpak shown as included and FlatPark as a recommended
 # source, off by default (see build_files/store/patch.py)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS store-build
+FROM fedora AS store-build
 COPY build_files/store /store
 COPY build_files/cosmic_source.py build_files/english_only.py /store/
 ENV CARGO_CACHE_DIR=/cargo
@@ -170,7 +176,7 @@ COPY --from=store-build /out /
 
 # COSMIC Files, rebuilt from Fedora's source package so that the user folders
 # get their own icons under /var/home (see build_files/filemanager/patch.py)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS filemanager-build
+FROM fedora AS filemanager-build
 COPY build_files/filemanager /filemanager
 COPY build_files/cosmic_source.py build_files/english_only.py /filemanager/
 ENV CARGO_CACHE_DIR=/cargo
@@ -180,7 +186,7 @@ COPY --from=filemanager-build /out /
 
 # COSMIC panel applets, rebuilt from Fedora's source package with "Switch
 # user" in the power menu (see build_files/applets/build.sh)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS applets-build
+FROM fedora AS applets-build
 COPY build_files/applets /applets
 ENV CARGO_CACHE_DIR=/cargo
 RUN /applets/build.sh
@@ -190,7 +196,7 @@ COPY --from=applets-build /out /
 # COSMIC's password, volume and power dialogs, rebuilt from Fedora's source
 # package so that the password one speaks the language of the session (see
 # build_files/osd/build.sh)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS osd-build
+FROM fedora AS osd-build
 COPY build_files/osd /osd
 ENV CARGO_CACHE_DIR=/cargo
 RUN /osd/build.sh
@@ -199,7 +205,7 @@ COPY --from=osd-build /out /
 
 # Boot screen spinner frames, tinted with the logo blue
 # (see build_files/plymouth/tint.py)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS plymouth-build
+FROM fedora AS plymouth-build
 COPY build_files/plymouth /plymouth
 RUN dnf5 -y install plymouth-theme-spinner python3-pillow \
     && python3 /plymouth/tint.py /usr/share/plymouth/themes/spinner /out
@@ -208,7 +214,7 @@ COPY --from=plymouth-build /out /
 
 # Tela circle icons, recolored with the logo blue
 # (see build_files/icon_theme/tela.sh)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS icons-build
+FROM fedora AS icons-build
 COPY build_files/icon_theme/tela.sh /tela.sh
 RUN /tela.sh
 FROM scratch AS icons
@@ -216,7 +222,7 @@ COPY --from=icons-build /out /
 
 # Bibata Modern cursors, recolored with the Sterenn OS colors
 # (see build_files/cursor_theme/bibata.py)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS cursors-build
+FROM fedora AS cursors-build
 COPY build_files/cursor_theme /cursor_theme
 RUN /cursor_theme/bibata.sh
 FROM scratch AS cursors
@@ -224,7 +230,7 @@ COPY --from=cursors-build /out /
 
 # uupd, Universal Blue's update tool, built from its source at a pinned release
 # (see build_files/uupd/build.sh)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS uupd-build
+FROM fedora AS uupd-build
 COPY build_files/uupd/build.sh /build.sh
 RUN /build.sh
 FROM scratch AS uupd

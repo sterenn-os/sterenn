@@ -259,10 +259,12 @@ build or the tests is not listed. The Full Changelog link covers it.
   title when the title speaks to developers, or when one pull request
   brings several changes: one line each, its kind first when it is not
   Changed ("Added:", "Removed:", "Deprecated:", "Fix:", "Security:",
-  "Known issue:"), then "Area: text". `none` leaves the pull request out,
-  except the lines after it that name their kind. The section is read only
-  for authors who can write to the repository. A note changed after the
-  merge reaches the release once it is written again (below).
+  "Known issue:"), then "Area: text". A stricter check in a program that runs
+  as root, or in a child's rules, is a "Security:" line. `none` leaves the
+  pull request out, except the lines after it that name their kind. The
+  section is read only for authors who can write to the repository. A note
+  changed after the merge reaches the release once it is written again
+  (below).
 
   ```markdown
   ## Release note
@@ -650,9 +652,10 @@ after a re-run, it is a real one.
 Every download in CI, and the upload of the ISOs, is tried again before
 failing a run: `.github/scripts/retry.sh` around a command,
 `.github/scripts/apt-install.sh` for Ubuntu packages, `--retry-times 3` for
-skopeo, `--retry` for curl. A new workflow step does the same, and installs
-what a job needs before its long steps, so that a failed download costs
-minutes, not a whole image build.
+skopeo, `--retry` for curl, and `build_files/bin/dnf5` for the package steps of
+the image. A new workflow step does the same, and installs what a job needs
+before its long steps, so that a failed download costs minutes, not a whole
+image build.
 
 ### What a pull request must not break
 
@@ -1318,7 +1321,7 @@ requests of forks, so theirs are merged without its result.
 A branch pushed with the workflow token starts no workflow, and the runs of
 a pull request opened with it wait for a person's approval ("All checks"
 leaves them out). The workflows that open one start "All checks" on its
-branch (`.github/scripts/all-checks-run.sh`), then merge it at the commit
+branch (`.github/scripts/run-workflow.sh`), then merge it at the commit
 that passed: the README versions after a promotion (`release-notes.yml`)
 and the COSMIC update (`check-cosmic-version.yml`). A new one does the
 same. They need "Allow GitHub Actions to create and approve pull requests"

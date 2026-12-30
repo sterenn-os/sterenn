@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 mapfile -t scripts < <(
     git ls-files '*.sh'
     # Scripts without the .sh extension, found by their #! line
-    git ls-files -z system_files iso_files | while IFS= read -r -d '' file; do
+    git ls-files -z build_files/bin system_files iso_files | while IFS= read -r -d '' file; do
         [[ -f "${file}" && ! -L "${file}" ]] || continue
         head -n 1 "${file}" | grep -qE '^#!.*\b(ba)?sh\b' && echo "${file}"
     done

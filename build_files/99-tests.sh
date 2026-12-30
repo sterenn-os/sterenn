@@ -923,7 +923,9 @@ rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
 # Cisco alone may give its openh264. Without this stand-in, dnf brings it with
 # another package, and the live ISO's installer cannot be added
 rpm -q noopenh264
-if rpm -q openh264 || grep -h excludepkgs /etc/dnf/repos.override.d/*; then exit 1; fi
+if rpm -q openh264; then exit 1; fi
+# What dnf was told for the build alone (02-desktop-base.sh, 35-nvidia.sh)
+if grep -hE 'excludepkgs|skip_if_unavailable' /etc/dnf/repos.override.d/*; then exit 1; fi
 # Chinese, Japanese and Korean: one set of fonts, regular and bold
 for language in ja ko zh-cn zh-hk zh-tw; do
     for font in sans-serif sans-serif:bold monospace monospace:bold serif serif:bold; do

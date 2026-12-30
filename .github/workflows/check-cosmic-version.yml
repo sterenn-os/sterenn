@@ -13,7 +13,7 @@ name: Check Fedora and COSMIC versions
 # opens a "CI failure" issue. Later runs leave both alone until it is fixed.
 on:
   schedule:
-    - cron: '11 5 * * *'  # every day at 05:11 UTC, before the image build (06:17)
+    - cron: '11 5 * * *'  # every day at 05:11 UTC
   pull_request:
     branches:
       - main
@@ -322,26 +322,13 @@ jobs:
         id: build
         env:
           BRANCH: ${{ steps.branch.outputs.branch }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           sha="$(.github/scripts/retry.sh git ls-remote origin "refs/heads/${BRANCH}" | cut -f1)"
-          gh workflow run build.yml --ref "${BRANCH}"
-
-          run=""
-          for _ in $(seq 60); do
-            sleep 10
-            run="$(gh run list --workflow build.yml --branch "${BRANCH}" \
-              --event workflow_dispatch --commit "${sha}" --limit 1 \
-              --json databaseId,createdAt \
-              --jq "map(select(.createdAt >= \"$(date -u -d '-15 min' +%FT%TZ)\")) | .[0].databaseId // empty")"
-            [ -n "${run}" ] && break
-          done
-          test -n "${run}"
+          run="$(.github/scripts/run-workflow.sh build.yml "${BRANCH}" "${sha}")"
           echo "run=${run}" >> "${GITHUB_OUTPUT}"
           echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
-          echo "Build: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}"
-
-          gh run watch "${run}" --interval 60 --exit-status > /dev/null
 
       # The rule on main asks for "All checks" on the commit merged, by this
       # workflow or by hand
@@ -351,7 +338,7 @@ jobs:
           BRANCH: ${{ steps.branch.outputs.branch }}
           SHA: ${{ steps.build.outputs.sha }}
           GH_REPO: ${{ github.repository }}
-        run: .github/scripts/all-checks-run.sh "${BRANCH}" "${SHA}"
+        run: .github/scripts/run-workflow.sh all-checks.yml "${BRANCH}" "${SHA}"
 
       - name: Merge
         if: steps.branch.outputs.run == 'true'
@@ -376,20 +363,15 @@ jobs:
 
           # The merge was made with the workflow token, which starts no build:
           # start one of main, for testing and dev
-          gh workflow run build.yml --ref main
+          .github/scripts/retry.sh gh workflow run build.yml --ref main
 
       - name: Report a failure
         if: failure()
         env:
           PR: ${{ steps.pr.outputs.pr }}
-          RUN: ${{ steps.build.outputs.run }}
         run: |
           set -euo pipefail
-          if [ -n "${RUN}" ]; then
-            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${RUN}"
-          else
-            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          fi
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           msg="The automatic update to Fedora ${TARGET_TAG} and COSMIC ${CURRENT} failed and needs a manual fix: ${url}"
           if [ -n "${PR}" ]; then
             gh pr comment "${PR}" --body "${msg}"

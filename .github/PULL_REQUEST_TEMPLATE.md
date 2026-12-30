@@ -21,5 +21,6 @@ The screens of our apps). Remove this section when there are none. -->
 ## Release note
 
 <!-- What will people who use Sterenn OS see? One line for each change, as in
-docs/maintaining.md (Release notes). "none" when they see nothing. Remove this
-section when the title says it all. -->
+docs/maintaining.md (Release notes). A stricter check in a program that runs as
+root, or in a child's rules, is a "Security:" line. "none" when they see
+nothing. Remove this section when the title says it all. -->

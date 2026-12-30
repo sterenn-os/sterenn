@@ -33,6 +33,7 @@
 "merino.services.mozilla.com" = "Firefox"
 "push.services.mozilla.com" = "Firefox"
 "services.addons.mozilla.org" = "Firefox"
+"support.mozilla.org" = "Firefox"
 "versioncheck-bg.addons.mozilla.org" = "Firefox"
 "www.mozilla.org" = "Firefox"
 "safebrowsing.googleapis.com" = "Firefox"

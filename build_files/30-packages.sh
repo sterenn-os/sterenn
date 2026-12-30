@@ -129,10 +129,11 @@ dnf5 -y install transmission-daemon
 chgrp 60600 /usr/bin/transmission-daemon
 chmod 0750 /usr/bin/transmission-daemon
 
-# Tailscale (official Tailscale repo, disabled after use)
+# Tailscale (official Tailscale repo, disabled after use). Out of reach, dnf
+# would take Fedora's package without a word
 dnf5 config-manager addrepo --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo
 dnf5 config-manager setopt tailscale-stable.enabled=0
-dnf5 -y install --enablerepo=tailscale-stable tailscale
+dnf5 -y install --enablerepo=tailscale-stable --setopt=tailscale-stable.skip_if_unavailable=False tailscale
 
 # uupd (Universal Blue's update tool), built from its source at a pinned
 # release in Containerfile.helpers, "uupd" stage (see build_files/uupd/build.sh),

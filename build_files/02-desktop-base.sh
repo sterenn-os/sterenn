@@ -116,10 +116,11 @@ sed -i 's/^enabled=1$/enabled=0/' /usr/share/dnf5/repos.d/fedora-cisco-openh264.
 dnf5 -y install dnf5-plugins # (config-manager)
 dnf5 config-manager addrepo --from-repofile=https://negativo17.org/repos/fedora-multimedia.repo \
     --save-filename=negativo17-fedora-multimedia.repo
-# GStreamer's plugins stay Fedora's: its libav one brings these formats
-# (90-cleanup.sh ends this).
+# GStreamer's plugins stay Fedora's: its libav one brings these formats. Out
+# of reach, dnf would take Fedora's packages without a word (90-cleanup.sh ends
+# both).
 dnf5 config-manager setopt fedora-multimedia.enabled=1 fedora-multimedia.priority=90 \
-    'fedora-multimedia.excludepkgs=gstreamer1*,openh264'
+    'fedora-multimedia.excludepkgs=gstreamer1*,openh264' fedora-multimedia.skip_if_unavailable=False
 
 packages=(
     # Presets and rights of Fedora's desktops of this kind

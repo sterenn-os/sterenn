@@ -121,9 +121,10 @@ on:
       - 'tests/mutants.py'
       - 'build_files/first_steps/.cargo/mutants.toml'
   schedule:
-    # Every day at 06:17 UTC (07:17 in Paris in winter, 08:17 in summer):
-    # after Fedora's updates of the night. Not on the hour, when GitHub delays
-    # scheduled runs most (by hours at times).
+    # Every day at 06:17 UTC, which GitHub starts 5 to 11 hours late: after
+    # Fedora's rebuild of its image, about 11:30 UTC. A run that starts before
+    # it takes the image of the day before and today's security updates. Not on
+    # the hour, when GitHub delays scheduled runs most.
     - cron: '17 6 * * *'
   push:
     branches:
@@ -165,9 +166,16 @@ jobs:
     timeout-minutes: 10
     permissions:
       actions: read
+      contents: read
     outputs:
       skip: ${{ steps.check.outputs.skip }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
       - name: Look for a recent build of main
         id: check
         env:
@@ -178,7 +186,7 @@ jobs:
           since="$(date -u -d "-${RECENT_BUILD_HOURS} hours" +%FT%TZ)"
           # Successful, running or queued testing builds of main (daily or
           # by hand, as dev builds come from pushes), other than this run
-          recent="$(gh run list --workflow build.yml --branch main --limit 50 \
+          recent="$(.github/scripts/retry.sh gh run list --workflow build.yml --branch main --limit 50 \
             --json databaseId,status,conclusion,createdAt,event,url \
             --jq "map(select(.databaseId != ${GITHUB_RUN_ID}
                   and (.event == \"schedule\" or .event == \"workflow_dispatch\")
@@ -658,7 +666,7 @@ jobs:
               # previous manifest for a little while: read it again before
               # giving up
               for wait in 5 10 20 40 0; do
-                pushed="$(skopeo inspect --raw --creds "${creds}" "docker://${image}:${tag}" | sha256sum | cut -d' ' -f1)"
+                pushed="$(skopeo inspect --retry-times 3 --raw --creds "${creds}" "docker://${image}:${tag}" | sha256sum | cut -d' ' -f1)"
                 [[ "sha256:${pushed}" == "${digest}" ]] && break
                 (( wait > 0 )) || { echo "::error::${image}:${tag} points to sha256:${pushed}, not to the signed ${digest}"; exit 1; }
                 echo "::warning::${image}:${tag} still reads as sha256:${pushed}, reading it again in ${wait} s"
@@ -707,7 +715,7 @@ jobs:
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           echo "::notice::This build's version was taken by another build: starting a new testing build of ${BRANCH}"
-          gh workflow run build.yml --ref "${BRANCH}"
+          .github/scripts/retry.sh gh workflow run build.yml --ref "${BRANCH}"
 
       - name: Start the update test
         if: needs.publish.result == 'success' && needs.version.outputs.channel == 'testing'
