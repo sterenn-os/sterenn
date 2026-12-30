@@ -400,10 +400,12 @@ changes to COSMIC no longer fitting the new code:
      contain the marker comments `Sterenn OS: with 2 accounts or more` and
      `Sterenn OS: "Switch user"` (`src/switch_user.rs`).
 - **Login screen's zbus** (`build_files/greeter/zbus.patch`, only its
-  `Cargo.lock`, applied with no fuzz). When Fedora's lock has zbus 6.9.0 or
-  later, the build skips the patch and says so: remove it, `old-zbus.sh` and
-  their step in `build.sh`. Otherwise, in the clone above:
-  `cargo update -p zbus@<the 6.x version> --precise 6.9.0`, undo the changes
+  `Cargo.lock`, applied with no fuzz). It moves both zbus lines that the
+  screens carry to the versions that fix RUSTSEC-2026-0740. When Fedora's lock
+  has zbus 6.10.0 and 5.19.2 or later, the build skips the patch and says so:
+  remove it, `old-zbus.sh` and their step in `build.sh`. Otherwise, in the
+  clone above: `cargo update -p zbus@<the 6.x version> --precise 6.11.0` and
+  `cargo update -p zbus@<the 5.x version> --precise 5.19.2`, undo the changes
   to other crates than zbus's own, and `git diff Cargo.lock > zbus.patch`.
 - **Panel applets** (`build_files/applets/power-switch-user.patch`, "Switch
   user" in the power menu, applied with no fuzz). Regenerate it the same way
