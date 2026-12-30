@@ -1,5 +1,6 @@
 # The live session of the ISO: the sterenn image, with the installer and what
 # the ISO needs to start. build.sh builds it, image-builder makes it an ISO.
+# At a promotion, configure_live_iso.sh is the image's own, days older.
 # hadolint ignore=DL3006 # given by build.sh, with its digest checked
 ARG IMAGE
 FROM ${IMAGE}
@@ -21,7 +22,7 @@ RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=.,target=/app \
 # An image from before this file: a recall can go back to one
 RUN --mount=type=bind,from=repository,source=system_files/usr/share/sterenn,target=/app \
     [ -e /usr/share/sterenn/nvidia-oldest-card ] \
-    || install -m 0644 /app/nvidia-oldest-card /usr/share/sterenn/nvidia-oldest-card
+    || install -Dm 0644 /app/nvidia-oldest-card /usr/share/sterenn/nvidia-oldest-card
 
 COPY container/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
 RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=container,target=/app \

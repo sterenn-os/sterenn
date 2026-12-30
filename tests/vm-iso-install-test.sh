@@ -253,7 +253,7 @@ poweroff
 %post --nochroot
 logs="\${ANA_INSTALL_PATH:-/mnt/sysroot}/var/log/anaconda"
 mkdir -p "\${logs}"
-mokutil --list-new > "\${logs}/queued-key.txt" 2>&1 || :
+mokutil --test-key /etc/pki/akmods/certs/akmods-ublue.der > "\${logs}/driver-key.txt" 2>&1 || :
 mokutil --revoke-import 2>/dev/null || :
 %end
 EOF
@@ -415,14 +415,11 @@ vm 'tar -cz -C /tmp/anaconda-logs .' | tar -xz -C "${OUT}/anaconda" 2>/dev/null 
 grep -q "The 'sterenn' profile is detected" "${OUT}"/anaconda/anaconda.log 2>/dev/null \
     || error "The installer did not use the Sterenn OS profile: $(grep -ho "The '[^']*' profile is detected" "${OUT}"/anaconda/anaconda.log 2>/dev/null || echo 'anaconda.log missing')"
 # The driver's key waits for the blue screen with the NVIDIA edition only
-queued="$(cat "${OUT}/anaconda/queued-key.txt" 2>/dev/null || true)"
-if [[ -z "${queued}" ]]; then
-    error "The keys queued by the installer are unknown"
-elif grep -q '^\[key ' <<< "${queued}"; then
-    [[ -n "${NVIDIA:-}" ]] || error "The installer asks to allow NVIDIA's key without its edition"
-elif [[ -n "${NVIDIA:-}" ]]; then
-    error "The installer did not queue the key of NVIDIA's driver: ${queued}"
-fi
+key="$(cat "${OUT}/anaconda/driver-key.txt" 2>/dev/null || true)"
+case "${NVIDIA:+nvidia} ${key}" in
+    "nvidia "*"already in the enrollment request"* | " "*"is not enrolled"*) ;;
+    *) error "The installer left the key of NVIDIA's driver in the wrong state${NVIDIA:+ for its edition}: ${key:-unknown}" ;;
+esac
 if vm 'findmnt -n -o SOURCE /run/rootfsbase' >/dev/null 2>&1; then
     fail "The live ISO booted again instead of the installed system"
 fi

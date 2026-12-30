@@ -620,10 +620,14 @@ def images_apart(world):
 
     # What these steps get from the first job, without a condition
     jobs = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]
+    publish = yaml.safe_load((FLOWS / "build-live-iso.yml").read_text())["jobs"]["publish"]
+    check("never two uploads of the ISO at once", publish["concurrency"] == jobs["publish-iso"]["concurrency"]
+          == {"group": "publish-live-iso", "cancel-in-progress": False}, publish["concurrency"])
     for job, name, wanted in (
             ("promote", "Promote", {name.upper(): f"${{{{ matrix.{name} }}}}" for name in ("image", "digest", "left")}),
-            ("publish-iso", still[2], {"IMAGES": "${{ needs.pick.outputs.images }}"})):
-        step = next(step for step in jobs[job]["steps"] if step.get("name") == name)
+            ("publish-iso", still[2], {"IMAGES": "${{ needs.pick.outputs.images }}"}),
+            ("publish", still[2], {"IMAGES": "${{ needs.build.outputs.images }}"})):
+        step = next(step for step in (jobs | {"publish": publish})[job]["steps"] if step.get("name") == name)
         check(f"{job} works on what the first job picked", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
     check("promote may read the runs", "actions" in jobs["promote"]["permissions"])
     for recall, moved, wanted in (("true", "success", True), ("true", "failure", True), ("true", "cancelled", True),
@@ -740,6 +744,8 @@ def iso_images(world):
     status, text, out = images()
     both = " ".join(f"{image}@{world.tag(image, 'stable')}" for image in (STD, NV))
     check("the ISO holds both stable images, by digest", status == 0 and out == {"list": both, "version": "45.20261220"}, text)
+    pulled = [call[-1] for call in world.called("podman", "pull")]
+    check("... and pulled so", pulled == both.split(), pulled)
     good = copy.deepcopy(world.state)
     world.state["tags"][NV]["stable"] = world.digest(NV, "45.20261222")
     status, text, out = images()
@@ -757,22 +763,28 @@ def iso_images(world):
     git("remote", "add", "origin", str(clone), cwd=clone)
     (clone / ".github").symlink_to(ROOT / ".github")
     live, build = clone / "iso_files/live.sh", clone / "iso_files/container/build.sh"
+    added = clone / "iso_files/added-since.sh"
     build.parent.mkdir(parents=True)
     commits = []
     for version in ("before", "image", "main"):
         live.write_text(version)
         if version != "before":
             build.write_text(version)
+        if version == "main":
+            added.write_text(version)
         git("add", "iso_files", cwd=clone)
         git("commit", "-q", "-m", version, cwd=clone)
         commits.append(git("rev-parse", "HEAD", cwd=clone).strip())
     files = ("build-live-iso.yml", "build", "Live session files of the image")
-    for commit, wanted in ((commits[1], ("image", "main")), (commits[0], ("main", "main"))):
+    # Stable moves once the images are picked: theirs still count
+    picked = world.tag(STD, "stable")
+    world.state["tags"][STD]["stable"] = world.digest(STD, "45.20261222")
+    for commit, wanted in ((commits[1], ("image", "main", False)), (commits[0], ("main", "main", True))):
         git("reset", "-q", "--hard", commits[2], cwd=clone)
-        world.state["images"][world.tag(STD, "stable")]["org.opencontainers.image.revision"] = commit
+        world.state["images"][picked]["org.opencontainers.image.revision"] = commit
         world.write()
         status, text, _ = world.step(*files, env | {"IMAGES": both}, clone)
-        found = (live.read_text(), build.read_text())
+        found = (live.read_text(), build.read_text(), added.exists())
         check("the live session is the image's, what builds the ISO is main's", status == 0 and found == wanted, (found, text))
 
 
