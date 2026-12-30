@@ -5,7 +5,8 @@
 # about 25 minutes. The parts of the journeys that need no real system run in
 # the apps' unit tests, in every image build.
 # - Every Monday, on the published `testing` with the journeys of its commit,
-#   in every language of the apps. A failure opens an issue.
+#   in every language of the apps. A failure opens an issue. The same by hand
+#   on `main`, where the run closes the issue once every language passes.
 # - On pull requests that change the test alone, on the newest image of `main`
 #   (`dev`), in English and in French. One that changes the image too has them
 #   run on its own image, in both as well (build.yml), and promote-stable.yml
@@ -37,9 +38,10 @@ on:
         type: boolean
         default: false
       languages:
-        description: 'Languages, as a list in JSON (en, de, es, fr, it, nl, pl, pt_BR)'
-        required: true
-        default: '["en", "fr"]'
+        description: >-
+          Languages, as a list in JSON (en, de, es, fr, it, nl, pl, pt_BR).
+          All when empty, or English and French with the image of the branch
+        default: ''
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -59,6 +61,7 @@ jobs:
     outputs:
       image: ${{ steps.image.outputs.changes }}
       revision: ${{ steps.testing.outputs.revision }}
+      whole: ${{ steps.testing.outputs.whole }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -75,10 +78,14 @@ jobs:
       # main may have changed its screens since
       - name: Read what testing was built from
         id: testing
-        if: github.event_name == 'schedule'
+        if: >-
+          github.event_name == 'schedule' || (inputs.tag == 'testing' && !inputs.build
+          && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+        env:
+          ASKED: ${{ inputs.languages }}
         run: |
           revision="$(.github/scripts/read-image.sh "ghcr.io/${GITHUB_REPOSITORY}:testing" org.opencontainers.image.revision)"
-          echo "revision=${revision}" >> "${GITHUB_OUTPUT}"
+          { echo "revision=${revision}"; [[ -n "${ASKED}" ]] || echo "whole=true"; } >> "${GITHUB_OUTPUT}"
 
       - name: Look for a change of the image
         id: image
@@ -103,13 +110,15 @@ jobs:
       revision: ${{ needs.pick.outputs.revision }}
       build: ${{ inputs.build || false }}
       languages: >-
-        ${{ inputs.languages || (github.event_name == 'schedule'
+        ${{ inputs.languages || (github.event_name != 'pull_request' && !inputs.build
         && '["en", "de", "es", "fr", "it", "nl", "pl", "pt_BR"]' || '["en", "fr"]') }}
 
   report:
     name: Report the result
     needs: [pick, journeys]
-    if: always() && github.event_name == 'schedule'
+    if: >-
+      always() && (github.event_name == 'schedule'
+      || needs.pick.result == 'success' && needs.pick.outputs.revision != '')
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -127,4 +136,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ needs.pick.result == 'success' && needs.journeys.result || needs.pick.result }}
+          # (one part that passes says nothing of the others)
+          result: >-
+            ${{ needs.pick.result != 'success' && needs.pick.result
+            || needs.journeys.result == 'success' && needs.pick.outputs.whole != 'true' && 'none' || needs.journeys.result }}

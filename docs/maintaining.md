@@ -7,6 +7,9 @@ together, [architecture.md](architecture.md).
 
 ## What runs on its own
 
+GitHub starts a scheduled run late, often by 5 to 11 hours: these are the
+earliest times.
+
 | When (UTC) | Workflow | What it does |
 | --- | --- | --- |
 | Every day, 05:11 | `check-cosmic-version.yml` | Compares Fedora and COSMIC with the image, opens an update pull request when one moved |
@@ -37,8 +40,16 @@ maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
 them. That issue is the signal to look: nothing else needs watching. It
 closes when a later run passes (for `build.yml`, a `testing` build: a merge
 has the short boot test). A run of another branch, started by hand, opens and
-closes none. A promotion that failed after `stable` moved only runs
-again a week later: once repaired by hand, close its issue.
+closes none.
+
+Once the fix is merged, start that workflow by hand on `main` with its form as
+it is, rather than wait for its hour: the run closes the issue, or shows the
+next fault the same day. `test-journeys.yml` and `test-system.yml` look at
+`testing`, with the tests of its commit: run `build.yml` first. Three do not go
+this way. `scorecard.yml` runs at the next merge, `pages.yml` puts `stable`'s
+website online ("A website fix sooner"), and `promote-stable.yml` moves
+`stable`. A promotion that failed after `stable` moved only runs again a week
+later: once repaired by hand, close its issue.
 
 Two badges of the README follow the project's practices:
 
@@ -140,12 +151,19 @@ passed go online, then the release notes and the website follow.
   change in that build still needs its 7 days in `testing` (above), wait
   for them instead. When `testing` lacks a fix for days, look at the daily
   build (a failed run, or a base image that lags) and, for the kernel of
-  `sterenn-nvidia`, at NVIDIA's modules ("An upstream that stopped"). When `stable` lacks one
-  for more than 15 days, look at the last promotion. A crate of our programs
-  has the day `stable` needs the fix by, which SECURITY.md promises: update it
-  (see "A vulnerable crate"), then promote sooner if the weekly promotion
-  comes after that day. The issue closes on its own once no fix needs a
-  person.
+  `sterenn-nvidia`, at NVIDIA's modules ("An upstream that stopped"). When
+  `stable` has lacked one for 12 days, the weekly promotion missed it: look at
+  the last one. The issue gives the day by which `stable` needs each fix, 15
+  days after it came out: promote sooner if the weekly promotion comes after
+  that day. For a crate of our programs, which SECURITY.md promises that day
+  for, update it first (see "A vulnerable crate"). The issue closes on its own
+  once no fix needs a person.
+- **When `stable` moved for one image alone** (the run says that it "differs
+  between the images"): start that run's failed jobs again. They stop when
+  another promotion ended since. Run the workflow by hand then, with the
+  version of the image that is ahead as `source_tag`, or after a recall the one
+  that it went back to: the other image follows. The weekly run takes neither
+  back: it waits for a build newer than both.
 - **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
   until the problem is fixed.
 
@@ -608,15 +626,15 @@ step. The usual causes:
 | "Check app sources": `tests/app-permissions.txt` lacks a line, or has one that Flathub no longer has | A first-boot app reaches more of the computer than before, or less | Look at what it does with it. Write the line with its reason, or remove the app from the first-boot list. Take out a line that is gone |
 | "Copied files" (weekly, in "Check app sources") | A project changed, or no longer has, a file that we copied from it (`build_files/copied-files.txt`) | Read its change (the log has the path), take what is useful into our file, then write the hash of the log in the list. The image does not wait for it: ours goes on working |
 | "Rust and npm advisories" (weekly, in "Check app sources"), or "Dependencies" in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
-| "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
+| "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason. The check stops at medium: the low notes that `--persona auditor` adds are accepted as a whole (this repository's own actions named by their path, permissions without a comment, workflows without a concurrency group, jobs without a name, the runner's own paths written in a command) |
 | "Development container" (weekly) | A package of `.devcontainer/Containerfile` left Fedora or changed its name, or a check needs a tool that the container lacks | Fix the package list there. The lint names a tool whose version differs from its workflow's |
 | Image build: "No NVIDIA modules yet for the kernel …" (a warning) | Fedora has a kernel that Universal Blue has not built NVIDIA's modules for yet: `sterenn-nvidia` takes the one before | Nothing for some days. After that, the "Upstreams that stopped moving" issue names it (see "An upstream that stopped" below) |
 | Image build: "NVIDIA's driver does not start at the card …" | A new version of NVIDIA's driver no longer supports its oldest cards, or takes older ones | Write the smallest `devid` without a `legacybranch` of `/usr/share/doc/nvidia-driver/supported-gpus.json` in `system_files/usr/share/sterenn/nvidia-oldest-card` and in the test of `edition.rs`. Change "GTX 16" wherever it is written: Tools, its translations, the guide, the website and `README.md`. People whose card left the list get the open driver at the next start: say so in the release note |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
-| "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
-| "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
+| "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text, or an assistant's private link in the last two | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
+| "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author. On a branch of the coding assistant, a commit that does not name it (`Co-Authored-By:`) | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work"). For the assistant's line, `git commit --amend`. A person's own commit goes on a branch of another name |
 | "All checks" | Another workflow of the same commit failed (the log names the first one, while others can still run), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
 | "All checks": "Did not start on …" | GitHub missed the pull request (`lint.yml`), or its change from a draft to ready for review (the others) | Push the next commit. For the others, making it a draft and ready again is enough |
 | "All checks": "screen(s) changed that the description does not name" | The pull request changes how a screen of our apps looks | See "The screens of our apps" below |
@@ -652,7 +670,9 @@ image goes through what people do with it:
 - **Screens of our apps**, below.
 - **A test for each fix**: a "Fix:" line in the Release note asks for a
   changed test, or for a line "No test: ..." in the Tests section that says
-  why there is none (`tests/check-fix-has-test.py`).
+  why there is none. With several of them, that section has a line for each:
+  this one, or "Test: `file or function`" with a test that sees the defect
+  without the fix (`tests/check-fix-has-test.py`).
 
 On a draft, the image build leaves out the journeys and the update from
 stable, and its boot test is the short one. The update test
@@ -1055,10 +1075,12 @@ top.
   signature remains what installed systems require. The guide gives users
   the `gh attestation verify` commands ("Check a download").
 - GitHub's provenance names the event and the branch of a run, not its
-  inputs. So no input decides what a published image or ISO holds:
-  `build.yml` and `build-live-iso.yml` have none, and the ISOs that
-  `promote-stable.yml` builds for a tag given by hand are tested, not
-  published. Keep it that way when changing these workflows.
+  inputs. So nothing typed by a person decides what a published image or ISO
+  holds: the forms of `build.yml` and `build-live-iso.yml` are empty. The
+  workflows that call others give them the rest (`build.yml` to
+  `build-image.yml`, and `promote-stable.yml` the `image_tag` and `attest` of
+  `build-live-iso.yml`), and the ISOs built for a tag given by hand are
+  tested, not published. Keep it that way when changing these workflows.
 - The helper stages come from the Actions cache, which any workflow run on
   `main` can write to. `build-helpers.yml` attests each stage it builds and
   saves there (its digest and cache key), and `main`'s image builds use a

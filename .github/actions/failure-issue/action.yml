@@ -50,6 +50,6 @@ runs:
         printf '%s\n' \
           "The ${GITHUB_WORKFLOW} workflow failed${stopped} on ${GITHUB_REF_NAME} (${GITHUB_EVENT_NAME}): ${run_url}" \
           "" \
-          "This issue closes by itself when a later run passes. If the fault was repaired by hand before that, close it." \
+          "This issue closes by itself when a later run passes, which can be started by hand once a fix is merged (docs/maintaining.md, \"What runs on its own\"). If the fault was repaired by hand before that, close it." \
           > "${RUNNER_TEMP}/failure-issue.md"
         "${issues}" say "${title}" "${RUNNER_TEMP}/failure-again.md" "${RUNNER_TEMP}/failure-issue.md"
