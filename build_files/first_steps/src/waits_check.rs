@@ -240,18 +240,20 @@ where
                         return None;
                     }
                     // The same once all is there: "nothing" may be right, as
-                    // for the tab that shows already
-                    let nothing = answered().is_some_and(|mut person| {
+                    // for the tab that shows already. None: it is not there
+                    let nothing = |mut person: Person<A>| {
                         let all = person.all_controls();
                         // (what is chosen already, once that is read, may do nothing)
                         if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
-                            return true;
+                            return Some(true);
                         }
-                        // (or the answer took it away, with its page)
-                        let same = all.iter().find(|it| it.words == other.words);
-                        same.is_none_or(|same| {
-                            !same.disabled && !does_something(host, &mut person, &other.words)
-                        })
+                        let same = all.iter().find(|it| it.words == other.words)?;
+                        Some(!same.disabled && !does_something(host, &mut person, &other.words))
+                    };
+                    // (the answer closed its page: the pages before tell)
+                    let nothing = answered().and_then(nothing).unwrap_or_else(|| {
+                        let mut pages = (0..=way.len()).rev();
+                        pages.any(|to| goes(open, &way[..to]).and_then(nothing) == Some(true))
                     });
                     (!nothing && !closes_alone())
                         .then(|| format!("then {}: does nothing", other.words))

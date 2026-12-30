@@ -30,18 +30,18 @@ pub fn brew_is_ours() -> bool {
     use std::os::unix::fs::MetadataExt;
     let owner = |path: &Path| std::fs::metadata(path).ok().map(|data| data.uid());
     let me = owner(Path::new("/proc/self"));
-    me.is_some() && owner(&crate::host::file(BREW)) == me
+    me.is_some() && owner(&host::file(BREW)) == me
 }
 
 /// Git LFS, which Git only uses once the account's settings name it
 const GIT_LFS: &str = "git-lfs";
 
 fn brew_has_formula(name: &str) -> bool {
-    Path::new(BREW_PREFIX).join("Cellar").join(name).is_dir()
+    host::file(BREW_PREFIX).join("Cellar").join(name).is_dir()
 }
 
 fn brew_has_cask(name: &str) -> bool {
-    Path::new(BREW_PREFIX).join("Caskroom").join(name).is_dir()
+    host::file(BREW_PREFIX).join("Caskroom").join(name).is_dir()
 }
 
 /// Developer tools, as in `ujust install-dev-tools` (Bluefin's menu), but

@@ -6,9 +6,12 @@ use serde_json::{Value, json};
 use std::time::Duration;
 use sterenn_apps::downloads_list::MOST_LINKS;
 
+/// Why links did not come: the engine answered, and did not take a torrent
+pub const REFUSED: &str = "refused";
+
 /// The requests that add downloads, one after the other. The links that did
 /// not come, and why when it is not for want of room: the engine did not
-/// answer or did not know the torrent, and nothing more is asked of it
+/// answer or did not take a torrent, and nothing more is asked of it
 pub async fn add_all(requests: Vec<Value>, most: Duration) -> (Vec<String>, Option<String>) {
     let (mut left, mut failed) = (Vec::new(), None);
     for request in requests {
@@ -21,7 +24,7 @@ pub async fn add_all(requests: Vec<Value>, most: Duration) -> (Vec<String>, Opti
             match ask_waiting(request, most).await {
                 // (it forgets after a while what it looked at)
                 Ok(answer) if torrent && answer["ok"] != true => {
-                    failed = Some("a torrent to look at again".to_owned());
+                    failed = Some(REFUSED.to_owned());
                 }
                 Ok(mut answer) => aside = answer["left"].take(),
                 Err(error) => failed = Some(error),

@@ -600,7 +600,11 @@ pub fn left_aside(app: &mut App, links: &[String], failed: Option<&str>) {
         None if links.is_empty() => return,
         Some(error) => {
             eprintln!("Downloads: {error}");
-            tr("The downloads could not be reached.").to_owned()
+            if error == asks::REFUSED {
+                problem_words(Problem::Other, false).to_owned()
+            } else {
+                tr("The downloads could not be reached.").to_owned()
+            }
         }
         None => fill(
             tr_n(

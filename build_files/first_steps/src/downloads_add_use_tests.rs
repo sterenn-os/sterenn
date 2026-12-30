@@ -374,6 +374,7 @@ fn a_torrent_forgotten_comes_back() {
         lea.sees("Atlas");
         lea.clicks("Download");
         lea.sees("“Add links” did not work");
+        lea.sees("The download stopped. Try again.");
         lea.clicks("Try again");
         lea.until(|lea| match &lea.window.app.dialog {
             Some(Dialog::Add(adding)) => adding.links.text().trim() == links[0],

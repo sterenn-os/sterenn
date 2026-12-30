@@ -138,6 +138,7 @@ fn an_app_that_failed_is_told_without_the_window() {
             r#"while [ -d "$ROOT" ] && [ ! -e "$ROOT/go" ]; do sleep 0.01; done"#,
         );
         let mut lea = opens();
+        lea.until(|lea| lea.window.app.more.state.is_some());
         let restore = Restore {
             date: "2026-12-29".to_owned(),
             computer: "Old laptop".to_owned(),

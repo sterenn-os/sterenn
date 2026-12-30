@@ -220,8 +220,8 @@ impl App {
                 let act = widget::button::suggested(tr(first.button))
                     .on_press(Message::Overview(first.action.clone()))
                     .into();
-                // (the row's button in the menu's layout has it too)
                 common::padlock_drawn();
+                // (the row's button in the menu's layout has it too)
                 let act = if matches!(first.action, overview::Message::Backups) {
                     common::admin_only(act)
                 } else {
