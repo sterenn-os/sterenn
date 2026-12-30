@@ -5,20 +5,17 @@ tip is whole, no line is wider than the terminal and no command is cut in two.
 The message shows an update that waits for a restart, and stays off once
 turned off. Run by tests/lint.sh.
 """
-import fcntl
-import os
-import pty
 import re
-import struct
 import sys
 import tempfile
-import termios
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import terminal  # noqa: E402
 
 IMAGE = Path(__file__).resolve().parent.parent / "system_files"
 PROGRAM = IMAGE / "usr/bin/sterenn-welcome"
 TEXTS = IMAGE / "usr/share/sterenn/welcome"
-ESCAPES = re.compile(r"\x1b\]8;;[^\x1b]*\x1b\\|\x1b\[[0-9;]*m")
 failures = []
 
 
@@ -29,36 +26,16 @@ def check(right, problem):
 
 def show(home, *arguments, width=80, texts=TEXTS, **variables):
     """What the program prints in a terminal of that width"""
-    child, terminal = pty.fork()
-    if child == 0:
-        # Waits for the width
-        sys.stdin.readline()
-        os.execve(PROGRAM, [PROGRAM, *arguments], {
-            "PATH": os.environ["PATH"], "HOME": str(home), "TERM": "xterm-256color", "LC_ALL": "C.UTF-8",
-            "STERENN_WELCOME_DIR": str(texts), "STERENN_STAGED": str(home / "staged"), **variables})
-    settings = termios.tcgetattr(terminal)
-    settings[3] &= ~termios.ECHO
-    termios.tcsetattr(terminal, termios.TCSANOW, settings)
-    fcntl.ioctl(terminal, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
-    os.write(terminal, b"\n")
-    said = b""
-    while True:
-        try:
-            part = os.read(terminal, 65536)
-        except OSError:
-            break
-        if not part:
-            break
-        said += part
-    os.close(terminal)
-    status = os.waitstatus_to_exitcode(os.waitpid(child, 0)[1])
-    check(status == 0, f"{arguments} ends with {status}: {said.decode()}")
-    return said.decode().replace("\r\n", "\n")
+    said, status = terminal.run([PROGRAM, *arguments], {
+        "HOME": str(home), "STERENN_WELCOME_DIR": str(texts), "STERENN_STAGED": str(home / "staged"),
+        **variables}, width)
+    check(status == 0, f"{arguments} ends with {status}: {said}")
+    return said
 
 
 def flat(text):
     """On one line, without colors"""
-    return re.sub("[ \n]+", " ", ESCAPES.sub("", text))
+    return re.sub("[ \n]+", " ", terminal.ESCAPES.sub("", text))
 
 
 def languages(home):
@@ -67,14 +44,15 @@ def languages(home):
         lines = file.read_text().splitlines()
         check([bool(line) for line in lines] == [bool(line) for line in english] and not lines[6],
               f"{file.name}: not the same lines as en.txt")
-        # One tip at a time, in place of a random one
+        # One tip at a time, in place of a random one. As the English texts: bash
+        # counts characters only in a locale that the computer has
         one = home / file.stem
         one.mkdir()
         for tip in lines[7:]:
-            (one / file.name).write_text("\n".join([*lines[:7], tip, ""]))
+            (one / "en.txt").write_text("\n".join([*lines[:7], tip, ""]))
             for width in (40, 80, 200):
-                said = show(home, width=width, texts=one, LANGUAGE=file.stem)
-                plain = ESCAPES.sub("", said)
+                said = show(home, width=width, texts=one)
+                plain = terminal.ESCAPES.sub("", said)
                 wide = [line for line in plain.split("\n") if len(line) > min(width, 80)]
                 check(not wide, f"{file.name}, {width} columns: too wide: {wide}")
                 commands = re.findall(r"`([^`]*)`", tip)
@@ -105,7 +83,8 @@ def states(home):
     # A terminal that does not say its width, and a variable that is wrong
     for columns in ("", "0", "-5", "08", "abc"):
         said = show(home, width=0, COLUMNS=columns)
-        check(greeting in said and "  Hide this message   " in ESCAPES.sub("", said), f"COLUMNS={columns}: {said}")
+        check(greeting in said and "  Hide this message   " in terminal.ESCAPES.sub("", said),
+              f"COLUMNS={columns}: {said}")
 
     former = home / ".config/uwelcome/disabled"
     former.parent.mkdir(parents=True)

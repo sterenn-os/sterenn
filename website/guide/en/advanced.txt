@@ -71,12 +71,14 @@ The models, Goose and llmman are under the Apache 2.0 license. linux-mcp-server 
 </dl>
 
 ## Command line tools: Homebrew {#homebrew | Homebrew}
-Command line tools install in your home folder with Homebrew:
+Command line tools install with Homebrew:
 
 ```
 brew search ripgrep
 brew install ripgrep
 ```
+
+When a command is missing and Homebrew has it, the terminal shows the line to type. Homebrew belongs to the first account of the computer, which adds the tools for the others too.
 
 ## Packages from other distributions: Distrobox {#distrobox | Distrobox}
 A package that only exists for another distribution runs in a container that shares your home folder. **DistroShelf** creates them with a window, or in a terminal:

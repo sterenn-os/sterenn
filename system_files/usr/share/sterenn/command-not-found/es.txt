@@ -1,0 +1,4 @@
+{command} no está instalado. Para añadirlo:
+{command} no está instalado. Para añadirlo, a elegir:
+{command} no está instalado. La cuenta {account} puede añadirlo:
+{command} no está instalado. La cuenta {account} puede añadirlo, a elegir:
