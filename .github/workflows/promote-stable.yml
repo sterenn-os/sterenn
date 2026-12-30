@@ -623,8 +623,8 @@ jobs:
   recall:
     name: Report the recall
     needs: [pick, promote, release-notes]
-    # Also when an image failed: the other one may have gone back
-    if: ${{ !cancelled() && needs.pick.outputs.recall == 'true' && needs.promote.result != 'skipped' }}
+    # Also when an image failed, or the run was cancelled: one may have gone back
+    if: always() && needs.pick.outputs.recall == 'true' && needs.promote.result != 'skipped'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -644,7 +644,8 @@ jobs:
         env:
           IMAGES: ${{ needs.pick.outputs.images }}
         run: |
-          jq -r '.[] | "\(.image) \(.digest)"' <<< "${IMAGES}" | while read -r image digest; do
+          set -euo pipefail
+          jq -r '.[] | select(.left != "") | "\(.image) \(.digest)"' <<< "${IMAGES}" | while read -r image digest; do
             # (no answer: rather an issue too many)
             now="$(.github/scripts/read-image.sh "${image}:stable" digest)" || now="${digest}"
             [[ "${now}" != "${digest}" ]] || echo "any=true" >> "${GITHUB_OUTPUT}"

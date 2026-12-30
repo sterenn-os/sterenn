@@ -569,7 +569,7 @@ def images_apart(world):
     check("... which the images say", [image["left"] for image in json.loads(out["images"])] == ["", world.digest(NV, newer)], out)
     back = ("promote-stable.yml", "recall", "Look for an image that went back")
     env = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "IMAGES": out["images"]}
-    for versions, wanted in (((old, newer), False), ((weekly, newer), True), ((old, weekly), True), ((weekly, weekly), True)):
+    for versions, wanted in (((old, newer), False), ((weekly, newer), False), ((old, weekly), True), ((weekly, weekly), True)):
         now(*versions)
         status, text, found = world.step(*back, env)
         check("a recall opens its issue once an image went back", status == 0 and ("any" in found) == wanted, (versions, text))
