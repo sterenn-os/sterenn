@@ -1,4 +1,4 @@
-#![allow(dead_code)] // each window's tests use the part they need
+#![allow(dead_code, reason = "each window's tests use the part they need")]
 //! For the tests of each window: uses it as a person does, with the mouse and
 //! the keyboard, and no screen. The window is the real one, with what it does
 //! in the background, and it keeps its state from one step to the next

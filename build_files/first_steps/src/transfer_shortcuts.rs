@@ -101,7 +101,7 @@ struct Binding {
     #[serde(default, deserialize_with = "key_name")]
     key: Option<String>,
     #[serde(default)]
-    #[allow(dead_code)]
+    #[allow(dead_code, reason = "known, so that it is not refused")]
     keycode: Option<u32>,
     #[serde(default)]
     description: Option<String>,

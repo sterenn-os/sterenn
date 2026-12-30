@@ -1,4 +1,4 @@
-#![allow(dead_code)] // each window's tests use the part they need
+#![allow(dead_code, reason = "each window's tests use the part they need")]
 //! For the tests of each window: lays out the whole window (header bar,
 //! menu, page and dialog) with no screen and lists what does not fit there.
 //! Our rules, at the window's default size and in every language

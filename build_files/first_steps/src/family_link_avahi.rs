@@ -206,7 +206,7 @@ async fn ask(bus: &Connection, name: &str, kind: &str, over: i32, wanted: i32) -
     .await
     .ok()?
     .ok()?;
-    #[allow(clippy::type_complexity)]
+    #[allow(clippy::type_complexity, reason = "what Avahi answers, in its order")]
     let (interface, _, _, _, _, _, _, address, port, txt, _): (
         i32,
         i32,

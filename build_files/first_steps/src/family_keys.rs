@@ -53,6 +53,7 @@ fn command(args: &[String]) -> i32 {
 }
 
 /// Random bytes, from the kernel
+#[allow(clippy::expect_used, reason = "no key without them")]
 fn random<const N: usize>() -> [u8; N] {
     use std::io::Read;
     let mut bytes = [0u8; N];

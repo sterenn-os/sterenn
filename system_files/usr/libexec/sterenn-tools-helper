@@ -315,7 +315,7 @@ mount_name() { # label uuid
 # system uses, a removable or an encrypted one, or the partition Windows
 # runs from. A Linux disk that is still empty becomes the user's
 # (PKEXEC_UID). NTFS, exFAT and FAT disks are mounted as theirs. A disk left
-# as it was prints "<UUID> <reason>" (DISK_REASONS in disks.rs).
+# as it was prints "<UUID> <reason>" (results() in disks.rs).
 disk_on() { # uuid
     local uuid="$1" dev fstype parttype type mounted disk tran options pass mp unit probe
     if [[ -n "$(our_line "${uuid}")" ]]; then

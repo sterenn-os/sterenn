@@ -1,0 +1,4 @@
+# The lints of Cargo.toml that a test may break
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

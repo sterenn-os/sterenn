@@ -318,6 +318,31 @@ fn a_tick_counts_and_applies_the_rules() {
     );
 }
 
+/// Every 15 seconds all day long: what a turn starts for one child on screen
+/// when nothing changed. A program costs far more than a file read, or than
+/// an answer kept from the turn before. (The time is read before the turn, and
+/// the accounts are asked again once a minute)
+#[test]
+fn a_quiet_turn_starts_few_programs() {
+    let host = family("quiet");
+    settled(&host);
+    logged_in(&host, "lea", true, false);
+    let mut applied = Applied::default();
+    tick(&now(), 15, &mut applied);
+    tick(&now(), 15, &mut applied);
+    let before = host.calls().len();
+    tick(&now(), 15, &mut applied);
+    let calls = host.calls();
+    let started: Vec<_> = calls[before..]
+        .iter()
+        .filter_map(|call| call.split(' ').next())
+        // (system calls, not programs)
+        .filter(|name| !["chown", "setxattr"].contains(name))
+        .collect();
+    let expected = ["loginctl", "loginctl", "nft", "systemctl", "setfacl"];
+    assert_eq!(started, expected);
+}
+
 /// The boot menu is locked by its own unit, which can write in /boot, once
 /// for the first rules, and unlocked with the last ones
 #[test]

@@ -318,8 +318,9 @@ for row in csv.DictReader(tsv.open(encoding="utf-8"), delimiter="\t", quoting=cs
 EOF
 
 # A comment stays short too: a block of more than 12 lines is documentation
-# (docs/, a script's --help)
-tests/check-comments.py
+# (docs/, a script's --help). The files and functions it names are there
+python3 -I tests/check-comments.py --self-test
+python3 -I tests/check-comments.py
 
 # No new copy of what a shared function or module already holds. What there
 # is today is in tests/shared-code.toml

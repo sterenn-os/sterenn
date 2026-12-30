@@ -272,6 +272,23 @@ fn stops_an_application_not_allowed() {
     );
 }
 
+/// Every 2 seconds all day long: a turn where nothing changed starts no
+/// program, whatever the child has open. (But for `date` once a parent has
+/// answered a request, and the accounts, asked again once a minute)
+#[test]
+fn a_quiet_turn_starts_no_program() {
+    let host = crate::tests::family("watch-quiet");
+    let program = std::fs::canonicalize("/usr/bin/true").unwrap();
+    for pid in 5000..5050 {
+        process(&host, pid, &program, &["true"]);
+    }
+    let mut watching = Watching::new("en".to_owned());
+    watching.turn();
+    let before = host.calls().len();
+    watching.turn();
+    assert_eq!(host.calls()[before..], [] as [String; 0]);
+}
+
 /// No children: nothing watched
 #[test]
 fn watches_no_one_without_children() {
