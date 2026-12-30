@@ -70,9 +70,10 @@ for _ in {1..100}; do [[ ! -s "${T}/progress/update-progress.jsonl" ]] || break;
 [[ -s "${T}/progress/update-progress.jsonl" ]] && ok || fail "no progress of a download"
 kill -- "-${group}"
 wait "${group}" || true
-for _ in {1..40}; do flock -n "${T}/versions.lock" true || { /usr/bin/sleep 0.05; continue; }; break; done
-{ [[ -z "$(ls "${T}/progress")" ]] && flock -n "${T}/versions.lock" true; } \
-    && ok || fail "a download stopped leaves: $(ls "${T}/progress")"
+# (flock, which the group starts with, can end before the script has cleaned up)
+let_go() { [[ -z "$(ls "${T}/progress")" ]] && flock -n "${T}/versions.lock" true; }
+for _ in {1..40}; do ! let_go || break; /usr/bin/sleep 0.05; done
+let_go && ok || fail "a download stopped leaves: $(ls "${T}/progress")"
 # Right after Go back, the registry still serves the version set aside, which
 # bootc already has: no upgrade, the note stays
 echo "sha256:left 45.20261128" > "${T}/bootc-hold"

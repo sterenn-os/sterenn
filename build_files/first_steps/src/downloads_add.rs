@@ -4,6 +4,7 @@
 // the tool is on the computer), and the dialog shows what it found.
 
 use crate::downloads_add_torrent::{self as torrents, Torrents};
+use crate::downloads_asks as asks;
 use crate::downloads_client::{self as client, Looked, Page, Video};
 use crate::downloads_words::{best_name, length, problem_words, quality_name};
 use crate::{App, Dialog, Message};
@@ -17,6 +18,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use sterenn_apps::downloads_list::{self as list, Problem, QUALITIES, VIDEO_TOOL_SIZE, site};
+use sterenn_apps::failure::{self, Card};
 use sterenn_apps::i18n::{fill, tr, tr_n};
 use sterenn_apps::{style, units};
 
@@ -30,6 +32,8 @@ pub const TEXTS: &[&str] = &[
     "Starts once the connection to the site is back: {}",
     "And {} more link left aside.",
     "And {} more links left aside.",
+    "{} link left aside: too many downloads are waiting. Try again once some have arrived.",
+    "{} links left aside: too many downloads are waiting. Try again once some have arrived.",
     "Download",
     "Looking for a video on this page…",
     "Getting the video tool, this first time only: {} of {}",
@@ -318,7 +322,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
             }
             adding.looking = true;
             let look = Task::perform(
-                client::ask(json!({ "do": "look", "links": found })),
+                asks::ask_links(json!({ "do": "look", "links": found }), client::WAIT),
                 move |answer| {
                     cosmic::Action::App(Message::Looked(
                         at,
@@ -416,7 +420,7 @@ fn look_videos(app: &mut App, at: u64) -> Task<Message> {
 
 fn look_at(at: u64, pages: Vec<String>) -> Task<Message> {
     Task::perform(
-        client::ask_waiting(json!({ "do": "video", "links": pages }), LOOK_WAIT),
+        asks::ask_links(json!({ "do": "video", "links": pages }), LOOK_WAIT),
         move |answer| cosmic::Action::App(Message::Video(VideoMessage::Looked(at, answer))),
     )
 }
@@ -445,8 +449,7 @@ fn video(app: &mut App, message: VideoMessage) -> Task<Message> {
                 Task::perform(
                     async move {
                         client::ask(json!({ "do": "set", "videos": true })).await?;
-                        client::ask_waiting(json!({ "do": "video", "links": pages }), LOOK_WAIT)
-                            .await
+                        asks::ask_links(json!({ "do": "video", "links": pages }), LOOK_WAIT).await
                     },
                     move |answer| {
                         cosmic::Action::App(Message::Video(VideoMessage::Looked(at, answer)))
@@ -575,15 +578,48 @@ fn add(
         if let (Some(folder), Some(request)) = (&folder, request.as_object_mut()) {
             request.insert("folder".into(), json!(folder));
         }
-        App::ask(request)
+        request
     };
     let mut asks = Vec::with_capacity(videos.len() + 1);
     if !files.is_empty() {
-        asks.push(placed(json!({ "do": "add", "links": files })));
+        asks.extend(asks::parts(&json!({ "do": "add", "links": files })));
     }
-    asks.extend(videos.into_iter().map(|video| placed(video.request)));
-    asks.extend(torrents.into_iter().map(placed));
-    Task::batch(asks)
+    asks.extend(videos.into_iter().map(|video| video.request));
+    asks.extend(torrents);
+    let asks = asks.into_iter().map(placed).collect();
+    Task::perform(asks::add_all(asks, client::WAIT), |(left, failed)| {
+        cosmic::Action::App(Message::Added(left, failed))
+    })
+}
+
+/// The links that the list had no room for, or that the engine did not get
+/// (`failed`): said, and there again with "Try again"
+pub fn left_aside(app: &mut App, links: &[String], failed: Option<&str>) {
+    let reason = match failed {
+        Some(error) if links.is_empty() => return app.failed(error),
+        None if links.is_empty() => return,
+        Some(error) => {
+            eprintln!("Downloads: {error}");
+            if error == asks::REFUSED {
+                problem_words(Problem::Other, false).to_owned()
+            } else {
+                tr("The downloads could not be reached.").to_owned()
+            }
+        }
+        None => fill(
+            tr_n(
+                "{} link left aside: too many downloads are waiting. Try again once some have arrived.",
+                "{} links left aside: too many downloads are waiting. Try again once some have arrived.",
+                links.len() as u64,
+            ),
+            &links.len().to_string(),
+        ),
+    };
+    app.cards.push(Card::new(
+        tr("Add links"),
+        failure::known(reason),
+        Message::AddLinks(links.join("\n")),
+    ));
 }
 
 pub(crate) fn caption<'a>(words: String) -> Element<'a, Message> {

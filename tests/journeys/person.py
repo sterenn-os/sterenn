@@ -10,14 +10,15 @@ from computer import Wrong
 PARENT, PARENT_NAME, PARENT_PASSWORD = "demo", "Alex", "sterennos"
 CHILD, CHILD_NAME, CHILD_PASSWORD = "tom", "Tom", "sterenntom"
 BACKUP_PASSWORD = "polaris"
+PARENTAL_CODE = "2846"
 OURS = "io.github.sterenn_os"
 SITE = "127.0.0.1:8000"
 NOTE = "dinner is at seven"
 LETTER = "a letter to keep"
-# Firefox's first page: its name in each language, or in English when the page
-# opens before its translation
-NEW_TAB = ("New Tab", "Neuer Tab", "Nueva pestaña", "Nouvel onglet", "Nuova scheda", "Nieuw tabblad",
-           "Nowa karta", "Nova aba")
+# Firefox's first page in each language. The first window ever can show it in
+# English: the page opens before its translation is there
+NEW_TAB = {"en": "New Tab", "de": "Neuer Tab", "es": "Nueva pestaña", "fr": "Nouvel onglet", "it": "Nuova scheda",
+           "nl": "Nieuw tabblad", "pl": "Nowa karta", "pt_BR": "Nova aba"}
 
 
 def start(phrase):
@@ -75,7 +76,12 @@ class Person:
         self.screen.still()
         self.screen.type(password)
         self.screen.press("ret")
-        self.computer.expects(f"{name} has no session", f"pgrep -u {user} -x cosmic-panel", 120)
+        # (the panel of a session left open runs before the screen is theirs)
+        self.computer.expects(
+            f"{name} has no session",
+            f'pgrep -u {user} -x cosmic-panel && test "$(loginctl show-user {user} -p State --value)" = active',
+            120,
+        )
 
     def switches_user(self):
         self.screen.press("meta_l", "ctrl", "esc")
@@ -91,7 +97,7 @@ class Person:
     def goes_to(self, site):
         """A site, in Firefox that was just opened (what is typed before its
         window shows is lost)."""
-        self.screen.see(*NEW_TAB, within=90)
+        self.screen.see(*NEW_TAB.values(), within=90)
         self.screen.still(30)
         self.screen.press("ctrl", "l")
         self.screen.type(site)

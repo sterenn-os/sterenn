@@ -180,6 +180,52 @@ fn a_file_removed_comes_back() {
     });
 }
 
+/// A message stays for as long as the pointer is over it, past its 5 seconds,
+/// then goes
+#[test]
+fn a_message_waits_for_the_pointer() {
+    let test = "use_tests::a_message_waits_for_the_pointer";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        engine(json!([file(1, "photos.zip", "done")]), |_, _| json!({}));
+        let away = cosmic::iced::Point::ORIGIN;
+        let on_it = cosmic::iced::Point::new(SIZE.0 / 2.0, SIZE.1 - 35.0);
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.sees("photos.zip");
+        lea.moves_to(away);
+        // The lines of pixels where it shows
+        let bottom = |lea: &mut Person<App>| {
+            let line = 4 * SIZE.0 as usize;
+            lea.pixels()[(SIZE.1 as usize - 70) * line..].to_vec()
+        };
+        let without = bottom(&mut lea);
+        assert!(lea.presses_named("More actions"));
+        lea.clicks("Copy the address");
+        lea.until(|lea| bottom(lea) != without);
+        lea.moves_to(on_it);
+        let start = std::time::Instant::now();
+        lea.until(|_| start.elapsed() > Duration::from_secs(7));
+        assert!(bottom(&mut lea) != without);
+        lea.moves_to(away);
+        // (a moment to come back to it)
+        let start = std::time::Instant::now();
+        lea.until(|lea| bottom(lea) == without);
+        assert!(start.elapsed() > Duration::from_millis(1500));
+        // A finger that touched the place where it shows, before or while it
+        // does, is not there any more
+        lea.taps(on_it);
+        lea.is_answered(Message::Row(1, Act::CopyLink));
+        lea.until(|lea| bottom(lea) != without);
+        lea.until(|lea| bottom(lea) == without);
+        assert!(lea.presses_named("More actions"));
+        lea.clicks("Copy the address");
+        lea.until(|lea| bottom(lea) != without);
+        lea.taps(on_it);
+        lea.until(|lea| bottom(lea) == without);
+    });
+}
+
 /// A file opens with its app. One that no app opens shows in its folder
 #[test]
 fn a_file_opens_or_shows() {

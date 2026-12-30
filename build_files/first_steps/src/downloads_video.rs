@@ -326,8 +326,15 @@ pub fn look(shared: &Shared, link: &str) -> Value {
 }
 
 /// "Download" on videos in Add links: one line for the video, or one for
-/// each of its list, in the height asked
-pub fn add(engine: &mut Engine, link: &str, whole: bool, quality: &str, sound: bool) -> Vec<u64> {
+/// each of its list, in the height asked. With the links that the list has no
+/// room for
+pub fn add(
+    engine: &mut Engine,
+    link: &str,
+    whole: bool,
+    quality: &str,
+    sound: bool,
+) -> (Vec<u64>, Vec<String>) {
     let quality = if sound {
         "sound"
     } else if QUALITIES.contains(&quality) && quality != "sound" {
@@ -359,9 +366,10 @@ pub fn add(engine: &mut Engine, link: &str, whole: bool, quality: &str, sound: b
             duration: None,
         }],
     };
-    let mut ids = Vec::new();
+    let (mut ids, mut left) = (Vec::new(), Vec::new());
     for entry in entries {
         let Some(id) = engine.add(&entry.link) else {
+            left.push(entry.link);
             continue;
         };
         ids.push(id);
@@ -395,7 +403,7 @@ pub fn add(engine: &mut Engine, link: &str, whole: bool, quality: &str, sound: b
         }
     }
     engine.changed();
-    ids
+    (ids, left)
 }
 
 /// A picture for a line, kept with the list

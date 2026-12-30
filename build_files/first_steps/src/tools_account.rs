@@ -113,7 +113,8 @@ impl Account {
             }
             style
         }
-        sterenn_apps::tip::under(
+        // (over the menu's first entry)
+        sterenn_apps::tip::beside(
             widget::button::custom(row)
                 .class(theme::Button::Custom {
                     active: Box::new(|focused, theme| style(theme, focused, false)),
@@ -124,7 +125,9 @@ impl Account {
                 .padding([4, 8])
                 .name(tr(Tool::Picture.title()))
                 .on_press(Message::Open(Some(Tool::Picture))),
-            tr(Tool::Picture.title()),
+            text::body(tr(Tool::Picture.title())),
+            widget::tooltip::Position::Bottom,
+            sterenn_apps::tip::A_MOMENT,
         )
     }
 }

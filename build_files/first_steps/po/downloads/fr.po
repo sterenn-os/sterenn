@@ -356,6 +356,11 @@ msgid_plural "And {} more links left aside."
 msgstr[0] "Et {} autre lien laissé de côté."
 msgstr[1] "Et {} autres liens laissés de côté."
 
+msgid "{} link left aside: too many downloads are waiting. Try again once some have arrived."
+msgid_plural "{} links left aside: too many downloads are waiting. Try again once some have arrived."
+msgstr[0] "{} lien laissé de côté : trop de téléchargements attendent déjà. Réessayez quand certains seront arrivés."
+msgstr[1] "{} liens laissés de côté : trop de téléchargements attendent déjà. Réessayez quand certains seront arrivés."
+
 msgid "Download"
 msgstr "Télécharger"
 

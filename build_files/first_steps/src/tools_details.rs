@@ -19,10 +19,6 @@ pub const TEXTS: &[&str] = &[
 /// the theme, rather than each keeping a copy of App::details
 static COMMANDS: AtomicBool = AtomicBool::new(false);
 
-/// After a moment: a row is a large target, the pointer crossing the page
-/// does not light up every row it passes
-const COMMAND_DELAY: std::time::Duration = std::time::Duration::from_millis(400);
-
 fn file() -> PathBuf {
     system::config_dir().join("sterenn-tools/technical-details")
 }
@@ -60,7 +56,12 @@ pub fn with_command<'a, M: 'a>(
         .align_y(Alignment::Center)
         .push(dim_caption(tr("In a terminal:")))
         .push(text::monotext(command).size(13));
-    sterenn_apps::tip::beside(row, tip, widget::tooltip::Position::Bottom, COMMAND_DELAY)
+    sterenn_apps::tip::beside(
+        row,
+        tip,
+        widget::tooltip::Position::Bottom,
+        sterenn_apps::tip::A_MOMENT,
+    )
 }
 
 /// Shows them, or not, from now on for this account

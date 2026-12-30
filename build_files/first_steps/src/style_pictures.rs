@@ -208,6 +208,30 @@ pub fn round_button<'a, M: Clone + 'a>(
         .apply(crate::whole_pixels::whole_pixels)
 }
 
+/// A symbol on a disc without the accent color (icon_disc has it): what is
+/// not a tool of the window (COSMIC Settings, the guide), and a choice
+/// that has no picture
+pub fn plain_disc<'a, M: 'a>(name: &'static str, size: u16) -> cosmic::Element<'a, M> {
+    super::symbol(name, size / 2)
+        .apply(widget::container)
+        .center(cosmic::iced::Length::Fixed(f32::from(size)))
+        .class(theme::Container::custom(move |theme| {
+            let cosmic = theme.cosmic();
+            let mut background = cosmic.on_bg_color();
+            background.alpha = 0.1;
+            cosmic::iced::widget::container::Style {
+                icon_color: Some(cosmic.on_bg_color().into()),
+                background: Some(cosmic::iced::Color::from(background).into()),
+                border: cosmic::iced::Border {
+                    radius: (f32::from(size) / 2.0).into(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            }
+        }))
+        .into()
+}
+
 #[cfg(test)]
 mod tests {
     use super::{disc_coverage, round_picture, round_pictures, waiting_pictures};

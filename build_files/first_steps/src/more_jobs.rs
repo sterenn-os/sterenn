@@ -4,10 +4,12 @@
 // Also the lists of Install apps, applied.
 
 use super::{TOOLS_HELPER, UPDATES_HELPER};
+use crate::after_close;
 use crate::apps::{self, CATEGORIES};
 use crate::devtools::{self, ToolKind};
 use crate::failure::{self, Outcome};
 use crate::flatpaks;
+use crate::i18n::tr;
 use std::collections::BTreeSet;
 
 /// Every change a button makes
@@ -136,6 +138,14 @@ impl Job {
         }
     }
 
+    /// Runs its command, told of once the window is closed
+    pub(super) fn runs(self) -> impl Future<Output = Outcome> {
+        let (program, args) = self.command();
+        let args = args.into_iter().map(str::to_owned).collect();
+        let run = failure::run(program, args, None);
+        after_close::told_done(tr(self.title()), self.done().map_or("", tr), run)
+    }
+
     /// Said when it worked (the rows show the rest)
     pub(super) fn done(self) -> Option<&'static str> {
         match self {
@@ -176,17 +186,23 @@ pub(crate) async fn apply_list(
         }
     }
     let mut result = Ok(());
+    // What is still to do after each of them
+    let old_flatpaks = !old_apps.is_empty();
+    let flatpaks = !apps.is_empty() || old_flatpaks;
+    let old_brews = !old_formulas.is_empty() || !old_casks.is_empty();
     if (!formulas.is_empty() || !casks.is_empty())
-        && let Err(error) = devtools::brew_install(formulas, casks).await
+        && let install = devtools::brew_install(formulas, casks)
+        && let Err(error) = after_close::step(old_brews || flatpaks, install).await
     {
         result = Err(failure::failure(&error));
     }
-    if (!old_formulas.is_empty() || !old_casks.is_empty())
-        && let Err(error) = devtools::brew_remove(old_formulas, old_casks).await
+    if old_brews
+        && let remove = devtools::brew_remove(old_formulas, old_casks)
+        && let Err(error) = after_close::step(flatpaks, remove).await
     {
         result = Err(failure::failure(&error));
     }
-    match flatpaks::install(apps).await {
+    match after_close::step(old_flatpaks, flatpaks::install(apps)).await {
         Some(Ok(())) => {}
         Some(Err(failure)) => result = Err(failure),
         None => return None,

@@ -214,3 +214,82 @@ fn a_full_disk_is_tidied() {
         assert!(host.calls().contains(&install.to_owned()));
     });
 }
+
+/// Léa closes the window while it cleans up. The cleaning goes on, and a
+/// notification will tell its end
+#[test]
+fn a_window_closed_leaves_what_it_does() {
+    let test = "more::use_tests::a_window_closed_leaves_what_it_does";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(
+            host,
+            "sterenn-clean",
+            r#"while [ -d "$ROOT" ] && [ ! -e "$ROOT/go" ]; do sleep 0.01; done"#,
+        );
+        let mut lea = on(Tool::Space);
+        lea.clicks("Clean up");
+        lea.sees("Cleaning up…");
+        let left = lea.leaves_running(host);
+        assert!(left.contains("\"title\":\"Clean up\""), "{left}");
+        host.write("/go", "");
+        // Nothing runs: nobody waits
+        let before = host.calls().len();
+        on(Tool::Space).closes();
+        let after = host.calls().split_off(before);
+        assert!(
+            !after.iter().any(|call| call.starts_with("sterenn-notify")),
+            "{after:?}"
+        );
+    });
+}
+
+/// Léa closes the window while her apps are installed: what nobody starts any
+/// more then, or what did not work before, is what will be said
+#[test]
+fn a_list_left_is_not_told_as_done() {
+    let test = "more::use_tests::a_list_left_is_not_told_as_done";
+    on_a_new_account(test, |host| {
+        use crate::apps::{DEVELOPMENT, GAMES};
+        use crate::devtools::ToolKind;
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        let waits = r#"case "$1" in install|uninstall)
+            [ ! -e "$ROOT/fails" ] || { rm "$ROOT/fails"; exit 1; }
+            while [ -d "$ROOT" ] && [ ! -e "$ROOT/go" ]; do sleep 0.01; done ;; esac"#;
+        gives(host, "flatpak", waits);
+        let theirs = crate::apps::CATEGORIES[GAMES].tools().position(|tool| {
+            matches!(tool.kind, ToolKind::Flatpak(app) if crate::flatpaks::repo(app).is_some())
+        });
+        let theirs = theirs.expect("an app from its publisher");
+        // An app to add and one to remove, or one that comes after it. The
+        // first one that does not work, or a tool without Homebrew, then an app
+        for (list, installed, chosen, more, failed) in [
+            (GAMES, vec![0], vec![1], true, false),
+            (GAMES, vec![], vec![1, theirs], true, false),
+            (GAMES, vec![], vec![1], false, false),
+            (GAMES, vec![], vec![1, theirs], false, true),
+            (DEVELOPMENT, vec![], vec![0, 1], false, true),
+        ] {
+            let mut lea = on(Tool::Apps);
+            lea.until(|lea| lea.window.app.more.state.is_some());
+            let page = &mut lea.window.app.more;
+            page.state.as_mut().unwrap().installed[list] = installed.into_iter().collect();
+            page.chosen[list] = chosen.into_iter().collect();
+            let before = host.calls().len();
+            let fails = failed && list == GAMES;
+            if fails {
+                host.write("/fails", "");
+            }
+            lea.is_answered(crate::Message::More(super::Message::ListApply(list)));
+            let installs = |call: &&String| call.starts_with("flatpak install");
+            let installs = || host.calls()[before..].iter().filter(installs).count();
+            lea.until(|_| installs() > usize::from(fails));
+            let left = lea.leaves_running(host);
+            assert!(left.contains(&format!("\"more\":{more}")), "{left}");
+            assert_eq!(!left.contains("\"failed\":null"), failed, "{left}");
+        }
+        host.write("/go", "");
+    });
+}

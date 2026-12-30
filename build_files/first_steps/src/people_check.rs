@@ -18,12 +18,10 @@ use sterenn_apps::{host::Host, i18n};
 #[path = "waits_check.rs"]
 mod waits;
 
-/// How long each of them stays, the screens near the first one first
-const STAYS: Duration = Duration::from_secs(25);
-
-/// The same when the programs are slow, as each press takes longer: enough
-/// for every screen (8 minutes for Control Center on 4 cores)
-const STAYS_WHEN_SLOW: Duration = Duration::from_secs(900);
+/// How long each of them stays at most, the screens near the first one first:
+/// twice what the longest walk takes on GitHub's machines (15 minutes, Parental
+/// controls for the one who does not wait)
+const STAYS: Duration = Duration::from_secs(1800);
 
 /// From how many screens a control of the same name is pressed: some show on
 /// every page
@@ -93,21 +91,24 @@ where
 }
 
 /// Goes from screen to screen: `each` one is seen once, with the way to it
-/// and what can be pressed there. `types`: in the fields too
+/// and what can be pressed there. `types`: in the fields too. Tells when `who`
+/// had no time for every screen
 fn visits<A: Application>(
+    who: &str,
     open: &impl Fn() -> Person<A>,
     stays: Duration,
     types: bool,
     mut each: impl FnMut(&[String], Person<A>, &[Shown]),
-) where
+) -> Option<String>
+where
     A::Message: Send + 'static,
 {
     let start = Instant::now();
     let mut seen = HashSet::new();
     let mut pressed: HashMap<String, usize> = HashMap::new();
     let mut ways = VecDeque::from([Vec::<String>::new()]);
-    while let Some(way) = ways.pop_front()
-        && start.elapsed() < stays
+    while start.elapsed() < stays
+        && let Some(way) = ways.pop_front()
     {
         let Some(mut person) = goes(open, &way) else {
             continue;
@@ -129,7 +130,12 @@ fn visits<A: Application>(
             ways.push_back(next);
         }
     }
-    eprintln!("{} screens, {} ways left", seen.len(), ways.len());
+    let (screens, left) = (seen.len(), ways.len());
+    eprintln!(
+        "{who}: {screens} screens, {left} ways left, {:?}",
+        start.elapsed()
+    );
+    (left > 0).then(|| format!("{who}: no time for {left} ways, after {screens} screens"))
 }
 
 pub fn goes_wrong<A: Application>(host: &Host, open: &impl Fn() -> Person<A>) -> Vec<String>
@@ -153,7 +159,7 @@ where
     A::Message: Send + 'static,
 {
     let mut wrong = Vec::new();
-    visits(open, STAYS, false, |way, mut person, offers| {
+    let left = visits("keyboard", open, STAYS, false, |way, mut person, offers| {
         let mut tells = |control: &Shown, what: &str| {
             wrong.push(format!("{} > {}: {what}", way.join(" > "), control.words));
         };
@@ -188,6 +194,7 @@ where
             }
         }
     });
+    wrong.extend(left);
     wrong
 }
 
@@ -215,7 +222,7 @@ where
     A::Message: Send + 'static,
 {
     let mut wrong = Vec::new();
-    visits(open, STAYS, false, |way, _, offers| {
+    let left = visits("twice", open, STAYS, false, |way, _, offers| {
         for control in offers.iter().filter(|control| !control.field) {
             let name = &control.words;
             let (Some(mut once), Some(mut twice)) = (goes(open, way), goes(open, way)) else {
@@ -257,6 +264,7 @@ where
             }
         }
     });
+    wrong.extend(left);
     wrong
 }
 
@@ -279,7 +287,7 @@ where
         }
     }
     let mut wrong = Vec::new();
-    visits(open, STAYS_WHEN_SLOW, false, |way, first, offers| {
+    let left = visits("slow", open, STAYS, false, |way, first, offers| {
         let way = way.to_vec();
         if first.frozen >= SLOW {
             wrong.push(format!("{} > the window waits", way.join(" > ")));
@@ -298,6 +306,7 @@ where
             }
         }
     });
+    wrong.extend(left);
     for (file, script) in quick {
         std::fs::write(file, script).expect("a program");
     }
@@ -336,7 +345,7 @@ where
     let works = host.path("works");
     breaks(host, &works);
     let mut wrong = Vec::new();
-    visits(open, STAYS, false, |way, _, offers| {
+    let left = visits("fails", open, STAYS, false, |way, _, offers| {
         for control in offers.iter().filter(|control| !control.field) {
             let name = &control.words;
             let (Some(mut failed), Some(mut well)) = (goes(open, way), goes(open, way)) else {
@@ -364,6 +373,7 @@ where
             }
         }
     });
+    wrong.extend(left);
     wrong
 }
 
@@ -472,7 +482,7 @@ where
     breaks(host, &works);
     let mut wrong = Vec::new();
     let mut tried = Tried::default();
-    visits(open, STAYS_WHEN_SLOW, true, |way, mut here, offers| {
+    let left = visits("leaves", open, STAYS, true, |way, mut here, offers| {
         for control in here.all_controls() {
             let all = if control.disabled {
                 &mut tried.greyed
@@ -558,6 +568,7 @@ where
             }
         }
     });
+    wrong.extend(left);
     let greyed: Vec<_> = tried.greyed.difference(&tried.pressed).collect();
     eprintln!(
         "leaves in the middle: {} waits, {} dialogs, {} gestures ({} not reached again), {} wrong, always greyed: {greyed:?}",

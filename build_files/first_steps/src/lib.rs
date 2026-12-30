@@ -17,6 +17,7 @@ pub use sterenn_core::{
     parental_sites, process, state_files, units, versions,
 };
 
+pub mod after_close;
 pub mod apps;
 pub mod backup_status;
 mod columns;
@@ -52,7 +53,9 @@ pub const WORKSPACE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 /// Ends the app once its window is closed, without libcosmic's own exit:
 /// its Wayland thread can destroy a window's rounded corners after the
 /// display connection is gone, a crash in libwayland as the app closes.
+/// What a button started and that still runs is waited for (after_close.rs)
 pub fn quit() -> ! {
+    after_close::leaves();
     host::quit()
 }
 

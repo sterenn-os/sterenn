@@ -24,8 +24,9 @@ use sterenn_apps::toasts::{Toasts, to_read};
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
 use sterenn_apps::{
-    failure, host, hours, i18n, notice, parental_apps, parental_browsers, parental_code,
-    parental_requests, parental_rules, parental_sites, process, space_key, style, units,
+    after_close, failure, host, hours, i18n, notice, parental_apps, parental_browsers,
+    parental_code, parental_requests, parental_rules, parental_sites, process, space_key, style,
+    units,
 };
 
 #[cfg(test)]
@@ -128,6 +129,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         parental_panel::run()?;
         return Ok(());
     }
+    after_close::from(tr("Parental controls"), "sterenn-parental-controls");
     let mode = if args.iter().any(|arg| arg == "--more-time") {
         Mode::MoreTime
     } else if let Some(item) = parental_ask::asked(&args) {

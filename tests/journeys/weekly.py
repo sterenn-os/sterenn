@@ -52,13 +52,24 @@ def child_has(person, **rules):
     computer.expects("the child has no rules", f"/usr/libexec/sterenn-parental-daemon status | grep -q '^{CHILD}: '")
 
 
+def has_used(computer, seconds):
+    """The child's screen time today."""
+    today = json.dumps({"date": computer.does("date +%F"), "weekday": int(computer.does("date +%u")), "seconds": seconds})
+    computer.does(f"cat > /var/lib/sterenn/parental-controls/{CHILD}.json", f'{{"today":{today}}}')
+
+
 def child_is_sent_away(person, reason, until):
-    """The child's session closes by itself. The login screen then says why it
-    opens no other."""
+    """The child's session closes by itself, and no other opens."""
     screen, computer = person.screen, person.computer
     screen.see(CHILD_NAME, within=240)
     computer.expects("the child's session is still open", f"! pgrep -u {CHILD} -x cosmic-panel")
     screen.shot("child-sent-away")
+    child_is_refused(person, reason, until)
+
+
+def child_is_refused(person, reason, until):
+    """The login screen opens no session to the child, and says why."""
+    screen, computer = person.screen, person.computer
     screen.click(CHILD_NAME, up=50)
     screen.still()
     screen.type(CHILD_PASSWORD)
@@ -130,8 +141,7 @@ def end_of_screen_time(person):
     screen, computer, t = person.screen, person.computer, person.t
     child_has(person, limit={"enabled": True, "weekdays": 60, "weekend": 60})
     # Four minutes and a half are left
-    today = json.dumps({"date": computer.does("date +%F"), "weekday": int(computer.does("date +%u")), "seconds": 3330})
-    computer.does(f"cat > /var/lib/sterenn/parental-controls/{CHILD}.json", f'{{"today":{today}}}')
+    has_used(computer, 3330)
     person.switches_user()
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
     screen.see(*closing(t), within=90)
@@ -154,6 +164,21 @@ def bedtime(person):
     screen.see(t("{} left", "1 min"), within=360)
     clock = f"{hours['end'] // 60:02}:{hours['end'] % 60:02}"
     child_is_sent_away(person, t("It is bedtime."), t("You can log in again at {}.", clock))
+
+
+def next_morning(person):
+    """The screen time that was over starts anew with the day. (the last one
+    of its evening: the clock stays ahead)"""
+    screen, computer, t = person.screen, person.computer, person.t
+    child_has(person, limit={"enabled": True, "weekdays": 60, "weekend": 60})
+    has_used(computer, 3600)
+    person.switches_user()
+    child_is_refused(person, t("Screen time is over for today."), t("You can log in again tomorrow."))
+    computer.does("timedatectl set-ntp false && date -s 'tomorrow 10:00'")
+    person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
+    screen.shot("next-morning")
+    computer.expects("the day before still counts",
+                     f"/usr/libexec/sterenn-parental-daemon status | grep -q '^{CHILD}: used [0-9]\\{{1,3\\}}s, allowed 3600s'")
 
 
 # --- Another version of the system, and back
@@ -295,7 +320,7 @@ def nvidia_edition(person):
 
 
 PARTS = {
-    "evening": [away_from_the_computer, blocked_site, end_of_screen_time, bedtime],
+    "evening": [away_from_the_computer, blocked_site, end_of_screen_time, bedtime, next_morning],
     "versions": [family_moves_in, new_features_early, back_from_early, nvidia_edition, back_from_nvidia],
 }
 NEEDS = {

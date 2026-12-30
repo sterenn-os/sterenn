@@ -167,7 +167,8 @@ impl Page {
             let button = match picture {
                 Some(handle) => style::picture_button(handle, size, picked, name.clone(), pick),
                 None => style::round_button(
-                    common::tool_icon(symbol, size),
+                    // (no accent color on a choice: its ring says it is picked)
+                    style::plain_disc(symbol, size),
                     size,
                     picked,
                     name.clone(),

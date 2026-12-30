@@ -4,17 +4,33 @@
 //
 // It prints the notification's number (--print-id), and with --wait stays
 // until it closes, then prints the button pressed, if one was.
+//
+// With --after-close alone, it is in the place of an app whose window was
+// closed while something it started still ran: it waits for the end, and
+// tells it (after_close.rs).
 
 use futures_util::StreamExt;
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::Path;
+use std::time::Duration;
+use sterenn_apps::after_close::{self, Ended, Left};
+use sterenn_apps::i18n::{self, fill, tr};
 use sterenn_apps::notice;
 use zbus::message::Type;
 use zbus::{Connection, MatchRule, Message, MessageStream, Variant};
 
 const SERVER: &str = "org.freedesktop.Notifications";
 const PATH: &str = "/org/freedesktop/Notifications";
+
+pub const TEXTS: &[&str] = &[
+    "“{}” is done",
+    "“{}” is not finished",
+    "Its window was closed before the end. Open it again to go on.",
+];
+
+/// What went well this soon after its window is not told
+const SOON: Duration = Duration::from_secs(3);
 
 /// How the notification shows, from the command line
 #[derive(Debug, Default, PartialEq)]
@@ -38,6 +54,26 @@ pub fn command_line(args: &[String]) -> Option<i32> {
     if Path::new(name).file_name() != Path::new(notice::PROGRAM).file_name() {
         return None;
     }
+    if options == [after_close::OPTION] {
+        i18n::init(&i18n::TOOLS);
+        let mut left = Left::read();
+        let (app, icon) = left.app.take().unwrap_or_else(|| {
+            let app = tr("Control Center").to_owned();
+            (app, "sterenn-tools".to_owned())
+        });
+        let options = Options {
+            app,
+            icon,
+            expires: -1,
+            ..Options::default()
+        };
+        left.each_end(|ended| {
+            if let Some((title, body)) = end(ended) {
+                sends(&options, (&title, &body));
+            }
+        });
+        return Some(0);
+    }
     let Some(options) = Options::parse(options) else {
         eprintln!(
             "Usage: sterenn-notify [--app-name NAME] [--icon ICON] [--urgency normal|critical] \
@@ -50,6 +86,27 @@ pub fn command_line(args: &[String]) -> Option<i32> {
         eprintln!("sterenn-notify: {error}");
         return Some(1);
     }
+    Some(sends(&options, notice::words(&text)))
+}
+
+/// What is told of a work that ended after its window: a title and a body.
+/// None: nothing, the person took it back or it is soon done
+fn end(ended: Ended) -> Option<(String, String)> {
+    let (title, body) = match ended.outcome {
+        None => return None,
+        Some(Err(failure)) => ("“{}” did not work", failure.reason()),
+        Some(Ok(())) if ended.more => (
+            "“{}” is not finished",
+            tr("Its window was closed before the end. Open it again to go on.").to_owned(),
+        ),
+        Some(Ok(())) if ended.after < SOON => return None,
+        Some(Ok(())) => ("“{}” is done", ended.done),
+    };
+    Some((fill(tr(title), &ended.title), body))
+}
+
+/// Sends a notification, and gives the exit code
+fn sends(options: &Options, words: (&str, &str)) -> i32 {
     let shown = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -57,16 +114,16 @@ pub fn command_line(args: &[String]) -> Option<i32> {
         .and_then(|runtime| {
             runtime.block_on(async {
                 let bus = Connection::session().await?;
-                show(&bus, &options, notice::words(&text), &mut std::io::stdout()).await
+                show(&bus, options, words, &mut std::io::stdout()).await
             })
         });
-    Some(match shown {
+    match shown {
         Ok(()) => 0,
         Err(error) => {
             eprintln!("sterenn-notify: {error}");
             1
         }
-    })
+    }
 }
 
 impl Options {

@@ -75,7 +75,11 @@ impl App {
             ..Account::default()
         });
         self.card = None;
-        Task::perform(failure::run("pkexec", args, Some(input)), move |result| {
+        // (then the apps for children are installed)
+        let more = !self.kids_to_install().is_empty();
+        let run = after_close::step(more, failure::run("pkexec", args, Some(input)));
+        let run = after_close::told(tr("Add a child account"), run);
+        Task::perform(run, move |result| {
             cosmic::Action::App(Message::Created(user.clone(), result))
         })
     }

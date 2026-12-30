@@ -174,6 +174,27 @@ fn someone_helps_from_afar() {
     });
 }
 
+/// The window closed while RustDesk is installed: it does not open by itself
+/// then, and that is what will be said
+#[test]
+fn no_help_without_the_window() {
+    let test = "help_use_tests::no_help_without_the_window";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        let installs = r#"[ "$1" != install ] ||
+            while [ -d "$ROOT" ] && [ ! -e "$ROOT/go" ]; do sleep 0.01; done"#;
+        gives(host, "flatpak", installs);
+        let mut lea = on(Tool::RemoteHelp);
+        lea.clicks("Start");
+        lea.until(|_| host.calls().iter().any(|call| call.contains("install")));
+        let left = lea.leaves_running(host);
+        assert!(left.contains("\"more\":true"), "{left}");
+        assert!(left.contains("\"title\":\"Get help from someone close\""));
+        host.write("/go", "");
+    });
+}
+
 /// A computer with 32 GB of memory and an AMD card of 8 GB, where Homebrew
 /// is Léa's
 fn a_strong_computer(host: &Host) {
