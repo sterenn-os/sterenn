@@ -212,6 +212,14 @@ install -pm 0644 /usr/share/licenses/glibc/COPYING.LIB /usr/share/licenses/stere
 rm -rf "/tmp/${SEVEN_ZIP_ASSET}" /tmp/7zip
 /usr/libexec/sterenn-7zip/7zz | grep -F "7-Zip (z) ${SEVEN_ZIP_VERSION} "
 
+# The commands that Homebrew has, for the terminal's message about a missing one
+# (sterenn-command-not-found): Homebrew's list of the day
+curl -fsSL --compressed --retry 5 --retry-delay 10 --retry-all-errors -o /tmp/homebrew-formulas.json \
+    https://formulae.brew.sh/api/formula.json
+python3 -I /ctx/build_files/homebrew_commands.py < /tmp/homebrew-formulas.json \
+    > /usr/share/sterenn/homebrew-commands.txt
+rm /tmp/homebrew-formulas.json
+
 # Removed packages (Firefox comes as a flatpak)
 EXCLUDED_PACKAGES=(
     fedora-bookmarks

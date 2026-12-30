@@ -948,6 +948,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
 | `sterenn-docs` | The guide launcher, the "?" and the guide links of the apps | The page of the guide in the session's language: the website's, or the image's copy (`/usr/share/sterenn/guide`) when the website does not answer |
 | `sterenn-tips` | The terminal's welcome | A tip |
+| `sterenn-command-not-found` | bash, zsh (`/etc/profile.d/sterenn-command-not-found.sh`) and fish (`vendor_functions.d`), for a missing command typed in a terminal | How to add it, when Homebrew or `ujust install-dev-tools` has it: the line to type, or for an account other than Homebrew's, which one can. Nothing otherwise, nor for a child whose applications are validated: the shell prints its usual message. The list of Homebrew's commands (`/usr/share/sterenn/homebrew-commands.txt`) is made by each image build (`build_files/homebrew_commands.py`), so nothing is asked of the network |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |
 | `sterenn-reset-password` (`iso_files/welcome/`) | The live session | A new password for an account of the installed system |
 | `sterenn-live-start` (`iso_files/live/`) | greetd's first session, in the live session | The language screen (`sterenn-tour --live-start`), then the desktop in the language chosen. The desktop in the system's language when the screen fails |
@@ -969,7 +970,7 @@ Variables the programs read, for the tests and the screenshots:
 | `STERENN_REPORT_ERROR` | `sterenn-report-bug` | The error a failure card adds to the bug report |
 | `STERENN_DEFAULTS_DIR`, `STERENN_MANIFEST`, `STERENN_PREVIOUS` | `sterenn-migrate-defaults` | Its folders and lists, for its test (`build_files/migrate-defaults-test.sh`) |
 | `STERENN_TIPS_DIR` | `sterenn-tips` | The folder of the tips |
-| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant`, `sterenn-dev-containers` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for their tests (`tests/check-scripts.sh`, `tests/check-ai-assistant.sh`) |
+| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant`, `sterenn-dev-containers`, `sterenn-command-not-found` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for their tests (`tests/check-scripts.sh`, `tests/check-ai-assistant.sh`, `tests/check-command-not-found.py`) |
 
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)

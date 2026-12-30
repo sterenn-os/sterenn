@@ -71,12 +71,14 @@ Los modelos, Goose y llmman tienen la licencia Apache 2.0. linux-mcp-server tien
 </dl>
 
 ## Herramientas de línea de comandos: Homebrew {#homebrew | Homebrew}
-Las herramientas de línea de comandos se instalan en tu carpeta personal con Homebrew:
+Las herramientas de línea de comandos se instalan con Homebrew:
 
 ```
 brew search ripgrep
 brew install ripgrep
 ```
+
+Cuando falta un comando y Homebrew lo tiene, la terminal muestra la línea que hay que escribir. Homebrew pertenece a la primera cuenta del ordenador, que añade las herramientas también para las demás.
 
 ## Paquetes de otras distribuciones: Distrobox {#distrobox | Distrobox}
 Un paquete que solo existe para otra distribución funciona en un contenedor que comparte tu carpeta personal. **DistroShelf** los crea con una ventana, o en una terminal:

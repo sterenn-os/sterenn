@@ -1910,6 +1910,29 @@ systemctl --global is-enabled speech-dispatcher.socket
 
 # Homebrew sends no usage statistics
 grep -qx 'HOMEBREW_NO_ANALYTICS=1' /etc/homebrew/brew.env
+# The list of its commands is whole. In each shell, a missing command that it
+# has gets the way to add it. Another one, or a script, gets the shell's own
+# message (the choices and texts: tests/check-command-not-found.py)
+commands=/usr/share/sterenn/homebrew-commands.txt
+if (( $(wc -l < "${commands}") < 15000 )) || ! grep -qx 'ncdu ncdu' "${commands}" \
+    || grep -vE '^[A-Za-z0-9][A-Za-z0-9._+-]*( [a-z0-9][a-z0-9@._+-]*){1,3}$' "${commands}"; then
+    echo "${commands} is not the list of Homebrew's commands"; exit 1
+fi
+install -d -o nobody /tmp/typed
+install -o nobody /dev/null /tmp/typed/.zshrc  # (or zsh asks for its settings)
+install -D /dev/null /tmp/typed/brew/bin/brew
+for start in "bash -lic" "zsh -ic" "fish -ic" "bash -lc" "zsh -lc" "fish -c"; do
+    for missing in ncdu sterenn-none; do
+        said="$(timeout 60 env HOME=/tmp/typed LANG=fr_FR.UTF-8 TERM=xterm STERENN_BREW_PREFIX=/tmp/typed/brew \
+            setpriv --reuid=nobody --clear-groups python3 -Ic 'import os, pty, sys
+print("status", os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' ${start} "${missing}" < /dev/null)"
+        right="brew install ${missing}"
+        [[ "${start} ${missing}" == *"ic ncdu" ]] || right="not found|introuvable|Unknown command"
+        [[ "${said}" =~ (${right}) && "${said}" == *"status 127" ]] \
+            || { echo "The message about ${missing} is not right with ${start}: ${said}"; exit 1; }
+    done
+done
+rm -r /tmp/typed
 
 # How exposed our system services are (systemd-analyze security, from 0.0,
 # the most confined, to 10.0): none may get worse than its score below, so

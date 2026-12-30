@@ -1,0 +1,4 @@
+{command} is niet geïnstalleerd. Toevoegen:
+{command} is niet geïnstalleerd. Toevoegen, naar keuze:
+{command} is niet geïnstalleerd. Het account {account} kan het toevoegen:
+{command} is niet geïnstalleerd. Het account {account} kan het toevoegen, naar keuze:

@@ -256,6 +256,9 @@ still missing.
   `system_files/usr/share/polkit-1/actions/io.github.sterenn_os.*.policy`.
 - Terminal tips: copy `system_files/usr/share/sterenn/tips/en.txt` to
   `<language>.txt`, one tip per line, in the same order.
+- The terminal's message about a missing command: copy
+  `system_files/usr/share/sterenn/command-not-found/en.txt` to
+  `<language>.txt`, the same lines in the same order.
 - Launchers: add `Name[<language>]` and `Comment[<language>]` (and
   `Keywords[<language>]`) to the `.desktop` files of `system_files/` and
   `iso_files/welcome/`.

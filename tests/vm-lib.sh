@@ -603,9 +603,16 @@ sound_checks() {
 
 # Homebrew, which the command line and developer tools recipes use
 # (60-custom.just): the test user's terminal finds it, and it installs, runs
-# and removes a small formula from its prebuilt bottles. Returns 1 if not.
+# and removes a small formula from its prebuilt bottles. Before that, a
+# terminal says how to add this missing command, and to another account, who
+# can. Returns 1 if not.
 brew_checks() {
-    local output
+    local output ask="python3 -Ic 'import pty; pty.spawn([\"bash\", \"-lic\", \"hello\"])' < /dev/null"
+    output="$(vm "cd / && runuser -u ${DEMO_USER} -- ${ask}; runuser -u nobody -- ${ask}" 2>&1)"
+    if [[ "${output}" != *"brew install hello"*Alex*"brew install hello"* ]]; then
+        echo "::error::A missing command: the terminal does not say how to add it: $(tr '\n' ';' <<<"${output}" | cut -c1-1500)"
+        return 1
+    fi
     output="$(vm "runuser -u ${DEMO_USER} -- env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 \
         bash -lic 'cd && command -v brew && brew install --quiet hello && hello && brew uninstall --quiet hello'" 2>&1)" \
         && grep -qx 'Hello, world!' <<<"${output}" && return 0

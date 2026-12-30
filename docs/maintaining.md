@@ -602,6 +602,7 @@ step. The usual causes:
 | Image build: "The base starts, or gives rights to, other things than …" | The same, for Fedora's image and `02-desktop-base.sh` (`build_files/image-diff/base.txt`) | Check each line, as for the images' lists below |
 | Image build: "The image changes its base or Homebrew's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora's updates. Testing builds of `main` still publish when package names alone differ. Anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it still has the same key (`build_files/image-diff`) |
+| Image build: `homebrew_commands.py` stops, or "homebrew-commands.txt is not the list of Homebrew's commands" | Homebrew changed its public data, `formula.json` ([its API](https://formulae.brew.sh/docs/api/)) | Adapt `build_files/homebrew_commands.py`, and the formulas that `tests/check-command-not-found.py` gives it |
 | "Test the whole system": something is "not on the list", "not on the page" or later than its last value | An update of Fedora or of an app brought a right, a site or a delay, or a change of ours did | See what brought it, then add it to the part's list with its reason (`tests/system/*.toml`), after the Privacy page in every language for a site, or fix it |
 | "Check the details": a word "is not in the dictionary" | A mistake, or a word that the dictionary lacks | Fix the text, or add the word to `tests/spelling` |
 | "Check the published site": a value of `tests/published-state.json` went down | A score or a record changed outside the repository | Set it right where it is published. Raise the value in the file once it is better |
@@ -1334,8 +1335,8 @@ change, so an update only downloads the layers that did:
   caches for a directory at 0, while any other fixed time makes it write
   them again.
 - The files every build writes again (its version, the package database,
-  caches made by the installs) form a component of their own, in one small
-  layer.
+  caches made by the installs, the list of Homebrew's commands) form a
+  component of their own, in one small layer.
 - `60-initramfs.sh` builds the initramfs without the build's version, so the
   same packages give the same 250 MB file.
 
