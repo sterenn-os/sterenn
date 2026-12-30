@@ -335,12 +335,12 @@ uploads the ISO to Cloudflare R2 once `stable` has moved.
   revert the pull request "ISO: Build one ISO with image-builder", which holds
   the publishing and the website too.
 - **A version from before the single ISO** has a website with a second
-  download, for NVIDIA, whose file is deleted when an ISO is published. While
-  such a version is `stable` (the first single ISO, or a recall), deploy the
-  website by hand once the new ISO is online and the promotion's own website
-  run has ended: `pages.yml` with, as `ref`, a branch made from `stable`'s
-  commit that takes only `website/` from `main`
-  (`git checkout origin/main -- website`).
+  download, for NVIDIA, whose file is deleted when an ISO is published. After
+  a recall to one, once its ISO is online, run `pages.yml` with a branch as
+  `ref`: `stable`'s commit, and `iso_nvidia_name="${iso_name}"` in its
+  `website/build.sh`. Both buttons then give the single ISO. Do it again after
+  each run of `promote-stable.yml` while that version is `stable`: it deploys
+  the website of `stable` as it was.
 
 ## COSMIC updates
 
