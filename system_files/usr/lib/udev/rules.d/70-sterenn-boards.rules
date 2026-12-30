@@ -8,8 +8,9 @@ ACTION=="remove", GOTO="sterenn_boards_end"
 SUBSYSTEM!="tty|usb", GOTO="sterenn_boards_end"
 SUBSYSTEM=="usb", ENV{DEVTYPE}!="usb_device", GOTO="sterenn_boards_end"
 
-# Arduino, Espressif (ESP32), Raspberry Pi Pico, Adafruit, Seeed, SparkFun
-ENV{ID_VENDOR_ID}=="2341|2a03|303a|2e8a|239a|2886|1b4f", ENV{STERENN_BOARD}="1"
+# Arduino, Espressif (ESP32), Raspberry Pi Pico, Adafruit, Seeed, SparkFun,
+# then the two others that Arduino's boards show (NXP, a board as a USB stick)
+ENV{ID_VENDOR_ID}=="2341|2a03|303a|2e8a|239a|2886|1b4f|1fc9|0525", ENV{STERENN_BOARD}="1"
 # micro:bit
 ENV{ID_VENDOR_ID}=="0d28", ENV{ID_MODEL_ID}=="0204", ENV{STERENN_BOARD}="1"
 # Teensy

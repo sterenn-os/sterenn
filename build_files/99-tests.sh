@@ -20,6 +20,13 @@ grep -q '^function version-script-commit()' /usr/lib/ublue/setup-services/libset
 # Universal Blue's images are checked: the NVIDIA modules come from them, and
 # a computer that was switched from one of them can go back to it
 jq -e '.transports.docker."ghcr.io/ublue-os"' /etc/containers/policy.json >/dev/null
+# Every key that the policy of container images names is here: an image whose
+# key is missing is refused
+for key in $(jq -r '.. | objects | .keyPath?, .keyPaths[]?, .rekorPublicKeyPath? | values' /etc/containers/policy.json); do
+    test -s "${key}" || { echo "/etc/containers/policy.json: no key ${key}"; exit 1; }
+done
+# (without a rule for one of its entries, nothing can read the policy)
+jq -e 'all(.transports[][]; length > 0)' /etc/containers/policy.json >/dev/null
 # Profile pictures: the 22 Sterenn OS avatars only (512x512 PNG), and the
 # picture COSMIC Settings uses for accounts without one (pop-robot.png, a
 # Pop!_OS file) is the planet avatar
@@ -737,7 +744,6 @@ systemctl --global is-enabled sterenn-session-watch.service
 test "$(readlink /usr/libexec/sterenn-session-watch)" = sterenn-tools
 test "$(readlink /usr/libexec/sterenn-notify)" = sterenn-tools
 test -x /usr/bin/gio
-udevadm verify --no-style /usr/lib/udev/rules.d/60-sterenn-usb-cache.rules
 test -x /usr/libexec/sterenn-usb-cache
 command -v lsblk >/dev/null
 # The AI assistant's model server: enabled by an account that sets it up,
@@ -864,6 +870,20 @@ test -n "$(find "${licenses}/uupd" -maxdepth 1 -type f)"
 grep -q "^ISC License" "${licenses}/starship/LICENSE"
 grep -q "unRAR" "${licenses}/sterenn-7zip/License.txt"
 grep -q "GNU LESSER GENERAL PUBLIC LICENSE" "${licenses}/sterenn-7zip/COPYING.LIB"
+# What comes from other repositories than Fedora's: a package has its license,
+# or one built with it, or we add it
+declare -A licensed=()
+while read -r package source; do
+    # (some don't say which of their files are licenses)
+    licensed["${source}"]+="$({ rpm -q --licensefiles "${package}"
+        rpm -ql "${package}" | grep "^${licenses}/"
+        find "${licenses}/${package}"; } 2>/dev/null | tr '\n' '\0' \
+        | find -L -files0-from - -maxdepth 0 -type f -size +0 -print -quit 2>/dev/null || true)"
+done < <(rpm -qa --qf '%{NAME} %{SOURCERPM} %{VENDOR}\n' | awk '$3 != "Fedora" && $1 != "gpg-pubkey" { print $1, $2 }')
+(( ${#licensed[@]} > 0 ))
+for source in "${!licensed[@]}"; do
+    [[ -n "${licensed[${source}]}" ]] || { echo "${source}: no license in ${licenses}"; exit 1; }
+done
 # The Nerd Font symbols, the COSMIC theme bundles (wallpapers) and the cursors
 test -s "${licenses}/nerd-fonts-symbols/LICENSE"
 test -n "$(find "${licenses}/cosmic-theme-bundles" -maxdepth 1 -type f -size +0)"
@@ -902,10 +922,21 @@ done
 test -s "${rules}/71-uinput-dev-early-creation.rules"
 grep -qi '28de' "${rules}/71-valve-gdu.rules"
 grep -qi '054c' "${rules}/71-sony-gdu.rules"
-udevadm verify --no-style "${rules}"/71-*-gdu.rules
-# Arduino, ESP32 and similar boards: the rule that lets the person at the
-# computer use them, and the kernel's drivers of their serial ports
-udevadm verify --no-style "${rules}/70-sterenn-boards.rules"
+# Our udev rules, and those we copied: right for this udev, with groups and
+# programs that exist. None opens all the devices of a maker to every account.
+mapfile -t our_rules < <(find "/ctx/system_files/sterenn${rules}" -name '*.rules' -printf "${rules}/%f\n")
+udevadm verify --no-style "${our_rules[@]}"
+for program in $(grep -hv '^ *#' "${our_rules[@]}" \
+    | grep -oE '(RUN|PROGRAM|IMPORT)(\{program\})? *[+:=]+ *"[^" ]+' | sed 's/.*"//' | sort -u); do
+    # (udev looks for a name alone in its own folder)
+    [[ "${program}" == /* ]] || program="/usr/lib/udev/${program}"
+    test -x "${program}" || { echo "A udev rule runs ${program}, which is not here"; exit 1; }
+done
+if grep -E '^[^#]*MODE *:?= *"[0-7]*[1-7]"' "${our_rules[@]}" | grep -v idProduct; then
+    echo "A udev rule opens more than one device to every account"; exit 1
+fi
+# Arduino, ESP32 and similar boards (70-sterenn-boards.rules): the kernel's
+# drivers of their serial ports
 for driver in cdc_acm ch341 cp210x ftdi_sio pl2303; do
     modinfo -k "${KVER}" "${driver}" >/dev/null \
         || { echo "Missing driver for Arduino and ESP32 boards: ${driver}"; exit 1; }
@@ -1513,7 +1544,7 @@ grep -q '/usr/libexec/sterenn-switch-user' /usr/bin/cosmic-applets
 cmp /ctx/osd/cosmic-osd /usr/bin/cosmic-osd
 
 # COSMIC compositor: our rebuild, black until the wallpaper is drawn and
-# steady without a graphics card (build_files/compositor/build.sh)
+# steady without a graphics card (build_files/compositor/patch.py)
 cmp /ctx/compositor/cosmic-comp /usr/bin/cosmic-comp
 
 # COSMIC Store: our rebuild, with FlatPark as a recommended source (off) read

@@ -114,55 +114,44 @@ index 855b78e..1597abc 100644
 +switch-user = Trocar de usuário
 +switch-user-shortcut = Super + Ctrl + Esc
 diff --git a/cosmic-applet-power/src/lib.rs b/cosmic-applet-power/src/lib.rs
-index 1860fd3..34254c8 100644
+index 1860fd3..8e11af9 100644
 --- a/cosmic-applet-power/src/lib.rs
 +++ b/cosmic-applet-power/src/lib.rs
-@@ -32,6 +32,8 @@ use zbus::Connection;
- pub mod cosmic_session;
+@@ -33,4 +33,6 @@ pub mod cosmic_session;
  mod localize;
  pub mod session_manager;
 +// Sterenn OS: "Switch user"
 +mod switch_user;
  
  use crate::{cosmic_session::CosmicSessionProxy, session_manager::SessionManagerProxy};
- 
-@@ -50,6 +52,8 @@ struct Power {
-     popup: Option<window::Id>,
-     token_tx: Option<calloop::channel::Sender<TokenRequest>>,
-     subsurface_id: window::Id,
+@@ -48,4 +50,6 @@ struct Power {
+     core: cosmic::app::Core,
+     icon_name: String,
 +    /// Sterenn OS: "Switch user" is offered (two accounts or more)
 +    switch_user: bool,
- }
- 
- #[derive(Debug, Clone, Copy)]
-@@ -83,6 +87,8 @@ enum Message {
-     Closed(window::Id),
+     popup: Option<window::Id>,
+     token_tx: Option<calloop::channel::Sender<TokenRequest>>,
+@@ -84,4 +88,6 @@ enum Message {
      Token(TokenUpdate),
      Surface(surface::Action<Message>),
 +    /// Sterenn OS: "Switch user" pressed
 +    SwitchUser,
  }
  
- impl cosmic::Application for Power {
-@@ -107,6 +113,7 @@ impl cosmic::Application for Power {
-                 subsurface_id: window::Id::unique(),
+@@ -108,4 +114,5 @@ impl cosmic::Application for Power {
                  token_tx: None,
                  popup: Option::default(),
 +                switch_user: false,
              },
              Task::none(),
-         )
-@@ -124,6 +131,8 @@ impl cosmic::Application for Power {
-                         p,
+@@ -125,4 +132,6 @@ impl cosmic::Application for Power {
                      ));
                  } else {
 +                    // Sterenn OS: accounts may have been added or removed
 +                    self.switch_user = switch_user::available();
                      return cosmic::surface::surface_task(cosmic::surface::action::app_popup(
                          |_| Default::default(),
-                         |app: &mut Power| {
-@@ -175,6 +184,14 @@ impl cosmic::Application for Power {
-                 }
+@@ -176,4 +185,12 @@ impl cosmic::Application for Power {
                  a => return a.perform(),
              },
 +            Message::SwitchUser => {
@@ -175,18 +164,14 @@ index 1860fd3..34254c8 100644
 +            }
              Message::Zbus(result) => {
                  if let Err(e) = result {
-                     eprintln!("cosmic-applet-power ERROR: '{e}'");
-@@ -227,7 +244,7 @@ impl cosmic::Application for Power {
-         if matches!(self.popup, Some(p) if p == id) {
+@@ -228,5 +245,5 @@ impl cosmic::Application for Power {
              let settings = menu_button(text::body(fl!("settings"))).on_press(Message::OpenSettings);
  
 -            let session = column![
 +            let mut session = column![
                  menu_button(
                      row![
-                         text_icon("system-lock-screen-symbolic", 24),
-@@ -239,6 +256,26 @@ impl cosmic::Application for Power {
-                     .spacing(space_xxs)
+@@ -240,4 +257,24 @@ impl cosmic::Application for Power {
                  )
                  .on_press(Message::Action(PowerAction::Lock)),
 +            ];
@@ -211,9 +196,7 @@ index 1860fd3..34254c8 100644
 +            let session = session.push(
                  menu_button(
                      row![
-                         text_icon("system-log-out-symbolic", 24),
-@@ -247,10 +284,10 @@ impl cosmic::Application for Power {
-                         text::body(fl!("log-out-shortcut")),
+@@ -248,8 +285,8 @@ impl cosmic::Application for Power {
                      ]
                      .align_y(Alignment::Center)
 -                    .spacing(space_xxs)
@@ -224,7 +207,6 @@ index 1860fd3..34254c8 100644
 +            );
  
              let power = row![
-                 power_buttons(
 diff --git a/cosmic-applet-power/src/switch_user.rs b/cosmic-applet-power/src/switch_user.rs
 new file mode 100644
 index 0000000..2fbc534

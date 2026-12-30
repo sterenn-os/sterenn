@@ -1,13 +1,12 @@
 ---
 name: Check COSMIC patches ahead
-# Every week, tries Sterenn OS's patches to COSMIC (the login screen, the
-# panel's power menu and the password dialog) on the main branch of their
-# upstream code, which the next COSMIC release comes from. One issue lists
-# what no longer applies, and closes once everything does: it has to be
-# adapted before that release reaches Fedora (docs/maintaining.md, "COSMIC
-# updates"), as the image builds stop then. The keys and passwords of the
-# login and lock screens are tested on Fedora's code (tests/greeter), on pull
-# requests that change them as well.
+# Every week, tries every change that Sterenn OS makes to COSMIC's programs on
+# the main branch of their upstream code, which the next COSMIC release comes
+# from. One issue lists what no longer applies, and closes once everything
+# does: it has to be adapted before that release reaches Fedora
+# (docs/maintaining.md, "COSMIC updates"), as the image builds stop then. The
+# keys and passwords of the login and lock screens are tested on Fedora's code
+# (tests/greeter), on pull requests that change them as well.
 on:
   schedule:
     - cron: '23 5 * * 3'  # Wednesdays at 05:23 UTC
@@ -46,48 +45,11 @@ jobs:
         env:
           REPORT: ${{ runner.temp }}/report.md
         run: |
-          set -euo pipefail
-          result=applies
-          check() { # <upstream repository> <patch> [<script that says if it is still needed>]
-            local work commit
-            work="$(mktemp -d)"
-            if ! .github/scripts/retry.sh git clone --quiet --depth 1 "https://github.com/$1.git" "${work}/code"; then
-              result=unknown
-              return
-            fi
-            commit="$(git -C "${work}/code" rev-parse --short HEAD)"
-            if [[ -n "${3:-}" ]] && grep -qsx 'name = "zbus"' "${work}/code/Cargo.lock" \
-              && ! "$3" "${work}/code/Cargo.lock"; then
-              echo "$2 is no longer needed on $1's main branch (${commit})"
-              return
-            fi
-            if patch --directory="${work}/code" --strip=1 --forward --fuzz=0 --dry-run \
-                < "$2" > "${work}/log" 2>&1; then
-              echo "$2 applies on $1's main branch (${commit})"
-              return
-            fi
-            cat "${work}/log"
-            [[ "${result}" == unknown ]] || result=fails
-            {
-              echo "\`$2\` no longer applies on \`$1\` at ${commit}:"
-              echo
-              echo '```text'
-              grep -E '^(checking|patching) file|FAILED|hunks? ignored|can.t find file' "${work}/log" \
-                | grep -B1 -E 'FAILED|ignored|find file' | grep -v '^--$' || true
-              echo '```'
-              echo
-            } >> "${REPORT}"
-          }
-          check pop-os/cosmic-greeter build_files/greeter/user-switch.patch
-          check pop-os/cosmic-greeter build_files/greeter/zbus.patch build_files/greeter/old-zbus.sh
-          check pop-os/cosmic-applets build_files/applets/power-switch-user.patch
-          check pop-os/cosmic-osd build_files/osd/session-language.patch
-          echo "RESULT=${result}" >> "${GITHUB_ENV}"
-          [[ ! -s "${REPORT}" ]] || cat "${REPORT}" >> "${GITHUB_STEP_SUMMARY}"
+          .github/scripts/try-cosmic-patches.sh "${REPORT}"
+          cat "${REPORT}" >> "${GITHUB_STEP_SUMMARY}"
 
-      # (a repository that could not be read changes nothing)
       - name: Open, update or close the issue
-        if: github.ref_name == github.event.repository.default_branch && env.RESULT != 'unknown'
+        if: github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -98,7 +60,7 @@ jobs:
           run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           issues=.github/actions/failure-issue/issue.sh
           number="$("${issues}" number "${title}")"
-          if [[ "${RESULT}" == applies ]]; then
+          if [[ ! -s "${REPORT}" ]]; then
             [[ -z "${number}" ]] || gh issue close "${number}" --comment "Every patch applies again: ${run_url}"
             exit 0
           fi
@@ -135,7 +97,7 @@ jobs:
 
   report:
     name: Report the result
-    needs: login-screen
+    needs: [check, login-screen]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -154,4 +116,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ needs.login-screen.result }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || 'success' }}

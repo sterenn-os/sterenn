@@ -1,11 +1,18 @@
 # What Fedora's bootable image has next to the files of its packages, for
 # verify-base.py. A line is one of:
-#   written PATTERN     made from the packages when the image is built
+#   config NAME VALUE   a setting of the image's configuration, in JSON
+#   written PATTERN     made from the packages when the image is built, as are
+#                       the links to a file of the image (** crosses folders)
+#   certificates PATTERN  the same, with the certificates of ca-certificates
 #   folders PATH        settings of systemd-tmpfiles, for folders of /var alone
 #   file SHA256 PATH    a file that runs or that has settings, as it was read
-#   link PATH TARGET    a link to a file that only a started system has
+#   link PATH TARGET    a link, as it was read
+#   links REGEX         the same for several, "PATH TARGET"
+#   missing PATTERN     files of packages that the image does not have
 # When Fedora changes one, the check gives the new line: read the file before
 # the line goes in here.
+
+config Cmd ["/sbin/init"]
 
 # Caches and indexes
 written /etc/ld.so.cache
@@ -17,30 +24,49 @@ written /usr/lib64/gconv/gconv-modules.cache
 written /usr/lib64/gio/modules/giomodule.cache
 written /usr/share/glib-2.0/schemas/gschemas.compiled
 written /usr/share/mime/*
+written /usr/share/mime/[!p]*/*
 # The list of the kernel's modules and its initramfs: 06-kernel.sh and
 # 60-initramfs.sh make them again
 written /usr/lib/modules/*/modules.*
 written /usr/lib/modules/*/initramfs.img
 # The lists of packages, whose signatures are checked
-written /usr/share/rpm/*
-written /usr/lib/sysimage/rpm-ostree-base-db/*
+written /usr/share/rpm/rpmdb.sqlite
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /usr/share/rpm/.keyring.lock
+written /usr/lib/sysimage/rpm-ostree-base-db/rpmdb.sqlite
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /usr/lib/sysimage/rpm-ostree-base-db/.keyring.lock
 written /usr/share/rpm-ostree/treefile.json
 written /usr/lib/rpm-ostree/tmpfiles.d/*
+link /usr/lib/sysimage/rpm ../../share/rpm
 # The names of programs that several packages offer, and the versions of GRUB
 # that 05-fedora-fixes.sh writes again
 written /etc/alternatives-admindir/*
+links /usr/bin/([^/]+) /etc/alternatives/\1
+links /usr/share/man/man\d/([^/]+) /etc/alternatives/\1
+links /usr/share/man/man8/([^/]+)\.8\.gz /etc/alternatives/\1-man
+links /etc/alternatives/([^/]+) /usr/bin/\1\.(man-db|groff)
+links /etc/alternatives/([^/]+)\.1\.gz /usr/share/man/man1/\1\.(man-db|groff)\.1\.gz
+links /etc/alternatives/(\w+tables)(-\w+)? /usr/bin/\1-nft(\2)?
+links /etc/alternatives/(\w+tables)(-\w+)?-man /usr/share/man/man8/\1-nft(\2)?\.8\.gz
+link /etc/alternatives/libnssckbi.so.x86_64 /usr/lib64/pkcs11/p11-kit-trust.so
+link /usr/lib64/libnssckbi.so /etc/alternatives/libnssckbi.so.x86_64
+link /etc/alternatives/cifs-idmap-plugin /usr/lib64/cifs-utils/cifs_idmap_sss.so
+link /etc/cifs-utils/idmap-plugin /etc/alternatives/cifs-idmap-plugin
 written /usr/lib/bootupd/updates/*.json
 # SELinux's policy: the modules that packages add to Fedora's (which are
 # checked), and what is made from them all, again with each package that adds one
-written /etc/selinux/targeted/active/modules/200/*
+written /etc/selinux/targeted/active/modules/200/*/*
 written /etc/selinux/targeted/active/[!m]*
 written /etc/selinux/targeted/active/modules_checksum
 written /etc/selinux/targeted/contexts/files/file_contexts*
 written /etc/selinux/targeted/policy/policy.*
-# 02-desktop-base.sh makes these again, from the packages or from its own files
-written /etc/pki/ca-trust/extracted/*
-written /usr/lib64/python3.*/*.pyc
-written /usr/share/crypto-policies/python/*.pyc
+# 02-desktop-base.sh makes these again, from the packages, from their presets
+# or from its own files
+certificates /etc/pki/ca-trust/extracted/pem/**
+written /etc/pki/ca-trust/extracted/[!p]*/*
+links /etc/pki/tls/certs/[0-9a-f]{8}\.\d /etc/pki/ca-trust/extracted/pem/directory-hash/[^/]+
+links /etc/systemd/system/[^/]+\.wants/[^/ ]+ /usr/lib/systemd/system/[^/]+
+written /usr/lib64/python3.*/**/*.pyc
+written /usr/share/crypto-policies/python/**/*.pyc
 written /etc/group
 written /etc/gshadow
 written /usr/lib/group
@@ -50,10 +76,11 @@ written /usr/lib/dracut/dracut.conf.d/30-bootc-standard.conf
 written /usr/lib/dracut/dracut.conf.d/50-bootc-clevis.conf
 written /usr/lib/systemd/system-preset/86-bootc-standard.preset
 written /usr/lib/systemd/system/bootc-generic-growpart.service
+link /usr/lib/systemd/system/local-fs.target.wants/bootc-generic-growpart.service ../bootc-generic-growpart.service
 written /usr/lib/tmpfiles.d/konflux-buildinfo-contentsets.conf
 written /usr/libexec/bootc-base-imagectl
 written /usr/libexec/bootc-generic-growpart
-written /usr/share/doc/bootc-base-imagectl/*
+written /usr/share/doc/bootc-base-imagectl/**
 
 # The accounts, none with a password, and the sign-in
 file 30769ce03a7df14c85a46254f196a769d2dfc1fa7c9dafcd558a04f872a480d7 /etc/authselect/authselect.conf
@@ -72,6 +99,11 @@ file 0a2c78ee536a56f94f1cad446b82b034d14207367a0088b83dcef16760ba96ae /etc/shado
 file 45a88e003967ec6d258048c4b73df3e26d0980317f6ad90692c04f4e1e7d4c78 /usr/share/authselect/vendor/local/nsswitch.conf
 file 5f89603dc80862194dfeb53288be9e08af0766ed47b17f6147e76a27d67ab2d0 /usr/share/authselect/vendor/sssd/nsswitch.conf
 file 495473ec9b731026c1f3a02d46a86662b3081f3f4631931d9b74288996610211 /usr/share/authselect/vendor/winbind/nsswitch.conf
+links /usr/share/authselect/vendor/(\S+) /usr/share/authselect/default/\1
+links /etc/pam\.d/([^/ ]+) /etc/authselect/\1
+link /etc/nsswitch.conf /etc/authselect/nsswitch.conf
+link /etc/dconf/db/distro.d/20-authselect /etc/authselect/dconf-db
+link /etc/dconf/db/distro.d/locks/20-authselect /etc/authselect/dconf-locks
 # Settings of an image that updates as a whole
 folders /usr/lib/tmpfiles.d/rpm-ostree-autovar.conf
 file 85907f2a81cec2526ecf94651b3aec8c26a84a57276e0f75ad23a3f45cbc01d0 /etc/crypto-policies/config
@@ -96,11 +128,56 @@ file e4ed48d9a9b95c154bb06556ce8b878da64a24ccb49ff55e976a49715a4ab0d0 /usr/lib/t
 file f03c7703669ff2e6b9c8bde60bddf772a78bb9b0ca7b3b9770375c1f6fef89cf /usr/lib/tmpfiles.d/rpm-ostree-0-integration.conf
 file 903d61b99ad241994ba08529c8e20c32f51147d2e8fb4e15122af066adf10f42 /usr/share/dnf5/libdnf.conf.d/20-ostree-installonlypkgs.conf
 file 2cb82732c4b5bc8f1269830be9846c8d30971c67b3593e47bbd6bd69a89e79bf /usr/share/dnf5/libdnf.conf.d/20-ostree-protect_running_kernel.conf
+link /etc/pki/ca-trust/source/ca-bundle.legacy.crt /usr/share/pki/ca-trust-legacy/ca-bundle.legacy.default.crt
+link /etc/profile.d/console-login-helper-messages-profile.sh ../../usr/share/console-login-helper-messages/profile.sh
+link /etc/sysconfig/selinux ../selinux/config
 # The folders of people and services are in /var
 link /home var/home
 link /media run/media
 link /mnt var/mnt
+link /ostree sysroot/ostree
 link /root var/roothome
 link /srv var/srv
 # Made by systemd-resolved
 link /etc/resolv.conf ../run/systemd/resolve/stub-resolv.conf
+# Services and other units that the image's presets turn on (those of
+# /etc/systemd/system/*.wants are above)
+link /etc/systemd/system/autovt@.service /usr/lib/systemd/system/kmsconvt@.service
+link /etc/systemd/system/ctrl-alt-del.target /usr/lib/systemd/system/reboot.target
+link /etc/systemd/system/dbus-org.freedesktop.Avahi.service /usr/lib/systemd/system/avahi-daemon.service
+link /etc/systemd/system/dbus-org.freedesktop.home1.service /usr/lib/systemd/system/systemd-homed.service
+link /etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service /usr/lib/systemd/system/NetworkManager-dispatcher.service
+link /etc/systemd/system/dbus-org.freedesktop.oom1.service /usr/lib/systemd/system/systemd-oomd.service
+link /etc/systemd/system/dbus-org.freedesktop.resolve1.service /usr/lib/systemd/system/systemd-resolved.service
+link /etc/systemd/system/dbus.service /usr/lib/systemd/system/dbus-broker.service
+link /etc/systemd/user/basic.target.wants/systemd-tmpfiles-setup.service /usr/lib/systemd/user/systemd-tmpfiles-setup.service
+link /etc/systemd/user/dbus.service /usr/lib/systemd/user/dbus-broker.service
+link /etc/systemd/user/sockets.target.wants/dbus.socket /usr/lib/systemd/user/dbus.socket
+link /etc/systemd/user/timers.target.wants/systemd-tmpfiles-clean.timer /usr/lib/systemd/user/systemd-tmpfiles-clean.timer
+link /usr/lib/systemd/system/multi-user.target.wants/rpm-ostree-fix-shadow-mode.service /usr/lib/systemd/system/rpm-ostree-fix-shadow-mode.service
+link /usr/lib/systemd/system/sysinit.target.wants/atomic-update-ca-trust.service ../atomic-update-ca-trust.service
+
+# Folders that a started system fills, and what is made when it is needed
+missing /afs
+missing /boot/**
+missing /run/**
+missing /var/**
+missing /etc/selinux/tmp
+missing /etc/selinux/targeted/semanage.*.LOCK
+# The first start of a system without an image, and the folder of people that
+# is a link here
+missing /usr/lib/systemd/system/sysinit.target.wants/systemd-firstboot.service
+missing /usr/lib/tmpfiles.d/home.conf
+# The part of GRUB that counts the starts that went well: 02-desktop-base.sh
+# puts it back
+missing /etc/grub.d/08_fallback_counting
+missing /etc/grub.d/10_reset_boot_success
+missing /etc/grub.d/12_menu_auto_hide
+missing /usr/lib/systemd/system/grub-boot-indeterminate.service
+missing /usr/lib/systemd/system/grub2-systemd-integration.service
+missing /usr/lib/systemd/system/reboot.target.wants
+missing /usr/lib/systemd/system/reboot.target.wants/grub2-systemd-integration.service
+missing /usr/lib/systemd/system/system-update.target.wants/grub-boot-indeterminate.service
+missing /usr/lib/systemd/system/systemd-logind.service.d
+missing /usr/lib/systemd/system/systemd-logind.service.d/10-grub2-logind-service.conf
+missing /usr/lib/systemd/user/grub-boot-success.*

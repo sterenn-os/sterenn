@@ -16,33 +16,9 @@ Usage: patch.py <source dir>
 
 import hashlib
 import json
-import pathlib
 import re
-import sys
 
-src = pathlib.Path(sys.argv[1])
-
-
-def replace(rels, old, new):
-    """Replaces old in the one file of rels (tried in turn) that holds it."""
-    found = [rel for rel in rels if (src / rel).exists() and old in (src / rel).read_text()]
-    if len(found) != 1:
-        sys.exit(f"{', '.join(rels)}: expected 1 file with a match, found {len(found)}:\n{old}")
-    path = src / found[0]
-    text = path.read_text()
-    count = text.count(old)
-    if count != 1:
-        sys.exit(f"{found[0]}: expected 1 match, found {count}:\n{old}")
-    path.write_text(text.replace(old, new))
-
-
-def append(rel, text):
-    """Adds text at the end of the file rel, which must exist."""
-    path = src / rel
-    if not path.exists():
-        sys.exit(f"{rel}: not found")
-    path.write_text(path.read_text().rstrip("\n") + "\n\n" + text)
-
+from cosmic_source import append, replace, src
 
 # The table is in src/tab.rs up to COSMIC 1.11, in src/item/mod.rs since 1.12
 replace(
@@ -346,21 +322,23 @@ for old, new in [
 # closed as "Large" was chosen. iced's own answer to that case, "Outdated",
 # makes it set the buffer's size again and draw the next frame. Goes once
 # iced no longer panics there (this replacement then stops matching).
+# Fedora's package holds the crates, a checkout of the program does not.
 TINY_SKIA = "vendor/iced_tiny_skia"
-replace(
-    [f"{TINY_SKIA}/src/window/compositor.rs"],
-    """        .expect("Create pixel map");
+if (src / "vendor").is_dir():
+    replace(
+        [f"{TINY_SKIA}/src/window/compositor.rs"],
+        """        .expect("Create pixel map");
 """,
-    """        .ok_or(compositor::SurfaceError::Outdated)?;
+        """        .ok_or(compositor::SurfaceError::Outdated)?;
 """,
-)
-# cargo checks the files of a vendored crate against its checksums
-checksums = src / TINY_SKIA / ".cargo-checksum.json"
-data = json.loads(checksums.read_text())
-data["files"]["src/window/compositor.rs"] = hashlib.sha256(
-    (src / TINY_SKIA / "src/window/compositor.rs").read_bytes()
-).hexdigest()
-checksums.write_text(json.dumps(data))
+    )
+    # cargo checks the files of a vendored crate against its checksums
+    checksums = src / TINY_SKIA / ".cargo-checksum.json"
+    data = json.loads(checksums.read_text())
+    data["files"]["src/window/compositor.rs"] = hashlib.sha256(
+        (src / TINY_SKIA / "src/window/compositor.rs").read_bytes()
+    ).hexdigest()
+    checksums.write_text(json.dumps(data))
 
 
 def translate(language, texts):

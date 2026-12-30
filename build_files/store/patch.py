@@ -9,21 +9,9 @@ new upstream version changes this code.
 Usage: patch.py <source dir>
 """
 
-import pathlib
 import re
-import sys
 
-src = pathlib.Path(sys.argv[1])
-
-
-def replace(rel, old, new):
-    path = src / rel
-    text = path.read_text()
-    count = text.count(old)
-    if count != 1:
-        sys.exit(f"{rel}: expected 1 match, found {count}:\n{old}")
-    path.write_text(text.replace(old, new))
-
+from cosmic_source import append, replace, src
 
 # FlatPark becomes a third recommended source, off until the user adds it
 # (its apps are not reviewed like Flathub's). Its descriptor comes from the
@@ -169,11 +157,6 @@ replace(
                 }
 """,
 )
-
-
-def append(rel, text):
-    path = src / rel
-    path.write_text(path.read_text().rstrip("\n") + "\n\n" + text)
 
 
 # The texts COSMIC Store writes in English in its code ("TODO: translate"

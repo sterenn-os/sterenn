@@ -12,26 +12,6 @@ WORKS="/usr/libexec/sterenn-tour --shortcuts"
 # (some apps show nothing without a graphics card)
 before_start() { graphics_card || warning "The apps are tried without a graphics card"; }
 
-# The apps that our programs offer to install, one per line
-apps_offered() {
-    python3 - "${TESTS_DIR}/../build_files/first_steps/src" <<'PYTHON'
-import re, sys
-from pathlib import Path
-source = Path(sys.argv[1])
-lists = {name: (source / name).read_text(encoding="utf-8") for name in ("apps.rs", "devtools.rs")}
-kids = (source / "parental_kids.rs").read_text(encoding="utf-8")
-ident = r'"([a-z][\w-]*(?:\.[\w-]+){2,})"'
-found = {app for text in lists.values() for app in re.findall(rf'(?:flatpak\(\s*"[^"]*",|Flatpak\()\s*{ident}', text)}
-found |= set(re.findall(ident, kids[:kids.index("];")]))
-found |= set(re.findall(rf'RUSTDESK: &str = {ident}', (source / "tools_remote.rs").read_text(encoding="utf-8")))
-# (from its maker's own repository)
-found |= set(re.findall(rf'GEFORCE_NOW_APP: &str = {ident}', lists["apps.rs"]))
-if len(found) < 40:
-    sys.exit(f"only {len(found)} apps found")
-print("\n".join(sorted(found)))
-PYTHON
-}
-
 # Usage: app_opens <Flatpak id> [command in its place]
 #   Whether it shows a window within 90 seconds, that stays, with no crash
 app_opens() {
@@ -87,7 +67,7 @@ part_run() {
         app_opens "${app}" || { problem "${app} does not open"; desktop_works "${app}"; }
         portal_works "${app}"
     done
-    offered="$(apps_offered)" || fail "The apps offered could not be read"
+    offered="$(python3 -I "${TESTS_DIR}/system/apps_offered.py")" || fail "The apps offered could not be read"
     log "The apps offered, turn $(( now + 1 )) of ${TURNS}"
     for app in $(comm -23 <(sort <<< "${offered}") <(echo "${installed}")); do
         (( turn++ % TURNS == now )) || continue
