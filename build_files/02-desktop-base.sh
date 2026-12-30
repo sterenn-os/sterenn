@@ -278,7 +278,6 @@ packages+=(
     default-fonts-other-serif
     glibc-all-langpacks
     google-noto-sans-balinese-fonts
-    google-noto-sans-cjk-fonts
     google-noto-sans-egyptian-hieroglyphs-fonts
     google-noto-sans-javanese-fonts
     google-noto-sans-sundanese-fonts
@@ -316,11 +315,8 @@ packages+=(
 )
 # Command line and containers
 packages+=(
-    apr
-    apr-util
     audit
     bc
-    buildah
     default-editor
     distrobox
     fpaste

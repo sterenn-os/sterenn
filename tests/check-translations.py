@@ -4,7 +4,7 @@
   compiles it, once, and once in each translation.
 - A text two programs share reads the same in both.
 - English, French and Italian use ’, French a no-break space before ? ! : ;
-  and inside « », no space before "…", launchers, prompts and tips included.
+  and inside « », no space before "…", launchers, prompts, welcome included.
 - A translation keeps the places its text fills ({}, {name}), its numbers
   (the guide's too) and the keys' names, is not twice as long, one "you".
 - A text shown on one line in a narrow place fits there (ONE_LINE).
@@ -471,10 +471,9 @@ for file in sorted(system_files):
         if STRAIGHT_APOSTROPHE.search(text):
             print(f"{file.relative_to(ROOT)}: straight apostrophe, use ’: {text!r}")
             errors += 1
-# The tips the terminal shows and its message about a missing command, in
-# every language
+# The terminal's messages (the welcome, a missing command), in every language
 SHARE = ROOT / "system_files/usr/share/sterenn"
-for texts in sorted([*SHARE.glob("tips/*.txt"), *SHARE.glob("command-not-found/*.txt")]):
+for texts in sorted([*SHARE.glob("welcome/*.txt"), *SHARE.glob("command-not-found/*.txt")]):
     for number, line in enumerate(texts.read_text().splitlines(), 1):
         if texts.stem != "en" and STRAIGHT_APOSTROPHE.search(line):
             print(f"{texts.relative_to(ROOT)}:{number}: straight apostrophe, use ’")

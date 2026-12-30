@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# From projectbluefin/common, changed (build_files/copied-files.txt)
 
 # shellcheck disable=SC1090,SC1091
 LIBSETUP="${LIBSETUP:-/usr/lib/ublue/setup-services/libsetup.sh}"
@@ -19,9 +20,9 @@ case "${CHASSIS_TYPE}" in
     *) exit 0 ;;
 esac
 
-# asusd is installed interactively by the user, not by the user-setup hook:
-#   brew install --cask ublue-os/tap/asusctl-linux ublue-os/tap/rog-control-center-linux
-# On subsequent boots, enable the system service once it exists.
+# asusd is installed on request, from Tools or with `ujust install-asus`
+# (sterenn-tools-helper asus on), not by this hook. On later boots, enable the
+# system service once it exists.
 if ! systemctl list-unit-files asusd.service &>/dev/null; then
     echo "asus-setup: asusd.service not present yet, skipping"
     exit 0

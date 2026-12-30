@@ -82,24 +82,9 @@ fn gid(group: &str) -> Option<u32> {
 }
 
 /// A file of a folder that the link service writes too, `largest` bytes at
-/// most: a plain file alone, neither what a link leads to nor a pipe that
-/// would keep root waiting
+/// most
 fn read_shared(path: &Path, largest: u64) -> Option<String> {
-    use std::io::Read;
-    const O_NOFOLLOW: i32 = 0o400_000;
-    const O_NONBLOCK: i32 = 0o4_000;
-    let file = std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(O_NOFOLLOW | O_NONBLOCK)
-        .open(path)
-        .ok()?;
-    let about = file.metadata().ok()?;
-    if !about.is_file() || about.len() > largest {
-        return None;
-    }
-    let mut text = String::new();
-    file.take(largest).read_to_string(&mut text).ok()?;
-    Some(text)
+    state_files::read_theirs(path, largest).ok()
 }
 
 /// Writes a file all at once, with this mode and group (None: root's)

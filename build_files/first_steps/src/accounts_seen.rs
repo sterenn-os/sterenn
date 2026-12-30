@@ -12,7 +12,7 @@ use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
 
-use crate::family_board::Person;
+use crate::accounts::Person;
 use crate::host;
 use crate::state_files;
 
@@ -58,8 +58,8 @@ impl Seen {
         self.uid == person.uid && self.home.is_some() && self.home == home_id(person)
     }
 
-    /// What tells that the account that has the user id of this one, called
-    /// `user`, is still this one
+    /// What to keep of this account, noted as `user`, to recognize it under
+    /// another name: its home folder and its names
     fn awaited_after(&self, user: &str) -> Option<Awaited> {
         let mut awaited = self.awaited.clone().or_else(|| {
             Some(Awaited {
@@ -139,8 +139,8 @@ fn path() -> PathBuf {
     host::file(FILE)
 }
 
-/// The same again, read when the first one is damaged: what an account
-/// that waits has left would be erased without them
+/// A second copy, read when the first one is damaged. Without either, what
+/// an account that waits left behind would be erased
 fn copy() -> PathBuf {
     path().with_extension("json.bak")
 }

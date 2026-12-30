@@ -56,11 +56,10 @@ How they are chosen:
   server's base into a desktop computer's.
 - Programs come from Fedora's packages when Fedora has them. The rest comes
   from negativo17 (video formats and the graphics drivers that decode them),
-  Homebrew (`ghcr.io/ublue-os/brew`), uupd (Universal Blue's updater) and
-  uwelcome (the terminal's welcome banner), both built from their source, and
-  Tailscale's repository. The NVIDIA image adds NVIDIA's driver from
-  negativo17 and the kernel modules built and signed by Universal Blue
-  (`35-nvidia.sh`). After the build, only the repositories of Fedora and of
+  Homebrew (`ghcr.io/ublue-os/brew`), uupd (Universal Blue's updater), built
+  from its source, and Tailscale's repository. The NVIDIA image adds NVIDIA's
+  driver from negativo17 and the kernel modules built and signed by Universal
+  Blue (`35-nvidia.sh`). After the build, only the repositories of Fedora and of
   the codecs stay on (`90-cleanup.sh`).
 - A program taken from its project's releases has a fixed version or commit.
   The build checks it against the project's checksum or signature when there
@@ -948,7 +947,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-settings-daemon` | COSMIC's session, under the name `cosmic-settings-daemon` | COSMIC's settings service without SIGHUP, which makes it start again: systemd sends it with SIGTERM when the computer turns off, and the service could then hold the session for 45 seconds. Goes once the service ends when both come together |
 | `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
 | `sterenn-docs` | The guide launcher, the "?" and the guide links of the apps | The page of the guide in the session's language: the website's, or the image's copy (`/usr/share/sterenn/guide`) when the website does not answer |
-| `sterenn-tips` | The terminal's welcome | A tip |
+| `sterenn-welcome` | Each new terminal (`/etc/profile.d/sterenn-welcome.sh`, fish's `vendor_conf.d`) | The welcome message: where to find help, a tip, and an update that waits for a restart. `on`, `off` and `toggle` show or hide it for the account |
 | `sterenn-command-not-found` | bash, zsh (`/etc/profile.d/sterenn-command-not-found.sh`) and fish (`vendor_functions.d`), for a missing command typed in a terminal | How to add it, when Homebrew or `ujust install-dev-tools` has it: the line to type, or for an account other than Homebrew's, which one can. Nothing otherwise, nor for a child whose applications are validated: the shell prints its usual message. The list of Homebrew's commands (`/usr/share/sterenn/homebrew-commands.txt`) is made by each image build (`build_files/homebrew_commands.py`), so nothing is asked of the network |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |
 | `sterenn-reset-password` (`iso_files/welcome/`) | The live session | A new password for an account of the installed system |
@@ -970,7 +969,7 @@ Variables the programs read, for the tests and the screenshots:
 | `STERENN_OS_RELEASE` | The apps (`edition.rs`) | A file read in place of `/usr/lib/os-release` |
 | `STERENN_REPORT_ERROR` | `sterenn-report-bug` | The error a failure card adds to the bug report |
 | `STERENN_DEFAULTS_DIR`, `STERENN_MANIFEST`, `STERENN_PREVIOUS` | `sterenn-migrate-defaults` | Its folders and lists, for its test (`build_files/migrate-defaults-test.sh`) |
-| `STERENN_TIPS_DIR` | `sterenn-tips` | The folder of the tips |
+| `STERENN_WELCOME_DIR`, `STERENN_STAGED` | `sterenn-welcome` | The folder of its texts, and the file that says that an update waits for a restart |
 | `STERENN_BREW_PREFIX` | `sterenn-ai-assistant`, `sterenn-dev-containers`, `sterenn-command-not-found` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for their tests (`tests/check-scripts.sh`, `tests/check-ai-assistant.sh`, `tests/check-command-not-found.py`) |
 
 The lint also fails when a command-line mode of the programs (an option

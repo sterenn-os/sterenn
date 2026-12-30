@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Tests of scripts, with stubs in place of the commands they call. By lint.sh.
-# - sterenn-docs and sterenn-tips open a page that the website has.
+# - sterenn-docs opens, and sterenn-welcome names, a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
 # - sterenn-live-start always reaches the desktop, and sterenn-reset-password
 #   sets a forgotten password only (live session).
@@ -55,23 +55,19 @@ run() { # [VAR=value...] script args...
         PATH="${STUBS}:${PATH}" "${env[@]}" "$@" 2>&1 < /dev/null)" || status=$?
 }
 
-# --- sterenn-docs, sterenn-tips: the documentation in the session language ---
+# --- sterenn-docs, sterenn-welcome: the documentation in the session language ---
 stub xdg-open
-# One tip, the link to the documentation, in every language of the tips
-mkdir -p "${T}/tips"
-for tips in system_files/usr/share/sterenn/tips/*.txt; do
-    echo "@DOCS@" > "${T}/tips/$(basename "${tips}")"
-done
 docs() { # folder of the language, then the variables of the locale
     local want="${SITE}$1docs/"
     shift
     run "$@" "${BIN}/sterenn-docs"
     if [[ "${status}" == 0 ]] && logged "xdg-open ${want}"; then ok
     else fail "sterenn-docs with $*: opened $(tr '\n' ';' < "${LOG}"), not ${want}"; fi
-    # (the last line: bash warns first when the machine lacks the locale)
-    run "$@" STERENN_TIPS_DIR="${T}/tips" "${BIN}/sterenn-tips"
-    if [[ "${status}" == 0 && "${output##*$'\n'}" == "${want}" ]]; then ok
-    else fail "sterenn-tips with $*: links to ${output}, not ${want}"; fi
+    # (the message ends the address without its last /)
+    local shown="${want#https://}"
+    run "$@" HOME="${T}/home" STERENN_WELCOME_DIR=system_files/usr/share/sterenn/welcome "${BIN}/sterenn-welcome"
+    if [[ "${status}" == 0 && "${output}" == *" ${shown%/}"$'\n'* ]]; then ok
+    else fail "sterenn-welcome with $*: ${output}, not ${want}"; fi
     # The page is in the website
     if grep -qxF "${want#"${SITE}"}index.html" <<< "${SITE_PAGES}"; then ok
     else fail "${want} is not a page of the website"; fi
@@ -129,16 +125,6 @@ else fail "sterenn-docs without a copy: $(tr '\n' ';' < "${LOG}")"; fi
 run "${ALSO[@]}" XDG_CACHE_HOME=/dev/null "${BIN}/sterenn-docs"
 if [[ "${status}" == 0 ]] && logged "xdg-open ${T}/guide/fr.html"; then ok
 else fail "sterenn-docs with a full disk: $(tr '\n' ';' < "${LOG}")"; fi
-
-# Every language of the tips has its documentation: no tip sends to the
-# English pages while the site has the language
-for tips in system_files/usr/share/sterenn/tips/*.txt; do
-    lang="$(basename "${tips}" .txt)"
-    [[ "${lang}" == en ]] && continue
-    run LANG="${lang}.UTF-8" STERENN_TIPS_DIR="${T}/tips" "${BIN}/sterenn-tips"
-    if [[ "${output##*$'\n'}" == "${SITE}"?*/docs/ ]]; then ok
-    else fail "sterenn-tips in ${lang} links to ${output}"; fi
-done
 
 # --- sterenn-switch-user: the login screen only once the session is locked ---
 # loginctl: the session of the user from $SESSION. Lock-session locks when

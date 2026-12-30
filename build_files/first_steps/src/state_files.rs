@@ -9,6 +9,8 @@ use serde_json::Value;
 use std::io::Write;
 use std::path::Path;
 
+use crate::kernel::{O_NOCTTY, O_NOFOLLOW, O_NONBLOCK};
+
 /// Whether a state file's content is in a newer format than `known`, by
 /// its version under `key` ("v", "version" in the downloads' list)
 pub fn newer(value: &Value, key: &str, known: u64) -> bool {
@@ -61,10 +63,6 @@ pub fn read_or_set_aside<T>(
 pub fn read_theirs(path: &Path, most: u64) -> std::io::Result<String> {
     use std::io::Read;
     use std::os::unix::fs::OpenOptionsExt;
-    // (Linux's values, no libc crate here)
-    const O_NOCTTY: i32 = 0o400;
-    const O_NONBLOCK: i32 = 0o4_000;
-    const O_NOFOLLOW: i32 = 0o400_000;
     let file = std::fs::OpenOptions::new()
         .read(true)
         .custom_flags(O_NOFOLLOW | O_NONBLOCK | O_NOCTTY)

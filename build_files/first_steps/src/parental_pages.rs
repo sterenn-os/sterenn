@@ -53,7 +53,7 @@ pub(super) enum SiteList {
     /// The only sites that open, with "Only allowed sites"
     Allowed,
     /// The only sites that open once the screen time is used up, with
-    /// "Keep the applications for school"
+    /// "Apps for school"
     School,
 }
 

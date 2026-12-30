@@ -11,52 +11,29 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::os::fd::FromRawFd;
 
-// (no libc crate here: Linux's values)
-const AF_NETLINK: i32 = 16;
-const SOCK_DGRAM: i32 = 2;
-const SOCK_CLOEXEC: i32 = 0o2_000_000;
-const NETLINK_CONNECTOR: i32 = 11;
-/// The process events' connector, and its multicast group
-const CN_IDX_PROC: u32 = 1;
-const CN_VAL_PROC: u32 = 1;
-const NLMSG_DONE: u16 = 3;
-const PROC_CN_MCAST_LISTEN: u32 = 1;
-const PROC_EVENT_EXEC: u32 = 2;
-/// struct nlmsghdr, then struct cn_msg
-const NLMSG_HEADER: usize = 16;
-const CN_MSG_HEADER: usize = 20;
-
-#[repr(C)]
-struct SockaddrNl {
-    nl_family: u16,
-    nl_pad: u16,
-    nl_pid: u32,
-    nl_groups: u32,
-}
-
-unsafe extern "C" {
-    fn socket(domain: i32, kind: i32, protocol: i32) -> i32;
-    fn bind(fd: i32, address: *const SockaddrNl, length: u32) -> i32;
-}
+use sterenn_core::kernel::{
+    self, AF_NETLINK, CN_IDX_PROC, CN_MSG_HEADER, CN_VAL_PROC, NETLINK_CONNECTOR, NLMSG_DONE,
+    NLMSG_HEADER, PROC_CN_MCAST_LISTEN, PROC_EVENT_EXEC, SOCK_CLOEXEC, SOCK_DGRAM, SockaddrNl,
+};
 
 /// The socket the exec events come from
 pub fn listen() -> std::io::Result<File> {
     // SAFETY: socket() takes plain integers
-    let fd = unsafe { socket(AF_NETLINK, SOCK_DGRAM | SOCK_CLOEXEC, NETLINK_CONNECTOR) };
+    let fd = unsafe { kernel::socket(AF_NETLINK, SOCK_DGRAM | SOCK_CLOEXEC, NETLINK_CONNECTOR) };
     if fd < 0 {
         return Err(std::io::Error::last_os_error());
     }
     // SAFETY: a descriptor socket() just gave, owned by nothing else
     let mut file = unsafe { File::from_raw_fd(fd) };
     let address = SockaddrNl {
-        nl_family: AF_NETLINK as u16,
-        nl_pad: 0,
+        family: AF_NETLINK as u16,
+        pad: 0,
         // (the kernel picks the port)
-        nl_pid: 0,
-        nl_groups: CN_IDX_PROC,
+        pid: 0,
+        groups: CN_IDX_PROC,
     };
     // SAFETY: the address lives until bind() returns, its size is given
-    let bound = unsafe { bind(fd, &address, std::mem::size_of::<SockaddrNl>() as u32) };
+    let bound = unsafe { kernel::bind(fd, &address, std::mem::size_of::<SockaddrNl>() as u32) };
     if bound < 0 {
         return Err(std::io::Error::last_os_error());
     }

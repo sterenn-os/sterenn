@@ -1,3 +1,10 @@
+Boas-vindas ao Sterenn OS
+Guia e ajuda
+Todos os comandos
+Ocultar esta mensagem
+Dica:
+Atualização pronta: reinicie para instalar.
+
 **Uma atualização quebrou algo?** Abra a **Central de controle**, depois **Atualizar**, e clique em **Voltar para esta**: a versão deixada não é instalada de novo.
 As atualizações são instaladas em segundo plano. Execute `ujust update` para atualizar agora mesmo.
 Instale aplicativos pela **COSMIC Store**: Flathub e os aplicativos do COSMIC.
@@ -9,6 +16,4 @@ Precisa de um pacote de outra distribuição? `distrobox create` roda Ubuntu, Ar
 Perdeu o visual do Sterenn OS? `ujust reset-cosmic-theme` traz ele de volta.
 `ujust install-cli-tools` adiciona ferramentas práticas para o terminal.
 Alterne entre o tema escuro e o claro com `ujust toggle-dark-mode`.
-O guia do Sterenn OS está on-line: [documentação](@DOCS@)
 **Encontrou um bug?** `ujust report-bug` abre um relatório de bug com os dados do sistema já preenchidos.
-Desative esta mensagem de boas-vindas com `uwelcome toggle`.

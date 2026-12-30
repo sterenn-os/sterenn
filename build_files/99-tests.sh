@@ -117,30 +117,20 @@ if LC_ALL=C.UTF-8 grep -q '[▁▂▃▄▅▆▇█▏▎▍▌▋▊▉▐▖�
     echo "fastfetch logo uses glyphs that leave gaps in COSMIC Terminal"; exit 1
 fi
 grep -q "alias ff='ublue-fastfetch'" /etc/profile.d/sterenn-fastfetch.sh
-# Terminal welcome banner (uwelcome, built in Containerfile.helpers): it runs,
-# with Sterenn OS links and tips
-uwelcome version
-[[ "$(grep -E '^url = ' /etc/uwelcome/config.toml)" == 'url = "https://github.com/sterenn-os/sterenn/issues"
-url = "https://github.com/sterenn-os/sterenn/discussions"
-url = "https://sterenn-os.org/docs/"' ]]
-grep -qx 'commands = \["sterenn-tips"\]' /etc/uwelcome/config.toml
-# The banner's guard is only set in interactive shells (not in the shell
-# that starts the desktop session, whose environment every terminal inherits)
-grep -qx 'case \$- in' /etc/profile.d/uwelcome.sh
-# Tips: every language has all the tips, and the session language picks them
-tips_dir=/usr/share/sterenn/tips
-for tips in "${tips_dir}"/*.txt; do
-    [[ "$(grep -c . "${tips}")" == "$(grep -c . "${tips_dir}/en.txt")" ]] \
-        || { echo "${tips}: not the same number of tips as en.txt"; exit 1; }
+# The terminal's welcome message, in each shell and in the language of the
+# session (its texts and options: tests/check-welcome.py). Its guard is only
+# set in interactive shells, not in the shell that starts the desktop session,
+# whose environment every terminal inherits
+install -d -o nobody /tmp/greeted
+install -o nobody /dev/null /tmp/greeted/.zshrc  # (or zsh asks for its settings)
+for start in "bash -lic exit" "zsh -ic exit" "fish -c fish_greeting"; do
+    greeting="$(timeout 60 env HOME=/tmp/greeted LANG=fr_FR.UTF-8 TERM=xterm setpriv --reuid=nobody --clear-groups \
+        python3 -Ic 'import pty, sys; pty.spawn(sys.argv[1:])' ${start} < /dev/null)"
+    [[ "${greeting}" == *"Bienvenue dans Sterenn OS"*"Astuce"* ]] \
+        || { echo "No welcome message with ${start}: ${greeting}"; exit 1; }
 done
-for locale in en_US fr_FR de_DE es_ES it_IT nl_NL pl_PL pt_BR ja_JP; do
-    tip="$(env -u LANGUAGE -u LC_ALL -u LC_MESSAGES LANG="${locale}.UTF-8" sterenn-tips)"
-    test -n "${tip}"
-    file="${tips_dir}/${locale}.txt"
-    [[ -f "${file}" ]] || file="${tips_dir}/${locale%%_*}.txt"
-    [[ -f "${file}" ]] || file="${tips_dir}/en.txt"
-    grep -qF -- "${tip%%(*}" "${file}" || { echo "sterenn-tips: ${locale} tip not from ${file}"; exit 1; }
-done
+rm -r /tmp/greeted
+grep -qx 'case \$- in' /etc/profile.d/sterenn-welcome.sh
 grep -q '^Exec=/usr/bin/sterenn-docs$' /usr/share/applications/documentation.desktop
 grep -qx 'Icon=sterenn-docs' /usr/share/applications/documentation.desktop
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-docs.svg
@@ -342,6 +332,7 @@ while IFS= read -r -d '' file; do
     [[ "${file}" == /usr/share/backgrounds/sterenn/* ]] && continue
     grep -qF "source: Path(\"${file}\")," /usr/share/cosmic/com.system76.CosmicThemeBundle.*.Background/v1/base
 done < <(find /usr/share/backgrounds -mindepth 1 ! -type d -print0)
+test ! -e /usr/share/wallpapers/Next
 test ! -e /usr/share/backgrounds/fedora-workstation
 test ! -e "/usr/share/backgrounds/f${FEDORA_MAJOR_VERSION}"
 # Each wallpaper is listed once in COSMIC Settings: no aliases, no copies
@@ -434,6 +425,37 @@ if find /boot -maxdepth 1 -type f | grep .; then
     echo "Files left in /boot"; exit 1
 fi
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
+# The large firmware of NVIDIA's cards (60-initramfs.sh): for each chip that
+# nouveau lists, the newest of its versions that is packaged, in the initramfs
+# too with the files that go with it, and none that no chip takes
+broken="$(find /usr/lib/firmware/nvidia -xtype l)"
+[[ -z "${broken}" ]] || { echo "Firmware links to nothing: ${broken}"; exit 1; }
+asked="$(modinfo -k "${KVER}" -F firmware nouveau)"
+listed="$(grep -E '^nvidia/[^/]+/gsp/gsp-[0-9.]+\.bin$' <<< "${asked}" | sort -V)"
+packaged="$(rpm -ql nvidia-gpu-firmware)"
+unpacked="$(mktemp -d)"
+(cd "${unpacked}" && lsinitrd --unpack "/usr/lib/modules/${KVER}/initramfs.img" 'usr/lib/firmware/nvidia/*')
+wanted=()
+for chip in $(cut -d/ -f2 <<< "${listed}" | sort -u); do
+    kept=""
+    while IFS= read -r file; do
+        # Some chips' folders are links, which the package lists once
+        path="$(realpath -m "/usr/lib/firmware/${file%/*}")/${file##*/}.xz"
+        ! grep -qxF "${path}" <<< "${packaged}" || kept="${path}"
+    done < <(grep "^nvidia/${chip}/" <<< "${listed}")
+    [[ -s "${kept}" ]] || { echo "No GSP firmware for ${chip}: ${kept}"; exit 1; }
+    version="$(basename "${kept#*/gsp/gsp-}" .bin.xz)"
+    while IFS= read -r file; do
+        [[ -s "${unpacked}/usr/lib/firmware/${file}.xz" ]] \
+            || { echo "Not in the initramfs: ${file}"; exit 1; }
+    done < <(grep "^nvidia/${chip}/gsp/.*-${version}\.bin$" <<< "${asked}")
+    wanted+=("$(realpath "${kept}")")
+done
+diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
+    <(find /usr/lib/firmware/nvidia -path '*/gsp/gsp-*.bin.xz' -type f | sort)
+diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
+    <(cd "${unpacked}" && find usr/lib/firmware/nvidia -path '*/gsp/gsp-*.bin.xz' -type f -printf '/%p\n' | sort)
+rm -r "${unpacked}"
 grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/sterenn.plymouth' /tmp/initramfs.txt
 # TPM2 disk unlock (`ujust toggle-tpm2`): the recipe, our checks, the script
@@ -902,6 +924,16 @@ rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
 # another package, and the live ISO's installer cannot be added
 rpm -q noopenh264
 if rpm -q openh264 || grep -h excludepkgs /etc/dnf/repos.override.d/*; then exit 1; fi
+# Chinese, Japanese and Korean: one set of fonts, regular and bold
+for language in ja ko zh-cn zh-hk zh-tw; do
+    for font in sans-serif sans-serif:bold monospace monospace:bold serif serif:bold; do
+        weight=80
+        [[ "${font}" != *:bold ]] || weight=200
+        [[ "$(fc-match -f '%{file} %{weight}' "${font}:lang=${language}")" == *CJK-VF*" ${weight}" ]] \
+            || { echo "${language}: no ${font} font"; exit 1; }
+    done
+done
+! rpm -q google-noto-sans-cjk-fonts || exit 1
 systemctl is-enabled cups.socket
 systemctl is-enabled fwupd-refresh.timer
 [[ "$(systemctl is-enabled passim.service || true)" == masked ]]

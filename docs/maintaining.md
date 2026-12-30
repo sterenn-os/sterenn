@@ -1360,7 +1360,7 @@ change, so an update only downloads the layers that did:
   caches made by the installs, the list of Homebrew's commands) form a
   component of their own, in one small layer.
 - `60-initramfs.sh` builds the initramfs without the build's version, so the
-  same packages give the same 250 MB file.
+  same packages give the same 215 MB file.
 
 Measured on published images: a build that added one rpm downloads about
 590 MB instead of 2.4 GB, and two builds with only our own changes differ by

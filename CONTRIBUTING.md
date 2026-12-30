@@ -255,11 +255,10 @@ still missing.
 - Password prompts of the apps: add a `<description xml:lang="…">` and a
   `<message xml:lang="…">` to each action of
   `system_files/usr/share/polkit-1/actions/io.github.sterenn_os.*.policy`.
-- Terminal tips: copy `system_files/usr/share/sterenn/tips/en.txt` to
-  `<language>.txt`, one tip per line, in the same order.
-- The terminal's message about a missing command: copy
-  `system_files/usr/share/sterenn/command-not-found/en.txt` to
-  `<language>.txt`, the same lines in the same order.
+- The terminal's messages, the welcome and the one of a missing command: copy
+  `en.txt` of `system_files/usr/share/sterenn/welcome` and of
+  `system_files/usr/share/sterenn/command-not-found` to `<language>.txt`, the
+  same lines in the same order.
 - Launchers: add `Name[<language>]` and `Comment[<language>]` (and
   `Keywords[<language>]`) to the `.desktop` files of `system_files/` and
   `iso_files/welcome/`.
@@ -280,9 +279,8 @@ still missing.
   translate `website/guide/en/` into `website/guide/<language>/`.
 - The documentation in the session language: the apps' "?" buttons follow
   `LANGUAGES`. Add the language's website folder to the `case` of
-  `system_files/usr/bin/sterenn-docs` (the Documentation launcher) and of
-  `system_files/usr/bin/sterenn-tips`, and a line for it in the `docs`
-  checks of `tests/check-scripts.sh`.
+  `system_files/usr/bin/sterenn-docs` (the Documentation launcher), and a
+  line for it in the `docs` checks of `tests/check-scripts.sh`.
 - The live ISO: the language's keyboards and countries
   (`build_files/first_steps/src/live_locale.rs`), its Flatpak languages in
   `iso_files/configure_live_iso.sh`, and

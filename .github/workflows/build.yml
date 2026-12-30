@@ -79,6 +79,7 @@ on:
       - 'tests/check-scripts.sh'
       - 'tests/check-command-not-found.py'
       - 'tests/terminal.py'
+      - 'tests/check-welcome.py'
       - 'tests/check-start-watch.sh'
       - 'tests/check-update-versions.sh'
       - 'tests/check-release-steps.py'

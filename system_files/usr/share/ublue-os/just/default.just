@@ -38,7 +38,7 @@ show-previous-logs:
 # Show or hide the welcome banner of the terminal: a short way to its own command
 [private]
 toggle-user-motd:
-    uwelcome toggle
+    sterenn-welcome toggle
 
 # List the system settings changed in /etc
 [group('System')]

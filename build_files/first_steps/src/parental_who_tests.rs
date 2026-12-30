@@ -1,4 +1,5 @@
 use super::*;
+use sterenn_core::accounts::Person;
 use sterenn_core::host::Host;
 use sterenn_core::parental_rules::Rules;
 
@@ -98,7 +99,7 @@ fn rules_follow_every_new_name() {
         family_board::people(&line)
     };
     // (noted by the Family folder's service)
-    let note = |people: &[family_board::Person], later: i64| {
+    let note = |people: &[Person], later: i64| {
         let before = Accounts::load();
         before
             .with(people, now().unix + later)
@@ -151,14 +152,14 @@ fn rules_follow_every_new_name() {
 #[test]
 fn a_name_given_again_at_once() {
     let host = family("who-again");
-    let people = |users: &[&str]| -> Vec<family_board::Person> {
+    let people = |users: &[&str]| -> Vec<Person> {
         let lines: Vec<String> = users
             .iter()
             .map(|user| format!("{user}:x:1003:1003::/home/{user}:/bin/bash"))
             .collect();
         family_board::people(&lines.join("\n"))
     };
-    let note = |people: &[family_board::Person], unix: i64| {
+    let note = |people: &[Person], unix: i64| {
         let before = Accounts::load();
         before.with(people, unix).save(&before).unwrap();
     };

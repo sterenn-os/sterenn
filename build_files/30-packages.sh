@@ -12,7 +12,6 @@ FEDORA_PACKAGES=(
     bash-color-prompt
     bcache-tools
     borgbackup
-    containerd
     cryfs
     ddcutil
     evtest
@@ -25,12 +24,10 @@ FEDORA_PACKAGES=(
     gcc
     gcc-c++
     git-credential-libsecret
-    glow
     gnupg2-scdaemon
     gum
     ibus-mozc
     ifuse
-    igt-gpu-tools
     input-remapper
     iwd
     jetbrains-mono-fonts-all
@@ -52,7 +49,6 @@ FEDORA_PACKAGES=(
     powertop
     pulseaudio-utils
     python3-pip
-    python3-pygit2
     rclone
     restic
     rsync
@@ -66,7 +62,6 @@ FEDORA_PACKAGES=(
     switcheroo-control
     tmux
     usbip
-    waypipe
     wl-clipboard
     xdg-terminal-exec
     xprop
@@ -144,10 +139,6 @@ dnf5 -y install --enablerepo=tailscale-stable tailscale
 # rather than from the ublue-os/packages COPR: the build does not depend on
 # the COPR servers being up. Its units are enabled in 50-services.sh.
 cp -a /ctx/uupd/. /
-
-# uwelcome (the terminal's welcome banner), built the same way in the "uwelcome"
-# stage
-cp -a /ctx/uwelcome/. /
 
 # Nerd Font symbols (icons of fastfetch and Starship), the official
 # "Symbols Only" release (updated by Renovate) checked against the SHA-256

@@ -26,7 +26,7 @@ Er braucht einen x86_64-Computer mit 16 GB Arbeitsspeicher oder mehr. Homebrew g
 Die Modelle, Goose und llmman stehen unter der Lizenz Apache 2.0. linux-mcp-server steht unter Apache 2.0 und GPL 3.0.
 
 ## Das Terminal {#terminal}
-**Terminal** ist im Dock, oder [[Strg]] + [[Alt]] + [[T]]. Jedes neue Terminal zeigt eine Begrüßung mit einem Tipp: `uwelcome toggle` schaltet sie aus oder ein. `fastfetch` zeigt die Systeminformationen.
+**Terminal** ist im Dock, oder [[Strg]] + [[Alt]] + [[T]]. Jedes neue Terminal zeigt eine Begrüßung mit einem Tipp: `sterenn-welcome toggle` schaltet sie aus oder ein. `fastfetch` zeigt die Systeminformationen.
 
 ## ujust-Befehle {#ujust}
 `ujust` führt die Kurzbefehle aus, die mit dem System kommen. Tippen Sie `ujust`, um alle aufzulisten, oder `ujust --choose`, um einen aus einem Menü zu wählen. Zu jedem Befehl `install-…` gibt es einen passenden `remove-…`. Die nützlichsten:
