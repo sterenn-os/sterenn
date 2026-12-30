@@ -988,25 +988,28 @@ room "${T}/sizes"
     && ok || fail "room for 9.55 GB: ${output}"
 room "${T}/no-sizes"
 [[ "${status}" == 1 && "${output}" == *"holds no size"* ]] && ok || fail "room without sizes: ${output}"
-# A file that R2 refuses once is sent again. An ISO refused each time: its
-# checksum does not replace the one that matches the ISO online
-refuse() { # end of the file's name, times
+# A file that R2 refuses once is sent again, and the list of what it holds
+# asked again. An ISO refused each time: its checksum does not replace the one
+# that matches the ISO online
+refuse() { # end of the command, times
     echo "$2" > "${T}/refusals"
-    stub aws '[[ "$1 $2" != "s3api list-objects-v2" ]] || cat "${T}/bucket.json"
-left="$(< "${T}/refusals")"
-if [[ "$*" == *"'"$1"'" ]] && (( left > 0 )); then echo $((left - 1)) > "${T}/refusals"; exit 1; fi'
+    stub aws 'left="$(< "${T}/refusals")"
+if [[ "$*" == *"'"$1"'" ]] && (( left > 0 )); then echo $((left - 1)) > "${T}/refusals"; exit 1; fi
+[[ "$1 $2" != "s3api list-objects-v2" ]] || cat "${T}/bucket.json"'
 }
 sent() { sed -n 's/^aws s3 cp .* s3:\/\/b\/sterenn-live-amd64//p' "${LOG}" | tr '\n' ' '; }
-sent_with() { # end of the file's name, times, exit status, files sent
+sent_with() { # end of the command, times, exit status, files sent
     refuse "$1" "$2"
     upload sterenn-live-amd64
-    [[ "${status}" == "$3" && "$(sent)" == "$4 " ]] \
+    [[ "${status}" == "$3" && "$(sent)" == "${4:+$4 }" ]] \
         && ok || fail "upload with $1 refused $2 times: ${status}, $(sent)"
 }
 sent_with .iso 1 0 ".iso .iso .iso.sha256.sigstore.json .iso.sha256"
 sent_with .iso.sha256.sigstore.json 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256.sigstore.json .iso.sha256"
 sent_with .iso.sha256 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256 .iso.sha256"
 sent_with .iso 3 1 ".iso .iso .iso"
+sent_with "--output json" 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256"
+sent_with "--output json" 3 1 ""
 
 # --- english_only.py: the texts of a COSMIC program left in English ---
 for language in en de es fr it nl pl pt-BR; do
@@ -1394,9 +1397,10 @@ run python3 -I tests/check-copied-files.py "${T}/originals"
 
 # --- check-app-sources.sh: what Flathub no longer describes ---
 sources=(env -C "${T}/sources" "${PWD}/tests/check-app-sources.sh" "${T}/image")
-mkdir -p "${T}/sources" "${T}/image/usr/share/flatpak/preinstall.d" "${T}/image/usr/share/ublue-os/just"
+mkdir -p "${T}/sources" "${T}/image/usr/share/flatpak/preinstall.d" "${T}/image/usr/share/ublue-os/"{just,homebrew}
 printf '[Flatpak Preinstall org.example.First]\nIsRuntime=false\n' > "${T}/image/usr/share/flatpak/preinstall.d/a.preinstall"
-echo 'flatpak install org.example.Theme' > "${T}/image/usr/share/ublue-os/just/60-custom.just"
+printf 'flatpak install org.example.Theme\n"A tool|cask|a-tool"\n' > "${T}/image/usr/share/ublue-os/just/60-custom.just"
+printf 'brew "b-tool"\ncask "c-tool"\n' > "${T}/image/usr/share/ublue-os/homebrew/a.Brewfile"
 python3 -I tests/system/apps_offered.py --flathub > "${T}/apps"
 echo org.example.First >> "${T}/apps"
 cp tests/app-permissions.txt "${T}/reached"
@@ -1413,7 +1417,11 @@ esac'
 stub brew
 stub sleep
 run "${sources[@]}"
-[[ "${status}" == 0 && "${output}" != *::* ]] && ok || fail "check-app-sources.sh: ${output}"
+[[ "${status}" == 0 && "${output}" != *::* && "$(xargs < "${T}/sources/brew.txt")" == "cask a-tool cask c-tool formula b-tool" ]] \
+    && ok || fail "check-app-sources.sh: ${output}"
+run "${sources[@]::4}" "${T}/no-image"
+[[ "${status}" == 1 && "$(grep -c '^::error::Nothing is read from the ' <<<"${output}")" == 4 ]] && ok \
+    || fail "check-app-sources.sh, an image without its lists: ${output}"
 # (an app of the tour, the runtime of them all)
 for what in org.example.First com.usebruno.Bruno org.example.Platform; do
     run UNREAD="${what}" "${sources[@]}"

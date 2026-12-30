@@ -41,6 +41,7 @@ if [[ -n "${sizes}" ]]; then
 fi
 cd "${dir}"
 endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+retry="${GITHUB_WORKSPACE}/.github/scripts/retry.sh"
 
 # Stay within the free tier: everything else in the bucket plus the ISOs
 # of this run (each replaces its previous version) must fit in 10 GB.
@@ -62,12 +63,11 @@ elif [[ "${new}" == "{}" ]]; then
     echo "::error::${sizes} holds no size"
     exit 1
 fi
-total=$(aws s3api list-objects-v2 --endpoint-url "${endpoint}" \
-    --bucket "${R2_BUCKET}" --output json \
-    | jq --argjson new "${new}" \
-        '[$new | keys[] | ., . + ".sha256", . + ".sha256.sigstore.json"] as $replaced
-        | ([.Contents[]? | select(.Key as $key | $replaced | index($key) | not) | .Size] | add // 0)
-        + ($new | add)')
+held="$("${retry}" aws s3api list-objects-v2 --endpoint-url "${endpoint}" --bucket "${R2_BUCKET}" --output json)"
+total=$(jq --argjson new "${new}" \
+    '[$new | keys[] | ., . + ".sha256", . + ".sha256.sigstore.json"] as $replaced
+    | ([.Contents[]? | select(.Key as $key | $replaced | index($key) | not) | .Size] | add // 0)
+    + ($new | add)' <<< "${held}")
 total_gb=$(awk -v s="${total}" 'BEGIN { printf "%.2f", s / 1e9 }')
 isos="$(jq -r 'keys | join(", ")' <<< "${new}")"
 echo "R2 bucket after upload: ${total_gb} GB (with ${isos} at their new size)"
@@ -98,7 +98,6 @@ if [[ -z "${COSIGN_PRIVATE_KEY:-}" ]]; then
     echo "::error::The SIGNING_SECRET secret is missing: the ISO checksum cannot be signed"
     exit 1
 fi
-retry="${GITHUB_WORKSPACE}/.github/scripts/retry.sh"
 "${retry}" cosign sign-blob -y --key env://COSIGN_PRIVATE_KEY \
     --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"
 cosign verify-blob --key "${GITHUB_WORKSPACE}/cosign.pub" \

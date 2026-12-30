@@ -4,8 +4,8 @@
   "author": "Sterenn OS",
   "role": "Vendor",
   "timestamp": "2026-12-27T15:00:00Z",
-  "last_updated": "2026-12-28T12:00:00Z",
-  "version": 3,
+  "last_updated": "2026-12-30T07:00:00Z",
+  "version": 4,
   "statements": [
     {
       "vulnerability": {
@@ -58,15 +58,55 @@
       "products": [
         {
           "@id": "pkg:oci/sterenn?repository_url=ghcr.io/sterenn-os/sterenn",
-          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.1" }]
+          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.2" }]
         },
         {
           "@id": "pkg:oci/sterenn-nvidia?repository_url=ghcr.io/sterenn-os/sterenn-nvidia",
-          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.1" }]
+          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.2" }]
         }
       ],
       "status": "fixed",
-      "status_notes": "Sterenn OS's own programs use fixed versions, 5.19.1 and 6.9.0, and so do the login and lock screens. COSMIC's other programs carry their copies, which are updated with Fedora's packages."
+      "status_notes": "Sterenn OS's own programs use zbus 5.19.2 and 6.11.0, and so do the login and lock screens. COSMIC's other programs carry their copies, which are updated with Fedora's packages."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://rustsec.org/advisories/RUSTSEC-2026-0740",
+        "name": "RUSTSEC-2026-0740",
+        "description": "zbus before 5.19.2, and 6 before 6.10.0, can let a single D-Bus message end a program's connection to the bus, use up its memory, or make it panic"
+      },
+      "timestamp": "2026-12-30T07:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/sterenn?repository_url=ghcr.io/sterenn-os/sterenn",
+          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.2" }, { "@id": "pkg:cargo/zbus@6.11.0" }]
+        },
+        {
+          "@id": "pkg:oci/sterenn-nvidia?repository_url=ghcr.io/sterenn-os/sterenn-nvidia",
+          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.2" }, { "@id": "pkg:cargo/zbus@6.11.0" }]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Sterenn OS's own programs use zbus 5.19.2 and 6.11.0, and so do the login and lock screens. COSMIC's other programs carry their copies, which are updated with Fedora's packages."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://rustsec.org/advisories/RUSTSEC-2026-0741",
+        "name": "RUSTSEC-2026-0741",
+        "description": "zvariant before 5.15.2 can be made to panic while it reads a value from a D-Bus message"
+      },
+      "timestamp": "2026-12-30T07:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/sterenn?repository_url=ghcr.io/sterenn-os/sterenn",
+          "subcomponents": [{ "@id": "pkg:cargo/zvariant@5.15.2" }]
+        },
+        {
+          "@id": "pkg:oci/sterenn-nvidia?repository_url=ghcr.io/sterenn-os/sterenn-nvidia",
+          "subcomponents": [{ "@id": "pkg:cargo/zvariant@5.15.2" }]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "The apps reach zvariant only through the zbus 5 line, now at 5.15.2, which fixes it."
     }
   ]
 }

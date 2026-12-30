@@ -31,7 +31,8 @@ Apps with write access to the repository:
 - Claude, a coding assistant. It writes most changes at the maintainer's
   request, pushes branches and opens pull requests, and the maintainer
   decides what is merged. Its commits and the merges made from them name it
-  (`Co-Authored-By`).
+  (`Co-Authored-By`), and a check refuses a commit of its branches that does
+  not.
 
 This list is updated when someone's access changes.
 
