@@ -817,12 +817,12 @@ a description or a comment. `tests/check-personal-info.py` reads them all
 - **A kind of file that it cannot read**: look at what the file says of its
   maker (`exiftool`, `strings`), then add it to `LOOKED_AT`.
 
-Anywhere but in the commits and the description of an open pull request, a
-finding opens the "CI failure: Personal info" issue. Close it by hand: a later
-run is about another text. What someone from outside the project writes is not
-read: the result would let them guess the private words. For the same reason
-their pull requests are checked without these words, so look for names there
-before you merge one.
+Anywhere but in the commits and the description of a pull request that is not
+merged, a finding opens the "CI failure: Personal info" issue. Close it by
+hand: a later run is about another text. What someone from outside the project
+writes is not read: the result would let them guess the private words. For the
+same reason their pull requests are checked without these words, so look for
+names there before you merge one.
 
 `just hooks`, once per copy of the repository, makes git refuse a commit whose
 message holds personal information, and a push that would publish some. It

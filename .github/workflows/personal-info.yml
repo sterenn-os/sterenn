@@ -67,7 +67,7 @@ jobs:
           QUERY: >-
             query($id: ID!, $endCursor: String) { node(id: $id) { ... on Comment {
             userContentEdits(first: 100, after: $endCursor) {
-            nodes { createdAt diff } pageInfo { hasNextPage endCursor } } } } }
+            nodes { editedAt diff } pageInfo { hasNextPage endCursor } } } } }
         run: |
           # (into a file from the start again at each try)
           rights() {
@@ -89,6 +89,7 @@ jobs:
             fi
           fi
           .github/scripts/retry.sh bash -c versions
+          jq -r '"Version of \(.editedAt): \(.diff | length) characters"' "${RUNNER_TEMP}/versions"
 
       # The script reads the text from the event's file: a variable's value
       # would show in the log
@@ -113,8 +114,8 @@ jobs:
           fi
           tests/check-personal-info.py "${arguments[@]}"
 
-  # An open pull request shows the result of its commits and description. No
-  # later run closes this issue: each one is about another text
+  # A pull request that is not merged shows the result of its commits and
+  # description. No later run closes this issue: each is about another text
   report:
     name: Open an issue
     needs: check

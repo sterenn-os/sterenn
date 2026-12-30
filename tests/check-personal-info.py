@@ -113,8 +113,12 @@ def private_word(text, terms):
 def text_problems(text, terms):
     """(line number, what) for each piece of personal information in a text."""
     folded = fold(text) if terms else ""
-    # Where each one starts: a name can go on after the end of a line
-    private = {folded.count("\n", 0, word.start()) + 1 for word in terms.finditer(folded)} if terms else ()
+    # The line where each one starts: a name can go on after its end
+    private, line, start = set(), 1, 0
+    for word in terms.finditer(folded) if terms else ():
+        line += folded.count("\n", start, word.start())
+        start = word.start()
+        private.add(line)
     for number, line in enumerate(text.split("\n"), 1):
         if number in private:
             yield number, "a private term (PERSONAL_TERMS)"
@@ -244,7 +248,7 @@ def check_commits(span, terms, files=frozenset()):
             if not noreply(mail):
                 yield (f"commit {commit}: the {role}'s address is not a noreply one: commit with "
                        "your GitHub noreply address (github.com/settings/emails)")
-        if private_word(f"{author}\n{committer}", terms):
+        if private_word(author, terms) or private_word(committer, terms):
             yield f"commit {commit}: a private term (PERSONAL_TERMS) in the author or committer name"
         for number, what in text_problems(message, terms):
             yield f"commit {commit}, message line {number}: {what}"
@@ -285,7 +289,7 @@ def event_problems(event, versions, terms):
         return
     parts = [("title", written.get("title") or written.get("name")),
              ("branch", (written.get("head") or {}).get("ref")), ("text", written.get("body"))]
-    parts += [(f"version of {version['createdAt']}, to delete in the menu “edited” above the text", version["diff"])
+    parts += [(f"version of {version['editedAt']}, to delete in the menu “edited” above the text", version["diff"])
               for version in versions if version["diff"] != written.get("body")]
     for part, text in parts:
         for number, what in text_problems(text or "", terms):
@@ -371,8 +375,8 @@ def self_test():
         6: {"release": {"name": address, "body": home, "author": {"type": "Bot"}}},
         7: {"pull_request": {"title": address, "body": link, "user": {"type": "Bot"}}},
     }
-    versions = [{"createdAt": "2026-12-26T16:40:00Z", "diff": f"Text.\n{address}"}, {"createdAt": "", "diff": None},
-                {"createdAt": "", "diff": f"Text.\n{link}"}]
+    versions = [{"editedAt": "2026-12-26T16:40:00Z", "diff": f"Text.\n{address}"}, {"editedAt": "", "diff": None},
+                {"editedAt": "", "diff": f"Text.\n{link}"}]
     counts = {1: 1, 2: 2, 3: 0, 4: 0, 5: 2, 6: 2, 7: 0}
     wrong += [f"event {number}" for number, event in events.items()
               if len(list(event_problems(event, [], terms))) != counts[number]]
