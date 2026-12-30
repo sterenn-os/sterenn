@@ -1,7 +1,7 @@
 // Parental controls: a child's lists of sites: blocked (the social networks
-// are a switch of the Internet tab), exceptions to the family filter, allowed (with the sites
-// refused lately, for "Only allowed sites"), or for school (the only ones
-// once the screen time is used up, with "Keep the applications for school").
+// are a switch of the Internet tab), exceptions to the family filter, allowed
+// (with the sites refused lately, for "Only allowed sites"), or for school
+// (the only ones once the screen time is used up, with "Apps for school").
 
 use super::*;
 
@@ -144,8 +144,8 @@ impl App {
         self.update(Message::Rules(rules))
     }
 
-    /// A child's list of sites: blocked, exceptions to the filter, or allowed (with the sites refused lately,
-    /// for "Only allowed sites")
+    /// A child's list of sites: blocked, exceptions to the filter, allowed
+    /// (with the sites refused lately, for "Only allowed sites"), or for school
     pub(super) fn sites_page(&self, user: &str, list: SiteList) -> Element<'_, Message> {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;

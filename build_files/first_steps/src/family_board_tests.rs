@@ -96,7 +96,7 @@ fn names_of_files() {
 fn people_of_passwd() {
     let passwd = "root:x:0:0:root:/root:/bin/bash\n\
                   lea:x:1001:1001:Léa:/var/home/lea:/bin/bash\n\
-                  tom:x:1002:1002::/home/tom:/usr/sbin/nologin\n\
+                  .zoe:x:1003:1003::/home/.zoe:/bin/bash\n\
                   gdm:x:42:42::/var/lib/gdm:/sbin/nologin";
     assert_eq!(
         people(passwd),

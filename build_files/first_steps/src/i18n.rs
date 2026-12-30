@@ -490,8 +490,8 @@ pub fn tr_in(code: &str, text: &'static str) -> &'static str {
 
 /// A counted text in the session language, in the form its count takes
 /// (ngettext): its singular and plural English texts and the count, then
-/// filled with the count like any other text. Each language has its own forms: Polish says
-/// 1 aplikacja, 2 aplikacje, 5 aplikacji.
+/// filled with the count like any other text. Each language has its own
+/// forms: Polish says 1 aplikacja, 2 aplikacje, 5 aplikacji.
 pub fn tr_n(one: &'static str, more: &'static str, count: u64) -> &'static str {
     let english = if count == 1 { one } else { more };
     let (Some(entries), Some(language)) = (translations(), rules()) else {

@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::{ExitStatus, Output, Stdio};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError, mpsc};
 use std::time::{Duration, Instant};
+use sterenn_core::kernel::SIGTERM;
 
 /// sterenn-notify's option for it, and the variable that says what to wait for
 /// (every account can read a program's arguments)
@@ -265,7 +266,6 @@ impl Left {
 /// pkexec ends with the window that started it (SIGTERM) for as long as it
 /// asks for the password: nothing was done, and the person closed the question
 fn outcome(title: &str, status: ExitStatus, said: &[u8]) -> Outcome {
-    const SIGTERM: i32 = 15;
     if status.signal() == Some(SIGTERM) {
         return None;
     }

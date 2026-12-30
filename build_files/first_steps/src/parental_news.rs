@@ -9,34 +9,15 @@ use std::os::fd::{AsRawFd, FromRawFd};
 use std::path::Path;
 use std::time::Duration;
 
+use crate::kernel::{
+    self, IN_ATTRIB, IN_CLOEXEC, IN_CLOSE_WRITE, IN_CREATE, IN_DELETE, IN_DELETE_SELF, IN_MOVED_TO,
+    IN_NONBLOCK, IN_ONLYDIR, POLLIN, PollFd,
+};
+
 /// A folder of its own, so that nothing else changes there. Every account
 /// can watch it (it holds no name, only "something changed")
 pub const DIR: &str = "/run/sterenn/parental-news";
 const CHANGED: &str = "changed";
-
-const IN_CLOEXEC: i32 = 0o2_000_000;
-const IN_NONBLOCK: i32 = 0o4000;
-const IN_ATTRIB: u32 = 0x4;
-const IN_CLOSE_WRITE: u32 = 0x8;
-const IN_MOVED_TO: u32 = 0x80;
-const IN_CREATE: u32 = 0x100;
-const IN_DELETE: u32 = 0x200;
-const IN_DELETE_SELF: u32 = 0x400;
-const IN_ONLYDIR: u32 = 0x0100_0000;
-const POLLIN: i16 = 1;
-
-#[repr(C)]
-struct PollFd {
-    fd: i32,
-    events: i16,
-    revents: i16,
-}
-
-unsafe extern "C" {
-    fn inotify_init1(flags: i32) -> i32;
-    fn inotify_add_watch(fd: i32, path: *const std::ffi::c_char, mask: u32) -> i32;
-    fn poll(fds: *mut PollFd, nfds: std::ffi::c_ulong, timeout: i32) -> i32;
-}
 
 /// Tells the programs waiting (root): the service at its start, then at
 /// each request, answer or refusal noted
@@ -70,7 +51,7 @@ impl Watch {
     pub fn on(dirs: &[&Path]) -> Option<Watch> {
         use std::os::unix::ffi::OsStrExt;
         // SAFETY: inotify_init1() takes plain flags
-        let fd = unsafe { inotify_init1(IN_CLOEXEC | IN_NONBLOCK) };
+        let fd = unsafe { kernel::inotify_init1(IN_CLOEXEC | IN_NONBLOCK) };
         if fd < 0 {
             return None;
         }
@@ -91,7 +72,7 @@ impl Watch {
             };
             // SAFETY: the path is a NUL-terminated string that lives until
             // the call returns
-            let wd = unsafe { inotify_add_watch(events.as_raw_fd(), path.as_ptr(), mask) };
+            let wd = unsafe { kernel::inotify_add_watch(events.as_raw_fd(), path.as_ptr(), mask) };
             watched |= wd >= 0;
         }
         watched.then_some(Watch { events })
@@ -107,7 +88,7 @@ impl Watch {
         };
         let millis = i32::try_from(longest.as_millis()).unwrap_or(i32::MAX);
         // SAFETY: one pollfd, which lives until the call returns
-        let ready = unsafe { poll(&mut fds, 1, millis) };
+        let ready = unsafe { kernel::poll(&mut fds, 1, millis) };
         if ready <= 0 {
             if ready < 0 {
                 // (a signal: as if the time had passed)

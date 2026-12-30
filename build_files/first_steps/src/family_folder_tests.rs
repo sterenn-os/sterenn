@@ -4,17 +4,6 @@
 use super::*;
 
 #[test]
-fn people_are_the_accounts_to_log_in_with() {
-    let passwd = "root:x:0:0:root:/root:/bin/bash\n\
-                  lea:x:1001:1001:Léa:/var/home/lea:/bin/bash\n\
-                  tom:x:1000:1000:Tom:/home/tom:/usr/bin/zsh\n\
-                  gone:x:1002:1002::/var/home/gone:/usr/sbin/nologin\n\
-                  nobody:x:65534:65534:Kernel Overflow User:/:/usr/sbin/nologin\n\
-                  service:x:1003:1003::/var/lib/service:/bin/bash\n";
-    assert_eq!(people(passwd), ["lea", "tom"]);
-}
-
-#[test]
 fn group_members() {
     let text = "wheel:x:10:tom\nsterenn-family:x:975:lea,tom\nfamily:x:1005:\n";
     let (gid, members) = group(text).unwrap();
@@ -328,7 +317,7 @@ fn event(wd: i32, mask: u32, name: &str) -> Vec<u8> {
         bytes.extend(field.to_ne_bytes());
     }
     bytes.extend(name.as_bytes());
-    bytes.resize(EVENT_HEADER + length, 0);
+    bytes.resize(INOTIFY_EVENT + length, 0);
     bytes
 }
 

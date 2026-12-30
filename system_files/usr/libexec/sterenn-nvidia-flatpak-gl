@@ -7,8 +7,8 @@
 # games), which must match the driver exactly. After an image update brings
 # a new driver, Flatpak installs it only at its next update (flatpak#3907:
 # this script goes once Flatpak installs it at once). Until then apps fall
-# back to software rendering or fail to start. Same approach as Aurora
-# (get-aurora-dev/common, ublue-nvidia-flatpak-runtime-sync, Apache-2.0).
+# back to software rendering or fail to start.
+# Origin: ublue-nvidia-flatpak-runtime-sync (get-aurora-dev/common, Apache-2.0).
 # Usage: sterenn-nvidia-flatpak-gl check|sync
 #   check: exit 0 when the extensions are missing (sync needed), 1 otherwise
 set -euo pipefail

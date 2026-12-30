@@ -277,31 +277,23 @@ fn user_folder(home: &Path, key: &str) -> Option<PathBuf> {
 
 /// Whether restic's pattern leaves `path` out (the patterns above: a path,
 /// a path with "*" folders, a file name with "*" in front)
-fn matches(pattern: &str, path: &Path) -> bool {
+fn matches(pattern: &str, path: &str) -> bool {
     if let Some(end) = pattern.strip_prefix('*') {
-        return !pattern.contains('/')
-            && path
-                .file_name()
-                .is_some_and(|name| name.to_string_lossy().ends_with(end));
+        return !pattern.contains('/') && path.ends_with(end);
     }
-    let wanted: Vec<&str> = pattern.split('/').collect();
-    let parts: Vec<String> = path
-        .to_string_lossy()
-        .split('/')
-        .map(str::to_owned)
-        .collect();
-    parts.len() == wanted.len()
-        && parts
-            .iter()
-            .zip(&wanted)
-            .all(|(part, want)| *want == "*" || part == want)
+    // (from the end: the paths of a home all start alike. A pattern starts
+    // with "/", and the empty part before it is only at a path's start)
+    let mut parts = path.rsplit('/');
+    pattern
+        .rsplit('/')
+        .all(|want| parts.next().is_some_and(|part| want == "*" || part == want))
 }
 
 /// How many bytes a copy of `top` reads: its files, without what it leaves
 /// out, other filesystems or the links' targets
 pub(crate) fn measure(top: &Path) -> u64 {
     let patterns = excluded(top);
-    let lower = |path: &Path| PathBuf::from(path.to_string_lossy().to_lowercase());
+    let lower = |path: &Path| path.to_string_lossy().to_lowercase();
     let downloads = downloads(top).map(|folder| lower(&folder));
     let Ok(device) = std::fs::symlink_metadata(top).map(|metadata| metadata.dev()) else {
         return 0;
@@ -323,10 +315,11 @@ pub(crate) fn measure(top: &Path) -> u64 {
                 let lower = lower(&path);
                 downloads
                     .as_ref()
-                    .is_some_and(|folder| lower.starts_with(folder))
+                    .is_some_and(|folder| Path::new(&lower).starts_with(folder))
                     && DOWNLOADS_LEFT_OUT.iter().any(|name| matches(name, &lower))
             };
-            if patterns.iter().any(|pattern| matches(pattern, &path)) || installer() {
+            let text = path.to_string_lossy();
+            if patterns.iter().any(|pattern| matches(pattern, &text)) || installer() {
                 continue;
             }
             if metadata.is_dir() {

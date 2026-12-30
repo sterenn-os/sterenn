@@ -175,7 +175,8 @@ pub fn lock(attempts: &[Attempt], kind: Kind, now: i64) -> Lock {
 }
 
 /// The wrong codes (and passwords) typed since `since` (unix time), and the
-/// last of them. None from before a new code (the parent saw to them)
+/// last of them. Those typed before a new code was set are left out: the
+/// parent who set it dealt with them
 pub fn wrong_since(attempts: &[Attempt], since: i64) -> Option<(usize, &Attempt)> {
     let after_new = attempts
         .iter()

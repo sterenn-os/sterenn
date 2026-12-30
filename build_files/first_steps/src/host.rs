@@ -18,6 +18,7 @@ pub enum FileSystem {
 }
 
 mod real {
+    use crate::kernel;
     use std::path::{Path, PathBuf};
     use std::process::{Command, ExitStatus};
 
@@ -60,7 +61,7 @@ mod real {
         let mut status = 0;
         loop {
             // SAFETY: a plain integer, and one that the call writes
-            let ended = unsafe { waitpid(pid, &raw mut status, 0) };
+            let ended = unsafe { kernel::waitpid(pid, &raw mut status, 0) };
             if ended == pid {
                 return Some(std::os::unix::process::ExitStatusExt::from_raw(status));
             }
@@ -82,51 +83,11 @@ mod real {
         Box::new(std::io::stdin())
     }
 
-    unsafe extern "C" {
-        fn kill(pid: i32, signal: i32) -> i32;
-        fn waitpid(pid: i32, status: *mut i32, options: i32) -> i32;
-        fn lckpwdf() -> i32;
-        fn ulckpwdf() -> i32;
-        fn setxattr(
-            path: *const std::ffi::c_char,
-            name: *const std::ffi::c_char,
-            value: *const std::ffi::c_void,
-            size: usize,
-            flags: i32,
-        ) -> i32;
-        fn getxattr(
-            path: *const std::ffi::c_char,
-            name: *const std::ffi::c_char,
-            value: *mut std::ffi::c_void,
-            size: usize,
-        ) -> isize;
-        fn renameat2(
-            folder: i32,
-            path: *const std::ffi::c_char,
-            new_folder: i32,
-            new_path: *const std::ffi::c_char,
-            flags: u32,
-        ) -> i32;
-        fn syncfs(file: i32) -> i32;
-        fn ioctl(file: i32, request: std::ffi::c_ulong, ...) -> i32;
-        fn fcntl(file: i32, command: i32, ...) -> i32;
-    }
-
-    /// A lock as fcntl takes it (struct flock, on 64-bit systems)
-    #[repr(C)]
-    struct Flock {
-        kind: i16,
-        whence: i16,
-        start: i64,
-        length: i64,
-        pid: i32,
-    }
-
     /// Sends a signal to a process
     pub fn signal(pid: u32, signal: i32) {
         if let Ok(pid) = i32::try_from(pid) {
             // SAFETY: kill() takes plain integers
-            unsafe { kill(pid, signal) };
+            unsafe { kernel::kill(pid, signal) };
         }
     }
 
@@ -135,7 +96,7 @@ mod real {
         std::os::unix::fs::chown(path, uid, gid)
     }
 
-    /// The same for an open file, whatever its name leads to since
+    /// The same for an open file: its name may lead to another one by now
     pub fn fchown(file: &std::fs::File, uid: Option<u32>, gid: Option<u32>) -> std::io::Result<()> {
         std::os::unix::fs::fchown(file, uid, gid)
     }
@@ -147,7 +108,7 @@ mod real {
         let name = std::ffi::CString::new(name)?;
         // SAFETY: two NUL-terminated strings and a buffer of the size given
         let done = unsafe {
-            setxattr(
+            kernel::setxattr(
                 path.as_ptr(),
                 name.as_ptr(),
                 value.as_ptr().cast(),
@@ -162,8 +123,8 @@ mod real {
         }
     }
 
-    /// An extended attribute of a file, at most the kernel's 64 KiB (None:
-    /// it has no such one)
+    /// An extended attribute of a file, at most the kernel's 64 KiB. None
+    /// when the file does not have it
     pub fn xattr(path: &Path, name: &str) -> Option<Vec<u8>> {
         use std::os::unix::ffi::OsStrExt;
         let path = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
@@ -171,7 +132,7 @@ mod real {
         let mut value = vec![0u8; 64 * 1024];
         // SAFETY: two NUL-terminated strings and a buffer of the size given
         let size = unsafe {
-            getxattr(
+            kernel::getxattr(
                 path.as_ptr(),
                 name.as_ptr(),
                 value.as_mut_ptr().cast(),
@@ -185,18 +146,16 @@ mod real {
     /// Gives each of two files the other's name, in one step
     pub fn exchange(one: &Path, other: &Path) -> std::io::Result<()> {
         use std::os::unix::ffi::OsStrExt;
-        const AT_FDCWD: i32 = -100;
-        const RENAME_EXCHANGE: u32 = 2;
         let one = std::ffi::CString::new(one.as_os_str().as_bytes())?;
         let other = std::ffi::CString::new(other.as_os_str().as_bytes())?;
         // SAFETY: two NUL-terminated strings
         done(unsafe {
-            renameat2(
-                AT_FDCWD,
+            kernel::renameat2(
+                kernel::AT_FDCWD,
                 one.as_ptr(),
-                AT_FDCWD,
+                kernel::AT_FDCWD,
                 other.as_ptr(),
-                RENAME_EXCHANGE,
+                kernel::RENAME_EXCHANGE,
             )
         })
     }
@@ -206,19 +165,17 @@ mod real {
     /// neither ext4's journal nor btrfs's log.
     pub fn settle(folder: &std::fs::File, kind: super::FileSystem) -> std::io::Result<()> {
         use std::os::fd::AsRawFd;
-        /// Empties the journal: its writes go to their places (linux/ext4.h)
-        const EXT4_IOC_CHECKPOINT: std::ffi::c_ulong = 0x4004_662b;
         // SAFETY: an open file (btrfs ends its transaction here)
-        done(unsafe { syncfs(folder.as_raw_fd()) })?;
+        done(unsafe { kernel::syncfs(folder.as_raw_fd()) })?;
         if kind == super::FileSystem::Btrfs {
             return Ok(());
         }
         let flags = 0u32;
         // SAFETY: an open file, and the 32-bit number this request reads
         done(unsafe {
-            ioctl(
+            kernel::ioctl(
                 folder.as_raw_fd(),
-                EXT4_IOC_CHECKPOINT,
+                kernel::EXT4_IOC_CHECKPOINT,
                 std::ptr::from_ref(&flags),
             )
         })
@@ -229,25 +186,29 @@ mod real {
     /// file is closed: false when another program holds it
     pub fn try_lock(file: &std::fs::File) -> std::io::Result<bool> {
         use std::os::fd::AsRawFd;
-        const F_OFD_SETLK: i32 = 37;
-        const F_WRLCK: i16 = 1;
         // The whole file. The kernel asks for no process here
-        let lock = Flock {
-            kind: F_WRLCK,
+        let lock = kernel::Flock {
+            kind: kernel::F_WRLCK,
             whence: 0,
             start: 0,
             length: 0,
             pid: 0,
         };
         // SAFETY: an open file, and a struct flock that outlives the call
-        match done(unsafe { fcntl(file.as_raw_fd(), F_OFD_SETLK, std::ptr::from_ref(&lock)) }) {
+        match done(unsafe {
+            kernel::fcntl(
+                file.as_raw_fd(),
+                kernel::F_OFD_SETLK,
+                std::ptr::from_ref(&lock),
+            )
+        }) {
             Ok(()) => Ok(true),
             Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => Ok(false),
             Err(error) => Err(error),
         }
     }
 
-    /// What a call that answers 0 when it went well says
+    /// The result of a call that answers 0 when it went well
     fn done(answer: i32) -> std::io::Result<()> {
         if answer == 0 {
             Ok(())
@@ -265,12 +226,12 @@ mod real {
     /// whether it was taken (it waits 15 s at most)
     pub fn lock_accounts() -> bool {
         // SAFETY: no argument
-        unsafe { lckpwdf() == 0 }
+        unsafe { kernel::lckpwdf() == 0 }
     }
 
     pub fn unlock_accounts() {
         // SAFETY: no argument
-        unsafe { ulckpwdf() };
+        unsafe { kernel::ulckpwdf() };
     }
 }
 
@@ -455,7 +416,7 @@ mod stand_in {
         }
     }
 
-    /// Noted, "lock", and taken like the real one: a test's file can be
+    /// Noted as "lock". The lock is really taken, on the test's own file
     pub fn try_lock(file: &std::fs::File) -> std::io::Result<bool> {
         if let Some(root) = root() {
             note_unless_refused(&root, "lock")?;
