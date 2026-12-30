@@ -17,7 +17,7 @@ use crate::maintenance::{self, Disk};
 use crate::updates_checked::Health;
 use crate::updates_status::{Summary as System, shown_version};
 use cosmic::app::Task;
-use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
+use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, Wrapping};
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
@@ -40,8 +40,8 @@ pub(crate) use search::search_in;
 pub use search::texts as search_texts;
 pub(crate) use search::{Found, guide_page, keys_hint, search};
 #[cfg(test)]
-pub use status::BUTTONS as ALERT_BUTTONS;
-pub use status::{Alert, TEXTS as STATUS_TEXTS, held_card, working_card};
+pub use status::button_named;
+pub use status::{Alert, TEXTS as STATUS_TEXTS, calm_card, held_card, see, working_card};
 
 pub const TEXTS: &[&str] = &[
     "Up to date",

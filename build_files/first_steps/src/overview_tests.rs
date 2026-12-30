@@ -88,25 +88,24 @@ fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
 }
 
 /// A warning of the card on The essentials fits on its lines beside the
-/// card's two buttons, in every language: its title (14 px, semibold) and
-/// its caption (caption size). The card is as wide as the page, 640 px. Its
-/// padding, border, symbol and spaces take 76 px, a button its label
-/// (14 px text) and 32 px, and 8 px between them. Only the tools of the other pages
+/// card's two buttons, in every language: its title (14 px, in bold, about 9%
+/// wider), and its caption or the next warning's title (caption size). The
+/// card is as wide as the page, 640 px. Its padding, symbol and spaces take
+/// 88 px (96 for an offer, whose symbol is larger), a button its label (14 px
+/// text) and 32 px, and 8 px between them. Only the tools of the other pages
 /// warn there (their own rows say the others). A new warning goes in this
-/// list, with its button.
+/// list, the most urgent first, with its button.
 #[test]
 fn alert_captions_fit() {
     let alerts = [
-        ("NVIDIA’s driver waits for your OK", "", "Open"),
+        ("NVIDIA’s driver waits for your OK", "", "See the driver"),
         (
-            "Allow it once, then follow the blue screen at the next restart.",
+            "Allow it once, then restart the computer.",
             "",
-            "Open",
+            "See the driver",
         ),
-        ("A disk did not open at startup", "", "Open"),
-        ("Other disks tells which one, and why.", "", "Open"),
-        ("A drawing tablet is not recognized", "", "Open"),
-        ("OpenTabletDriver may know it.", "", "Open"),
+        ("A disk did not open at startup", "", "See the disks"),
+        ("Other disks tells which one, and why.", "", "See the disks"),
         (
             "An app that comes with Sterenn OS was removed",
             "",
@@ -124,19 +123,13 @@ fn alert_captions_fit() {
             "1",
             "Repair",
         ),
-        ("“{}” holds no copies of this backup", "SanDisk", "Open"),
-        (
-            "Plug in the right drive, or start a new backup on this one.",
-            "",
-            "Open",
-        ),
-        ("The family backup does not work", "", "Open"),
-        ("Try Back up now in Protect your files.", "", "Open"),
-        ("NVIDIA’s own driver is available", "", "Open"),
+        ("A drawing tablet is not recognized", "", "See the tablet"),
+        ("OpenTabletDriver may know it.", "", "See the tablet"),
+        ("NVIDIA’s own driver is available", "", "See the driver"),
         (
             "Faster for games and 3D. About 2 GB to download.",
             "",
-            "Open",
+            "See the driver",
         ),
     ];
     let offers = [
@@ -160,25 +153,32 @@ fn alert_captions_fit() {
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
         let button = |label: &str| width(in_catalog(catalog, label), 14.0) + 32.0;
-        for (text, value, label) in alerts {
-            let shown = fill(in_catalog(catalog, text), value);
-            let room = 640.0
-                - 76.0
-                - button(label)
-                - 8.0
-                - button(if offers.contains(&text) {
-                    "No thanks"
-                } else {
-                    "Later"
-                });
-            // (a title, its first letter in capitals, or a caption)
-            let px = if shown.ends_with('.') {
-                width(&shown, sterenn_apps::style::CAPTION)
+        let said = |(text, value, _): (&str, &str, &str)| fill(in_catalog(catalog, text), value);
+        for (rank, alert) in alerts.into_iter().enumerate() {
+            let (text, _, label) = alert;
+            let (around, leave) = if offers.contains(&text) {
+                (96.0, "No thanks")
             } else {
-                width(&shown, 14.0) * 1.05
+                (88.0, "Later")
             };
-            if px > room {
-                too_long.push(format!("{lang}: {shown} ({px:.0} px of {room:.0})"));
+            let room = 640.0 - around - button(label) - 8.0 - button(leave);
+            let mut check = |shown: String, px: f32| {
+                if px > room {
+                    too_long.push(format!("{lang}: {shown} ({px:.0} px of {room:.0})"));
+                }
+            };
+            let caption = |text: &str| width(text, sterenn_apps::style::CAPTION);
+            let shown = said(alert);
+            if text.ends_with('.') {
+                check(shown.clone(), caption(&shown));
+                continue;
+            }
+            check(shown.clone(), width(&shown, 14.0) * 1.09);
+            for next in &alerts[rank..] {
+                if next.2 != label && !next.0.ends_with('.') {
+                    let also = fill(in_catalog(catalog, "Also: {}"), &said(*next));
+                    check(also.clone(), caption(&also));
+                }
             }
         }
     }

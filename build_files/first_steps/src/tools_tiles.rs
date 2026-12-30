@@ -6,7 +6,6 @@
 // Settings. They open the menu's pages, with a way back to the tiles.
 
 use super::*;
-use crate::i18n::tr_n;
 use overview::{Alert, ONE_LINE, said, symbol_of, warning};
 use std::path::PathBuf;
 
@@ -17,8 +16,6 @@ pub(super) const TEXTS: &[&str] = &[
     WITH_SETTINGS,
     "For experienced users",
     SETTINGS_CAPTION,
-    "and {} other",
-    "and {} others",
 ];
 
 /// The groups of tiles after The essentials: each one's title and the menu's
@@ -52,9 +49,9 @@ pub(super) const TILE: f32 = 221.0;
 /// The space between two tiles (style::tile_grid)
 const GAP: f32 = 12.0;
 /// A tile's height: its symbol, its name, two lines under it
-const HEIGHT: f32 = 127.0;
+const HEIGHT: f32 = 125.0;
 /// The room around a tile's content: above and under it, on its sides
-pub(super) const PADDING: [u16; 2] = [9, 14];
+pub(super) const PADDING: [u16; 2] = [8, 14];
 /// libcosmic's border on both sides of the window's content
 const BORDERS: f32 = 14.0;
 
@@ -86,6 +83,11 @@ impl Tiles {
     /// The window's new width (tools.rs)
     pub(super) fn fit(&mut self, window_width: f32) {
         self.per_line = per_line(window_width);
+    }
+
+    /// Whether the window is too narrow for a card's buttons beside its words
+    pub(super) fn narrow(&self) -> bool {
+        self.per_line == 2
     }
 
     /// The header bar's switch: a list for the menu, a grid for the tiles
@@ -153,9 +155,7 @@ impl App {
     /// The page of tiles: how things are, then the tiles in a few groups, the
     /// tools for experienced users apart from the everyday ones
     pub(super) fn tiles_page(&self) -> Element<'_, Message> {
-        let cosmic_theme::Spacing {
-            space_s, space_m, ..
-        } = theme::spacing();
+        let space_s = theme::spacing().space_s;
         let per_line = self.tiles.per_line;
         let alerts = self.alerts_of(|_| true);
         let essentials: Vec<Element<'_, Message>> = Section::Essentials
@@ -168,7 +168,7 @@ impl App {
         // (the trial session: nothing to keep an eye on, and few tiles)
         let trial = essentials.is_empty();
         let mut body = widget::column::with_capacity(4)
-            .spacing(space_m)
+            .spacing(space_s)
             .push(self.tiles_header(alerts.as_deref(), trial));
         let alerts = alerts.unwrap_or_default();
         let mut groups = vec![("The essentials", essentials)];
@@ -197,72 +197,29 @@ impl App {
             }
         }
         // (narrow, the page scrolls: room for its bar beside the tiles)
-        let sides = if per_line == 2 { space_s } else { 0 };
+        let sides = if self.tiles.narrow() { space_s } else { 0 };
         let body = body.apply(widget::container).padding([0, sides]);
         frame(body.into(), None, WIDTH)
     }
 
-    /// The page's header: the most urgent thing that needs attention, with
-    /// its button and "Later", which a tile has no room for, else that all is
-    /// well
+    /// The top of the page: its title, then a card that is always there, so
+    /// that the tiles stay in place (but in a narrow window, where a warning's
+    /// buttons go under it): the most urgent thing that needs attention, else
+    /// that all is well
     fn tiles_header(&self, alerts: Option<&[Alert]>, trial: bool) -> Element<'_, Message> {
-        let mut buttons: Option<Element<'_, Message>> = None;
-        let mut password = None;
-        let said = match alerts {
-            _ if trial => None,
-            Some([first, rest @ ..]) => {
-                let mut said = first.title.trim_end_matches('.').to_owned();
-                // (counted only: their tiles say them)
-                let others = tools_menu::warnings(rest);
-                if others > 0 {
-                    said = format!("{said} · {}", and_more(others));
-                }
-                let (leave, left) = first.leave();
-                let act = widget::button::suggested(tr(first.button))
-                    .on_press(Message::Overview(first.action.clone()))
-                    .into();
-                common::padlock_drawn();
-                // (the row's button in the menu's layout has it too)
-                let act = if matches!(first.action, overview::Message::Backups) {
-                    common::admin_only(act)
-                } else {
-                    act
-                };
-                password = common::padlock_drawn()
-                    .then(|| self.password_line())
-                    .flatten();
-                buttons = Some(
-                    widget::row::with_capacity(2)
-                        .spacing(theme::spacing().space_xxs)
-                        .push(act)
-                        .push(style::quiet_button(tr(leave)).on_press(Message::Overview(left)))
-                        .into(),
-                );
-                let said = style::caption(said).wrapping(Wrapping::Word).into();
-                Some(if first.offer { said } else { warning(said) })
-            }
-            Some([]) if let Some((_, said)) = self.overview.held() => {
-                Some(dim_caption(tr(said)).into())
-            }
-            _ => Some(tools_menu::verdict(alerts.map(tools_menu::warnings))),
-        };
-        let mut under: Vec<Element<'_, Message>> = said.into_iter().chain(password).collect();
-        // (narrow: the buttons under the words, or the title takes two lines)
-        if self.tiles.per_line == 2 {
-            let top = theme::spacing().space_xxs;
-            under.extend(buttons.take().map(|buttons| {
-                buttons
-                    .apply(widget::container)
-                    .padding([top, 0, 0, 0])
-                    .into()
-            }));
+        let picture = common::tool_icon(Section::Essentials.icon(), 44);
+        let title = style::page_header_alone(picture, tr("Control Center"));
+        if trial {
+            return title;
         }
-        style::page_header_with(
-            common::tool_icon(Section::Essentials.icon(), 44),
-            tr("Control Center"),
-            under,
-            buttons,
-        )
+        let card = alerts
+            .and_then(|alerts| self.alert_card(alerts, true, |_| true))
+            .unwrap_or_else(|| overview::calm_card(alerts.is_some()).map(Message::Overview));
+        widget::column::with_capacity(2)
+            .spacing(theme::spacing().space_xxs)
+            .push(title)
+            .push(card)
+            .into()
     }
 
     /// A theme's tile: what needs attention on its page or what runs there,
@@ -303,14 +260,6 @@ impl App {
             Message::Section(section),
         )
     }
-}
-
-/// "and 2 others": the alerts after the one that the header names
-fn and_more(count: usize) -> String {
-    fill(
-        tr_n("and {} other", "and {} others", count as u64),
-        &count.to_string(),
-    )
 }
 
 /// A group of tiles under its title, and the next one `beside` it when both

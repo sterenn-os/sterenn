@@ -3,6 +3,9 @@
 use super::*;
 use std::collections::BTreeSet;
 
+/// The narrowest window, high enough for its page to fit whole
+const NARROW: (f32, f32) = (520.0, 1400.0);
+
 /// The check itself sees a page that scrolls, a text cut and a caption on
 /// two lines, and nothing wrong with what fits
 #[test]
@@ -164,9 +167,17 @@ fn housekeeping(missing: usize) -> maintenance::State {
     }
 }
 
+/// What one of the backup's states says once read
+fn backup(what: &str) -> Message {
+    let mut facts = overview::states::facts().into_iter();
+    let (_, facts) = facts.find(|(name, _)| name == what).expect("the backup");
+    Message::Overview(overview::Message::Facts(Box::new(facts)))
+}
+
 /// The pages that change with the computer, on each of them, and the row
 /// that leads there
 fn computers(wrong: &mut Vec<String>) {
+    let mut cards = 0;
     for (tool, what, state) in more::states::pages() {
         let mut app = opened_on(Some(tool));
         let _ = app.update(Message::More(more::Message::State(state)));
@@ -177,7 +188,34 @@ fn computers(wrong: &mut Vec<String>) {
             let what = format!("{section:?}, {tool:?}, {what}");
             fits_check::look_first(wrong, &app, SIZE, &what);
         }
+        let what = format!("Essentials, {tool:?}, {what}");
+        cards += usize::from(essentials_card(wrong, app, &what));
     }
+    assert!(cards > 2, "{cards} cards");
+}
+
+/// The card of The essentials, when the computer needs attention: alone, in a
+/// narrow window, then with apps to put back. Whether there is one
+fn essentials_card(wrong: &mut Vec<String>, mut app: App, what: &str) -> bool {
+    for message in [
+        backup("backup, copied today"),
+        Message::Section(Section::Essentials),
+    ] {
+        let _ = app.update(message);
+    }
+    if app.alerts_of(|_| true).expect("all is read").is_empty() {
+        return false;
+    }
+    fits_check::look_first(wrong, &app, SIZE, what);
+    app.show_menu(false);
+    app.tiles.fit(NARROW.0);
+    fits_check::look_first(wrong, &app, NARROW, &format!("{what}, narrow"));
+    app.show_menu(true);
+    app.tiles.fit(SIZE.0);
+    let removed = maintenance::Message::State(housekeeping(12));
+    let _ = app.update(Message::Maintenance(removed));
+    fits_check::look_first(wrong, &app, SIZE, &format!("{what}, apps removed"));
+    true
 }
 
 /// The essentials, whatever the backup, the disk, the devices and the
@@ -280,14 +318,9 @@ fn opened_in_a_tool(wrong: &mut Vec<String>) {
     }
 }
 
-/// What the header of the tiles says of each thing that needs attention, two
-/// others or one counted beside it: on one line but in a narrow window
-fn tiles_header(wrong: &mut Vec<String>) {
-    let backup = |what: &str| {
-        let mut facts = overview::states::facts().into_iter();
-        let (_, facts) = facts.find(|(name, _)| name == what).expect("the backup");
-        Message::Overview(overview::Message::Facts(Box::new(facts)))
-    };
+/// What the card of the tiles says of each thing that needs attention, alone
+/// (what to do) then with others (the next one)
+fn tiles_card(wrong: &mut Vec<String>) {
     let firmware = |devices| Message::Overview(overview::Message::Firmware(Some(devices)));
     let computer = |state| Message::More(more::Message::State(state));
     let removed = |apps| Message::Maintenance(maintenance::Message::State(housekeeping(apps)));
@@ -320,27 +353,40 @@ fn tiles_header(wrong: &mut Vec<String>) {
         all.push(vec![updated(&status), tablet()]);
     }
     let mut said = BTreeSet::new();
-    for messages in all {
-        let mut app = opened_on(None);
-        for message in messages.into_iter().chain([Message::Tiles(true)]) {
-            let _ = app.update(message);
-        }
+    let mut looks = |app: &mut App| {
         let alerts = app.alerts_of(|_| true).expect("all is read");
-        if alerts.len() < 2 || !said.insert((alerts[0].title.clone(), alerts.len())) {
-            continue;
+        let Some(first) = alerts.first() else {
+            return;
+        };
+        if !said.insert((first.title.clone(), alerts.len() > 1)) {
+            return;
         }
-        for size in [(1000.0, 693.0), (520.0, 1400.0)] {
+        for size in [(1000.0, 693.0), NARROW] {
             app.tiles.fit(size.0);
             let mut found = Vec::new();
-            let what = format!("tiles, {}, {size:?}", alerts[0].title);
-            fits_check::look_first(&mut found, &app, size, &what);
-            let header = |line: &str| size.0 == 1000.0 && line.contains(" · ");
-            found.retain(|line| !line.contains(" takes 2 lines ") || header(line));
+            let alone = if alerts.len() == 1 { "only " } else { "" };
+            let what = format!("tiles, {alone}{}, {size:?}", first.title);
+            fits_check::look_first(&mut found, app, size, &what);
+            // (a tile has the room for two lines, and so has a narrow card)
+            found.retain(|line| !line.contains(" takes 2 lines "));
             wrong.append(&mut found);
         }
+    };
+    for messages in all {
+        let mut app = opened_on(None);
+        for message in [backup("backup, copied today"), Message::Tiles(true)] {
+            let _ = app.update(message);
+        }
+        let mut messages = messages.into_iter();
+        let _ = app.update(messages.next().expect("what needs attention"));
+        looks(&mut app);
+        for message in messages {
+            let _ = app.update(message);
+        }
+        looks(&mut app);
     }
-    let titles: BTreeSet<_> = said.iter().map(|(title, _)| title).collect();
-    assert!(titles.len() > 15, "{titles:#?}");
+    let count = |others: bool| said.iter().filter(|(_, with)| *with == others).count();
+    assert!(count(false) > 15 && count(true) > 15, "{said:#?}");
 }
 
 /// The page of tiles, in windows of several widths, then the pages it opens,
@@ -360,7 +406,7 @@ fn tiles(wrong: &mut Vec<String>) {
                 _ => (tool, Summary::Says(tr("Up to date").to_owned())),
             })
             .collect();
-        for (width, height) in [SIZE, (1000.0, 693.0), (520.0, 1400.0)] {
+        for (width, height) in [SIZE, (1000.0, 693.0), NARROW] {
             app.tiles.fit(width);
             let what = format!("tiles, {width} × {height}, warnings: {warns}");
             let mut found = Vec::new();
@@ -381,7 +427,7 @@ fn tiles(wrong: &mut Vec<String>) {
         let _ = app.on_escape();
         assert!(app.on_tiles(), "{section:?}");
     }
-    tiles_header(wrong);
+    tiles_card(wrong);
     let _ = app.update(Message::Tiles(false));
     assert!(new().nav_model().is_some());
 }

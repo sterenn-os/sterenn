@@ -215,6 +215,7 @@ fn checked() -> bool {
     let mut sorted = texts.clone();
     sorted.extend(apps::texts());
     sorted.extend(tool_list::texts());
+    sorted.extend(Tool::ALL.map(overview::see));
     sorted.extend(overview::search_texts());
     sorted.extend(tool_steps::texts());
     sorted.extend(tools_backup::texts());

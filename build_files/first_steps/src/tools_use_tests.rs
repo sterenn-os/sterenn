@@ -153,8 +153,8 @@ fn a_setting_is_found_changed_and_undone() {
     });
 }
 
-/// The page of tiles names one alert, with its button: where a padlock is
-/// before it, a standard account reads whose password it asks for
+/// On the page of tiles, the button of a warning names what it opens. Where a
+/// padlock is before it, a standard account reads whose password it asks for
 #[test]
 fn the_tiles_say_what_asks_for_a_password() {
     let test = "use_tests::the_tiles_say_what_asks_for_a_password";
@@ -166,8 +166,43 @@ fn the_tiles_say_what_asks_for_a_password() {
         tom.clicks("Tiles");
         // (after the system's version, which says nothing here)
         tom.clicks("Later");
-        tom.sees("Set up");
-        tom.sees("A padlock marks what asks for Léa’s password.");
+        tom.sees("Set up the backup");
+        tom.sees("Asks for Léa’s password.");
+    });
+}
+
+/// A warning's buttons are beside its words, on the same card, and the tiles
+/// under it stay where they are when it is put aside, when the next one takes
+/// its place and once all is well
+#[test]
+fn a_warning_has_its_buttons_and_moves_nothing() {
+    let test = "use_tests::a_warning_has_its_buttons_and_moves_nothing";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(host, "id", "echo lea wheel");
+        let mut lea = Person::<App>::opens(tools_start::Start::default(), SIZE);
+        lea.clicks("Tiles");
+        lea.sees("Later");
+        let tiles = lea.sees("The essentials").at.y;
+        // (the system's version, which says nothing here)
+        lea.sees("See updates");
+        lea.clicks("Later");
+        let middle = |shown: &use_check::Shown| shown.at.center_y();
+        let act = lea.sees("Set up the backup");
+        let later = lea.sees("Later");
+        let words = lea.sees("Your files are not protected yet").at;
+        assert!((middle(&act) - middle(&later)).abs() < 1.0);
+        assert!(act.at.y < words.y + words.height && words.y < act.at.y + act.at.height);
+        assert_eq!(lea.sees("The essentials").at.y, tiles);
+        lea.clicks("Later");
+        lea.sees("Put aside for a week.");
+        assert!(lea.shows("Set up the backup") && !lea.shows("Later"));
+        assert_eq!(lea.sees("The essentials").at.y, tiles);
+        lea.is_answered(Message::Section(Section::Trouble));
+        lea.presses(Named::Escape);
+        lea.sees("All is well: nothing to do for now.");
+        assert_eq!(lea.sees("The essentials").at.y, tiles);
     });
 }
 
@@ -198,8 +233,8 @@ fn nvidias_driver_is_offered_until_no_thanks() {
         let mut lea = opens();
         lea.sees(OFFER);
         lea.sees("No thanks");
-        // The tiles: their header has a warning first, the theme's tile the
-        // offer, then the header too
+        // The tiles: their card has a warning first, the theme's tile the
+        // offer, then the card too
         lea.clicks("Tiles");
         lea.sees(OFFER);
         assert!(!lea.shows("No thanks"));

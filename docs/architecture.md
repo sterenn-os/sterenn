@@ -191,8 +191,9 @@ tool's page itself. The search is in the header bar
 (`overview_search.rs`). The essentials, the page the window opens on, also
 says what needs attention on the other pages (`overview_status.rs`,
 `tools_status.rs`), as the menu has no badges. The header bar's switch puts
-a page of large tiles in the menu's place (`tools_tiles.rs`), a choice each
-account keeps as an empty file, `~/.config/sterenn-tools/tiles`. The tools are
+a page of large tiles in the menu's place (`tools_tiles.rs`), with the same
+card under its title. Each account keeps this choice as an empty file,
+`~/.config/sterenn-tools/tiles`. The tools are
 drawn by `tools_view.rs`. Their code and state live in a few pages, and a tool may
 show parts of several. In the live ISO's trial session (`rd.live.image` on
 the kernel's command line, `live.rs`), the window opens on Install apps and

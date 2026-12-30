@@ -228,6 +228,20 @@ pub fn page_header_with<'a, M: 'static>(
         .into()
 }
 
+/// The top of a page whose card right under it says how things are (the
+/// tiles): the title alone, in the middle of its picture
+pub fn page_header_alone<'a, M: 'static>(
+    picture: cosmic::Element<'a, M>,
+    title: impl Into<Cow<'a, str>> + 'a,
+) -> cosmic::Element<'a, M> {
+    widget::row::with_capacity(2)
+        .spacing(theme::spacing().space_s)
+        .align_y(cosmic::iced::Alignment::Center)
+        .push(picture)
+        .push(text::title3(title))
+        .into()
+}
+
 /// A symbol on a disc of the accent color, as the dock draws Sterenn OS's
 /// buttons: Tools' tiles, and the picture of a page header in both apps
 pub fn icon_disc<'a, M: 'static>(name: &'static str, size: u16) -> cosmic::Element<'a, M> {

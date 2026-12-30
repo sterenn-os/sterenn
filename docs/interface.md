@@ -65,12 +65,18 @@ When a rule does not fit, the rule changes here, for every app at once.
   Settings. What is meant for experienced users has a group of its own,
   apart from the everyday tiles. The page scrolls neither at the default
   size nor in the 693 px that a 1080p screen leaves the window: it has no
-  room for a fourth line of tiles. Its header says the most urgent thing to
-  do, with its button and Later, which a tile has no room for, and counts
-  the others, which their tiles say. When that button asks for an
-  administrator's password, it has the padlock and the line under it says
-  so, as on the row of the menu. A new entry of the menu goes in one of the groups (a
-  test checks that each has its tile).
+  room for a fourth line of tiles. A new entry of the menu goes in one of
+  the groups (a test checks that each has its tile).
+- Under the title of the tiles, a card as wide as the page holds the most
+  urgent thing to do together with its buttons: what is wrong, one line
+  under it, a button that names what it opens, and Later. It is the card of
+  The essentials (`overview_status.rs`). The line under it says what to do,
+  or names the next thing when there is another. When the button asks for an
+  administrator's password, it has the padlock and that line says whose,
+  until the warning is put aside. The card is always there, as high with
+  nothing to do ("All is well") or once put aside, so that the tiles stay in
+  place. In a narrow window, the buttons go under the words and the card is
+  higher.
 - At the window's default size, no page scrolls. A scroll bar is fine only
   in rare cases, such as details the user opened on the page (Update's
   Technical details), every optional row shown at once or a child's list
@@ -117,7 +123,9 @@ Few sizes, so that the windows of the product line up:
   the title, then a dimmed caption, on the left. A button at its right
   (help, More time…) is lined up with the title. However many lines the
   caption has, the picture, the title and the button stay in the same
-  place, the same on every page of a window (`fits_check::look`).
+  place, the same on every page of a window (`fits_check::look`). The page
+  of tiles, whose card says how things are, has its title alone
+  (`style::page_header_alone`).
 - That button is the page's everyday action, and the only one there. A
   setting done once (the parental code) is a row of the page. An action
   seldom done that ends something (removing a child's rules) goes in a ⋯
@@ -166,8 +174,8 @@ Few sizes, so that the windows of the product line up:
   Only the first warning's action is suggested, and none when the card at
   the top of the page has a button: one suggested button per screen.
 - Something new to take or leave (`Summary::Offers`: NVIDIA's driver) has
-  the same card on The essentials and in the header of the tiles, after
-  every warning, without the warning color, and with No thanks in place of
+  the same card on The essentials and above the tiles, after every
+  warning, without the warning color, and with No thanks in place of
   Later: it does not come back, and its row stays in its theme. A warning on
   the page keeps the suggested button. The theme's tile says the offer too.
 - A row of such a page that is not a tool has the same shape: the first
@@ -259,9 +267,10 @@ Few sizes, so that the windows of the product line up:
   rows under it do not move. Under it, the children's requests show one
   card, the oldest request with its two answers: the next one takes its
   place once it is answered, so that the page never grows a list of them
-  (it would scroll at the window's default size). In Tools, a tool's warning is on its row.
-  Only what needs attention on another page of the menu shows in a card
-  at the top of The essentials.
+  (it would scroll at the window's default size). In Tools, a tool's warning
+  is on its row, or on its tile. With the menu, only what needs attention on
+  another page shows in a card at the top of The essentials. With the tiles,
+  the card shows the most urgent thing of all.
 - The row that says where things stand at the top of a page (Update,
   Protect your files, Get help from someone close, the AI assistant) is
   as high in every state: a title and two lines of caption
@@ -332,6 +341,9 @@ Few sizes, so that the windows of the product line up:
   puts a warning aside, is `style::quiet_button`: as big as a standard
   button, its words in the text color, no ground until the mouse is over
   it.
+- The buttons that answer a message are in the message's own card or row,
+  never at the other end of the page's header. On a card that can speak of
+  any tool, the button names what it opens (See the backup, not Open).
 - A grayed main button says, beside it, what it still waits for (Create:
   the name, the password).
 - A button whose work is under way keeps its place and its size, grayed,
@@ -528,7 +540,8 @@ Few sizes, so that the windows of the product line up:
   `style::caption_heading` (the keys' boxes and the marks apart).
 - A title size other than the tour's and the page header's (the figure at
   the foot of a menu is a page header's), and a page title outside
-  `style::page_header_with` (centered windows apart).
+  `style::page_header_with` and `style::page_header_alone` (centered windows
+  apart).
 - A switch, a tick box or a radio button outside `style::switch_row`.
 - A mark or a tick made in place: a layer over an icon outside
   `style::marked` and `style::warned`, a "done" tick other than

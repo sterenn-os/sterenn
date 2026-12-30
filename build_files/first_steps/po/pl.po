@@ -400,7 +400,7 @@ msgid "NVIDIA’s own driver is available"
 msgstr "Sterownik NVIDIA jest dostępny"
 
 msgid "Faster for games and 3D. About 2 GB to download."
-msgstr "Szybszy w grach i 3D. Około 2 GB do pobrania."
+msgstr "Szybsze gry i 3D. Około 2 GB do pobrania."
 
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "Sterownik NVIDIA ruszy po ponownym uruchomieniu"

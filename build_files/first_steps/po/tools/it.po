@@ -1059,6 +1059,9 @@ msgstr "Non ancora configurato."
 msgid "The backup’s settings could not be read."
 msgstr "Impostazioni del backup illeggibili."
 
+msgid "Set it up again: the copies on the drive are kept."
+msgstr "Configuralo di nuovo: le copie sul disco restano."
+
 msgid "Set it up again with the same drive and password: the copies already on it are kept."
 msgstr "Configuralo di nuovo con lo stesso disco e la stessa password: le copie già presenti restano."
 
@@ -1510,13 +1513,29 @@ msgstr "Versione del {}"
 msgid "Later"
 msgstr "Più tardi"
 
-msgid "and {} other"
-msgid_plural "and {} others"
-msgstr[0] "e {} altro"
-msgstr[1] "e altri {}"
-
 msgid "Also: {}"
 msgstr "Inoltre: {}"
+
+msgid "See the backup"
+msgstr "Vedi il backup"
+
+msgid "See updates"
+msgstr "Vedi aggiornamenti"
+
+msgid "See the driver"
+msgstr "Vedi il driver"
+
+msgid "See the disks"
+msgstr "Vedi i dischi"
+
+msgid "See the tablet"
+msgstr "Vedi la tavoletta"
+
+msgid "Asks for {}’s password."
+msgstr "Chiede la password di {}."
+
+msgid "Asks for the password of a parent or an administrator."
+msgstr "Chiede la password di un genitore o di un amministratore."
 
 msgid "Your files are not protected yet"
 msgstr "I tuoi file non sono ancora protetti"
@@ -1543,12 +1562,12 @@ msgid "Open Update to see why."
 msgstr "Apri lo strumento Aggiornare per sapere perché."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Un’app inclusa in Sterenn OS è stata rimossa"
+msgstr "Manca un’app inclusa in Sterenn OS"
 
 msgid "{} app that comes with Sterenn OS was removed"
 msgid_plural "{} apps that come with Sterenn OS were removed"
-msgstr[0] "{} app inclusa in Sterenn OS è stata rimossa"
-msgstr[1] "{} app incluse in Sterenn OS sono state rimosse"
+msgstr[0] "Manca {} app inclusa in Sterenn OS"
+msgstr[1] "Mancano {} app incluse in Sterenn OS"
 
 msgid "Repair puts them back in one click."
 msgstr "Riparare le rimette con un clic."
@@ -1559,8 +1578,8 @@ msgstr "Riparare la rimette con un clic."
 msgid "NVIDIA’s driver waits for your OK"
 msgstr "Il driver NVIDIA attende il tuo consenso"
 
-msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Consentilo una volta, poi segui la schermata blu al prossimo riavvio."
+msgid "Allow it once, then restart the computer."
+msgstr "Consentilo una volta, poi riavvia il computer."
 
 msgid "A disk did not open at startup"
 msgstr "Un disco non si è aperto all’avvio"
@@ -2880,6 +2899,9 @@ msgid_plural "{} files could not be copied"
 msgstr[0] "{} file non è stato copiato"
 msgstr[1] "{} file non sono stati copiati"
 
+msgid "This computer’s disk may be failing."
+msgstr "Il disco di questo computer potrebbe essere guasto."
+
 msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
 msgstr "Il disco di questo computer potrebbe essere guasto. Le copie precedenti forse hanno ancora ciò che manca."
 
@@ -3038,6 +3060,9 @@ msgstr "La cartella Famiglia, non più nel backup"
 
 msgid "The copies on “{}” are damaged"
 msgstr "Le copie su «{}» sono danneggiate"
+
+msgid "Start a new backup: the damaged copies are kept."
+msgstr "Inizia un nuovo backup: le copie danneggiate vengono conservate."
 
 msgid "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside."
 msgstr "Inizia un nuovo backup: viene rifatta una prima copia, e le copie danneggiate restano sul disco, messe da parte."

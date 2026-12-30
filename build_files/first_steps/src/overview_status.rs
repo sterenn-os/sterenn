@@ -1,6 +1,7 @@
-// Control Center: what needs attention outside the page shown, at the
-// top of The essentials (tools_menu.rs): a card that says it in plain
-// words, with the button that does it and "Later". With more than one, the
+// Control Center: what needs attention, in a card at the top of The
+// essentials (tools_menu.rs: what the other pages say) and of the page of
+// tiles (tools_tiles.rs): it says it in plain words, with the button that
+// does it, named after what it opens, and "Later". With more than one, the
 // most urgent, the next one named under it. The window lists what needs
 // attention (tools_status.rs). A tool's own row says its warning, with
 // "Later" too. "Later" puts a warning aside for a week, the card's and the
@@ -9,6 +10,7 @@
 // driver) has the card too, without that color, until "No thanks".
 
 use super::*;
+use crate::common::{self, Standing};
 use crate::i18n::tr_n;
 use std::collections::BTreeMap;
 
@@ -16,12 +18,14 @@ pub const TEXTS: &[&str] = &[
     "Later",
     "No thanks",
     "Also: {}",
+    "Asks for {}’s password.",
+    "Asks for the password of a parent or an administrator.",
     ASIDE,
     TURNED_DOWN,
     // (the backups')
     "Your files are not protected yet",
     "The backup’s settings could not be read.",
-    "Set it up again with the same drive and password: the copies already on it are kept.",
+    "Set it up again: the copies on the drive are kept.",
     "The family’s files are only on this computer.",
     "Your last backup is {} day old",
     "Your last backup is {} days old",
@@ -35,7 +39,8 @@ pub const TEXTS: &[&str] = &[
     "The family backup does not work",
     "Try Back up now in Protect your files.",
     "The copies on “{}” are damaged",
-    "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.",
+    "Start a new backup: the damaged copies are kept.",
+    "This computer’s disk may be failing.",
     "The backup drive is almost full",
     "{} left on “{}”: free up room on it, or choose a bigger drive.",
     "Free up room on “{}”, or choose another drive.",
@@ -69,12 +74,42 @@ impl Alert {
     }
 
     /// The quiet button beside its own, and what it does
-    pub fn leave(&self) -> (&'static str, Message) {
+    fn leave(&self) -> (&'static str, Message) {
         if self.offer {
             ("No thanks", Message::NoThanks(self.tool))
         } else {
             ("Later", Message::Later(self.tool))
         }
+    }
+
+    /// Whose password its button asks for, on an account that is not an
+    /// administrator's
+    fn password(&self) -> Option<String> {
+        // (the family backup's set-up)
+        if !matches!(self.action, Message::Backups) || crate::system::is_admin() {
+            return None;
+        }
+        Some(crate::system::whose_password(
+            tr("Asks for {}’s password."),
+            tr("Asks for the password of a parent or an administrator."),
+        ))
+    }
+}
+
+/// The button that opens a tool, away from its row: it names what it opens or
+/// what is done there
+pub fn see(tool: Tool) -> &'static str {
+    match tool {
+        Tool::Backup => "See the backup",
+        Tool::Update => "See updates",
+        Tool::Nvidia => "See the driver",
+        Tool::Disks => "See the disks",
+        Tool::Tablet => "See the tablet",
+        Tool::Space => "Free up space",
+        Tool::Repair => "Repair",
+        // (the children's requests)
+        Tool::Parental => "Answer",
+        _ => "Open",
     }
 }
 
@@ -88,9 +123,15 @@ fn offer_of(tool: Tool) -> String {
     format!("{}-offer", tool.name())
 }
 
-/// The buttons an alert can have: one kept for the next window
-/// (overview_kept.rs) finds its text of the catalogs again here
-pub const BUTTONS: &[&str] = &["Open", "Set up", "Free up space", "Repair"];
+/// The button that sets the family backup up
+const SET_UP: &str = "Set up the backup";
+
+/// An alert's button by its text of the catalogs, for one kept for the next
+/// window (overview_kept.rs). None: another version's
+pub fn button_named(text: &str) -> Option<&'static str> {
+    let mut buttons = Tool::ALL.into_iter().map(see).chain([SET_UP]);
+    buttons.find(|button| *button == text)
+}
 
 /// Two alerts that say the same (what their button does follows from it)
 impl PartialEq for Alert {
@@ -160,9 +201,9 @@ fn continued(sentence: &str) -> String {
     }
 }
 
-/// "Also: updates are paused": the alert that comes after the first one
-fn also(next: &Alert) -> String {
-    tr("Also: {}").replacen("{}", &continued(&next.title), 1)
+/// "Also: updates are paused": the title of the alert after the first one
+fn also(title: &str) -> String {
+    fill(tr("Also: {}"), &continued(title.trim_end_matches('.')))
 }
 
 /// What the family backup needs, once set up: its drive back after two
@@ -173,7 +214,7 @@ fn family_alert(family: &Family) -> Option<Alert> {
         _ if family.state.copying => return None,
         _ if family.damaged() => (
             fill(tr("The copies on “{}” are damaged"), name),
-            tr("Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.").to_owned(),
+            tr("Start a new backup: the damaged copies are kept.").to_owned(),
         ),
         _ if family.state.problem == Some(Problem::Other) => (
             fill(tr("“{}” holds no copies of this backup"), name),
@@ -209,7 +250,10 @@ fn family_alert(family: &Family) -> Option<Alert> {
                 name,
             ),
         ),
-        _ if family.incomplete() => crate::tools_backup::files_missing(family),
+        _ if family.incomplete() => (
+            crate::tools_backup::files_missing(family).0,
+            tr("This computer’s disk may be failing.").to_owned(),
+        ),
         _ if family.almost_full() => (
             tr("The backup drive is almost full").to_owned(),
             crate::tools_backup::room_left(family),
@@ -220,7 +264,7 @@ fn family_alert(family: &Family) -> Option<Alert> {
         tool: Tool::Backup,
         title,
         caption,
-        button: "Open",
+        button: see(Tool::Backup),
         action: Message::Go(Tool::Backup),
         offer: false,
     })
@@ -238,12 +282,9 @@ impl Page {
                 (Some(family), _) => family_alert(family),
                 (None, _) if facts.lost => Some(Alert {
                     tool,
-                    title: tr("The backup’s settings could not be read.")
-                        .trim_end_matches('.')
-                        .to_owned(),
-                    caption: tr("Set it up again with the same drive and password: the copies already on it are kept.")
-                        .to_owned(),
-                    button: "Set up",
+                    title: tr("The backup’s settings could not be read.").to_owned(),
+                    caption: tr("Set it up again: the copies on the drive are kept.").to_owned(),
+                    button: SET_UP,
                     action: Message::Backups,
                     offer: false,
                 }),
@@ -260,7 +301,7 @@ impl Page {
                         &days.to_string(),
                     ),
                     caption: tr("Plug in the drive your copies go to.").to_owned(),
-                    button: "Open",
+                    button: see(tool),
                     action: Message::Go(tool),
                     offer: false,
                 }),
@@ -268,9 +309,8 @@ impl Page {
                 (None, _) => Some(Alert {
                     tool,
                     title: tr("Your files are not protected yet").to_owned(),
-                    caption: tr("The family’s files are only on this computer.")
-                        .to_owned(),
-                    button: "Set up",
+                    caption: tr("The family’s files are only on this computer.").to_owned(),
+                    button: SET_UP,
                     action: Message::Backups,
                     offer: false,
                 }),
@@ -285,7 +325,7 @@ impl Page {
                     ),
                     caption: tr("Free up space removes what is unused. Your files stay.")
                         .to_owned(),
-                    button: "Free up space",
+                    button: see(tool),
                     action: Message::Go(Tool::Space),
                     offer: false,
                 })
@@ -346,102 +386,138 @@ impl Page {
         &'a self,
         alerts: &[Alert],
         suggested: bool,
+        narrow: bool,
     ) -> Option<Element<'a, Message>> {
         let mut shown = alerts.iter().filter(|alert| !self.hides(alert));
         let first = shown.next()?;
-        let next = shown.next().map(also);
-        Some(alert_card(first, next, suggested))
+        let next = shown.next().map(|next| also(&next.title));
+        Some(alert_card(first, next, suggested, narrow))
     }
 }
+
+/// The height of a card's two lines: its title, its caption
+const TWO_LINES: f32 = 21.0 + crate::style::CAPTION_LINE;
 
 /// A card's frame, as wide as the page
 fn card<'a>(content: Element<'a, Message>, warns: bool) -> Element<'a, Message> {
     crate::style::status_card(content, warns, f32::INFINITY)
 }
 
-/// The card's symbol, its two lines, its buttons
+/// The card's symbol, its two lines, and its buttons beside them, or under
+/// them where the window is `narrow`
 fn card_row<'a>(
     symbol: Element<'a, Message>,
-    title: String,
-    caption: Element<'a, Message>,
+    alert: &Alert,
+    caption: String,
     buttons: Element<'a, Message>,
+    narrow: bool,
 ) -> Element<'a, Message> {
-    let cosmic_theme::Spacing { space_s, .. } = theme::spacing();
-    widget::row::with_capacity(3)
-        .spacing(space_s)
-        .align_y(Alignment::Center)
-        .push(symbol)
-        .push(
-            widget::column::with_capacity(2)
-                .push(row_title(title).ellipsize(ONE_LINE))
-                .push(caption)
-                .width(Length::Fill),
-        )
+    let cosmic_theme::Spacing {
+        space_xxs, space_s, ..
+    } = theme::spacing();
+    let title = row_title(alert.title.trim_end_matches('.').to_owned());
+    let caption = dim_caption(caption);
+    let row = widget::row::with_capacity(3).spacing(space_s).push(symbol);
+    if narrow {
+        let buttons = widget::container(buttons).padding([space_xxs, 0, 0, 0]);
+        let words = widget::column::with_capacity(3)
+            .push(title.wrapping(Wrapping::Word))
+            .push(caption.wrapping(Wrapping::Word))
+            .push(buttons)
+            .width(Length::Fill);
+        return row.push(words).into();
+    }
+    let words = widget::column::with_capacity(2)
+        .push(title.ellipsize(ONE_LINE))
+        .push(caption.ellipsize(ONE_LINE))
+        .width(Length::Fill);
+    row.align_y(Alignment::Center)
+        .push(words)
         .push(buttons)
         .into()
 }
 
-/// The most urgent alert, the next one named under it
-fn alert_card<'a>(alert: &Alert, next: Option<String>, suggested: bool) -> Element<'a, Message> {
-    let space_xxs = theme::spacing().space_xxs;
-    let caption: Element<'a, Message> = match next {
-        None => dim_caption(alert.caption.clone())
-            .ellipsize(ONE_LINE)
-            .into(),
-        // Named only: its row shows it too, and "Later" brings it here
-        Some(also) => dim_caption(also).ellipsize(ONE_LINE).into(),
-    };
-    let (leave, left) = alert.leave();
-    let open = if suggested {
+/// An alert's own button, with a padlock when it asks for an administrator's
+/// password
+fn act<'a>(alert: &Alert, suggested: bool) -> Element<'a, Message> {
+    let button = if suggested {
         widget::button::suggested(tr(alert.button))
     } else {
         widget::button::standard(tr(alert.button))
     };
+    let button = button.on_press(alert.action.clone()).into();
+    if matches!(alert.action, Message::Backups) {
+        common::admin_only(button)
+    } else {
+        button
+    }
+}
+
+/// The most urgent alert. Under it, whose password its button asks for, else
+/// the next alert
+fn alert_card<'a>(
+    alert: &Alert,
+    next: Option<String>,
+    suggested: bool,
+    narrow: bool,
+) -> Element<'a, Message> {
+    // (the next one is named only: its row or its tile shows it too, and
+    // "Later" brings it here)
+    let caption = (alert.password().or(next)).unwrap_or_else(|| alert.caption.clone());
+    let (leave, left) = alert.leave();
     let buttons = widget::row::with_capacity(2)
-        .spacing(space_xxs)
+        .spacing(theme::spacing().space_xxs)
         .align_y(Alignment::Center)
-        .push(open.on_press(alert.action.clone()))
+        .push(act(alert, suggested))
         .push(crate::style::quiet_button(tr(leave)).on_press(left));
     let symbol = if alert.offer {
         offer_symbol(alert)
     } else {
-        warning(crate::common::symbol("dialog-warning-symbolic", 24).into())
+        warning(common::symbol("dialog-warning-symbolic", 24).into())
     };
     card(
-        card_row(
-            symbol,
-            alert.title.trim_end_matches('.').to_owned(),
-            caption,
-            buttons.into(),
-        ),
+        card_row(symbol, alert, caption, buttons.into(), narrow),
         !alert.offer,
     )
 }
 
 /// The symbol of an offer's tool, as in its row
 fn offer_symbol<'a>(alert: &Alert) -> Element<'a, Message> {
-    crate::common::tool_icon(alert.tool.icon(), 32)
+    common::tool_icon(alert.tool.icon(), 32)
 }
 
 /// A warning just put aside: its card stays where it was, without the
 /// warning color, its button kept and "Later" gone (as a row put aside)
-pub fn held_card<'a>(alert: &Alert, said: &'static str) -> Element<'a, Message> {
+pub fn held_card<'a>(alert: &Alert, said: &'static str, narrow: bool) -> Element<'a, Message> {
     let symbol = if alert.offer {
         offer_symbol(alert)
     } else {
-        crate::common::symbol("dialog-warning-symbolic", 24).into()
+        common::symbol("dialog-warning-symbolic", 24).into()
     };
+    let said = tr(said).to_owned();
     card(
-        card_row(
-            symbol,
-            alert.title.trim_end_matches('.').to_owned(),
-            dim_caption(tr(said)).ellipsize(ONE_LINE).into(),
-            widget::button::standard(tr(alert.button))
-                .on_press(alert.action.clone())
-                .into(),
-        ),
+        card_row(symbol, alert, said, act(alert, false), narrow),
         false,
     )
+}
+
+/// Nothing needs attention, or it is not `known` yet: a card as high as the
+/// others beside their buttons, so that nothing under it moves when a warning
+/// takes its place
+pub fn calm_card<'a>(known: bool) -> Element<'a, Message> {
+    let (symbol, said) = if known {
+        let symbol = common::standing_icon(Standing::Good);
+        (symbol, "All is well: nothing to do for now.")
+    } else {
+        (spinner(), "Checking…")
+    };
+    let row = widget::row::with_capacity(2)
+        .spacing(theme::spacing().space_s)
+        .align_y(Alignment::Center)
+        .height(Length::Fixed(TWO_LINES))
+        .push(widget::container(symbol).center_x(Length::Fixed(24.0)))
+        .push(text::body(tr(said)));
+    card(row.into(), false)
 }
 
 /// A change that runs while the person is elsewhere (apps being
@@ -472,6 +548,10 @@ mod tests {
                 continued("Your files are not protected yet"),
                 "your files are not protected yet"
             );
+            assert_eq!(
+                also("One device has an update."),
+                "Also: one device has an update"
+            );
         }
         let named = "NVIDIA’s own driver is available";
         assert_eq!(continued(named), named);
@@ -499,7 +579,9 @@ mod tests {
         assert!(matches!(backup.action, Message::Backups));
         let space = page.own_alert(Tool::Space).expect("no disk space alert");
         assert!(matches!(space.action, Message::Go(Tool::Space)));
-        assert!(BUTTONS.contains(&backup.button) && BUTTONS.contains(&space.button));
+        for button in [backup.button, space.button] {
+            assert!(button_named(button).is_some(), "{button}");
+        }
         page.facts = Some(Facts {
             backup: Some(Backup::Last(BACKUP_DAYS)),
             family: None,
@@ -520,7 +602,7 @@ mod tests {
         let lost = page
             .own_alert(Tool::Backup)
             .expect("no alert for lost settings");
-        assert!(matches!(lost.action, Message::Backups) && lost.button == "Set up");
+        assert!(matches!(lost.action, Message::Backups) && lost.button == SET_UP);
 
         // (the map put_aside fills, without its file)
         page.later
@@ -604,6 +686,6 @@ mod tests {
         );
         let full = family_alert(&family(Some(1), Some(Problem::Full), false)).expect("no alert");
         assert!(matches!(full.action, Message::Go(Tool::Backup)));
-        assert!(BUTTONS.contains(&full.button));
+        assert!(button_named(full.button).is_some());
     }
 }

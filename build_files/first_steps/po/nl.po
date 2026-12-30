@@ -396,10 +396,10 @@ msgid "NVIDIA graphics card"
 msgstr "NVIDIA-videokaart"
 
 msgid "NVIDIA’s own driver is available"
-msgstr "Het stuurprogramma van NVIDIA is beschikbaar"
+msgstr "NVIDIA-stuurprogramma beschikbaar"
 
 msgid "Faster for games and 3D. About 2 GB to download."
-msgstr "Sneller in games en 3D. Ongeveer 2 GB downloaden."
+msgstr "Snellere games en 3D. Zo’n 2 GB downloaden."
 
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "Het NVIDIA-stuurprogramma start bij de volgende herstart"
