@@ -143,12 +143,13 @@ def compare(names, others, first, told, page):
 
 def told_to_a_child(contacts, sites):
     """The names that the browser and the mail app look up on their own, and
-    that a child who only opens the sites allowed would be told of"""
+    that a child who only opens the sites allowed would be told of. www.google.com is left out: a child also opens it on
+    purpose, so the app tells of it"""
     quiet = [name for found in re.findall(r"const (?:TECHNICAL|BACKGROUND): &\[&str\] = &\[(.*?)\n\];", sites, re.S)
              for name in re.findall(r'^    "(.*)",$', found, re.M)]
     own = [name.removeprefix("*.") for name, line in contacts.items() if line in ("Firefox", "Thunderbird", "uBlock Origin")]
     assert quiet and own
-    return [name for name in own if not any(f".{name}".endswith(f".{other}") for other in quiet)]
+    return [name for name in own if name != "www.google.com" and not any(f".{name}".endswith(f".{other}") for other in quiet)]
 
 
 def self_test():
