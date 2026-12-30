@@ -605,12 +605,22 @@ sound_checks() {
 # (60-custom.just): the test user's terminal finds it, and it installs, runs
 # and removes a small formula from its prebuilt bottles. Before that, a
 # terminal says how to add this missing command, and to another account, who
-# can. Returns 1 if not.
+# can. zsh asks that other account nothing about Homebrew's completions
+# (from its second terminal on). Returns 1 if not.
 brew_checks() {
-    local output ask="python3 -Ic 'import pty; pty.spawn([\"bash\", \"-lic\", \"hello\"])' < /dev/null"
-    output="$(vm "cd / && runuser -u ${DEMO_USER} -- ${ask}; runuser -u nobody -- ${ask}" 2>&1)"
+    local output typed="timeout 60 python3 -Ic 'import pty, sys; pty.spawn(sys.argv[1:])'"
+    output="$(vm "cd / && for user in ${DEMO_USER} nobody; do
+        runuser -u \$user -- ${typed} bash -lic hello < /dev/null
+    done" 2>&1)"
     if [[ "${output}" != *"brew install hello"*Alex*"brew install hello"* ]]; then
         echo "::error::A missing command: the terminal does not say how to add it: $(tr '\n' ';' <<<"${output}" | cut -c1-1500)"
+        return 1
+    fi
+    output="$(vm "install -d -o nobody /tmp/zsh && install -o nobody /etc/skel/.zshrc /tmp/zsh && cd / && for terminal in 1 2; do
+        runuser -u nobody -- env HOME=/tmp/zsh ${typed} zsh -ic 'echo ready' < /dev/null
+    done" 2>&1)"
+    if [[ "${output}" != *ready*ready* || "${output}" == *insecure* ]]; then
+        echo "::error::zsh, for an account without Homebrew: $(tr '\n' ';' <<<"${output}" | cut -c1-1500)"
         return 1
     fi
     output="$(vm "runuser -u ${DEMO_USER} -- env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 \

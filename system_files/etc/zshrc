@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # vim:syntax=zsh
 # vim:filetype=zsh
+# From projectbluefin/common, changed (build_files/copied-files.txt)
 
 #
 # .zshrc is sourced in interactive shells.
@@ -25,9 +26,13 @@ if [[ -o interactive ]] && [[ -d /home/linuxbrew/.linuxbrew ]]; then
   fi
 fi
 
-# load brew autocomplete
-if [ -d "/home/linuxbrew/.linuxbrew/share/zsh/site-functions" ]; then
+# load brew autocomplete, for the account that Homebrew belongs to. In the
+# others, compinit (~/.zshrc) would stop each new terminal to ask whether to
+# trust that folder, which brew shellenv has added
+if [[ -O /home/linuxbrew/.linuxbrew/share/zsh/site-functions ]]; then
     fpath+=(/home/linuxbrew/.linuxbrew/share/zsh/site-functions)
+else
+    fpath=(${fpath:#/home/linuxbrew/.linuxbrew/share/zsh/site-functions})
 fi
 
 setopt EXTENDED_GLOB      # Needed for file modification glob modifiers with compinit.
