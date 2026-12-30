@@ -30,7 +30,7 @@ ok() { pass=$((pass + 1)); }
 # The last line of each file
 finish() {
     echo "$(basename "$0" .sh): ${pass} checks passed, ${failures} failed"
-    ((failures == 0))
+    ((failures == 0 && pass > 0))
 }
 
 # --- Stubs ----------------------------------------------------------------

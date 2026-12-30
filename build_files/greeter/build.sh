@@ -69,10 +69,10 @@ grep -q 'Sterenn OS: with 2 accounts or more' "${src}/src/greeter.rs"
 grep -q 'Sterenn OS: "Switch user"' "${src}/src/lib.rs"
 python3 "$(dirname "$0")/english_only.py" "${src}/i18n"
 
-# zbus.patch gives Cargo.lock the zbus that fixes RUSTSEC-2026-0724. Fedora's
+# zbus.patch gives Cargo.lock the zbus that fixes RUSTSEC-2026-0740. Fedora's
 # vendor/ only holds the crates of its own lock, so it is filled again from
-# the patched one. Skipped once Fedora's cosmic-greeter has zbus 6.9.0 or
-# later: this step and the patch can go then.
+# the patched one. Skipped once Fedora's cosmic-greeter has zbus 6.10.0 and
+# 5.19.2 or later: this step and the patch can go then.
 if "$(dirname "$0")/old-zbus.sh" "${src}/Cargo.lock"; then
     patch --directory="${src}" --strip=1 --forward --fuzz=0 \
         < "$(dirname "$0")/zbus.patch"
@@ -84,10 +84,10 @@ if "$(dirname "$0")/old-zbus.sh" "${src}/Cargo.lock"; then
         CARGO_HOME=/tmp/cargo-home CARGO_NET_RETRY=10 cargo vendor --locked vendor >/dev/null
         mv /tmp/cargo-config.toml .cargo/config.toml
     )
-    grep -qx 'version = "6.9.0"' "${src}/vendor/zbus/Cargo.toml"
+    grep -qx 'version = "6.11.0"' "${src}/vendor/zbus/Cargo.toml"
 else
     grep -qx 'name = "zbus"' "${src}/Cargo.lock"
-    echo "cosmic-greeter has zbus 6.9.0 or later: remove zbus.patch" >&2
+    echo "cosmic-greeter has fixed zbus (6.10.0, 5.19.2 or later): remove zbus.patch" >&2
 fi
 
 # The tests, each at the end of the source file of the same name: they run,

@@ -22,8 +22,9 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
    and a check in the virtual machine tests (`tests/vm-*.sh`) for what shows
    on screen or needs the whole system. The test of a fix fails without it.
    When no test can see the defect, a line of the description's Tests section
-   says why ("No test: ..."). Code that reads what another person
-   or computer wrote also gets a fuzz target (`tests/fuzz`).
+   says why ("No test: ..."). With several fixes, that section has a line for
+   each (``Test: `function` ``). Code that reads what another person or
+   computer wrote also gets a fuzz target (`tests/fuzz`).
 3. CI builds the image, installs it in a virtual machine, boots it and checks
    the desktop (screenshots in the run summary). It uses that image as a
    family does, installs it as an update of the stable version, and compares

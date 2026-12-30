@@ -68,9 +68,9 @@ jobs:
       version: ${{ steps.pick.outputs.version }}
       revision: ${{ steps.pick.outputs.revision }}
       images: ${{ steps.pick.outputs.images }}
-      # sterenn's, for the release notes
+      # sterenn's, for the release notes: left is empty unless it goes back
       digest: ${{ steps.pick.outputs.digest }}
-      previous: ${{ steps.pick.outputs.previous }}
+      left: ${{ steps.pick.outputs.left }}
       release_tag: ${{ steps.pick.outputs.release_tag }}
     steps:
       - name: Checkout
@@ -130,6 +130,15 @@ jobs:
               echo "::warning::$1:${tag} holds ${held:-no version}, not $3" >&2
             done
           }
+          # <image> <digest of its stable>: its version, nothing without a stable
+          stable_of() {
+            local version
+            [[ -n "$2" ]] || return 0
+            version="$(version_of "$1@$2")" || return 1
+            [[ -n "${version}" ]] || { echo "::error::$1:stable has no version" >&2; return 1; }
+            echo "${version}"
+          }
+          newest() { printf '%s\n' "$@" | sort -V | tail -n 1; }
           # <image> <version>: the newest testing version before it
           before() {
             local tags
@@ -141,11 +150,12 @@ jobs:
 
           std_stable="$(digest_of "${std}:stable")"
           nv_stable="$(digest_of "${nv}:stable")"
-          stable_version=""
-          if [[ -n "${std_stable}" ]]; then
-            stable_version="$(version_of "${std}@${std_stable}")"
-            [[ -n "${stable_version}" ]] || { echo "::error::${std}:stable has no version"; exit 1; }
-          fi
+          std_version="$(stable_of "${std}" "${std_stable}")"
+          nv_version="$(stable_of "${nv}" "${nv_stable}")"
+          # A promotion that failed for one image leaves them apart
+          stable_version="$(newest "${std_version}" "${nv_version}")"
+          [[ "${std_version}" == "${nv_version}" ]] \
+            || echo "::warning::stable differs between the images: ${std_version:-none} for sterenn, ${nv_version:-none} for sterenn-nvidia"
 
           # The version of a sterenn tag, if sterenn-nvidia has it too: both
           # come from the same build, and only sterenn's boot test is full
@@ -191,17 +201,19 @@ jobs:
           # weekly run, after a promotion by hand to a newer build), and there
           # is nothing to do when it is already there. A tag given by hand is
           # promoted as is, so stable can be recalled. The weekly run then
-          # waits: it would promote the bad build again.
-          promote=true recall=false
+          # waits: it would promote the bad build again. An image goes back
+          # when its own stable is newer: "left" is the digest it leaves.
+          promote=true recall=false std_left="" nv_left=""
           recalls="$(.github/scripts/retry.sh .github/actions/failure-issue/issue.sh number "${RECALL_ISSUE}")"
           day() { date -ud "$(cut -d. -f2 <<< "$1")" +%s; }
           if [[ "${std_stable}" == "${std_digest}" && "${nv_stable}" == "${nv_digest}" ]]; then
             echo "::notice::stable is already ${version}: nothing to do"
             promote=false
-          elif [[ -n "${stable_version}" && "${version}" != "${stable_version}" \
-                && "$(printf '%s\n' "${version}" "${stable_version}" | sort -V | tail -n 1)" == "${stable_version}" ]]; then
+          elif [[ "$(newest "${version}" "${stable_version}")" != "${version}" ]]; then
             if [[ -n "${SOURCE_TAG}" ]]; then
               recall=true
+              [[ "$(newest "${version}" "${std_version}")" == "${version}" ]] || std_left="${std_stable}"
+              [[ "$(newest "${version}" "${nv_version}")" == "${version}" ]] || nv_left="${nv_stable}"
               (( $(day "${stable_version}") - $(day "${version}") <= 30 * 86400 )) \
                 || echo "::warning::${version} is over 30 days older than ${stable_version}: computers that have it refuse to go back that far (sterenn-bootc)"
             else
@@ -237,10 +249,10 @@ jobs:
           nv_to="$(to_of "${nv}" "${nv_digest}")"
           images="$(jq -cn \
             --arg std "${std}" --arg std_digest "${std_digest}" --arg std_from "${std_from}" \
-            --arg std_to "${std_to}" --arg std_stable "${std_stable}" --arg nv_stable "${nv_stable}" \
+            --arg std_to "${std_to}" --arg std_left "${std_left}" --arg nv_left "${nv_left}" \
             --arg nv "${nv}" --arg nv_digest "${nv_digest}" --arg nv_from "${nv_from}" --arg nv_to "${nv_to}" \
-            '[{suffix: "", image: $std, name: ($std | split("/") | last), digest: $std_digest, stable: $std_stable, from: $std_from, to: $std_to},
-              {suffix: "nvidia", image: $nv, name: ($nv | split("/") | last), digest: $nv_digest, stable: $nv_stable, from: $nv_from, to: $nv_to}]')"
+            '[{suffix: "", image: $std, name: ($std | split("/") | last), digest: $std_digest, left: $std_left, from: $std_from, to: $std_to},
+              {suffix: "nvidia", image: $nv, name: ($nv | split("/") | last), digest: $nv_digest, left: $nv_left, from: $nv_from, to: $nv_to}]')"
           revision="$(.github/scripts/read-image.sh "${std}@${std_digest}" org.opencontainers.image.revision)"
           # Built by build-image.yml from that commit of the default branch
           # (its provenance). A warning for a tag given by hand: the images
@@ -268,7 +280,7 @@ jobs:
             echo "revision=${revision}"
             echo "images=${images}"
             echo "digest=${std_digest}"
-            echo "previous=${std_stable}"
+            echo "left=${std_left}"
             echo "release_tag=stable-$(date -u +%Y%m%d)"
           } >> "${GITHUB_OUTPUT}"
 
@@ -424,6 +436,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.pick.outputs.images) }}
     permissions:
+      actions: read  # the promotions since
       contents: read
       packages: write
     steps:
@@ -452,12 +465,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE: ${{ matrix.image }}
           DIGEST: ${{ matrix.digest }}
-          LEFT: ${{ needs.pick.outputs.recall == 'true' && matrix.stable || '' }}
+          LEFT: ${{ matrix.left }}
           RELEASE_TAG: ${{ needs.pick.outputs.release_tag }}
           VERSION: ${{ needs.pick.outputs.version }}
         run: |
           set -euo pipefail
           creds="${GH_ACTOR}:${GH_TOKEN}"
+          # Failed jobs can be started again days later, with the version that
+          # the first job picked then. A promotion since may have moved stable,
+          # or recalled that version: this one would undo it
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then
+            last="$(.github/scripts/retry.sh gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/promote-stable.yml/runs?status=completed&per_page=20" \
+              --jq '[.workflow_runs[].id] | max // 0')"
+            (( last <= GITHUB_RUN_ID )) \
+              || { echo "::error::Another promotion ended since this one (run ${last}): only a new run can move stable"; exit 1; }
+          fi
           tags=(stable "${RELEASE_TAG}")
           # A recall: the dated tags of the version left follow, or Control
           # Center would offer it as a past week
@@ -527,6 +550,15 @@ jobs:
           path: iso-sizes
           merge-multiple: true
 
+      - name: Check that stable is still the version of the ISO
+        env:
+          IMAGE: ${{ matrix.image }}
+          DIGEST: ${{ matrix.digest }}
+        run: |
+          now="$(.github/scripts/read-image.sh "${IMAGE}:stable" digest)"
+          [[ "${now}" == "${DIGEST}" ]] \
+            || { echo "::error::${IMAGE}:stable has moved since (now ${now:-gone}): these ISOs would put an older version online"; exit 1; }
+
       - name: Upload ISO to Cloudflare R2
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
@@ -581,7 +613,7 @@ jobs:
       pull-requests: write
     uses: ./.github/workflows/release-notes.yml
     with:
-      old: ${{ needs.pick.outputs.previous }}
+      old: ${{ needs.pick.outputs.left }}
       new: ${{ needs.pick.outputs.digest }}
       release_tag: ${{ needs.pick.outputs.release_tag }}
       highlights: ${{ inputs.highlights }}
@@ -591,7 +623,8 @@ jobs:
   recall:
     name: Report the recall
     needs: [pick, promote, release-notes]
-    if: ${{ !cancelled() && needs.pick.outputs.recall == 'true' && needs.promote.result == 'success' }}
+    # Also when an image failed, or the run was cancelled: one may have gone back
+    if: always() && needs.pick.outputs.recall == 'true' && needs.promote.result != 'skipped'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -606,7 +639,20 @@ jobs:
             .github/actions/failure-issue
             .github/scripts
 
+      - name: Look for an image that went back
+        id: back
+        env:
+          IMAGES: ${{ needs.pick.outputs.images }}
+        run: |
+          set -euo pipefail
+          jq -r '.[] | select(.left != "") | "\(.image) \(.digest)"' <<< "${IMAGES}" | while read -r image digest; do
+            # (no answer: rather an issue too many)
+            now="$(.github/scripts/read-image.sh "${image}:stable" digest)" || now="${digest}"
+            [[ "${now}" != "${digest}" ]] || echo "any=true" >> "${GITHUB_OUTPUT}"
+          done
+
       - name: Mark the release and open the issue
+        if: steps.back.outputs.any == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
