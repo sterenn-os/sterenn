@@ -30,6 +30,11 @@ pub use marks::*;
 mod choices;
 pub use choices::*;
 
+// The top of a page: its picture and its title
+#[path = "style_header.rs"]
+mod header;
+pub use header::*;
+
 // The "?" of a window's header
 #[path = "style_help.rs"]
 mod help;
@@ -188,58 +193,6 @@ pub fn keycap<'a, M: 'a>(name: &'a str) -> cosmic::Element<'a, M> {
 /// ("/"), at the size of the keys' names
 pub fn between_keys<'a>(sign: &'a str) -> widget::Text<'a, cosmic::Theme> {
     text::caption(sign)
-}
-
-/// The top of a page, as in COSMIC Settings: its picture (an icon in the
-/// style of the dock's buttons, or a person's picture), its title and a
-/// dimmed caption, on the left, so that the page's rows come right after
-pub fn page_header<'a, M: 'static>(
-    picture: cosmic::Element<'a, M>,
-    title: impl Into<Cow<'a, str>> + 'a,
-    caption: Option<String>,
-) -> cosmic::Element<'a, M> {
-    let caption = caption.map(|caption| dim_caption(caption).wrapping(Wrapping::Word).into());
-    page_header_with(picture, title, caption.into_iter().collect(), None)
-}
-
-/// The same with any lines under the title, and a button at the end of
-/// the header (Tools' help, a child's page action). Pictures are 44 px.
-pub fn page_header_with<'a, M: 'static>(
-    picture: cosmic::Element<'a, M>,
-    title: impl Into<Cow<'a, str>> + 'a,
-    under: Vec<cosmic::Element<'a, M>>,
-    action: Option<cosmic::Element<'a, M>>,
-) -> cosmic::Element<'a, M> {
-    use cosmic::iced::{Alignment, Length};
-    let lines = widget::column::with_capacity(1 + under.len())
-        .spacing(2)
-        .push(text::title3(title))
-        .extend(under)
-        .width(Length::Fill);
-    // Top-aligned: the picture, the title and the button stay at the same
-    // place on every page, however many lines the caption has
-    widget::row::with_capacity(3)
-        .spacing(theme::spacing().space_s)
-        .align_y(Alignment::Start)
-        .push(picture)
-        .push(lines)
-        .push_maybe(action)
-        .width(Length::Fill)
-        .into()
-}
-
-/// The top of a page whose card right under it says how things are (the
-/// tiles): the title alone, in the middle of its picture
-pub fn page_header_alone<'a, M: 'static>(
-    picture: cosmic::Element<'a, M>,
-    title: impl Into<Cow<'a, str>> + 'a,
-) -> cosmic::Element<'a, M> {
-    widget::row::with_capacity(2)
-        .spacing(theme::spacing().space_s)
-        .align_y(cosmic::iced::Alignment::Center)
-        .push(picture)
-        .push(text::title3(title))
-        .into()
 }
 
 /// A symbol on a disc of the accent color, as the dock draws Sterenn OS's
