@@ -28,7 +28,7 @@ small patch, so that they keep Fedora's version and build flags:
 
 | Folder | Program | Why | Goes when |
 | --- | --- | --- | --- |
-| `build_files/greeter` | Login and lock screens, and their service | Our wallpaper, the row of accounts, "Switch user", the texts COSMIC lacks in Spanish and Italian, zbus 6.9.0 (RUSTSEC-2026-0724) | "Switch user": once COSMIC has its own. zbus: once Fedora's package has 6.9.0 or later. The build stops in the first case, and skips the patch in the second. The rest is Sterenn OS's own and stays |
+| `build_files/greeter` | Login and lock screens, and their service | Our wallpaper, the row of accounts, "Switch user", the texts COSMIC lacks in Spanish and Italian, zbus 6.11.0 and 5.19.2 (RUSTSEC-2026-0740) | "Switch user": once COSMIC has its own. zbus: once Fedora's package has 6.10.0 and 5.19.2 or later. The build stops in the first case, and skips the patch in the second. The rest is Sterenn OS's own and stays |
 | `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash. Without a graphics card (virtual machines without 3D), window captures and the workspaces overview no longer end the session | Color: once COSMIC's color before the wallpaper is black or follows the theme. Captures: once COSMIC's software renderer gets the shaders itself and the overview uses the separate software renderer (each change says so in `build.sh`) |
 | `build_files/applets` | Panel applets | "Switch user" in the power menu | Once COSMIC has its own (the build stops then) |
 | `build_files/osd` | The system's password dialog | It says why it asks for a password, and names its field, in the language of the session instead of English | Once COSMIC gives polkit the session's language |
