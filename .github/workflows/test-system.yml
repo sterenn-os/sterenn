@@ -3,7 +3,8 @@
 # of each build has no time for (tests/vm-system-test.sh). One machine for
 # each part (tests/system), side by side.
 # - Every Thursday, on the published `testing` with the tests of its commit.
-#   A failure opens an issue.
+#   A failure opens an issue. The same by hand on `main`, where the run
+#   closes the issue once all of the week's parts pass.
 # - On pull requests that change a part, that part alone, on the image that
 #   the pull request makes, built here: the build of the images waits for none
 #   of it.
@@ -29,7 +30,9 @@ on:
         required: true
         default: testing
       parts:
-        description: "Parts, as in tests/system, separated by spaces (all when empty)"
+        description: >-
+          Parts, as in tests/system, separated by spaces.
+          All when empty, or those of the week for testing on main
         default: ''
 
 concurrency:
@@ -52,6 +55,7 @@ jobs:
       as-of: ${{ steps.week.outputs.as-of }}
       parts: ${{ steps.parts.outputs.parts }}
       revision: ${{ steps.testing.outputs.revision }}
+      whole: ${{ steps.testing.outputs.whole }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -72,16 +76,20 @@ jobs:
       # main may have changed what the image does since
       - name: Read what testing was built from
         id: testing
-        if: github.event_name == 'schedule'
+        if: >-
+          github.event_name == 'schedule' || (inputs.tag == 'testing'
+          && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+        env:
+          ASKED: ${{ inputs.parts }}
         run: |
           revision="$(.github/scripts/read-image.sh "ghcr.io/${GITHUB_REPOSITORY}:testing" org.opencontainers.image.revision)"
-          echo "revision=${revision}" >> "${GITHUB_OUTPUT}"
+          { echo "revision=${revision}"; [[ -n "${ASKED}" ]] || echo "whole=true"; } >> "${GITHUB_OUTPUT}"
 
       # A quarter of the apps each week, and some rules once a month: while an
       # issue is open, those of the week when it opened, until they pass
       - name: Look for the week to do again
         id: week
-        if: github.event_name == 'schedule'
+        if: steps.testing.outputs.revision != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -103,7 +111,7 @@ jobs:
             gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files?per_page=100" \
               --jq '.[].filename' > "${RUNNER_TEMP}/changed"
             given=(--changed "${RUNNER_TEMP}/changed")
-          elif [[ -n "${AS_OF}" ]]; then
+          elif [[ -n "${AS_OF}" && -z "${ASKED}" ]]; then
             given=(--week "${AS_OF}")
           fi
           parts="$(.github/scripts/pick-parts.sh "${given[@]}")"
@@ -176,7 +184,7 @@ jobs:
           REVISION: ${{ needs.pick.outputs.revision }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          git fetch --quiet --no-tags --unshallow --filter=blob:none origin "${DEFAULT_BRANCH}"
+          .github/scripts/retry.sh git fetch --quiet --no-tags --unshallow --filter=blob:none origin "${DEFAULT_BRANCH}"
           if [[ ! "${REVISION}" =~ ^[0-9a-f]{40}$ ]] \
               || ! git merge-base --is-ancestor "${REVISION}" FETCH_HEAD; then
             echo "::error::${REVISION} is not a commit of ${DEFAULT_BRANCH}"
@@ -229,7 +237,9 @@ jobs:
   report:
     name: Report the result
     needs: [pick, system]
-    if: always() && github.event_name == 'schedule'
+    if: >-
+      always() && (github.event_name == 'schedule'
+      || needs.pick.result == 'success' && needs.pick.outputs.revision != '')
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -247,4 +257,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ needs.pick.result == 'success' && needs.system.result || needs.pick.result }}
+          # (one part that passes says nothing of the others)
+          result: >-
+            ${{ needs.pick.result != 'success' && needs.pick.result
+            || needs.system.result == 'success' && needs.pick.outputs.whole != 'true' && 'none' || needs.system.result }}

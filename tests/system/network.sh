@@ -45,15 +45,21 @@ part_run() {
     [[ -n "${units}" ]] || problem "no timer of the system could be listed"
     for unit in ${units}; do
         echo "$(vm 'date -u +%T') ${unit}"
-        vm "timeout 600 systemctl start ${unit}" \
-            || { warning "${unit} did not end well"; vm "journalctl -b --no-pager -o cat -u ${unit} | tail -n 15" || true; }
+        vm "timeout 600 systemctl start ${unit}" && continue
+        # (an image built for a pull request has no registry to update from)
+        if [[ "${unit}" == uupd.service && "${IMAGE}" == localhost/* ]]; then
+            warning "${unit} did not end well"
+        else
+            problem "${unit} did not end well"
+        fi
+        vm "journalctl -b --no-pager -o cat -u ${unit} | tail -n 15" || true
     done
     units="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} systemctl --user list-timers --all -o json" \
         | jq -r '.[].activates' | sort -u)"
     [[ -n "${units}" ]] || problem "no timer of the session could be listed"
     for unit in ${units}; do
         vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} timeout 600 systemctl --user start ${unit}" \
-            || warning "${unit} did not end well"
+            || problem "${unit} did not end well"
     done
     # (the check of the network runs every 5 minutes)
     sleep 330

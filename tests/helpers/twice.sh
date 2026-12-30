@@ -8,6 +8,7 @@
 source "$(dirname "$0")/common.sh"
 
 export UID_bob=1001 UID_lea=1002 GROUPS_marie=wheel PKEXEC_UID=1000
+(( ${ROUNDS:-1} > 0 )) || { echo "twice: ${ROUNDS} rounds try nothing" >&2; exit 1; }
 KEPT=(rules state hold icons pictures fstab bootc-state)
 rules='{"limit":{"enabled":true,"weekdays":60,"weekend":60},"bedtime":{"enabled":false,"start":1260,"end":420},"web_filter":true}'
 

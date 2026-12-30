@@ -107,6 +107,11 @@ full_disk() {
     vm 'rm -f /var/full-*; sync'
     rules_set tom 90 || problem "the rules cannot be set once there is room again"
     [[ "$(limit_of tom)" == 90 ]] || problem "the rules are not those set once there is room again"
+    # A stop that soon after leaves the room taken (sterenn-disk-room.service)
+    power_cut
+    wait_for 60 "btrfs filesystem usage -b /var | grep -qE 'Device unallocated:\s+[0-9]{11}'" \
+        || problem "the disk does not get its room back: $(vm 'btrfs filesystem usage /var' | grep unallocated:)
+$(vm 'journalctl -b -u sterenn-disk-room.service -o cat --no-pager | tail -n 5')"
 }
 
 power_cuts() {
@@ -151,15 +156,22 @@ WRITES
 }
 
 update_cut() {
-    local before after image=ghcr.io/sterenn-os/sterenn:stable
+    local before after staged image=ghcr.io/sterenn-os/sterenn:stable
     [[ "${IMAGE}" != "${image}" ]] || image="${image%:*}:testing"
     log "The power goes in the middle of an update"
     before="$(vm_booted_digest)"
     vm "systemd-run --quiet --unit=update bootc switch ${image}"
     # Once it writes: a part of the layers is there
     sleep "$(( 60 + RANDOM % 60 ))"
-    vm 'systemctl is-active update.service' \
-        || warning "The update was over before the power cut: $(vm_status | jq -c '.status.staged.image.version')"
+    if ! vm 'systemctl is-active update.service'; then
+        staged="$(vm_status | jq -r '.status.staged.image.imageDigest // empty')"
+        # (the same image under both names, once testing is promoted)
+        if [[ "${staged}" == "${before}" ]]; then
+            warning "Nothing to download before the power cut: ${image} is the image under test"
+        else
+            problem "the update was over before the power cut: ${staged:-nothing is ready}"
+        fi
+    fi
     power_cut
     after="$(vm_booted_digest)"
     [[ -n "${after}" ]] || problem "bootc no longer says its versions after a power cut in an update"
