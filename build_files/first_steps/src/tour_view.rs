@@ -432,40 +432,47 @@ impl<T: Tour> App<T> {
             ));
         }
         match (computer.nvidia, &self.nvidia) {
-            (Some(NvidiaCard::Offered), Nvidia::Switched) => {
-                let mut caption = tr("The NVIDIA edition starts at the next restart.").to_owned();
-                if computer.driver_key {
-                    caption.push(' ');
-                    caption.push_str(tr("At the restart, a blue screen asks to enroll a key: choose Enroll MOK, Continue, Yes, then type the password sterennos (the keyboard is QWERTY there)."));
-                }
-                rows.push((
+            (Some(NvidiaCard::Ready), _) | (Some(NvidiaCard::Offered), Nvidia::Switched) => rows
+                .push((
                     "NVIDIA graphics card",
                     item(
                         "pci-card-symbolic",
                         true,
-                        tr("NVIDIA graphics card").to_owned(),
-                        caption,
-                        None,
+                        tr("NVIDIA’s driver starts at the next restart").to_owned(),
+                        tr(if computer.driver_key {
+                            "A blue screen asks for your OK first."
+                        } else {
+                            "It is downloaded and ready."
+                        })
+                        .to_owned(),
+                        // (with pictures, on Control Center's page)
+                        computer.driver_key.then(|| {
+                            action_button(
+                                "Show the steps",
+                                "NVIDIA graphics card",
+                                &Action::Launch(&[TOOLS, "--tool", "nvidia"]),
+                            )
+                        }),
                     ),
-                ));
-            }
-            (Some(NvidiaCard::Offered), state) => {
+                )),
+            // (to who can install it)
+            (Some(NvidiaCard::Offered), state) if system::is_admin() => {
                 let switching = *state == Nvidia::Switching;
                 rows.push((
                     "NVIDIA graphics card",
                     item(
                         "pci-card-symbolic",
                         false,
-                        tr("NVIDIA graphics card").to_owned(),
+                        tr("NVIDIA’s own driver is available").to_owned(),
                         tr(if switching {
                             "Downloading the NVIDIA edition… This can take a while."
                         } else {
-                            "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart."
+                            "Faster for games and 3D. About 2 GB to download."
                         })
                         .to_owned(),
                         // (Get started is the page's suggested button)
                         Some(
-                            widget::button::standard(tr("Switch"))
+                            widget::button::standard(tr("Install"))
                                 .on_press_maybe(
                                     (!switching && host::file(system::UPDATES_HELPER).exists())
                                         .then_some(Message::SwitchNvidia),
@@ -617,7 +624,9 @@ impl<T: Tour> App<T> {
         .spacing(space_s);
         // What the computer needs: several things in one row, so that the
         // family and the guide stay in sight (Show lists them)
-        let mut computer = self.computer_rows(space_s);
+        let (nvidia, mut computer): (Vec<_>, Vec<_>) = (self.computer_rows(space_s).into_iter())
+            // (NVIDIA's driver always in sight)
+            .partition(|(name, _)| *name == "NVIDIA graphics card");
         if computer.len() >= 2 && !self.computer_shown {
             let names: Vec<&str> = computer.iter().map(|(name, _)| tr(name)).collect();
             computer = vec![(
@@ -646,7 +655,7 @@ impl<T: Tour> App<T> {
             )];
         }
         let computer: Vec<Element<'a, Message>> =
-            computer.into_iter().map(|(_, row)| row).collect();
+            (nvidia.into_iter().chain(computer).map(|(_, row)| row)).collect();
         // For the parents (administrators): the people's accounts, the
         // children's with their limits (Control Center's symbol for
         // Parental controls)

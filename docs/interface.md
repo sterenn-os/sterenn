@@ -127,7 +127,8 @@ Few sizes, so that the windows of the product line up:
   the dots of the steps, then its buttons.
 - A tour's last page fits whatever state the computer is in: what is done
   is one row, and what is left to look at on the computer is one row
-  ("2 things to look at", Show) as soon as there are two.
+  ("2 things to look at", Show) as soon as there are two. NVIDIA's driver
+  has its own row, always in sight.
 - Rows are COSMIC settings sections: the title in semibold
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right. A row that only reminds (shortcuts to know)
@@ -164,6 +165,11 @@ Few sizes, so that the windows of the product line up:
   button (`style::quiet_button`), so that the row keeps one filled button.
   Only the first warning's action is suggested, and none when the card at
   the top of the page has a button: one suggested button per screen.
+- Something new to take or leave (`Summary::Offers`: NVIDIA's driver) has
+  the same card on The essentials and in the header of the tiles, after
+  every warning, without the warning color, and with No thanks in place of
+  Later: it does not come back, and its row stays in its theme. A warning on
+  the page keeps the suggested button. The theme's tile says the offer too.
 - A row of such a page that is not a tool has the same shape: the first
   steps tour, or a page of COSMIC Settings under the heading In Settings,
   its symbol without the accent disc because it is not ours.

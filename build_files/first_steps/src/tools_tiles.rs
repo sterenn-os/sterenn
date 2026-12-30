@@ -213,10 +213,11 @@ impl App {
             Some([first, rest @ ..]) => {
                 let mut said = first.title.trim_end_matches('.').to_owned();
                 // (counted only: their tiles say them)
-                if !rest.is_empty() {
-                    said = format!("{said} · {}", and_more(rest.len()));
+                let others = tools_menu::warnings(rest);
+                if others > 0 {
+                    said = format!("{said} · {}", and_more(others));
                 }
-                let later = overview::Message::Later(first.tool);
+                let (leave, left) = first.leave();
                 let act = widget::button::suggested(tr(first.button))
                     .on_press(Message::Overview(first.action.clone()))
                     .into();
@@ -234,17 +235,16 @@ impl App {
                     widget::row::with_capacity(2)
                         .spacing(theme::spacing().space_xxs)
                         .push(act)
-                        .push(style::quiet_button(tr("Later")).on_press(Message::Overview(later)))
+                        .push(style::quiet_button(tr(leave)).on_press(Message::Overview(left)))
                         .into(),
                 );
-                Some(warning(
-                    style::caption(said).wrapping(Wrapping::Word).into(),
-                ))
+                let said = style::caption(said).wrapping(Wrapping::Word).into();
+                Some(if first.offer { said } else { warning(said) })
             }
-            Some([]) if self.overview.held().is_some() => {
-                Some(dim_caption(tr("Put aside for a week.")).into())
+            Some([]) if let Some((_, said)) = self.overview.held() => {
+                Some(dim_caption(tr(said)).into())
             }
-            _ => Some(tools_menu::verdict(alerts.map(<[Alert]>::len))),
+            _ => Some(tools_menu::verdict(alerts.map(tools_menu::warnings))),
         };
         let mut under: Vec<Element<'_, Message>> = said.into_iter().chain(password).collect();
         // (narrow: the buttons under the words, or the title takes two lines)
@@ -269,10 +269,10 @@ impl App {
     /// else what it holds
     fn section_tile(&self, section: Section, alerts: &[Alert]) -> Element<'_, Message> {
         let mut icon = common::tool_icon(section.icon(), 44);
-        let here: Vec<&Alert> = alerts
+        let (offers, here): (Vec<&Alert>, Vec<&Alert>) = alerts
             .iter()
             .filter(|alert| section.tools().contains(&alert.tool))
-            .collect();
+            .partition(|alert| alert.offer);
         let running = section
             .tools()
             .iter()
@@ -281,7 +281,10 @@ impl App {
                 _ => None,
             });
         let caption = match (here.as_slice(), running) {
-            ([], None) => tr(caption_of(section)).to_owned(),
+            ([], None) => offers.first().map_or_else(
+                || tr(caption_of(section)).to_owned(),
+                |offer| offer.title.clone(),
+            ),
             ([], Some(running)) => {
                 icon = at_work(icon);
                 running

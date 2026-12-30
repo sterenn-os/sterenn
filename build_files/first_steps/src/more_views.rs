@@ -38,7 +38,9 @@ impl Page {
         let graphics = match (hw.gpus.is_empty(), state.nvidia) {
             (true, _) => tr("Unknown").to_owned(),
             // NVIDIA: the row under it says which driver
-            (false, Some(NvidiaCard::Offered | NvidiaCard::InUse)) => hw.gpus.join(", "),
+            (false, Some(NvidiaCard::Offered | NvidiaCard::Ready | NvidiaCard::InUse)) => {
+                hw.gpus.join(", ")
+            }
             (false, Some(NvidiaCard::Older) | None) => fill(
                 tr("{}. Its driver comes with Linux: nothing to install."),
                 &hw.gpus.join(", "),
@@ -165,10 +167,34 @@ impl Page {
         )
     }
 
+    /// What the row of the NVIDIA driver says
+    pub(super) fn nvidia_summary(&self, state: &State) -> Summary {
+        match (state.nvidia, state.driver_key) {
+            (Some(NvidiaCard::InUse | NvidiaCard::Ready), Some(DriverKey::Missing)) => {
+                Summary::Warns(tr("Its driver waits for your OK.").to_owned())
+            }
+            (Some(NvidiaCard::Offered), _) if self.busy == Some(Job::Nvidia) => {
+                Summary::Working(tr("Downloading the NVIDIA edition…").to_owned())
+            }
+            // (to who can install it)
+            (Some(NvidiaCard::Offered), _) if crate::system::is_admin() => {
+                Summary::Offers(tr("NVIDIA’s own driver is available").to_owned())
+            }
+            (Some(NvidiaCard::Offered), _) => {
+                Summary::Says(tr("The open driver is in use.").to_owned())
+            }
+            (Some(NvidiaCard::Ready), _) | (Some(NvidiaCard::InUse), Some(DriverKey::Queued)) => {
+                Summary::Says(tr("NVIDIA’s driver starts at the next restart").to_owned())
+            }
+            // Nothing to do: no row (the search still finds its page)
+            (Some(NvidiaCard::InUse | NvidiaCard::Older) | None, _) => Summary::Hidden,
+        }
+    }
+
     /// The NVIDIA edition and its driver key: where things stand, and the
     /// steps that go with it
     pub(super) fn nvidia<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
-        use crate::tool_steps::{NVIDIA_IN_USE, NVIDIA_KEY, NVIDIA_SWITCH};
+        use crate::tool_steps::{NVIDIA_IN_USE, NVIDIA_SWITCH};
         let none = || widget::space::horizontal().width(0).into();
         let trimmed = |text: &'static str| tr(text).trim_end_matches('.').to_owned();
         let (row, steps) = match (state.nvidia, state.driver_key) {
@@ -181,8 +207,8 @@ impl Page {
                 ),
                 NVIDIA_IN_USE,
             ),
-            (Some(NvidiaCard::InUse), Some(DriverKey::Missing)) => (
-                with_command(
+            (Some(NvidiaCard::InUse | NvidiaCard::Ready), Some(DriverKey::Missing)) => {
+                return driver_key_steps(with_command(
                     state_row(
                         Standing::Warns,
                         tr("NVIDIA’s driver waits for your OK").to_owned(),
@@ -190,23 +216,32 @@ impl Page {
                         self.button(Job::DriverKey, "Allow", true),
                     ),
                     Job::DriverKey.terminal(),
-                ),
-                NVIDIA_KEY,
-            ),
-            (Some(NvidiaCard::InUse), Some(DriverKey::Queued)) => (
-                state_row(
+                ));
+            }
+            (Some(NvidiaCard::InUse | NvidiaCard::Ready), key) => {
+                let asks = key.is_some();
+                let row = state_row(
                     Standing::Plain("system-reboot-symbolic"),
-                    tr("Allowed at the next restart").to_owned(),
-                    tr("Follow the steps below on the blue screen.").to_owned(),
+                    tr("NVIDIA’s driver starts at the next restart").to_owned(),
+                    tr(if asks {
+                        "A blue screen asks for your OK first."
+                    } else {
+                        "It is downloaded and ready."
+                    })
+                    .to_owned(),
                     none(),
-                ),
-                NVIDIA_KEY,
-            ),
+                );
+                return if asks {
+                    driver_key_steps(row)
+                } else {
+                    settings::section().add(row).into()
+                };
+            }
             (Some(NvidiaCard::Offered), _) => (
                 state_row(
                     Standing::Plain("pci-card-symbolic"),
-                    trimmed("The open driver is in use."),
-                    tr("Linux’s own driver works with this card.").to_owned(),
+                    tr("NVIDIA’s own driver is available").to_owned(),
+                    tr("Faster for games and 3D. About 2 GB to download.").to_owned(),
                     self.button(Job::Nvidia, "Use it", true),
                 ),
                 NVIDIA_SWITCH,
@@ -698,4 +733,45 @@ pub(super) fn printers_view<'a>(state: &State) -> Element<'a, Message> {
         ),
         crate::tool_steps::PRINT,
     )
+}
+
+/// The firmware's blue screens that ask for the driver's key, one picture
+/// for each: they are in English on every computer (MokManager)
+fn driver_key_steps(row: Element<'_, Message>) -> Element<'_, Message> {
+    const SCREENS: [(&[u8], &str); 4] = [
+        (include_bytes!("../res/driver-key-1.svg"), "Enroll MOK"),
+        (include_bytes!("../res/driver-key-2.svg"), "Continue"),
+        (include_bytes!("../res/driver-key-3.svg"), "Yes"),
+        (include_bytes!("../res/driver-key-4.svg"), "sterennos"),
+    ];
+    let space_xxs = theme::spacing().space_xxs;
+    let screens = (SCREENS.into_iter().enumerate())
+        .map(|(i, (picture, choose))| {
+            widget::column::with_capacity(2)
+                .spacing(space_xxs)
+                .push(
+                    widget::svg(widget::svg::Handle::from_memory(picture))
+                        .width(Length::Fill)
+                        .content_fit(cosmic::iced::ContentFit::Contain),
+                )
+                .push(
+                    widget::row::with_capacity(2)
+                        .spacing(space_xxs)
+                        .align_y(Alignment::Center)
+                        .push(crate::tool_steps::number(i + 1))
+                        .push(text::heading(choose)),
+                )
+                .width(Length::Fill)
+                .into()
+        })
+        .collect();
+    let line = |words| text::body(tr(words));
+    widget::column::with_capacity(5)
+        .spacing(theme::spacing().space_s)
+        .push(settings::section().add(row))
+        .push(text::heading(tr("On the blue screen")))
+        .push(line("Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."))
+        .push(crate::style::tile_grid(screens, 4))
+        .push(line("The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."))
+        .into()
 }

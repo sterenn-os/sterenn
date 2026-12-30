@@ -169,6 +169,7 @@ impl App {
             .iter()
             .filter_map(|(tool, summary)| match summary {
                 Summary::Warns(caption) => Some(self.alert(*tool, caption)),
+                Summary::Offers(title) => Some((OFFER, offer(*tool, title))),
                 _ => None,
             })
             .collect();
@@ -196,6 +197,25 @@ impl App {
     }
 }
 
+/// After every warning
+const OFFER: u8 = 8;
+
+/// What a row offers, on the first page
+fn offer(tool: Tool, title: &str) -> Alert {
+    Alert {
+        tool,
+        title: title.to_owned(),
+        caption: match tool {
+            Tool::Nvidia => tr("Faster for games and 3D. About 2 GB to download."),
+            _ => tr(tool.title()),
+        }
+        .to_owned(),
+        button: "Open",
+        action: overview::Message::Go(tool),
+        offer: true,
+    }
+}
+
 /// What the pages know when the card is drawn
 struct Known {
     /// overview.rs' own alert for the tool (the backups, the disk space)
@@ -216,6 +236,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
         caption: tr(caption).to_owned(),
         button: "Open",
         action: overview::Message::Go(tool),
+        offer: false,
     };
     let found = match tool {
         // (a full disk first, the backups after what is broken)
@@ -246,6 +267,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                             caption,
                             button: "Open",
                             action: overview::Message::Go(tool),
+                            offer: false,
                         },
                     )
                 })
@@ -330,6 +352,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                     .to_owned(),
                     button: "Repair",
                     action: overview::Message::Go(tool),
+                    offer: false,
                 },
             )),
         },
@@ -370,6 +393,7 @@ mod tests {
             caption: String::new(),
             button: "Open",
             action: overview::Message::Go(tool),
+            offer: false,
         })
     }
 

@@ -151,6 +151,8 @@ pub enum Message {
     Guide(String),
     /// "Later" on a tool's warning (tools_menu.rs)
     Later(Tool),
+    /// "No thanks" on an offer: it does not come back
+    NoThanks(Tool),
     /// The documentation
     Docs,
     /// A program a button starts did not start
@@ -171,7 +173,7 @@ pub struct Page {
     later: std::collections::BTreeMap<String, u64>,
     /// The warning just put aside from The essentials' card: the card stays
     /// until the page changes, so that nothing moves under the pointer
-    held: Option<Tool>,
+    held: Option<(Tool, &'static str)>,
     /// What did not work, until the window takes it for its dialog
     failed: Option<Failed<Message>>,
 }
@@ -303,6 +305,7 @@ impl Page {
             }
             Message::Failed(failed) => self.failed = Some(*failed),
             Message::Later(tool) => self.put_aside(tool),
+            Message::NoThanks(tool) => self.turn_down(tool),
             // (tools.rs opens the tool)
             Message::Go(_) | Message::Apps(_) | Message::Rename | Message::Backups => {}
         }
@@ -573,9 +576,10 @@ pub(crate) fn warning<'a, M: 'a>(element: Element<'a, M>) -> Element<'a, M> {
 pub(crate) fn said(tool: Tool, summary: &Summary) -> String {
     let (_, _, usual) = tool.texts();
     match summary {
-        Summary::Warns(caption) | Summary::Says(caption) | Summary::Working(caption) => {
-            caption.as_str()
-        }
+        Summary::Warns(caption)
+        | Summary::Offers(caption)
+        | Summary::Says(caption)
+        | Summary::Working(caption) => caption.as_str(),
         Summary::Unknown | Summary::Hidden => tr(usual),
         Summary::Pending => "",
     }

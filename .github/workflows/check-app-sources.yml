@@ -207,7 +207,7 @@ jobs:
             exit 1
           fi
       - name: The NVIDIA edition is about 2 GB more to download
-        # As the tour says (tour_pages.rs: "about 2 GB to download"): the
+        # As the tour and Control Center say ("About 2 GB to download"): the
         # layers of the NVIDIA stable image the standard one does not have
         run: |
           layers() {
@@ -219,7 +219,7 @@ jobs:
           gb="$(awk -v b="${bytes}" 'BEGIN { printf "%.1f", b / 1e9 }')"
           echo "The NVIDIA edition downloads ${gb} GB more than the standard one"
           if (( bytes < 1000000000 || bytes > 3000000000 )); then
-            echo "::error::The NVIDIA edition is ${gb} GB more to download: change \"about 2 GB\" in the tour (tour_pages.rs, tour_view.rs)"
+            echo "::error::The NVIDIA edition is ${gb} GB more to download: change \"About 2 GB to download\" in the apps (build_files/first_steps/src, po)"
             exit 1
           fi
 
