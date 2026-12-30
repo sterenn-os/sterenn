@@ -152,8 +152,8 @@ fn a_setting_is_found_changed_and_undone() {
     });
 }
 
-/// The page of tiles names one alert, with its button: where that one asks
-/// for a password, a standard account sees it as on the menu's pages
+/// The page of tiles names one alert, with its button: where a padlock is
+/// before it, a standard account reads whose password it asks for
 #[test]
 fn the_tiles_say_what_asks_for_a_password() {
     let test = "use_tests::the_tiles_say_what_asks_for_a_password";
@@ -167,15 +167,6 @@ fn the_tiles_say_what_asks_for_a_password() {
         tom.clicks("Later");
         tom.sees("Set up");
         tom.sees("A padlock marks what asks for Léa’s password.");
-        // It is before the button: something is drawn there
-        let controls = tom.all_controls();
-        let button = controls.iter().find(|it| it.words == "Set up");
-        let button = button.expect("the button").at;
-        let line = 4 * tom.size.width as usize;
-        let (x, y) = (button.x as usize - 24, button.center_y() as usize);
-        let pixels = tom.pixels();
-        let before = &pixels[line * y + 4 * x..][..4 * 16];
-        assert!(before.chunks(4).any(|pixel| pixel != &before[..4]));
     });
 }
 

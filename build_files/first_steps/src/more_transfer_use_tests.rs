@@ -123,3 +123,37 @@ fn settings_go_to_another_computer() {
         lea.sees("Take your settings, apps and files to another computer.");
     });
 }
+
+/// An app does not come back and a tool of Homebrew takes its time: with the
+/// window closed, the notification will say it
+#[test]
+fn an_app_that_failed_is_told_without_the_window() {
+    let test = "more::transfer_view::use_tests::an_app_that_failed_is_told_without_the_window";
+    on_a_new_account(test, |host| {
+        computer(host, GIMP);
+        gives(host, "flatpak", r#"[ "$1" != install ] || exit 1"#);
+        gives(
+            host,
+            "brew",
+            r#"while [ -d "$ROOT" ] && [ ! -e "$ROOT/go" ]; do sleep 0.01; done"#,
+        );
+        let mut lea = opens();
+        let restore = Restore {
+            date: "2026-12-29".to_owned(),
+            computer: "Old laptop".to_owned(),
+            settings: Vec::new(),
+            apps: vec![("org.inkscape.Inkscape".to_owned(), "Inkscape".to_owned())],
+            dev_tools: vec!["Neovim"],
+            unknown_settings: 0,
+            invalid_apps: 0,
+        };
+        let read = TransferMessage::Read(Ok(restore));
+        lea.is_answered(crate::Message::More(Message::Transfer(read)));
+        lea.clicks("Developer tools (1)");
+        lea.clicks("Take them back");
+        lea.until(|_| host.calls().iter().any(|call| call.starts_with("brew")));
+        let left = lea.leaves_running(host);
+        assert!(!left.contains("\"failed\":null"), "{left}");
+        host.write("/go", "");
+    });
+}

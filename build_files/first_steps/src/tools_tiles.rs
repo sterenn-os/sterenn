@@ -221,12 +221,15 @@ impl App {
                     .on_press(Message::Overview(first.action.clone()))
                     .into();
                 // (the row's button in the menu's layout has it too)
+                common::padlock_drawn();
                 let act = if matches!(first.action, overview::Message::Backups) {
-                    password = self.password_line();
                     common::admin_only(act)
                 } else {
                     act
                 };
+                password = common::padlock_drawn()
+                    .then(|| self.password_line())
+                    .flatten();
                 buttons = Some(
                     widget::row::with_capacity(2)
                         .spacing(theme::spacing().space_xxs)

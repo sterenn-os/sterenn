@@ -358,7 +358,7 @@ fn who_is_picked_has_the_accent_color() {
             .into_format::<u8, u8>();
         let accent = [accent.red, accent.green, accent.blue];
         let has_it = |lea: &mut Person<Board>, name: &str| {
-            let drawn = lea.drawn(name);
+            let drawn = lea.drawn(|it| it.words == name);
             assert!(!drawn.is_empty(), "{name}");
             drawn.iter().any(|pixel| pixel[..3] == accent)
         };

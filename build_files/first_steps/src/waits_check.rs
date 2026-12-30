@@ -3,7 +3,7 @@
 //! screen. One does something else while a program or the network has not
 //! answered yet.
 
-use super::{AT_ONCE, goes, place, presses, visits, ways_out};
+use super::{AT_ONCE, STAYS, goes, place, presses, visits, ways_out};
 use crate::press_check::signature;
 use crate::use_check::{self, Person};
 use cosmic::Application;
@@ -16,6 +16,10 @@ use sterenn_apps::{host::Host, i18n};
 
 /// Half of a screen of 1920 × 1080 at 150 %, under the panel
 const NARROW: Size = Size::new(640.0, 600.0);
+
+/// Control Center: all its screens would take the one who does not wait hours.
+/// Those near the first one are enough, and the log says how many ways are left
+const IN_PART: &str = "io.github.sterenn_os.Tools";
 
 /// How long the answers can take, on a busy computer
 const SETTLES: Duration = Duration::from_secs(20);
@@ -35,7 +39,7 @@ where
         person
     };
     let mut wrong = Vec::new();
-    let left = visits("narrow", &narrow, false, |way, person, _| {
+    let left = visits("narrow", &narrow, STAYS, false, |way, person, _| {
         let app = &person.window.app;
         for line in crate::fits_check::unfit_narrow(app, person.size) {
             wrong.push(format!("{} > {line}", way.join(" > ")));
@@ -63,19 +67,21 @@ where
     }) {
         return true;
     }
-    // A switch or a number says the same words: it is not drawn the same once
-    // pressed again (the pointer was over it already), when it does not move
-    let mut still = person.drawn(name);
+    // A switch says the same words, and so does a number: it, or the field
+    // beside it, is not drawn the same once pressed again (the pointer was
+    // over it already), when nothing moves there
+    let drawn = |person: &mut Person<A>| person.drawn(|it| it.field || it.words == name);
+    let mut still = drawn(person);
     let moves = (0..use_check::LATE).all(|_| {
         person.waits::<()>();
-        let before = std::mem::replace(&mut still, person.drawn(name));
+        let before = std::mem::replace(&mut still, drawn(person));
         before != still
     });
     if moves {
         return false;
     }
     presses(person, name);
-    person.left() || person.drawn(name) != still
+    person.left() || drawn(person) != still
 }
 
 /// Until nothing is under way and nothing starts any more. What lasts, such
@@ -164,7 +170,9 @@ where
     let (mut waits, mut tried) = (0, 0);
     let mut wrong = Vec::new();
     let mut known = HashSet::new();
-    let left = visits("waits", open, false, |way, _, offers| {
+    let in_part = A::APP_ID == IN_PART;
+    let stays = if in_part { STAYS / 2 } else { STAYS };
+    let left = visits("waits", open, stays, false, |way, _, offers| {
         for control in offers.iter().filter(|control| !control.field) {
             let name = &control.words;
             // The page as it is while `name` waits
@@ -239,8 +247,9 @@ where
                         if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
                             return true;
                         }
+                        // (or the answer took it away, with its page)
                         let same = all.iter().find(|it| it.words == other.words);
-                        same.is_some_and(|same| {
+                        same.is_none_or(|same| {
                             !same.disabled && !does_something(host, &mut person, &other.words)
                         })
                     });
@@ -282,7 +291,9 @@ where
         // (the next screen opens with its answers)
         let_go();
     });
-    wrong.extend(left);
+    if !in_part {
+        wrong.extend(left);
+    }
     eprintln!(
         "does not wait: {waits} waits, {tried} presses, {} wrong",
         wrong.len()

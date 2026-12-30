@@ -2,7 +2,7 @@
 // the same list in the first steps tour (main.rs) and in Control Center's
 // Install apps page (more.rs), installed the same way.
 
-use crate::{after_close, failure};
+use crate::{after_close, failure, host};
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -189,7 +189,7 @@ async fn run(program: &Path, args: Vec<String>) -> Result<(), String> {
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
-    let mut command = tokio::process::Command::new(program);
+    let mut command = tokio::process::Command::from(host::program(&program.to_string_lossy()));
     command
         .args(&args)
         .env("HOMEBREW_NO_ENV_HINTS", "1")

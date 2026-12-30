@@ -403,7 +403,7 @@ Few sizes, so that the windows of the product line up:
   work goes on and a notification says how it ended, a step that failed
   before included (`after_close.rs`). Its title names the work without the
   page: the words of its button when they are enough ("Clean up", not
-  "Cancel"), or the title of its row. Nothing is told of what goes well
+  "Cancel"), the title of its row, or words of its own. Nothing is told of what goes well
   within 3 seconds, nor of what a service of the system does by itself, such
   as an update.
 - A wizard (the tour's steps, the parental code's steps, adding a child

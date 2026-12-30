@@ -345,6 +345,43 @@ fn links_come_back_from_a_lost_engine() {
     });
 }
 
+/// Léa comes back to "Add links" long after: the engine no longer knows the
+/// torrent. Its link is there again, a file whose name has a space too
+#[test]
+fn a_torrent_forgotten_comes_back() {
+    let test = "use_tests::add::a_torrent_forgotten_comes_back";
+    on_a_new_account(test, |host| {
+        const FILM: &str = "/home/lea/Downloads/My film.torrent";
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let says = json!({ "torrents": "on", "settings": { "torrents": true } });
+        engine_that_says(says, |request, _| match request["do"].as_str() {
+            Some("torrent") => {
+                let film = json!({
+                    "hash": "0123", "name": "Atlas", "size": 1_000_000, "count": 1, "files": [],
+                });
+                json!({ "ok": true, "torrents": [{ "link": FILM, "torrent": film }] })
+            }
+            Some("add_torrent") => json!({ "ok": false, "ids": [] }),
+            _ => json!({ "ok": true }),
+        });
+        let links = vec!["file:///home/lea/Downloads/My%20film.torrent".to_owned()];
+        let flags = Flags {
+            open: None,
+            links: links.clone(),
+        };
+        let mut lea = Person::<App>::opens(flags, SIZE);
+        lea.sees("Atlas");
+        lea.clicks("Download");
+        lea.sees("“Add links” did not work");
+        lea.clicks("Try again");
+        lea.until(|lea| match &lea.window.app.dialog {
+            Some(Dialog::Add(adding)) => adding.links.text().trim() == links[0],
+            _ => false,
+        });
+    });
+}
+
 /// The engine cannot be reached to look at a link: only what says so closes,
 /// the link typed stays
 #[test]

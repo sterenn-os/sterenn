@@ -154,7 +154,7 @@ impl Torrents {
         self.ready()
             .iter()
             .map(|torrent| {
-                let (hash, link) = (&torrent.hash, &torrent.link);
+                let (hash, link) = (&torrent.hash, client::torrent_link(&torrent.link));
                 let mut request = json!({ "do": "add_torrent", "hash": hash, "link": link });
                 if choosing {
                     request["files"] = json!(self.ticked);
