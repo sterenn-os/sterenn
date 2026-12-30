@@ -32,7 +32,7 @@ fi
 if [[ -O /home/linuxbrew/.linuxbrew/share/zsh/site-functions ]]; then
     fpath+=(/home/linuxbrew/.linuxbrew/share/zsh/site-functions)
 else
-    fpath=(${fpath:#/home/linuxbrew/.linuxbrew/share/zsh/site-functions})
+    fpath=(${fpath[@]:#/home/linuxbrew/.linuxbrew/share/zsh/site-functions})
 fi
 
 setopt EXTENDED_GLOB      # Needed for file modification glob modifiers with compinit.

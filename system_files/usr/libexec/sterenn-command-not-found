@@ -28,16 +28,18 @@ case "${command}" in
         lines=("${formulas[@]/#/brew install }") ;;
 esac
 
+# Nothing for a child whose applications are validated: parental controls
+# stop the programs that Homebrew installs (parental_policy.rs)
+rules="/var/lib/sterenn/parental-rules/$(id -un).json"
+if [[ -e "${rules}" ]] && ! HOME=/ jq -e '.apps.enabled != true' "${rules}" >/dev/null 2>&1; then
+    exit 1
+fi
+
 # Only the account that Homebrew belongs to installs with it. The others can
-# run what it installed, except a child whose applications are validated:
-# parental controls stop these programs (parental_policy.rs)
+# run what it installed
 owner="$(stat -Lc %u "${brew}")"
 text=0
 if (( owner != EUID )); then
-    rules="/var/lib/sterenn/parental-rules/$(id -un).json"
-    if [[ -e "${rules}" ]] && ! HOME=/ jq -e '.apps.enabled != true' "${rules}" >/dev/null 2>&1; then
-        exit 1
-    fi
     IFS=: read -r login _ _ _ name _ < <(getent passwd "${owner}")
     name="${name%%,*}"
     text=2

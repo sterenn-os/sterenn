@@ -5,9 +5,9 @@ a few formulas. What is offered, to the account that Homebrew belongs to, to
 the others and to children, in every language, and what is not. The shells
 that call it are tested in the image (99-tests.sh). Run by tests/lint.sh.
 """
-import getpass
 import json
 import os
+import pwd
 import re
 import shutil
 import subprocess
@@ -44,6 +44,7 @@ FORMULAS = [
     formula("ncdu", "ncdu"), formula("a-fork", "ncdu"),
     formula("ripgrep", "rg"),
     formula("two", "many"), formula("four", "many"), formula("three", "many"), formula("one", "many"),
+    formula("goose", "goose"), formula("assistant", "goose"),
     formula("dash", "a-b"), formula("dot", "a.b"),
     formula("script", "script-only", bottle="all"),
     formula("apart-on-macos", "found", keg_only=":shadowed_by_macos"),
@@ -68,6 +69,7 @@ LIST = """a-b dash
 a.b dot
 found apart-on-macos
 free free-on-linux
+goose assistant
 many four one three
 ncdu ncdu
 needy needy
@@ -105,7 +107,7 @@ def installed(folder):
 with tempfile.TemporaryDirectory() as made:
     home = Path(made)
     program = installed(home)
-    rules = home / "rules" / f"{getpass.getuser()}.json"
+    rules = home / "rules" / f"{pwd.getpwuid(os.geteuid()).pw_name}.json"
     OTHER = {"OWNER": str(os.geteuid() + 1), "NAME": "Camille Martin,,,"}
 
     def said(command, **variables):
@@ -148,8 +150,9 @@ with tempfile.TemporaryDirectory() as made:
         offers("ncdu", "brew install ncdu", account="Camille Martin", **OTHER)
     for wrong in ('{"apps": {"enabled": true}}', "{"):
         rules.write_text(wrong)
-        nothing("ncdu", **OTHER)
-        nothing("code", **OTHER)
+        for whose in ({}, OTHER):
+            nothing("ncdu", **whose)
+            nothing("code", **whose)
     rules.unlink()
 
     # Colors, and none
@@ -169,13 +172,14 @@ with tempfile.TemporaryDirectory() as made:
         check(file.stem == "en" or not set(lines) & set(english), f"{file.name}: a line in English")
         for line, command, variables in zip(lines, ("ncdu", "many") * 2, ({}, {}, OTHER, OTHER), strict=False):
             want = line.replace("{command}", command).replace("{account}", "Camille Martin")
-            text = terminal.ESCAPES.sub("", said(command, LANGUAGE=file.stem, **variables))
+            text = terminal.ESCAPES.sub("", said(command, LC_ALL=f"{file.stem}.UTF-8", **variables))
             check(f"\n  {want}\n" in text, f"{file.name}: {text!r}, not {want!r}")
 
     # The language, as gettext chooses it
     for language, variables in (
             ("de", {"LC_ALL": "de_CH.UTF-8"}), ("pt_BR", {"LC_ALL": "pt_PT.UTF-8@euro"}),
-            ("en", {"LC_ALL": "ja_JP.UTF-8"}), ("en", {"LC_ALL": "C.UTF-8", "LANG": "fr_FR.UTF-8"}),
+            ("en", {"LC_ALL": "ja_JP.UTF-8", "LANG": "fr_FR.UTF-8"}),
+            ("en", {"LC_ALL": "C.UTF-8", "LANG": "fr_FR.UTF-8", "LANGUAGE": "fr"}),
             ("fr", {"LC_ALL": "", "LANG": "fr_FR.UTF-8"}), ("en", {"LC_ALL": "", "LANG": ""}),
             ("it", {"LC_ALL": "", "LC_MESSAGES": "it_IT", "LANG": "fr_FR.UTF-8"}),
             ("es", {"LC_ALL": "es_ES.UTF-8", "LC_MESSAGES": "it_IT.UTF-8"}),

@@ -617,9 +617,9 @@ brew_checks() {
         return 1
     fi
     output="$(vm "install -d -o nobody /tmp/zsh && install -o nobody /etc/skel/.zshrc /tmp/zsh && cd / && for terminal in 1 2; do
-        runuser -u nobody -- env HOME=/tmp/zsh ${typed} zsh -ic 'echo ready' < /dev/null
+        runuser -u nobody -- env HOME=/tmp/zsh ${typed} zsh -ic 'echo zsh-ready' < /dev/null
     done" 2>&1)"
-    if [[ "${output}" != *ready*ready* || "${output}" == *insecure* ]]; then
+    if [[ "${output}" != *zsh-ready*zsh-ready* || "${output}" == *insecure* ]]; then
         echo "::error::zsh, for an account without Homebrew: $(tr '\n' ';' <<<"${output}" | cut -c1-1500)"
         return 1
     fi

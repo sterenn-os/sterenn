@@ -16,6 +16,8 @@ LEFT_OUT = {"apt", "dpkg", "makepkg", "snap"}
 # For these, the data has the names of macOS alone: gnu-sed adds gsed there,
 # and sed on Linux
 LEFT_OUT |= {"findutils", "gnu-indent", "gnu-sed", "gnu-time", "gnu-units", "grep", "make"}
+# A database tool: offered alone, it would hide the AI assistant of that name
+LEFT_OUT |= {"goose"}
 # A formula "keg only" for one of these reasons is so on macOS alone
 MACOS_REASONS = {":provided_by_macos", ":shadowed_by_macos"}
 MOST = 3
