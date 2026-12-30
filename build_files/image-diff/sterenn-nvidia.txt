@@ -321,6 +321,7 @@
 + package llhttp
 + package lm_sensors
 + package lsb_release
++ package mailcap
 + package make
 + package media-player-info
 + package miniupnpc # Transmission (torrents in Downloads; port forwarding stays off)
