@@ -50,6 +50,7 @@ def show(home, *arguments, width=80, texts=TEXTS, **variables):
         if not part:
             break
         said += part
+    os.close(terminal)
     status = os.waitstatus_to_exitcode(os.waitpid(child, 0)[1])
     check(status == 0, f"{arguments} ends with {status}: {said.decode()}")
     return said.decode().replace("\r\n", "\n")
@@ -98,7 +99,13 @@ def states(home):
         said = show(home, texts=tips, **variables)
         check("\x1b" not in said and "Tip: Run `a b` now." in said, f"{variables}: {said!r}")
     # The logo needs our font, which only the computer's own terminals have
-    check("\U0010cb00" not in show(home) and "\U0010cb00" in show(home, WAYLAND_DISPLAY="wayland-1"), "logo")
+    check("\U0010cb00" not in show(home), "the logo is shown on a text console")
+    for locale in ("C.UTF-8", "C"):
+        check("\U0010cb00" in show(home, WAYLAND_DISPLAY="wayland-1", LC_ALL=locale), f"no logo with {locale}")
+    # A terminal that does not say its width, and a variable that is wrong
+    for columns in ("", "0", "-5", "08", "abc"):
+        said = show(home, width=0, COLUMNS=columns)
+        check(greeting in said and "  Hide this message   " in ESCAPES.sub("", said), f"COLUMNS={columns}: {said}")
 
     former = home / ".config/uwelcome/disabled"
     former.parent.mkdir(parents=True)

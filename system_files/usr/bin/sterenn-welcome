@@ -75,13 +75,14 @@ if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-dumb}" != dumb ]]; then
 fi
 # The logo is in our own font: not on a text console, nor through SSH
 logo=""
-[[ -z "${WAYLAND_DISPLAY:-}" ]] || logo=$'\U10CB00  '
+[[ -z "${WAYLAND_DISPLAY:-}" ]] || logo=$'\xf4\x8c\xac\x80  '  # (U+10CB00, in any locale)
 
 # The terminal's width: bash learns it after a command of its own
 shopt -s checkwinsize
 (:)
-width=$(( ${COLUMNS:-80} - 4 ))
-(( width <= 76 )) || width=76
+width=80
+[[ ! "${COLUMNS:-}" =~ ^[1-9][0-9]{0,3}$ ]] || (( COLUMNS > width )) || width="${COLUMNS}"
+width=$(( width - 4 ))
 
 # Prints a text folded to the width, after a mark. In it, \1 and \2 are around
 # a command (` without colors), whose spaces are \3 so that it stays on one

@@ -109,7 +109,6 @@
 + package docbook-style-xsl
 + package double-conversion
 + package duplicity
-+ package enchant2
 + package evtest
 + package f45-backgrounds-base
 + package fastfetch
@@ -309,7 +308,6 @@
 + package llhttp
 + package lm_sensors
 + package lsb_release
-+ package mailcap
 + package make
 + package media-player-info
 + package miniupnpc # Transmission (torrents in Downloads; port forwarding stays off)
@@ -534,7 +532,6 @@
 + package virt-what
 + package vpnc-script
 + package waypipe
-+ package wl-clipboard
 + package wlr-randr
 + package wsdd
 + package xcb-util-cursor

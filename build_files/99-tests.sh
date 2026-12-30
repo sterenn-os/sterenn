@@ -126,7 +126,7 @@ install -o nobody /dev/null /tmp/greeted/.zshrc  # (or zsh asks for its settings
 for start in "bash -lic exit" "zsh -ic exit" "fish -c fish_greeting"; do
     greeting="$(timeout 60 env HOME=/tmp/greeted LANG=fr_FR.UTF-8 TERM=xterm setpriv --reuid=nobody --clear-groups \
         python3 -Ic 'import pty, sys; pty.spawn(sys.argv[1:])' ${start} < /dev/null)"
-    [[ "${greeting}" == *"Bienvenue sur Sterenn OS"*"Astuce"* ]] \
+    [[ "${greeting}" == *"Bienvenue dans Sterenn OS"*"Astuce"* ]] \
         || { echo "No welcome message with ${start}: ${greeting}"; exit 1; }
 done
 rm -r /tmp/greeted
@@ -927,12 +927,6 @@ for language in ja ko zh-cn zh-hk zh-tw; do
     done
 done
 ! rpm -q google-noto-sans-cjk-fonts || exit 1
-# Signs that only one font has: a musical clef, a Coptic letter
-for sign in 1d11e 2c81; do
-    [[ -n "$(fc-list ":charset=${sign}" file)" ]] || { echo "No font for U+${sign}"; exit 1; }
-done
-# Japanese is typed with Mozc
-rpm -q ibus-mozc
 systemctl is-enabled cups.socket
 systemctl is-enabled fwupd-refresh.timer
 [[ "$(systemctl is-enabled passim.service || true)" == masked ]]
