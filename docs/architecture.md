@@ -923,6 +923,7 @@ section that describes it.
 | `85-sterenn-nouveau.rules` (udev) | When the computer finds an NVIDIA card (NVIDIA image) | The open driver (nouveau) for a card that NVIDIA's own leaves without one: older than those it supports, or its key not allowed yet with Secure Boot on |
 | `sterenn-crypto-policies.service` | At the first start after an update | Writes the cryptography policy an administrator chose again from the new system's |
 | `sterenn-manual-index.service` | At boot | The index that searches the manual pages (`apropos`) |
+| `sterenn-disk-room.service` | At boot, on a disk that takes TRIM | Gives back the room of files deleted just before the last stop, which btrfs would set aside for good: with nothing left for the names of new files, none fits on a disk with room, and updates fail |
 | `sterenn-root-mount-options.service` | At boot | The btrfs options the installer wrote for `/` (compression) |
 | `flatpak-nuke-fedora.service` (Universal Blue) | At boot | Takes Fedora's Flatpak remote away, so that apps come from Flathub |
 | `sterenn-live-timezone.service` (live ISO only, `iso_files/live/`) | At boot of the live session, unless `inst.geoloc=0` | Sets the time zone from the network, so the installer offers the right one (`sterenn-live-timezone`) |
