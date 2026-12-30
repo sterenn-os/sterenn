@@ -1796,14 +1796,35 @@ msgstr "Bez nich dokumenty z Windows mogą wyglądać inaczej."
 msgid "Secure Boot does not let it load yet."
 msgstr "Secure Boot jeszcze nie pozwala go załadować."
 
-msgid "Allowed at the next restart"
-msgstr "Dozwolony od następnego uruchomienia"
+msgid "NVIDIA’s own driver is available"
+msgstr "Sterownik NVIDIA jest dostępny"
 
-msgid "Follow the steps below on the blue screen."
-msgstr "Wykonaj poniższe kroki na niebieskim ekranie."
+msgid "Faster for games and 3D. About 2 GB to download."
+msgstr "Szybszy w grach i 3D. Około 2 GB do pobrania."
 
-msgid "Linux’s own driver works with this card."
-msgstr "Z tą kartą działa sterownik wbudowany w Linuksa."
+msgid "NVIDIA’s driver starts at the next restart"
+msgstr "Sterownik NVIDIA ruszy po ponownym uruchomieniu"
+
+msgid "A blue screen asks for your OK first."
+msgstr "Niebieski ekran poprosi najpierw o zgodę."
+
+msgid "It is downloaded and ready."
+msgstr "Jest pobrany i gotowy."
+
+msgid "No thanks"
+msgstr "Nie, dziękuję"
+
+msgid "You will find it in Your computer."
+msgstr "Znajdziesz go w sekcji Twój komputer."
+
+msgid "On the blue screen"
+msgstr "Na niebieskim ekranie"
+
+msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
+msgstr "Za każdym razem: strzałka w dół, potem Enter. Jako hasło wpisz sterennos, potem Enter: podczas pisania nic nie widać."
+
+msgid "The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "Komputer zaproponuje potem ponowne uruchomienie (Reboot): Enter. Zrób zdjęcie tej strony, podczas uruchamiania jej nie widać."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "W tym komputerze nie ma karty graficznej NVIDIA: jego otwarty sterownik jest już właściwy."
@@ -1885,24 +1906,6 @@ msgstr "Zezwól raz na sterownik, jeśli pojawi się pytanie"
 
 msgid "With Secure Boot on, this page then shows how, step by step."
 msgstr "Gdy Secure Boot jest włączony, ta strona pokaże wtedy krok po kroku, jak to zrobić."
-
-msgid "Click “Allow”, then restart"
-msgstr "Kliknij „Zezwól”, a potem uruchom ponownie"
-
-msgid "Your password is asked first."
-msgstr "Najpierw pojawi się prośba o hasło."
-
-msgid "On the blue screen, choose Enroll MOK"
-msgstr "Na niebieskim ekranie wybierz Enroll MOK"
-
-msgid "Then Continue and Yes. The keyboard may be in QWERTY."
-msgstr "Potem Continue i Yes. Klawiatura może mieć układ QWERTY."
-
-msgid "Type sterennos, then choose Reboot"
-msgstr "Wpisz sterennos, a potem wybierz Reboot"
-
-msgid "The driver loads from then on. This is asked only once."
-msgstr "Od tej chwili sterownik się ładuje. Pytanie pojawia się tylko raz."
 
 msgid "Nothing to install"
 msgstr "Nic do instalowania"

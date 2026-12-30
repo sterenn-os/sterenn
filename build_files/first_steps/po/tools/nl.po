@@ -1783,14 +1783,35 @@ msgstr "Zonder zien documenten uit Windows er soms anders uit."
 msgid "Secure Boot does not let it load yet."
 msgstr "Secure Boot laat het nog niet laden."
 
-msgid "Allowed at the next restart"
-msgstr "Toegestaan bij de volgende herstart"
+msgid "NVIDIA’s own driver is available"
+msgstr "Het stuurprogramma van NVIDIA is beschikbaar"
 
-msgid "Follow the steps below on the blue screen."
-msgstr "Volg de stappen hieronder op het blauwe scherm."
+msgid "Faster for games and 3D. About 2 GB to download."
+msgstr "Sneller in games en 3D. Ongeveer 2 GB downloaden."
 
-msgid "Linux’s own driver works with this card."
-msgstr "Het eigen stuurprogramma van Linux werkt met deze kaart."
+msgid "NVIDIA’s driver starts at the next restart"
+msgstr "Het NVIDIA-stuurprogramma start bij de volgende herstart"
+
+msgid "A blue screen asks for your OK first."
+msgstr "Een blauw scherm vraagt eerst om je akkoord."
+
+msgid "It is downloaded and ready."
+msgstr "Het is gedownload en klaar."
+
+msgid "No thanks"
+msgstr "Nee, bedankt"
+
+msgid "You will find it in Your computer."
+msgstr "Je vindt het terug onder Je computer."
+
+msgid "On the blue screen"
+msgstr "Op het blauwe scherm"
+
+msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
+msgstr "Elke keer: pijl omlaag, dan Enter. Typ als wachtwoord sterennos, dan Enter: tijdens het typen zie je niets."
+
+msgid "The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "De computer stelt dan voor om te herstarten (Reboot): Enter. Maak een foto van deze pagina, tijdens het herstarten zie je hem niet."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Geen NVIDIA-videokaart in deze computer: het open stuurprogramma is al het juiste."
@@ -1872,24 +1893,6 @@ msgstr "Sta het stuurprogramma één keer toe, als erom gevraagd wordt"
 
 msgid "With Secure Boot on, this page then shows how, step by step."
 msgstr "Met Secure Boot aan toont deze pagina dan stap voor stap hoe."
-
-msgid "Click “Allow”, then restart"
-msgstr "Klik op ‘Toestaan’ en herstart"
-
-msgid "Your password is asked first."
-msgstr "Eerst wordt je wachtwoord gevraagd."
-
-msgid "On the blue screen, choose Enroll MOK"
-msgstr "Kies op het blauwe scherm Enroll MOK"
-
-msgid "Then Continue and Yes. The keyboard may be in QWERTY."
-msgstr "Daarna Continue en Yes. Het toetsenbord kan QWERTY zijn."
-
-msgid "Type sterennos, then choose Reboot"
-msgstr "Typ sterennos en kies dan Reboot"
-
-msgid "The driver loads from then on. This is asked only once."
-msgstr "Het stuurprogramma laadt vanaf dan. Dit wordt maar één keer gevraagd."
 
 msgid "Nothing to install"
 msgstr "Niets te installeren"

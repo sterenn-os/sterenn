@@ -125,7 +125,7 @@ const CAPTIONS: &[(&str, &str, &[&str])] = &[
     ("Off: charges to 100%.", "", &["switch"]),
     ("None opens at startup yet.", "", &[]),
     ("Its driver waits for your OK.", "", &["Later"]),
-    ("The open driver is in use.", "", &[]),
+    ("NVIDIA’s own driver is available", "", &[]),
     ("Back to the version of {}", "28 de fevereiro", &[]),
     ("The guided tour of the first start.", "", &[]),
     ("1 app removed. Put it back?", "", &["Later"]),

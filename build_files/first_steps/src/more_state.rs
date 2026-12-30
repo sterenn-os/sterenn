@@ -5,6 +5,7 @@
 // pages to show the right rows from the start.
 
 use super::*;
+use crate::system::DriverKey;
 use sterenn_apps::host;
 
 /// What the rows show: read in the background, again after each change
@@ -90,8 +91,8 @@ impl Present {
             battery: battery_limit_possible(Path::new("/sys/class/power_supply")),
             disks: !crate::disks::read().is_empty(),
             nvidia: match crate::edition::nvidia() {
-                Some(NvidiaCard::InUse) => driver_key() == Some(DriverKey::Missing),
-                Some(NvidiaCard::Offered) => true,
+                Some(NvidiaCard::InUse) => crate::system::driver_key().is_some(),
+                Some(NvidiaCard::Offered | NvidiaCard::Ready) => true,
                 Some(NvidiaCard::Older) | None => false,
             },
             tablet: !devices::Tablets::read().is_empty() || devices::driver_installed(),
@@ -171,14 +172,6 @@ fn printers() -> Vec<Printer> {
         .unwrap_or_default()
 }
 
-/// The key that signs NVIDIA's driver, when Secure Boot does not know it yet
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum DriverKey {
-    Missing,
-    /// Queued: the firmware asks for it at the next restart
-    Queued,
-}
-
 fn output(program: &str, args: &[&str]) -> String {
     host::program(program)
         .args(args)
@@ -187,26 +180,6 @@ fn output(program: &str, args: &[&str]) -> String {
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
         .unwrap_or_default()
-}
-
-/// The key that signs NVIDIA's driver, when it is still to enroll
-fn driver_key() -> Option<DriverKey> {
-    if !crate::system::driver_key_missing() {
-        return None;
-    }
-    // Queued for the next restart: listed among the keys to enroll
-    let queued = host::program("mokutil")
-        .args(["--list-new"])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success());
-    Some(if queued {
-        DriverKey::Queued
-    } else {
-        DriverKey::Missing
-    })
 }
 
 /// Everything the rows show, read at once (takes a moment: off the
@@ -231,7 +204,7 @@ pub fn read_state() -> State {
     );
     let has = |id: &str| apps.lines().any(|line| line.trim() == id);
     let data = crate::system::xdg("XDG_DATA_HOME", ".local/share");
-    let nvidia = crate::edition::nvidia();
+    let nvidia = crate::edition::nvidia_and_next();
     State {
         name: name_view::read(),
         printers: printers(),
@@ -240,10 +213,9 @@ pub fn read_state() -> State {
         localsend: has(LOCALSEND),
         battery_limit,
         nvidia,
-        driver_key: if nvidia == Some(NvidiaCard::InUse) {
-            driver_key()
-        } else {
-            None
+        driver_key: match nvidia {
+            Some(NvidiaCard::InUse | NvidiaCard::Ready) => crate::system::driver_key(),
+            _ => None,
         },
         efi: host::file("/sys/firmware/efi").exists(),
         fonts: data.join("fonts/microsoft-core-fonts").is_dir(),
@@ -287,48 +259,6 @@ pub fn read_state() -> State {
 mod tests {
     use super::*;
     use sterenn_apps::host::Host;
-
-    /// The NVIDIA driver's key: asked for only with Secure Boot on and the
-    /// key not enrolled yet, and said to be on its way once queued
-    #[test]
-    fn nvidia_driver_key() {
-        const KEY: &str = "/etc/pki/akmods/certs/akmods-ublue.der";
-        let host = Host::new("driver-key");
-        // (what the firmware's lists say, from the host's folder)
-        host.program(
-            "mokutil",
-            r#"case "$1" in
-  --sb-state) cat "$ROOT/secure-boot" ;;
-  --test-key) cat "$ROOT/key"; exit 1 ;;
-  --list-new) test -e "$ROOT/queued" ;;
-esac"#,
-        );
-        assert_eq!(driver_key(), None);
-        assert!(host.calls().is_empty(), "{:?}", host.calls());
-        host.write(KEY, "");
-        host.write("/secure-boot", "SecureBoot disabled\n");
-        assert_eq!(driver_key(), None);
-        host.write("/secure-boot", "SecureBoot enabled\n");
-        host.write("/key", &format!("{KEY} is already enrolled\n"));
-        assert_eq!(driver_key(), None);
-        host.write("/key", &format!("{KEY} is not enrolled\n"));
-        assert_eq!(driver_key(), Some(DriverKey::Missing));
-        host.write("/queued", "");
-        assert_eq!(driver_key(), Some(DriverKey::Queued));
-        let calls = host.calls();
-        assert_eq!(
-            calls[..3],
-            [
-                "mokutil --sb-state",
-                "mokutil --sb-state",
-                &format!("mokutil --test-key {KEY}"),
-            ]
-        );
-        assert_eq!(calls.last().unwrap(), "mokutil --list-new");
-        // Without mokutil, nothing is asked
-        std::fs::remove_file(host.path("/bin/mokutil")).unwrap();
-        assert_eq!(driver_key(), None);
-    }
 
     /// The printers as CUPS lists them, in English whatever the language
     #[test]

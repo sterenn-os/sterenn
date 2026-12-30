@@ -170,6 +170,46 @@ fn the_tiles_say_what_asks_for_a_password() {
     });
 }
 
+/// NVIDIA's driver is offered to an administrator on the first page, in both
+/// layouts, until "No thanks", which holds for the next window
+#[test]
+fn nvidias_driver_is_offered_until_no_thanks() {
+    const OFFER: &str = "NVIDIA’s own driver is available";
+    let test = "use_tests::nvidias_driver_is_offered_until_no_thanks";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(host, "id", "echo lea wheel");
+        let card = "/sys/bus/pci/devices/0000:01:00.0";
+        for (file, value) in [
+            ("vendor", "0x10de"),
+            ("class", "0x030000"),
+            ("device", "0x2786"),
+        ] {
+            host.write(&format!("{card}/{file}"), value);
+        }
+        let opens = || Person::<App>::opens(tools_start::Start::default(), SIZE);
+        let mut lea = opens();
+        lea.sees(OFFER);
+        lea.sees("No thanks");
+        lea.clicks("No thanks");
+        lea.sees("You will find it in Your computer.");
+        let later =
+            system::xdg("XDG_STATE_HOME", ".local/state").join("sterenn/toolbox-later.json");
+        lea.until(|_| later.exists());
+        drop(lea);
+        let mut lea = opens();
+        lea.until(|lea| lea.shows("Your files are not protected yet") || lea.shows("Set up"));
+        assert!(!lea.shows(OFFER));
+        // (its page keeps it)
+        lea.clicks_field();
+        lea.types("nvidia");
+        lea.presses(Named::Enter);
+        lea.sees(OFFER);
+        lea.sees("Use it");
+    });
+}
+
 /// Where the pixels that changed are, but in `button`
 fn changed(size: Size, button: Rectangle, before: &[u8], after: &[u8]) -> Option<Rectangle> {
     let line = size.width as usize;

@@ -1795,14 +1795,35 @@ msgstr "Sem elas, documentos feitos no Windows podem ficar diferentes."
 msgid "Secure Boot does not let it load yet."
 msgstr "O Secure Boot ainda não deixa ele carregar."
 
-msgid "Allowed at the next restart"
-msgstr "Permitido na próxima reinicialização"
+msgid "NVIDIA’s own driver is available"
+msgstr "O driver da NVIDIA está disponível"
 
-msgid "Follow the steps below on the blue screen."
-msgstr "Siga os passos abaixo na tela azul."
+msgid "Faster for games and 3D. About 2 GB to download."
+msgstr "Mais rápido em jogos e 3D. Cerca de 2 GB para baixar."
 
-msgid "Linux’s own driver works with this card."
-msgstr "O driver do próprio Linux funciona com esta placa."
+msgid "NVIDIA’s driver starts at the next restart"
+msgstr "O driver da NVIDIA começa no próximo reinício"
+
+msgid "A blue screen asks for your OK first."
+msgstr "Uma tela azul pede antes a sua permissão."
+
+msgid "It is downloaded and ready."
+msgstr "Ele está baixado e pronto."
+
+msgid "No thanks"
+msgstr "Não, obrigado"
+
+msgid "You will find it in Your computer."
+msgstr "Você o encontra em Seu computador."
+
+msgid "On the blue screen"
+msgstr "Na tela azul"
+
+msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
+msgstr "A cada vez: a seta para baixo, depois Enter. Como senha, digite sterennos, depois Enter: nada aparece enquanto você digita."
+
+msgid "The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "O computador oferece então reiniciar (Reboot): Enter. Tire uma foto desta página, ela não aparece durante o reinício."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Nenhuma placa de vídeo NVIDIA neste computador: o driver livre dele já é o certo."
@@ -1889,24 +1910,6 @@ msgstr "Permita o driver uma vez, se for pedido"
 
 msgid "With Secure Boot on, this page then shows how, step by step."
 msgstr "Com o Secure Boot ativado, esta página mostra como, passo a passo."
-
-msgid "Click “Allow”, then restart"
-msgstr "Clique em “Permitir” e reinicie"
-
-msgid "Your password is asked first."
-msgstr "Primeiro, sua senha é pedida."
-
-msgid "On the blue screen, choose Enroll MOK"
-msgstr "Na tela azul, escolha Enroll MOK"
-
-msgid "Then Continue and Yes. The keyboard may be in QWERTY."
-msgstr "Depois Continue e Yes. O teclado pode estar no padrão americano."
-
-msgid "Type sterennos, then choose Reboot"
-msgstr "Digite sterennos e escolha Reboot"
-
-msgid "The driver loads from then on. This is asked only once."
-msgstr "A partir daí o driver carrega. Isso só é pedido uma vez."
 
 msgid "Nothing to install"
 msgstr "Nada para instalar"

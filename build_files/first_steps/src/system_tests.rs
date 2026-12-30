@@ -365,23 +365,28 @@ fn apps_and_the_computer() {
     assert!(preinstall_running());
     host.program("systemctl", "echo active");
     assert!(!preinstall_running());
-    // The driver's key: missing with Secure Boot on, unless it is enrolled
-    // (some versions of mokutil then end with a failure)
+    // The driver's key: asked for with Secure Boot on only, until it is
+    // enrolled (some versions of mokutil then end with a failure). One that
+    // the blue screen did not take is missing again, not queued.
     let key = "/etc/pki/akmods/certs/akmods-ublue.der";
-    for (state, enrolled, missing) in [
-        ("enabled", "is not enrolled", true),
-        ("enabled", "is already enrolled", false),
-        ("disabled", "is not enrolled", false),
+    let (missing, queued) = (Some(DriverKey::Missing), Some(DriverKey::Queued));
+    for (state, known, asked) in [
+        ("enabled", "is not enrolled", missing),
+        ("enabled", "is already in the enrollment request", queued),
+        ("enabled", "is already enrolled", None),
+        ("enabled", "is already in db", None),
+        ("disabled", "is not enrolled", None),
     ] {
         host.program(
             "mokutil",
-            &format!(r#"if [ "$1" = --sb-state ]; then echo "SecureBoot {state}"; else echo "$2 {enrolled}"; exit 1; fi"#),
+            &format!(r#"if [ "$1" = --sb-state ]; then echo "SecureBoot {state}"; else echo "$2 {known}"; exit 1; fi"#),
         );
         std::fs::remove_file(host.path(key)).ok();
-        assert!(!driver_key_missing());
+        assert_eq!(driver_key(), None);
         host.write(key, "");
-        assert_eq!(driver_key_missing(), missing, "{state}, {enrolled}");
+        assert_eq!(driver_key(), asked, "{state}, {known}");
     }
+    std::fs::remove_file(host.path("/bin/mokutil")).unwrap();
     // Firmware updates: the devices that have one, in an answer that is
     // longer than a pipe holds
     host.program(

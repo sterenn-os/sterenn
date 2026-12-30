@@ -192,7 +192,7 @@ impl App {
             .flatten();
         let mut under = vec![if section == Section::Essentials {
             let shown = elsewhere.as_deref().filter(|_| !working);
-            self.verdict(&tiles, elsewhere.is_some(), shown.map_or(0, <[Alert]>::len))
+            self.verdict(&tiles, elsewhere.is_some(), shown.map_or(0, warnings))
         } else {
             // (the trial session's computer has no name to change, nor
             // anything to move to another one)
@@ -326,7 +326,7 @@ impl App {
         let shown: Vec<(Tool, Summary)> =
             all.into_iter().filter(|(tool, _)| among(*tool)).collect();
         let mut alerts = self.alerts(&shown);
-        alerts.retain(|alert| !self.overview.is_aside(alert.tool));
+        alerts.retain(|alert| !self.overview.hides(alert));
         Some(alerts)
     }
 
@@ -362,12 +362,15 @@ impl App {
         if let Some(card) = self.overview.alert_view(elsewhere?) {
             return Some((card.map(Message::Overview), true));
         }
-        let held = self
+        let (held, said) = self
             .overview
             .held()
-            .filter(|tool| !Section::Essentials.tools().contains(tool))?;
+            .filter(|(tool, _)| !Section::Essentials.tools().contains(tool))?;
         let alert = self.alerts(&[(held, self.tile(held))]).into_iter().next()?;
-        Some((overview::held_card(&alert).map(Message::Overview), false))
+        Some((
+            overview::held_card(&alert, said).map(Message::Overview),
+            false,
+        ))
     }
 
     /// A tool's row: its round symbol, its title over what it says (in the
@@ -493,6 +496,11 @@ impl App {
 }
 
 /// All is well, or how many things need attention (None: not known yet)
+/// How many alerts ask for something (an offer does not)
+pub(super) fn warnings(alerts: &[Alert]) -> usize {
+    alerts.iter().filter(|alert| !alert.offer).count()
+}
+
 pub(super) fn verdict<'a>(count: Option<usize>) -> Element<'a, Message> {
     match count {
         None => dim_caption(tr("Checking…")).into(),

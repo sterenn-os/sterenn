@@ -30,6 +30,7 @@ fn a_laptop(host: &sterenn_apps::host::Host) {
         host.write(&format!("/sys/bus/pci/devices/{place}/vendor"), vendor);
         host.write(&format!("/sys/bus/pci/devices/{place}/device"), device);
     }
+    host.write("/etc/pki/akmods/certs/akmods-ublue.der", "");
     host.write(system::UPDATES_HELPER, "");
     host.write(PARENTAL, "");
     host.write(tour_live::INSTALLERS[0], "");
@@ -282,7 +283,9 @@ fn the_first_steps_end() {
         assert!(titles.contains(&"Your bearings from Windows".to_owned()));
 
         // What this computer needs, in one row until it is asked for
-        lea.sees("4 things to look at on this computer");
+        lea.sees("3 things to look at on this computer");
+        // (NVIDIA's driver has its own row, always in sight)
+        lea.sees("NVIDIA’s own driver is available");
         assert!(!lea.shows("System Firmware"));
         lea.clicks("Show");
         lea.sees("No internet connection");
@@ -292,15 +295,16 @@ fn the_first_steps_end() {
         lea.until(|_| host.calls().iter().any(capped));
         // The NVIDIA edition: the password not given, then an error, then done
         use_check::gives(host, "pkexec", "exit 126");
-        lea.clicks("Switch");
+        lea.clicks("Install");
         lea.until(|_| host.calls().iter().any(|call| call.starts_with("pkexec ")));
-        lea.sees("Switch");
+        lea.sees("Install");
         use_check::gives(host, "pkexec", "echo 'No space left on device' >&2; exit 1");
-        lea.clicks("Switch");
+        lea.clicks("Install");
         lea.sees("Try again");
         use_check::gives(host, "pkexec", "");
         lea.clicks("Try again");
-        lea.until(|lea| !lea.shows("Switch"));
+        lea.until(|lea| !lea.shows("Install"));
+        lea.sees("Show the steps");
 
         lea.clicks("Get started");
         assert!(lea.left());

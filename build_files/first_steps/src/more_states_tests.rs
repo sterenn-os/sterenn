@@ -178,6 +178,17 @@ pub fn pages() -> Vec<(Tool, &'static str, State)> {
             "an older card",
             with(&|state| state.nvidia = Some(NvidiaCard::Older)),
         ),
+        (
+            "ready for the restart",
+            with(&|state| {
+                state.nvidia = Some(NvidiaCard::Ready);
+                state.driver_key = Some(DriverKey::Queued);
+            }),
+        ),
+        (
+            "ready, no key to allow",
+            with(&|state| state.nvidia = Some(NvidiaCard::Ready)),
+        ),
         ("in use", key(None)),
         ("waits", key(Some(DriverKey::Missing))),
         ("at the next restart", key(Some(DriverKey::Queued))),

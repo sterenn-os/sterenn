@@ -595,22 +595,39 @@ pub struct Computer {
     pub battery: Option<String>,
 }
 
-/// Whether Secure Boot is on without the key that signs NVIDIA's driver among
-/// the enrolled ones (mokutil reads the firmware's lists, no root needed)
-pub fn driver_key_missing() -> bool {
+/// The key that signs NVIDIA's driver, when Secure Boot does not know it yet
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum DriverKey {
+    Missing,
+    /// The firmware asks for it at the next restart
+    Queued,
+}
+
+/// The key that signs NVIDIA's driver, None with Secure Boot off or the key
+/// enrolled (mokutil reads the firmware's lists, no root needed)
+pub fn driver_key() -> Option<DriverKey> {
     const KEY: &str = "/etc/pki/akmods/certs/akmods-ublue.der";
     // (what it says, whatever its exit code: that one depends on the version)
-    let says = |args: &[&str], text: &str| {
+    let says = |args: &[&str]| {
         host::program("mokutil")
             .args(args)
             .stdin(Stdio::null())
             .stderr(Stdio::null())
             .output()
-            .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).contains(text))
+            .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+            .unwrap_or_default()
     };
-    host::file(KEY).exists()
-        && says(&["--sb-state"], "SecureBoot enabled")
-        && !says(&["--test-key", KEY], "already enrolled")
+    if !host::file(KEY).exists() || !says(&["--sb-state"]).contains("SecureBoot enabled") {
+        return None;
+    }
+    let key = says(&["--test-key", KEY]);
+    if key.contains("already in the enrollment request") {
+        Some(DriverKey::Queued)
+    } else if key.contains("is already") {
+        None
+    } else {
+        Some(DriverKey::Missing)
+    }
 }
 
 /// The devices with a firmware update from LVFS (fwupd), from the metadata
@@ -709,10 +726,10 @@ pub fn computer() -> Computer {
         Some((device, on)) => (Some(device), Some(on)),
         None => (None, None),
     };
-    let nvidia = crate::edition::nvidia();
+    let nvidia = crate::edition::nvidia_and_next();
     Computer {
         online: crate::network::online(),
-        driver_key: nvidia.is_some() && driver_key_missing(),
+        driver_key: nvidia.is_some() && driver_key().is_some(),
         nvidia,
         firmware: firmware(20),
         battery,

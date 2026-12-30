@@ -43,6 +43,8 @@ struct KeptAlert {
     button: String,
     /// Its button opens the family backup's set-up, not only the tool's page
     backups: bool,
+    #[serde(default)]
+    offer: bool,
 }
 
 impl KeptAlert {
@@ -54,6 +56,7 @@ impl KeptAlert {
             caption: alert.caption.clone(),
             button: alert.button.to_owned(),
             backups: matches!(alert.action, Message::Backups),
+            offer: alert.offer,
         }
     }
 
@@ -76,6 +79,7 @@ impl KeptAlert {
                 caption: self.caption,
                 button,
                 action,
+                offer: self.offer,
             },
         ))
     }
@@ -246,6 +250,7 @@ mod tests {
             caption: "Its second line".to_owned(),
             button,
             action,
+            offer: false,
         };
         let alerts = [
             (5, alert(Tool::Backup, "Set up", Message::Backups)),
