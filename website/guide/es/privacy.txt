@@ -120,7 +120,7 @@ La compilación de las ISO y de las imágenes cumple el nivel [SLSA Build Level 
 :::
 
 ## Informar de un problema de seguridad {#report | Informar de un problema de seguridad}
-¿Has encontrado un problema de seguridad en Sterenn OS? Infórmalo en privado, como explica la [política de seguridad](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), y no en una discusión pública.
+¿Has encontrado un problema de seguridad en Sterenn OS? Informa de él en privado, como explica la [política de seguridad](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), y no en una discusión pública.
 
 ## Este sitio {#website | Este sitio}
 El sitio no usa cookies, no lleva estadísticas de visitas y no carga nada de otros sitios. Sus páginas las sirve GitHub Pages, y los archivos ISO, Cloudflare: como cualquier alojamiento, ven la dirección de internet de cada visita. El proyecto solo ve totales: cuántas descargas, y desde qué países. Tu navegador solo guarda tres cosas: la tarjeta gráfica elegida para la descarga, el aspecto claro u oscuro si lo cambiaste y una copia de la guía en tu idioma, para leerla sin conexión.
