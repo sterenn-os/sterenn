@@ -182,7 +182,7 @@ if [[ -n "${language_screen}" ]]; then
 fi
 # Room for apps tried in the live session: the system's overlay and memory
 vm "df -h --output=target,size,avail / /run; grep MemAvailable /proc/meminfo" || true
-# The terminal's welcome banner, as the live session's first terminal prints it
+# The terminal's welcome message, as the live session's first terminal prints it
 live_banner="$(banner_check liveuser)"
 echo "${live_banner}"
 while IFS= read -r line; do

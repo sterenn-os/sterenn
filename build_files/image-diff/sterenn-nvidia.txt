@@ -68,7 +68,6 @@
 + package cabextract
 + package capstone
 + package cmake-filesystem
-+ package containerd
 + package cosmic-app-library
 + package cosmic-applets
 + package cosmic-bg
@@ -142,7 +141,6 @@
 + package gettext
 + package git-credential-libsecret
 + package glibc-devel
-+ package glow
 + package glx-utils
 + package gnome-disk-utility
 + package gnome-epub-thumbnailer
@@ -154,7 +152,6 @@
 + package google-crosextra-caladea-fonts
 + package greetd
 + package greetd-selinux
-+ package gsl
 + package gstreamer1-plugins-good-qt
 ? + package gstreamer1-plugins-good-qt6 # weak dependency, built for one Qt version: missing while the base lags behind a Qt update
 + package gtk2
@@ -175,7 +172,6 @@
 + package ibus-mozc
 + package ibus-panel
 + package ifuse
-+ package igt-gpu-tools
 + package input-remapper
 + package iwd
 + package jemalloc
@@ -284,7 +280,6 @@
 + package libell
 + package libfakekey
 + package libfprint
-+ package libgit2_1.9
 + package libhandy
 + package libi2c
 + package libinput
@@ -300,15 +295,12 @@
 + package libnvidia-container-tools
 + package libnvidia-container1
 + package libnvidia-fbc
-+ package liboping
-+ package libpathrs
 + package libpfm
 + package libpskc
 + package libqalculate
 + package librsync
 + package libseat
 + package libspelling
-+ package libssh2
 + package libsss_autofs
 + package libstdc++-devel
 + package libtraceevent
@@ -322,7 +314,6 @@
 + package libxcrypt-devel
 + package libxkbcommon-x11
 + package libxml2_2.13
-+ package llhttp
 + package lm_sensors
 + package lsb_release
 + package make
@@ -491,7 +482,6 @@
 + package python3-pydantic
 + package python3-pydantic+email
 + package python3-pydantic-core
-+ package python3-pygit2
 + package python3-pyinotify
 + package python3-pynacl
 + package python3-pyparsing
@@ -539,7 +529,6 @@
 + package rclone
 + package restic
 + package rsync
-+ package runc
 + package samba
 + package samba-common-tools
 + package samba-dcerpc
@@ -566,7 +555,6 @@
 + package usbip
 + package virt-what
 + package vpnc-script
-+ package waypipe
 + package wlr-randr
 + package wsdd
 + package xcb-util-cursor
@@ -578,8 +566,6 @@
 + package xdg-terminal-exec
 + package xdg-user-dirs
 + package xdriinfo
-+ package xmlrpc-c
-+ package xmlrpc-c-client
 + package xorg-x11-drv-libinput
 + package xorg-x11-nvidia
 + package xorg-x11-server-Xorg

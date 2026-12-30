@@ -4,7 +4,7 @@
   compiles it, once, and once in each translation.
 - A text two programs share reads the same in both.
 - English, French and Italian use ’, French a no-break space before ? ! : ;
-  and inside « », no space before "…", launchers, prompts and tips included.
+  and inside « », no space before "…", launchers, prompts, welcome included.
 - A translation keeps the places its text fills ({}, {name}), its numbers
   (the guide's too) and the keys' names, is not twice as long, one "you".
 - A text shown on one line in a narrow place fits there (ONE_LINE).
@@ -471,14 +471,14 @@ for file in sorted(system_files):
         if STRAIGHT_APOSTROPHE.search(text):
             print(f"{file.relative_to(ROOT)}: straight apostrophe, use ’: {text!r}")
             errors += 1
-# The tips the terminal shows, in every language
-for tips in sorted((ROOT / "system_files/usr/share/sterenn/tips").glob("*.txt")):
-    for number, line in enumerate(tips.read_text().splitlines(), 1):
-        if tips.stem != "en" and STRAIGHT_APOSTROPHE.search(line):
-            print(f"{tips.relative_to(ROOT)}:{number}: straight apostrophe, use ’")
+# The terminal's welcome message, in every language
+for texts in sorted((ROOT / "system_files/usr/share/sterenn/welcome").glob("*.txt")):
+    for number, line in enumerate(texts.read_text().splitlines(), 1):
+        if texts.stem != "en" and STRAIGHT_APOSTROPHE.search(line):
+            print(f"{texts.relative_to(ROOT)}:{number}: straight apostrophe, use ’")
             errors += 1
-        if tips.stem == "fr" and FRENCH_SPACE.search(line):
-            print(f"{tips.relative_to(ROOT)}:{number}: breakable space, use a no-break space")
+        if texts.stem == "fr" and FRENCH_SPACE.search(line):
+            print(f"{texts.relative_to(ROOT)}:{number}: breakable space, use a no-break space")
             errors += 1
 # The website in each language, its pages (website/render.py) and the
 # guide's sources: one thing has one name, the apps' own, and a list item

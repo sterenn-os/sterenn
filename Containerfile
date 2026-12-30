@@ -57,7 +57,6 @@ COPY --chown=0:0 --from=helpers /plymouth /system_files/sterenn/usr/share/plymou
 COPY --chown=0:0 --from=helpers /icons /icons
 COPY --chown=0:0 --from=helpers /cursors /system_files/sterenn/usr/share/icons
 COPY --chown=0:0 --from=helpers /uupd /uupd
-COPY --chown=0:0 --from=helpers /uwelcome /uwelcome
 # Public key used to verify the image signature on update
 COPY cosign.pub /system_files/sterenn/etc/pki/containers/sterenn.pub
 

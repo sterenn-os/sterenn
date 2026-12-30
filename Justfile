@@ -117,7 +117,7 @@ build $target_image=image_name $tag=default_tag $version="":
 
 # Helper stages of Containerfile.helpers, in build order
 helper-stages:
-    @echo theme tour greeter compositor store filemanager applets osd plymouth icons cursors uupd uwelcome
+    @echo theme tour greeter compositor store filemanager applets osd plymouth icons cursors uupd
 
 # Build helper stages of Containerfile.helpers (all of them, or the ones
 # given) and write the output of each one to <dest>/<stage>, used by `just
@@ -255,9 +255,6 @@ helpers-keys:
                     files build_files/cursor_theme ;;
                 uupd)
                     files build_files/uupd
-                    package golang ;;
-                uwelcome)
-                    files build_files/uwelcome
                     package golang ;;
                 *)
                     echo "No cache key inputs for the helper stage ${stage}" >&2
