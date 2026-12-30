@@ -110,6 +110,14 @@ and one whose words tell history (`tests/check-comments.py`).
 The lint and the image build check this. An exception is written where it
 applies, or in the tool's file, with its reason.
 
+Code that two places need is written once, where both can reach it. Look for
+it before you write it: `kernel.rs`, `accounts.rs`, `state_files.rs` and
+`i18n.rs` hold what comes up most. The lint refuses eight lines in a row that
+are elsewhere too, and what a shared function already does
+(`tests/check-shared-code.py`, which names the function to use). The copies
+left are counted in `tests/shared-code.toml`. These numbers only go down: a
+change to one of these copies makes it use the shared function.
+
 ## Sign your work
 
 Every commit needs a `Signed-off-by:` line, which `git commit -s` adds. With

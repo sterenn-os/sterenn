@@ -321,6 +321,11 @@ EOF
 # (docs/, a script's --help)
 tests/check-comments.py
 
+# No new copy of what a shared function or module already holds. What there
+# is today is in tests/shared-code.toml
+python3 -I tests/check-shared-code.py --self-test
+python3 -I tests/check-shared-code.py
+
 # The files copied from other projects are where their list says
 python3 -I tests/check-copied-files.py
 

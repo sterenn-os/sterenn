@@ -1,0 +1,140 @@
+# What tests/check-shared-code.py lets stay. The copies that are left have a
+# number for each file, which only goes down: a new place uses the function that
+# the check names, or moves it where both can reach it. A place that is right as
+# it is has its reason: { places = 1, why = "..." }, in any section.
+
+[kernel]
+"build_files/first_steps/src/downloads_sandbox.rs" = { places = 3, why = "the filter compares these as u32, or holds several flags of libc's at once" }
+"build_files/first_steps/src/pam_parental.rs" = { places = 1, why = "PAM's functions, for this module alone" }
+"build_files/first_steps/src/parental_code_check.rs" = { places = 2, why = "libcrypt's functions, and the free() of what they return" }
+"build_files/first_steps/src/parental_password_view.rs" = { places = 2, why = "prctl(), which no other program calls" }
+
+[accounts]
+"build_files/first_steps/src/downloads_torrent_gate.rs" = { places = 1, why = "systemd-homed's accounts too, up to 61183" }
+
+[theirs]
+"build_files/first_steps/src/family_board.rs" = { places = 2, why = "checks the owner on the open file before it reads it, and creates a file in someone's box" }
+"build_files/first_steps/src/family_folder.rs" = { places = 1, why = "opens a folder or a file to change its group, not to read it" }
+"build_files/first_steps/src/missions_checks.rs" = { places = 1, why = "runs as the person, on their own file" }
+"build_files/first_steps/src/parental_session.rs" = { places = 1, why = "reads the file's age on the open file before its text" }
+
+# Files written then renamed by hand
+[write]
+"build_files/first_steps/src/backup.rs" = 1
+"build_files/first_steps/src/board_state.rs" = 1
+"build_files/first_steps/src/downloads_gate.rs" = 1
+"build_files/first_steps/src/downloads_state.rs" = 1
+"build_files/first_steps/src/downloads_tool.rs" = 1
+"build_files/first_steps/src/family_folder.rs" = 1
+"build_files/first_steps/src/family_keys.rs" = 1
+"build_files/first_steps/src/family_link_sync.rs" = 1
+"build_files/first_steps/src/family_link_tls.rs" = 1
+"build_files/first_steps/src/family_link_wire.rs" = 1
+"build_files/first_steps/src/missions_checks.rs" = 1
+"build_files/first_steps/src/overview_kept.rs" = 1
+"build_files/first_steps/src/overview_status.rs" = 1
+"build_files/first_steps/src/parental_agent.rs" = 1
+"build_files/first_steps/src/parental_browser_rules.rs" = 1
+"build_files/first_steps/src/parental_code_check.rs" = 1
+"build_files/first_steps/src/parental_daemon.rs" = 2
+"build_files/first_steps/src/parental_days.rs" = 1
+"build_files/first_steps/src/parental_rules.rs" = 1
+"build_files/first_steps/src/system.rs" = 1
+
+# The time, as seconds since 1970
+[clock]
+"build_files/first_steps/src/backup.rs" = 1
+"build_files/first_steps/src/backup_status.rs" = 1
+"build_files/first_steps/src/board.rs" = 2
+"build_files/first_steps/src/downloads_list.rs" = 1
+"build_files/first_steps/src/family_folder.rs" = 1
+"build_files/first_steps/src/family_keys.rs" = 1
+"build_files/first_steps/src/family_link_sync.rs" = 1
+"build_files/first_steps/src/missions.rs" = 1
+"build_files/first_steps/src/overview.rs" = 1
+"build_files/first_steps/src/overview_status.rs" = 1
+"build_files/first_steps/src/parental_agent_asks.rs" = 1
+"build_files/first_steps/src/parental_ask.rs" = 1
+"build_files/first_steps/src/parental_code_check.rs" = 1
+"build_files/first_steps/src/parental_code_view.rs" = 1
+"build_files/first_steps/src/parental_requests.rs" = 1
+"build_files/first_steps/src/parental_watch.rs" = 1
+"build_files/first_steps/src/sky.rs" = 1
+"build_files/first_steps/src/tools_backup.rs" = 1
+"build_files/first_steps/src/watch_memory.rs" = 1
+
+# Random bytes
+[random]
+"build_files/first_steps/src/family_board.rs" = 1
+"build_files/first_steps/src/family_keys.rs" = 1
+"build_files/first_steps/src/parental_boot.rs" = 1
+"build_files/first_steps/src/parental_requests.rs" = 1
+
+# Bytes as text
+[hex]
+"build_files/first_steps/src/downloads_client.rs" = 1
+"build_files/first_steps/src/downloads_tool.rs" = 1
+"build_files/first_steps/src/downloads_torrent_list.rs" = 1
+"build_files/first_steps/src/family_board.rs" = 1
+"build_files/first_steps/src/family_link_tls.rs" = 1
+"build_files/first_steps/src/parental_requests.rs" = 1
+
+# A value put in a translated text
+[fill]
+"build_files/first_steps/src/downloads_add.rs" = 4
+"build_files/first_steps/src/downloads_panels.rs" = 4
+"build_files/first_steps/src/downloads_words.rs" = 4
+"build_files/first_steps/src/failure.rs" = 3
+"build_files/first_steps/src/missions.rs" = 1
+"build_files/first_steps/src/overview_status.rs" = 1
+"build_files/first_steps/src/parental_daemon.rs" = 2
+"build_files/first_steps/src/parental_site_lists.rs" = 1
+"build_files/first_steps/src/parental_view.rs" = 4
+"build_files/first_steps/src/parental_watch.rs" = 5
+"build_files/first_steps/src/parental_web_filter.rs" = 2
+"build_files/first_steps/src/tour_frame.rs" = 2
+"build_files/first_steps/src/watch_board.rs" = 2
+"build_files/first_steps/src/watch_memory.rs" = 1
+
+# Lines that are elsewhere too, eight in a row or more
+[copies]
+".github/scripts/fedora-fixes.py" = 14
+".github/scripts/upstream-ages.py" = 14
+"build_files/filemanager/patch.py" = 9
+"build_files/first_steps/src/backup_disk.rs" = 8
+"build_files/first_steps/src/board.rs" = 9
+"build_files/first_steps/src/capsule.rs" = 21
+"build_files/first_steps/src/downloads_engine.rs" = 18
+"build_files/first_steps/src/downloads_gate.rs" = 9
+"build_files/first_steps/src/downloads_tool.rs" = 9
+"build_files/first_steps/src/failure.rs" = 24
+"build_files/first_steps/src/family_folder.rs" = 9
+"build_files/first_steps/src/family_link_tls.rs" = 46
+"build_files/first_steps/src/housekeeping_backup.rs" = 9
+"build_files/first_steps/src/live_start.rs" = 10
+"build_files/first_steps/src/main.rs" = 11
+"build_files/first_steps/src/maintenance.rs" = 10
+"build_files/first_steps/src/missions.rs" = 21
+"build_files/first_steps/src/more_disks.rs" = 10
+"build_files/first_steps/src/more_views.rs" = 10
+"build_files/first_steps/src/overview_search.rs" = 8
+"build_files/first_steps/src/overview_status.rs" = 9
+"build_files/first_steps/src/parental_apps_page.rs" = 9
+"build_files/first_steps/src/parental_code_view.rs" = 17
+"build_files/first_steps/src/parental_history.rs" = 24
+"build_files/first_steps/src/parental_more_time.rs" = 8
+"build_files/first_steps/src/parental_password_view.rs" = 17
+"build_files/first_steps/src/parental_school.rs" = 9
+"build_files/first_steps/src/parental_site_lists.rs" = 9
+"build_files/first_steps/src/quick.rs" = 18
+"build_files/first_steps/src/sky.rs" = 19
+"build_files/first_steps/src/system.rs" = 10
+"build_files/first_steps/src/tools.rs" = 10
+"build_files/first_steps/src/tools_backup_view.rs" = 42
+"build_files/first_steps/src/tools_phone.rs" = 13
+"build_files/first_steps/src/tour_child.rs" = 10
+"build_files/first_steps/src/tour_view.rs" = 10
+"build_files/store/patch.py" = 16
+"tests/login-frames.py" = 24
+"tests/wait-still.py" = 24
+"tests/window-frames.py" = 28
