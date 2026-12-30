@@ -56,7 +56,7 @@ msgid "Back"
 msgstr "Atrás"
 
 msgid "Screen time"
-msgstr "Tiempo de uso"
+msgstr "Tiempo"
 
 msgid "Limit screen time"
 msgstr "Limitar el tiempo de pantalla"
@@ -567,7 +567,7 @@ msgid "The session closes at {} all the same."
 msgstr "La sesión se cierra a las {} de todos modos."
 
 msgid "Bedtime ({}) does not apply to this time."
-msgstr "Este tiempo puede pasar de las {}."
+msgstr "La hora de dormir ({}) no cuenta."
 
 msgid "B"
 msgstr "B"
@@ -1392,14 +1392,14 @@ msgstr "Se aplican las de un niño nuevo. Vuelve a elegirlas."
 
 # Family check-up: the computer's clock was found set to an earlier date
 msgid "Date moved back"
-msgstr "Fecha atrasada"
+msgstr "Fecha movida hacia atrás"
 
 msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
 msgstr "{when}, el reloj del ordenador estaba en una fecha anterior. Tiempo usado con esa fecha: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"
-msgstr "Fecha adelantada"
+msgstr "Fecha movida hacia delante"
 
 # {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
 msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
@@ -1519,8 +1519,8 @@ msgstr "Aplicación"
 # After a request: how many more wait after it
 msgid "then {} more request"
 msgid_plural "then {} more requests"
-msgstr[0] "luego {} más"
-msgstr[1] "luego {} más"
+msgstr[0] "luego {} solicitud más"
+msgstr[1] "luego {} solicitudes más"
 
 msgid "Refuse"
 msgstr "Rechazar"

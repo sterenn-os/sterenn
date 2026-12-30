@@ -175,7 +175,7 @@ En haut de l'accueil de **Contrôle parental**, une carte indique combien de poi
 - Aucun terminal parmi les applications qu'un enfant peut utiliser.
 - Le filtre web qui fonctionne pour chaque enfant qui l'a.
 - Les codes parentaux erronés du jour.
-- Une date avancée ou reculée dans la semaine, avec le temps utilisé sous cette date.
+- Une date avancée ou reculée au cours des sept derniers jours, avec le temps utilisé sous cette date.
 
 !shot parental-checkup | Le bilan de la famille : les points à vérifier d'abord, chacun avec son bouton, puis ce qui est en ordre et le démarrage de l'ordinateur. | Le bilan de la famille.
 
@@ -207,7 +207,7 @@ Le compte devient un compte standard, sans limite de temps, sans filtre et sans 
 ## Ce que le contrôle parental ne peut pas empêcher {#limits | Les limites}
 Aucun contrôle parental ne remplace le dialogue avec votre enfant. Voici ce que couvre le contrôle parental de Sterenn OS, et ce qu'il ne couvre pas.
 
-- Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent. Si l'ordinateur démarre avec une horloge en retard (pile vide), le temps déjà utilisé reste compté, et aucun nouveau jour ne commence avant 12 heures.
+- Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent. Si l'ordinateur démarre avec une horloge en retard (pile vide), le temps déjà utilisé reste compté, et aucun nouveau jour ne commence pendant 12 heures.
 - Le filtre refuse les contournements les plus courants : autres serveurs DNS, DNS chiffré vers les résolveurs publics les plus connus, et VPN qu'un enfant ajouterait. Il n'arrête pas le DNS chiffré vers un serveur peu connu, ni un site ouvert par son numéro (adresse IP) au lieu de son nom : **Seulement les sites autorisés** arrête les deux. Si le filtre ne répond pas, seules les exceptions au filtre s'ouvrent.
 - Une application qui déguise son trafic en navigation web ordinaire, comme Tor Browser ou un VPN dans Opera, Vivaldi, Edge, LibreWolf ou Waterfox, passe le filtre. **Seulement les sites autorisés** les arrête toutes. **Applications validées par un parent** les empêche de s'ouvrir : ne cochez pas ces navigateurs.
 - Une application autorisée peut ouvrir elle-même d'autres programmes : Steam ouvre ses jeux, un terminal lance les commandes qu'on y tape. N'autorisez ces applications que si ce qu'elles ouvrent convient à votre enfant.

@@ -560,6 +560,15 @@ msgstr "Tentar de novo"
 msgid "“{}” did not work"
 msgstr "“{}” não funcionou"
 
+msgid "“{}” is done"
+msgstr "“{}” terminou"
+
+msgid "“{}” is not finished"
+msgstr "“{}” não terminou"
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr "A janela foi fechada antes do fim. Abra-a de novo para continuar."
+
 msgid "Passwords"
 msgstr "Senhas"
 
@@ -683,6 +692,10 @@ msgstr "Fotos"
 
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Remover um aplicativo mantém seus jogos e salvamentos. Fortnite: com o GeForce NOW."
+
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "A NVIDIA não dá suporte ao GeForce NOW com as próprias placas de vídeo neste tipo de área de trabalho: teste primeiro de graça."
 
 msgid "School and science"
 msgstr "Escola e ciência"
@@ -1496,6 +1509,11 @@ msgstr "Versão de {}"
 
 msgid "Later"
 msgstr "Mais tarde"
+
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] "e mais {}"
+msgstr[1] "e mais {}"
 
 msgid "Also: {}"
 msgstr "Também: {}"
@@ -3058,6 +3076,18 @@ msgstr "Elas esperam por uma conexão sem limite de dados."
 msgid "Update them yourself in COSMIC Store."
 msgstr "Atualize-as você mesmo na COSMIC Store."
 
+msgid "Changing version…"
+msgstr "Mudando de versão…"
+
+msgid "Change of version"
+msgstr "Mudança de versão"
+
+msgid "Cancel the change of version"
+msgstr "Cancelar a mudança de versão"
+
+msgid "Keep this version"
+msgstr "Manter esta versão"
+
 msgid "Automatic updates are off"
 msgstr "Atualizações automáticas desligadas"
 
@@ -3087,7 +3117,7 @@ msgid "Only with someone you know"
 msgstr "Só com alguém que você conhece"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Nenhuma empresa liga para consertar o computador. Se um estranho pedir o ID, desligue."
+msgstr "Nenhuma empresa liga para consertar o computador. Se um estranho pedir o ID ou a senha, desligue."
 
 msgid "Call your helper"
 msgstr "Ligue para quem vai ajudar"
@@ -3098,8 +3128,8 @@ msgstr "Por telefone: assim vocês conversam durante a ajuda."
 msgid "Your helper installs RustDesk"
 msgstr "Quem ajuda instala o RustDesk"
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
-msgstr "Grátis, para Windows, Mac, Linux, Android e iPhone: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
+msgstr "Grátis: rustdesk.com. É preciso entrar, por exemplo com o Google."
 
 msgid "Read out the ID and the password"
 msgstr "Dite o ID e a senha"
@@ -3110,8 +3140,8 @@ msgstr "O RustDesk mostra os dois depois de “Iniciar”. A senha só vale uma 
 msgid "Help someone close"
 msgstr "Ajudar alguém próximo"
 
-msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "É você quem ajuda? O RustDesk mostra a tela da pessoa."
+msgid "To see their screen, sign in to RustDesk."
+msgstr "Para ver a tela da pessoa, entre no RustDesk."
 
 msgid "Open RustDesk"
 msgstr "Abrir o RustDesk"

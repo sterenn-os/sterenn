@@ -496,7 +496,7 @@ msgid "Regulus"
 msgstr "Regulus"
 
 msgid "At the foot of a backwards question mark."
-msgstr "Pod odwróconym znakiem zapytania."
+msgstr "Pod lustrzanym znakiem zapytania."
 
 msgid "Regulus is the heart of the Lion. Its name means little king."
 msgstr "Regulus to serce Lwa. Jego nazwa znaczy „mały król”."
@@ -625,7 +625,7 @@ msgid "The Lion"
 msgstr "Lew"
 
 msgid "A backwards question mark draws the mane, with Regulus at its foot. A triangle of stars, further on, is the back and the tail."
-msgstr "Odwrócony znak zapytania tworzy grzywę, z Regulusem u stopy. Trójkąt gwiazd, dalej, to grzbiet i ogon."
+msgstr "Znak zapytania w lustrzanym odbiciu tworzy grzywę, z Regulusem u stopy. Trójkąt gwiazd, dalej, to grzbiet i ogon."
 
 msgid "The Crab"
 msgstr "Rak"

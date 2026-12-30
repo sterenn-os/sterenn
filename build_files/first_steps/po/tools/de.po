@@ -560,6 +560,15 @@ msgstr "Erneut versuchen"
 msgid "“{}” did not work"
 msgstr "„{}“ hat nicht geklappt"
 
+msgid "“{}” is done"
+msgstr "„{}“ ist fertig"
+
+msgid "“{}” is not finished"
+msgstr "„{}“ ist nicht fertig"
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr "Das Fenster wurde vor dem Ende geschlossen. Öffnen Sie es erneut, um fortzufahren."
+
 msgid "Passwords"
 msgstr "Passwörter"
 
@@ -683,6 +692,10 @@ msgstr "Fotos"
 
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Wenn Sie eine App entfernen, bleiben Ihre Spiele und Spielstände erhalten. Fortnite: mit GeForce NOW."
+
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "NVIDIA unterstützt GeForce NOW mit eigenen Grafikkarten auf dieser Art von Desktop nicht: zuerst kostenlos ausprobieren."
 
 msgid "School and science"
 msgstr "Schule und Wissenschaft"
@@ -1496,6 +1509,11 @@ msgstr "Version vom {}"
 
 msgid "Later"
 msgstr "Später"
+
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] "und {} weiterer Punkt"
+msgstr[1] "und {} weitere Punkte"
 
 msgid "Also: {}"
 msgstr "Außerdem: {}"
@@ -2739,10 +2757,10 @@ msgid "It starts again by itself the next time the drive is plugged in."
 msgstr "Sie startet von selbst neu, wenn das Laufwerk das nächste Mal angeschlossen wird."
 
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
-msgstr "Sicher aufbewahren: Damit holen Sie Ihre Dateien auf einem anderen Computer zurück."
+msgstr "Sicher aufbewahren: Holt Ihre Dateien auf jeden Computer zurück."
 
 msgid "Keep it safe: it gets your files back on another computer."
-msgstr "Sicher aufbewahren: für Ihre Dateien auf einem anderen Computer."
+msgstr "Sicher aufbewahren: Holt Ihre Dateien auf jeden Computer zurück."
 
 msgid "Last copy today at {}."
 msgstr "Letzte Kopie heute um {}."
@@ -3058,6 +3076,18 @@ msgstr "Sie warten auf eine Verbindung ohne Datenlimit."
 msgid "Update them yourself in COSMIC Store."
 msgstr "Aktualisieren Sie sie selbst in COSMIC Store."
 
+msgid "Changing version…"
+msgstr "Version wird gewechselt…"
+
+msgid "Change of version"
+msgstr "Versionswechsel"
+
+msgid "Cancel the change of version"
+msgstr "Versionswechsel abbrechen"
+
+msgid "Keep this version"
+msgstr "Diese Version behalten"
+
 msgid "Automatic updates are off"
 msgstr "Automatische Updates ausgeschaltet"
 
@@ -3098,8 +3128,8 @@ msgstr "Am Telefon: So sprechen Sie während der Hilfe miteinander."
 msgid "Your helper installs RustDesk"
 msgstr "Ihre Vertrauensperson installiert RustDesk"
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
-msgstr "Kostenlos, für Windows, Mac, Linux, Android und iPhone: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
+msgstr "Kostenlos: rustdesk.com. Anmeldung zum Beispiel mit Google."
 
 msgid "Read out the ID and the password"
 msgstr "Geben Sie die ID und das Passwort durch"
@@ -3110,8 +3140,8 @@ msgstr "RustDesk zeigt beides nach „Starten“ an. Das Passwort gilt nur einma
 msgid "Help someone close"
 msgstr "Vertrauten helfen"
 
-msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "Sie helfen? RustDesk zeigt Ihnen den anderen Bildschirm."
+msgid "To see their screen, sign in to RustDesk."
+msgstr "Für den anderen Bildschirm bei RustDesk anmelden."
 
 msgid "Open RustDesk"
 msgstr "RustDesk öffnen"

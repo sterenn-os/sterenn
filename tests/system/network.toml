@@ -19,7 +19,9 @@
 "ff02::fb port 5353" = "On your local network"
 "255.255.255.255 port 1716" = "Your phone"
 "sterenn-os.org" = "Downloads"
-"www.google.com" = "Web apps"
+"ssl.gstatic.com" = "Web apps"
+"t3.gstatic.com" = "Web apps"
+"api.beacondb.net" = "Location"
 
 "addons.mozilla.org" = "Firefox"
 "archive.mozilla.org" = "Firefox"
@@ -37,6 +39,7 @@
 "ciscobinary.openh264.org" = "Firefox"
 "dl.google.com" = "Firefox"
 "update.googleapis.com" = "Firefox"
+"www.google.com" = "Firefox"
 "edgedl.me.gvt1.com" = "Firefox"
 "cloudflare-dns.com" = "Firefox"
 "example.org" = "Firefox"

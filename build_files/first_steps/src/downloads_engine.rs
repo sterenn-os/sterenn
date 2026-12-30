@@ -45,8 +45,7 @@ use sterenn_core::i18n;
 
 /// A request's line, at most
 const MOST_LINE: u64 = 256 * 1024;
-/// Links in one request, at most, and the length of one
-const MOST_LINKS: usize = 50;
+/// The length of a link, at most
 const MOST_LINK: usize = 8 * 1024;
 /// Windows (and requests) at once, at most
 const MOST_CLIENTS: usize = 16;
@@ -364,7 +363,7 @@ fn links(request: &Value) -> Vec<String> {
                 .filter_map(Value::as_str)
                 .map(str::trim)
                 .filter(|link| !link.is_empty() && link.len() <= MOST_LINK)
-                .take(MOST_LINKS)
+                .take(list::MOST_LINKS)
                 .map(str::to_owned)
                 .collect()
         })
@@ -401,7 +400,7 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
             let text = |key: &str| request.get(key).and_then(Value::as_str).unwrap_or("");
             let flag = |key: &str| request.get(key).and_then(Value::as_bool) == Some(true);
             let link = text("link");
-            let ids = if link.len() <= MOST_LINK {
+            let (ids, left) = if link.len() <= MOST_LINK {
                 shared.lock().adding_to(picked(request), |engine| {
                     downloads_video::add(
                         engine,
@@ -412,10 +411,10 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
                     )
                 })
             } else {
-                Vec::new()
+                (Vec::new(), Vec::new())
             };
             shared.changed.notify_all();
-            return json!({ "ok": !ids.is_empty(), "ids": ids });
+            return json!({ "ok": !ids.is_empty(), "ids": ids, "left": left });
         }
         "tool" if allowed && shared.lock().settings.videos => {
             let why = match request.get("why").and_then(Value::as_str) {
@@ -450,14 +449,16 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
             u32::try_from(at).is_ok_and(|at| downloads_torrent_keep::choose(shared, id, at, chosen))
         }
         "add" if allowed => {
-            let ids: Vec<u64> = shared.lock().adding_to(picked(request), |engine| {
-                links(request)
-                    .iter()
-                    .filter_map(|link| engine.add(link))
-                    .collect()
+            let (mut ids, mut left) = (Vec::new(), links(request));
+            shared.lock().adding_to(picked(request), |engine| {
+                left.retain(|link| {
+                    let id = engine.add(link);
+                    ids.extend(id);
+                    id.is_none()
+                });
             });
             shared.changed.notify_all();
-            return json!({ "ok": !ids.is_empty(), "ids": ids });
+            return json!({ "ok": !ids.is_empty(), "ids": ids, "left": left });
         }
         "pause" | "resume" | "first" | "stop" | "forget" | "restore" | "again" => {
             (allowed || matches!(what, "pause" | "stop" | "forget" | "restore"))
@@ -579,7 +580,7 @@ fn torrent_looks(shared: &Arc<Shared>, request: &Value) -> Value {
         .flatten()
         .filter_map(Value::as_str)
         .filter(|file| file.starts_with('/') && file.len() <= 4096)
-        .take(MOST_LINKS)
+        .take(list::MOST_LINKS)
         .map(|file| (String::new(), Some(std::path::PathBuf::from(file))));
     let looks: Vec<(String, Option<std::path::PathBuf>)> = links(request)
         .into_iter()

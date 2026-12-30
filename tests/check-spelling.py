@@ -23,14 +23,16 @@ DICTIONARIES = {"en": "en_US", "de": "de_DE", "es": "es_ES", "fr": "fr", "it": "
                 "pt_BR": "pt_BR"}
 # A word that no dictionary has, to know that each one is really read
 NONSENSE = "qwxzkj"
-ENTRY = re.compile(r'^msgid "(.*)"\n((?:".*"\n)*)msgstr "(.*)"\n?((?:".*"\n?)*)', re.M)
+# A text of a catalog: its name (msgid, msgid_plural, msgstr or msgstr[1]) and
+# its lines
+ENTRY = re.compile(r'^(msg\w+)(?:\[\d\])? "(.*)"\n?((?:".*"\n?)*)', re.M)
 # What is not a language's own words: commands and code, addresses, files,
 # names of variables, tags, the marks of a page's sections
 NOT_WORDS = [re.compile(pattern, re.S | re.M) for pattern in (
     r"```.*?```", r"`[^`]*`", r"<code>[^<]*</code>", r"\{\{.*?\}\}", r"\{%.*?%\}", r"\{#[^}|]*", r"\{[a-z_]*\}", r"<[^>]*>", r"&[a-z]+;", r"&#?\w+;",
     r"\bhttps?://[^\s)]+", r"\]\([^)]*\)", r"[\w.+-]+@[\w.-]+", r"\b(?:[\w-]+\.)+(?:org|com|net|gov|edu|io|dev|de|fr|nl|md|txt|pub|iso|exe|msi)\b(?:/[\w./-]*)?",
     r"(?<![\w])[~/][\w.~-]+(?:/[\w.~-]+)+/?", r"\b\w*[_\d]\w*\b", r"^!shot \S+", r"\bsterenn-[a-z-]+",
-    r"^(?:related:.*|[a-z]+:|::: \w+|> \w+:|[a-z]+ \|)")]
+    r"^(?:[a-z]+:|::: \w+|> \w+:|[a-z]+ \|)")]
 
 
 def unquote(first, rest):
@@ -38,9 +40,10 @@ def unquote(first, rest):
     return "".join(parts).replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
 
 
-def catalog(path, column):
-    """The texts of a catalog: in English (1) or translated (3)"""
-    texts = (unquote(m[column], m[column + 1]) for m in ENTRY.finditer(path.read_text(encoding="utf-8")))
+def catalog(path, *names):
+    """The texts of a catalog: in English (msgid, msgid_plural) or translated
+    (msgstr)"""
+    texts = (unquote(m[2], m[3]) for m in ENTRY.finditer(path.read_text(encoding="utf-8")) if m[1] in names)
     # (the first one is the catalog's own header, what comes before a "|" is
     # for the translators, and "Mon" or "min" alone is an abbreviation)
     return [text for text in (text.rpartition("|")[2] for text in list(texts)[1:]) if not re.fullmatch(r"\w{1,3}", text)]
@@ -51,8 +54,9 @@ def texts(language):
     english = language == "en"
     # In English, the texts are those that a translation starts from
     catalogs = sorted(PO.rglob("fr.po" if english else f"{language}.po"))
+    kinds = ("msgid", "msgid_plural") if english else ("msgstr",)
     catalogs.append(WEBSITE / f"i18n/{'fr' if english else code}.po")
-    found = {str(path.relative_to(ROOT)): "\n".join(catalog(path, 1 if english else 3)) for path in catalogs}
+    found = {str(path.relative_to(ROOT)): "\n".join(catalog(path, *kinds)) for path in catalogs}
     for page in sorted((WEBSITE / "guide" / code).glob("*.txt")):
         found[str(page.relative_to(ROOT))] = page.read_text(encoding="utf-8")
     return found

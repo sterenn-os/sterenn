@@ -649,7 +649,7 @@ impl Page {
             let icon = if ours {
                 tool_icon(icon, 32)
             } else {
-                plain_icon(icon, 32)
+                crate::style::plain_disc(icon, 32)
             };
             list = list.push(result_row(
                 icon,
@@ -660,7 +660,7 @@ impl Page {
             ));
         }
         list = list.push(result_row(
-            plain_icon("system-search-symbolic", 32),
+            crate::style::plain_disc("system-search-symbolic", 32),
             fill(tr("Search “{}” in the guide"), query),
             tr("Opens the Sterenn OS guide").to_owned(),
             self.selected >= found.len(),
@@ -713,29 +713,6 @@ fn result_row<'a>(
         .name(title)
         .description(caption)
         .on_press(message)
-        .into()
-}
-
-/// A round symbol without the accent color: what is not a tool of the
-/// window (COSMIC Settings, the guide)
-pub(crate) fn plain_icon<'a, M: 'a>(name: &'static str, size: u16) -> Element<'a, M> {
-    crate::common::symbol(name, size / 2)
-        .apply(widget::container)
-        .center(Length::Fixed(f32::from(size)))
-        .class(theme::Container::custom(move |theme| {
-            let cosmic = theme.cosmic();
-            let mut background = cosmic.on_bg_color();
-            background.alpha = 0.1;
-            cosmic::iced::widget::container::Style {
-                icon_color: Some(cosmic.on_bg_color().into()),
-                background: Some(cosmic::iced::Color::from(background).into()),
-                border: cosmic::iced::Border {
-                    radius: (f32::from(size) / 2.0).into(),
-                    ..Default::default()
-                },
-                ..Default::default()
-            }
-        }))
         .into()
 }
 

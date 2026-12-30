@@ -53,6 +53,9 @@ pub fn choices_owned<'a, M: Clone + 'static>(
     joined(labels, Some(picked), enabled, pick)
 }
 
+/// The width of a choice shown as a symbol
+const SYMBOL_CHOICE: f32 = 16.0 + 2.0 * 12.0;
+
 /// One of two choices shown as symbols (Control Center's menu or tiles):
 /// each one's symbol and its name, in a tooltip and for screen readers
 pub fn symbol_choice<'a, M: Clone + 'static>(
@@ -65,7 +68,9 @@ pub fn symbol_choice<'a, M: Clone + 'static>(
         .zip([false, true])
         .map(|((symbol, name), index)| {
             let symbol = super::symbol(symbol, 16).into();
-            crate::tip::under(
+            // (beside the two: under them is the page's own button)
+            let over = 4.0 + if index { SYMBOL_CHOICE } else { 0.0 };
+            crate::tip::before(
                 one(
                     symbol,
                     name.into(),
@@ -74,6 +79,7 @@ pub fn symbol_choice<'a, M: Clone + 'static>(
                     Some(pick(index)),
                 ),
                 name,
+                over,
             )
         });
     on_ground(buttons.collect())

@@ -175,7 +175,7 @@ No alto do início do **Controle parental**, um cartão mostra quantos pontos h�
 - Nenhum terminal entre os aplicativos que uma criança pode usar.
 - O filtro da web funcionando para cada criança que o tem.
 - Os códigos dos responsáveis errados do dia.
-- Uma data adiantada ou atrasada na última semana, com o tempo usado com essa data.
+- Uma data movida para a frente ou para trás na última semana, com o tempo usado com essa data.
 
 !shot parental-checkup | A verificação da família: primeiro os pontos a verificar, cada um com seu botão, depois o que está em ordem e a inicialização do computador. | A verificação da família.
 
@@ -207,7 +207,7 @@ A conta vira uma conta padrão, sem limite de tempo, sem filtro e sem aplicativo
 ## O que o controle parental não consegue impedir {#limits | Os limites}
 Nenhum controle parental substitui a conversa com seu filho. Veja o que o controle parental do Sterenn OS cobre, e o que não cobre.
 
-- O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável. Se o computador ligar com o relógio atrasado (bateria descarregada), o tempo já usado continua contado, e nenhum dia novo começa antes de 12 horas.
+- O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável. Se o computador ligar com o relógio atrasado (bateria descarregada), o tempo já usado continua contado, e nenhum dia novo começa durante 12 horas.
 - O filtro recusa os jeitos mais comuns de contorná-lo: outros servidores DNS, DNS criptografado para os resolvedores públicos mais conhecidos e VPNs que uma criança adicionaria. Ele não barra o DNS criptografado para um servidor pouco conhecido, nem um site aberto pelo número (endereço IP) em vez do nome: **Só sites permitidos** barra os dois. Se o filtro não responde, só as exceções ao filtro abrem.
 - Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma VPN no Opera, Vivaldi, Edge, LibreWolf ou Waterfox, passa pelo filtro. **Só sites permitidos** impede todos. **Aplicativos aprovados por um responsável** impede que eles abram: não marque esses navegadores.
 - Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.

@@ -8,7 +8,7 @@ msgstr ""
 "X-Locale: it_IT\n"
 
 msgid "The Sterenn OS logo beside the Parental controls, with a child’s screen time for each day."
-msgstr "Il logo di Sterenn OS accanto al controllo parentale, con il tempo davanti allo schermo di un bambino per ogni giorno."
+msgstr "Il logo di Sterenn OS accanto al controllo parentale, con il tempo di utilizzo di un bambino per ogni giorno."
 
 msgid "Sterenn OS"
 msgstr "Sterenn OS"
@@ -194,7 +194,7 @@ msgid "Built-in parental controls"
 msgstr "Un controllo parentale integrato"
 
 msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
-msgstr "Tempo davanti allo schermo, ora di andare a letto e filtro web per la famiglia. Un genitore può concedere più tempo o un sito bloccato."
+msgstr "Tempo di utilizzo, ora di andare a letto e filtro web per la famiglia. Un genitore può concedere più tempo o un sito bloccato."
 
 msgid "See how it works"
 msgstr "Scopri come funziona"
@@ -388,8 +388,8 @@ msgstr "I programmi Windows (.exe) non si installano qui, ma quasi tutti hanno u
 msgid "Do my games work?"
 msgstr "I miei giochi funzionano?"
 
-msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
-msgstr "Steam e Heroic si installano dal tour, e la maggior parte dei giochi Windows funziona con Proton, in Steam. Alcuni giochi online con anti-cheat no: controlla il tuo su <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, proposto anche nel tour, ne fa girare alcuni in cloud, Fortnite compreso. Con una scheda NVIDIA, prendi la versione NVIDIA."
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version, and try GeForce NOW for free before you rely on it: NVIDIA does not support its own cards on this kind of desktop."
+msgstr "Steam e Heroic si installano dal tour, e la maggior parte dei giochi Windows funziona con Proton, in Steam. Alcuni giochi online con anti-cheat no: controlla il tuo su <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, proposto anche nel tour, ne fa girare alcuni in cloud, Fortnite compreso. Con una scheda NVIDIA, prendi la versione NVIDIA e prova GeForce NOW gratis prima di farci affidamento: NVIDIA non supporta le proprie schede su questo tipo di desktop."
 
 msgid "What if an update breaks something?"
 msgstr "E se un aggiornamento rompe qualcosa?"
@@ -640,7 +640,7 @@ msgid "A child’s settings"
 msgstr "Le impostazioni di un bambino"
 
 msgid "Screen time and bedtime, set by a parent."
-msgstr "Tempo davanti allo schermo e ora di andare a letto, scelti da un genitore."
+msgstr "Tempo di utilizzo e ora di andare a letto, scelti da un genitore."
 
 msgid "Screenshot: History"
 msgstr "Screenshot: Cronologia"
@@ -649,7 +649,7 @@ msgid "History"
 msgstr "Cronologia"
 
 msgid "A year of screen time, by day, week or month, and the most used apps."
-msgstr "Un anno di tempo davanti allo schermo, per giorno, settimana o mese, e le app più usate."
+msgstr "Un anno di tempo di utilizzo, per giorno, settimana o mese, e le app più usate."
 
 msgid "Time left"
 msgstr "Tempo rimasto"
@@ -796,7 +796,7 @@ msgid "Made for families"
 msgstr "Pensato per le famiglie"
 
 msgid "Each child has their own account, with screen time, a bedtime, approved apps and a web filter. They ask for more time, a parent agrees."
-msgstr "Ogni bambino ha il proprio account, con tempo davanti allo schermo, ora di andare a letto, app approvate e un filtro web. Chiede più tempo, un genitore accetta."
+msgstr "Ogni bambino ha il proprio account, con tempo di utilizzo, ora di andare a letto, app approvate e un filtro web. Chiede più tempo, un genitore accetta."
 
 msgid "No terminal needed"
 msgstr "Niente terminale"
@@ -831,8 +831,8 @@ msgstr "Per utenti esperti"
 msgid "Good to know"
 msgstr "Da sapere"
 
-msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
-msgstr "Sotto il cofano: Fedora, il desktop COSMIC dai pacchetti ufficiali di Fedora e un sistema atomico, le stesse basi di Fedora COSMIC Atomic."
+msgid "Under the hood: Fedora, the COSMIC desktop built from Fedora’s packages with our changes to some of its programs, and an atomic system, the same foundations as Fedora COSMIC Atomic."
+msgstr "Sotto il cofano: Fedora, il desktop COSMIC dai pacchetti di Fedora, con le nostre modifiche ad alcuni dei suoi programmi, e un sistema atomico, le stesse basi di Fedora COSMIC Atomic."
 
 msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS è un progetto giovane: ha meno utenti e tester di Fedora. Se vuoi COSMIC così come lo distribuisce Fedora, Fedora COSMIC Atomic è un’ottima scelta."
@@ -916,7 +916,7 @@ msgid "Each child has their own account, set up by a parent in a single app."
 msgstr "Ogni bambino ha il proprio account, impostato da un genitore in una sola app."
 
 msgid "Screen time for each day, and a bedtime: no computer at night."
-msgstr "Un tempo davanti allo schermo per ogni giorno e un’ora di andare a letto: niente computer di notte."
+msgstr "Un tempo di utilizzo per ogni giorno e un’ora di andare a letto: niente computer di notte."
 
 msgid "A child account’s settings."
 msgstr "Le impostazioni dell’account di un bambino."

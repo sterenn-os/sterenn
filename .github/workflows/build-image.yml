@@ -252,7 +252,7 @@ jobs:
         id: rechunk
         if: inputs.full == 'true'
         run: |
-          ${ROOT_ENV} just chunkah-rechunk \
+          ${ROOT_ENV} BASE_IMAGE_REF="${BASE_IMAGE_REF}" just chunkah-rechunk \
             ${IMAGE_NAME} \
             ${DEFAULT_TAG}
 

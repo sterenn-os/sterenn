@@ -23,6 +23,9 @@ pub(super) enum Install {
     Failed,
 }
 
+/// The button that starts it
+const INSTALL: &str = "Install and continue";
+
 /// Width of the progress bar in the bottom bar of the tour
 const FOOTER_BAR: f32 = 240.0;
 
@@ -100,6 +103,17 @@ impl<T: Tour> App<T> {
         Task::batch(tasks)
     }
 
+    pub(super) fn switch_nvidia(&mut self) -> Task<Message> {
+        self.nvidia = Nvidia::Switching;
+        let args = [system::UPDATES_HELPER, "edition", "nvidia"];
+        let run = failure::run("pkexec", args.map(str::to_owned).to_vec(), None);
+        let done = tr("The NVIDIA edition starts at the next restart.");
+        Task::perform(
+            after_close::told_done(tr("NVIDIA graphics card"), done, run),
+            |outcome| cosmic::Action::App(Message::NvidiaDone(outcome)),
+        )
+    }
+
     /// Installs Flathub apps and developer tools (numbers of dev_tools()) in
     /// the background: the flatpak and the Homebrew installs run side by side
     pub(super) fn start_install(
@@ -111,9 +125,11 @@ impl<T: Tour> App<T> {
         if pending == 0 {
             return Vec::new();
         }
+        let (title, done) = (tr(INSTALL), tr("Your apps are installed."));
         let mut tasks = Vec::new();
         if !apps.is_empty() {
-            tasks.push(Task::perform(flatpaks::install(apps.clone()), |outcome| {
+            let install = after_close::told_done(title, done, flatpaks::install(apps.clone()));
+            tasks.push(Task::perform(install, |outcome| {
                 cosmic::Action::App(Message::InstallDone(outcome))
             }));
         }
@@ -128,13 +144,13 @@ impl<T: Tour> App<T> {
                 }
             }
             tasks.push(Task::perform(
-                async move {
+                after_close::told_done(title, done, async move {
                     Some(
                         brew_install(formulas, casks)
                             .await
                             .map_err(|error| failure::failure(&error)),
                     )
-                },
+                }),
                 |outcome| cosmic::Action::App(Message::InstallDone(outcome)),
             ));
         }
@@ -165,7 +181,7 @@ impl<T: Tour> App<T> {
                 match failed.take() {
                     Some(failure) => {
                         self.install = Install::Failed;
-                        self.fail(tr("Install and continue"), failure, retry);
+                        self.fail(tr(INSTALL), failure, retry);
                     }
                     None => self.install = Install::Done,
                 }
@@ -276,8 +292,9 @@ impl<T: Tour> App<T> {
         }
         if n == DEVELOPMENT && !brew {
             notes.push(tr("The developer tools can be chosen in a few minutes."));
-        } else if !category.note.is_empty() {
-            notes.push(tr(category.note));
+        } else {
+            let nvidia = (self.computer.as_ref()).is_some_and(|computer| computer.nvidia.is_some());
+            notes.extend(apps::category_notes(n, nvidia));
         }
         vec![section(rows), apps::notes(&notes)]
     }

@@ -42,7 +42,9 @@ pub(super) const KIDS_APPS: &[(&str, &str, &str)] = &[
 pub(super) fn install_kids_apps(ids: Vec<String>) -> Task<Message> {
     let mut args = vec![HELPER.to_owned(), "install-apps".to_owned()];
     args.extend(ids.iter().cloned());
-    Task::perform(failure::run("pkexec", args, None), move |result| {
+    let run = failure::run("pkexec", args, None);
+    let run = after_close::told(tr("Apps for children"), run);
+    Task::perform(run, move |result| {
         cosmic::Action::App(Message::KidsInstalled(ids.clone(), result))
     })
 }

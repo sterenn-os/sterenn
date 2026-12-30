@@ -584,16 +584,22 @@ pub fn above_buttons<'a, M: 'static>(
     buttons: impl Into<cosmic::Element<'a, M>>,
     width: f32,
 ) -> cosmic::Element<'a, M> {
-    let fit = |element: cosmic::Element<'a, M>| {
-        widget::container(element)
-            .max_width(width)
-            .apply(widget::container)
-            .center_x(cosmic::iced::Length::Fill)
-    };
+    let content = widget::scrollable(at_most(width, content));
     widget::column::with_capacity(2)
-        .push(widget::scrollable(fit(content.into())).height(cosmic::iced::Length::Fill))
-        .push(fit(buttons.into()))
+        .push(content.height(cosmic::iced::Length::Fill))
+        .push(at_most(width, buttons))
         .into()
+}
+
+/// `element` at most `width` wide, in the middle of the window
+fn at_most<'a, M: 'a>(
+    width: f32,
+    element: impl Into<cosmic::Element<'a, M>>,
+) -> widget::Container<'a, M, cosmic::Theme> {
+    widget::container(element)
+        .max_width(width)
+        .apply(widget::container)
+        .center_x(cosmic::iced::Length::Fill)
 }
 
 /// The same, the content in the middle of the space above the buttons
@@ -766,6 +772,22 @@ pub fn page_frame<'a, M: 'a>(
         .center_x(cosmic::iced::Length::Fill)
         .apply(widget::scrollable)
         .id(widget::Id::new(crate::page_keys::PAGE))
+        .into()
+}
+
+/// The same, with the page's buttons always in sight under it, as in
+/// `above_buttons`
+pub fn page_frame_above<'a, M: 'a>(
+    up: Option<cosmic::Element<'a, M>>,
+    header: cosmic::Element<'a, M>,
+    content: cosmic::Element<'a, M>,
+    buttons: cosmic::Element<'a, M>,
+) -> cosmic::Element<'a, M> {
+    let page = widget::container(page_frame(up, header, content));
+    let space_s = theme::spacing().space_s;
+    widget::column::with_capacity(2)
+        .push(page.height(cosmic::iced::Length::Fill))
+        .push(at_most(640.0, buttons).padding([space_s, 0]))
         .into()
 }
 

@@ -106,6 +106,7 @@ pub struct SockaddrNl {
 unsafe extern "C" {
     pub fn umask(mask: u32) -> u32;
     pub fn kill(pid: i32, signal: i32) -> i32;
+    pub fn waitpid(pid: i32, status: *mut i32, options: i32) -> i32;
     pub fn lckpwdf() -> i32;
     pub fn ulckpwdf() -> i32;
 

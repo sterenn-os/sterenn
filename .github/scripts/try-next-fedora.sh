@@ -45,12 +45,14 @@ sed -i -E -e "s/^(ARG BASE_TAG=\")[0-9]+\"/\1${RELEASE}\"/" \
     -e "s/^(ARG BASE_IMAGE=\"[^:]+:)[0-9]+\"/\1${RELEASE}\"/" Containerfile
 [[ "$(just fedora-version)" == "${RELEASE}" ]] || { echo "::error::The Containerfile has no release to change"; exit 1; }
 
-# (the build takes it all the same)
+# (the builds take them all the same)
 tried "The signatures of the base image" "${AS_ROOT[@]}" just verify-base
+tried "The signatures of the image that compiles" just verify-base helpers
 
 stages=1
 for stage in $(just helper-stages); do
-    tried "Building ${stage} (Containerfile.helpers)" just build-helpers "${WORK}/helpers" "${stage}" || stages=0
+    tried "Building ${stage} (Containerfile.helpers)" env VERIFY_BASE=false \
+        just build-helpers "${WORK}/helpers" "${stage}" || stages=0
     podman system prune --all --force >/dev/null 2>&1
 done
 

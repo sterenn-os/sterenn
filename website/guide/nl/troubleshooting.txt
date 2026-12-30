@@ -150,7 +150,7 @@ De gewone editie geïnstalleerd op een computer met een kaart van NVIDIA (GTX 16
 ## Hulp krijgen van iemand die je kent {#remote-help | Hulp van iemand die je kent}
 Iemand die je vertrouwt, kan op afstand je scherm zien en je begeleiden, tijdens een telefoongesprek, met RustDesk, een gratis en opensource-app. Buiten de hulp draait er niets: de pagina start RustDesk, en stopt het.
 
-1. Bel de persoon die je gaat helpen en vraag diegene om RustDesk te installeren: het is gratis voor Windows, Mac, Linux, Android en iPhone, op rustdesk.com.
+1. Bel de persoon die je gaat helpen en vraag diegene om RustDesk te installeren: het is gratis voor Windows, Mac, Linux, Android en iPhone, op rustdesk.com. RustDesk vraagt je helper om zich kosteloos aan te melden met een bestaand account, bijvoorbeeld van Google of GitHub. Zelf heb je geen account nodig.
 2. Open het **Bedieningspaneel**, dan **Hulp krijgen van iemand die je kent** onder **Als er iets mis is**, en klik op **Starten**. De eerste keer wordt RustDesk geïnstalleerd: dat duurt een paar minuten. Op een account dat geen beheerder is, wordt die ene keer het wachtwoord van een ouder of een beheerder gevraagd.
 3. Het venster van RustDesk toont de **ID** van deze computer en een **Eenmalig wachtwoord**: lees ze voor. Je helper typt ze in RustDesk.
 4. De computer vraagt welk scherm gedeeld moet worden: accepteer. Je helper ziet nu je scherm en kan de muis en het toetsenbord gebruiken.
@@ -160,9 +160,9 @@ Iemand die je vertrouwt, kan op afstand je scherm zien en je begeleiden, tijdens
 
 > warn: **Alleen met iemand die je kent**. Geen enkel bedrijf belt je om je computer te repareren. Vraagt een onbekende je om deze pagina te openen, of om de ID of het wachtwoord, hang dan op. Zolang de hulp duurt, ziet je helper alles op het scherm: meld je pas na de hulp aan bij je bank of je mail.
 
-De openbare servers van RustDesk brengen de twee computers met elkaar in contact, en de verbinding is end-to-end versleuteld.
+De openbare servers van RustDesk brengen de twee computers met elkaar in contact, en de verbinding is versleuteld.
 
-Ben jij degene die helpt? **Iemand die je kent helpen**, onderaan dezelfde pagina, opent RustDesk: typ de ID van de ander, en dan het wachtwoord dat diegene je voorleest.
+Ben jij degene die helpt? **Iemand die je kent helpen**, onderaan dezelfde pagina, opent RustDesk: meld je daar aan, typ de ID van de ander, en dan het wachtwoord dat diegene je voorleest.
 
 Deze pagina staat niet op het account van een kind. Daar opent RustDesk alleen als een ouder het heeft aangevinkt tussen de apps van het kind. Met **Apps goedgekeurd door een ouder** uit opent een kind het zoals elke andere geïnstalleerde app. RustDesk blijft geïnstalleerd voor de volgende keer: om het te verwijderen, zie [Een app verwijderen](../apps/#remove).
 

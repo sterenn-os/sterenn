@@ -1519,8 +1519,8 @@ msgstr "App"
 # After a request: how many more wait after it
 msgid "then {} more request"
 msgid_plural "then {} more requests"
-msgstr[0] "danach noch {}"
-msgstr[1] "danach noch {}"
+msgstr[0] "danach noch {} Anfrage"
+msgstr[1] "danach noch {} Anfragen"
 
 msgid "Refuse"
 msgstr "Ablehnen"

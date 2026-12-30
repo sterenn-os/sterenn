@@ -10,6 +10,7 @@ Apparaatversleuteling
 appbibliotheek
 appbron
 appnaam
+appnamen
 appwinkel
 Aquariden
 Arcturus
@@ -87,7 +88,6 @@ torrentgebruikers
 usb
 vergrendelscherm
 vooruitgezet
-vpn
 wachtwoordzin
 Wagenwielstelsel
 Webfilter

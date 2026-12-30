@@ -36,6 +36,7 @@ AZERTY
 bat
 battery
 Bazzite
+BeaconDB
 Betelgeuse
 BitLocker
 Bitwarden
@@ -108,7 +109,6 @@ Déjà
 Edge
 Edition
 email
-end-to-end
 Enroll
 enroll
 Epic
@@ -278,6 +278,7 @@ Sigstore
 Skype
 SLSA
 Snapchat
+SourceForge
 SPDX
 Spica
 Spirit

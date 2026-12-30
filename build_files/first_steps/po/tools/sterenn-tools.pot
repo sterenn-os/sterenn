@@ -561,6 +561,15 @@ msgstr ""
 msgid "“{}” did not work"
 msgstr ""
 
+msgid "“{}” is done"
+msgstr ""
+
+msgid "“{}” is not finished"
+msgstr ""
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr ""
+
 msgid "Passwords"
 msgstr ""
 
@@ -683,6 +692,10 @@ msgid "Photos"
 msgstr ""
 
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
+msgstr ""
+
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
 msgstr ""
 
 msgid "School and science"
@@ -1498,6 +1511,11 @@ msgstr ""
 
 msgid "Later"
 msgstr ""
+
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Also: {}"
 msgstr ""
@@ -3060,6 +3078,18 @@ msgstr ""
 msgid "Update them yourself in COSMIC Store."
 msgstr ""
 
+msgid "Changing version…"
+msgstr ""
+
+msgid "Change of version"
+msgstr ""
+
+msgid "Cancel the change of version"
+msgstr ""
+
+msgid "Keep this version"
+msgstr ""
+
 msgid "Automatic updates are off"
 msgstr ""
 
@@ -3100,7 +3130,7 @@ msgstr ""
 msgid "Your helper installs RustDesk"
 msgstr ""
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
 msgstr ""
 
 msgid "Read out the ID and the password"
@@ -3112,7 +3142,7 @@ msgstr ""
 msgid "Help someone close"
 msgstr ""
 
-msgid "Are you the one helping? RustDesk shows you their screen."
+msgid "To see their screen, sign in to RustDesk."
 msgstr ""
 
 msgid "Open RustDesk"

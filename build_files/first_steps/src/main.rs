@@ -17,7 +17,7 @@ use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::keyboard::{self, Key, key::Named};
 use cosmic::iced::{Alignment, Event, Length, Limits, Subscription, event};
-use cosmic::widget::{self, settings, text, toaster::Toasts};
+use cosmic::widget::{self, settings, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -25,10 +25,10 @@ use std::time::Duration;
 
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
-use sterenn_apps::toasts::to_read;
+use sterenn_apps::toasts::{Toasts, to_read};
 use sterenn_apps::{
-    apps, devtools, display_size, double_click, failure, flatpaks, hardware, host, i18n, layout,
-    process, space_key, style, system, toggle, units, web_apps,
+    after_close, apps, devtools, display_size, double_click, failure, flatpaks, hardware, host,
+    i18n, layout, process, space_key, style, system, toggle, units, web_apps,
 };
 
 #[cfg(test)]
@@ -117,6 +117,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(code) = missions::command_line(&args) {
         std::process::exit(code);
     }
+    after_close::from(tr("First steps"), "sterenn-welcome");
     let tour = Settings::default()
         .size(cosmic::iced::Size::new(TOUR_SIZE.0, TOUR_SIZE.1))
         .size_limits(Limits::NONE.max_width(TOUR_SIZE.0).max_height(TOUR_SIZE.1));
@@ -822,14 +823,7 @@ impl<T: Tour> Application for App<T> {
                     ]);
                 }
             }
-            Message::SwitchNvidia => {
-                self.nvidia = Nvidia::Switching;
-                let args = [system::UPDATES_HELPER, "edition", "nvidia"];
-                return Task::perform(
-                    failure::run("pkexec", args.map(str::to_owned).to_vec(), None),
-                    |outcome| cosmic::Action::App(Message::NvidiaDone(outcome)),
-                );
-            }
+            Message::SwitchNvidia => return self.switch_nvidia(),
             Message::NvidiaDone(outcome) => {
                 // (None: the password prompt was dismissed)
                 self.nvidia = if outcome == Some(Ok(())) {

@@ -282,6 +282,22 @@ pub const PASSWORDS: usize = 3;
 /// The browsers: Firefox first, already there
 pub const BROWSERS: usize = 2;
 
+/// NVIDIA supports GeForce NOW on its own cards with X11 alone, which COSMIC
+/// does not have. It may still work: the app stays in the list
+const GEFORCE_NOW_NOTE: &str = "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first.";
+
+/// What is said under the list of a category, translated, on a computer with
+/// an NVIDIA card or without
+pub fn category_notes(n: usize, nvidia: bool) -> impl Iterator<Item = &'static str> {
+    [
+        Some(CATEGORIES[n].note).filter(|note| !note.is_empty()),
+        (n == GAMES && nvidia).then_some(GEFORCE_NOW_NOTE),
+    ]
+    .into_iter()
+    .flatten()
+    .map(tr)
+}
+
 /// The width of a group's name, on the left of its apps
 pub const HEADING: f32 = 130.0;
 
@@ -417,6 +433,7 @@ pub fn texts() -> Vec<&'static str> {
         STAR_NOTE,
         NO_BREW,
         NOT_OUR_BREW,
+        GEFORCE_NOW_NOTE,
         WEB_APPS_TITLE,
         WEB_APPS_CAPTION,
     ];
@@ -778,6 +795,26 @@ mod tests {
         // (and no words for an app that is in no list)
         for (name, _) in WHAT {
             assert!(apps.contains(name), "{name}: in no list");
+        }
+    }
+
+    /// GeForce NOW is offered on every computer, with a warning where NVIDIA
+    /// does not support it
+    #[test]
+    fn an_nvidia_card_adds_a_note_on_geforce_now() {
+        assert!(
+            CATEGORIES[GAMES]
+                .tools()
+                .any(|tool| tool.name == "GeForce NOW")
+        );
+        for (n, category) in CATEGORIES.iter().enumerate() {
+            let without: Vec<_> = category_notes(n, false).collect();
+            let with: Vec<_> = category_notes(n, true).collect();
+            let own = usize::from(!category.note.is_empty());
+            assert_eq!(without.len(), own, "{}", category.title);
+            assert_eq!(with[..own], without[..], "{}", category.title);
+            let more: &[&str] = if n == GAMES { &[GEFORCE_NOW_NOTE] } else { &[] };
+            assert_eq!(&with[own..], more, "{}", category.title);
         }
     }
 

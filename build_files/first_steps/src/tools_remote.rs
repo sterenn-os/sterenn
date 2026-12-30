@@ -26,7 +26,7 @@ pub const TEXTS: &[&str] = &[
     "Only with someone you know",
     "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up.",
     "Help someone close",
-    "Are you the one helping? RustDesk shows you their screen.",
+    "To see their screen, sign in to RustDesk.",
     "Open RustDesk",
     "RustDesk is open",
     "Read its ID and one-time password out to your helper.",
@@ -42,7 +42,7 @@ pub const BEFORE: Steps = &[
     ),
     (
         "Your helper installs RustDesk",
-        "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com.",
+        "Free: rustdesk.com. They sign in, with a Google account for example.",
     ),
     (
         "Read out the ID and the password",
@@ -255,8 +255,10 @@ impl Page {
             Message::Start(role) if self.found.installed => return self.launch(role),
             Message::Start(role) => {
                 self.installing = Some(role);
+                // (then RustDesk opens)
+                let install = after_close::step(true, flatpaks::install(vec![RUSTDESK.to_owned()]));
                 return Task::perform(
-                    flatpaks::install(vec![RUSTDESK.to_owned()]),
+                    after_close::told(tr(Tool::RemoteHelp.title()), install),
                     move |outcome| cosmic::Action::App(Message::Installed(role, outcome)),
                 );
             }
@@ -375,10 +377,7 @@ impl Page {
             common::state_icon("system-users-symbolic", false),
             common::label(
                 tr("Help someone close"),
-                self.caption(
-                    Role::Help,
-                    "Are you the one helping? RustDesk shows you their screen.",
-                ),
+                self.caption(Role::Help, "To see their screen, sign in to RustDesk."),
             ),
             Some(self.button(Role::Help)),
         );

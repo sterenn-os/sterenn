@@ -71,7 +71,6 @@ IA
 IDE
 impórtalo
 impórtalos
-Infórmalo
 instálala
 Instálalas
 Instálalo

@@ -346,6 +346,8 @@ packages+=(
 )
 # (PackageKit: updates go through bootc)
 dnf5 -y install --exclude=PackageKit-glib,qt5-qtbase,qemu-common "${packages[@]}"
+# The license that the package of libxavs leaves out, which ffmpeg has too
+install -Dpm 0644 -t /usr/share/licenses/libxavs /usr/share/licenses/ffmpeg-libs/COPYING.GPLv2
 
 # The image for servers left out the part of GRUB that counts the starts that
 # went well, which hides the boot menu (12_sterenn-menu-auto-hide.cfg)

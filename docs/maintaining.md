@@ -13,11 +13,11 @@ together, [architecture.md](architecture.md).
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev`. The boot test is the short one, up to a session: the full one passed on the pull request, and runs again on the daily build |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
-| Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below). Then compares the last build of each image we build from, and the kernel of `stable` and `testing` with Fedora's, against the days they may take, and keeps the "Upstreams that stopped moving" issue open while one is late ("An upstream that stopped") |
+| Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below). Then compares the last build of each image and package repository we build from, and the kernel of `stable` and `testing` with Fedora's, against the days they may take, and keeps the "Upstreams that stopped moving" issue open while one is late ("An upstream that stopped") |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
-| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, that those for children are rated for them, and that the first-boot ones reach no more of the computer than `tests/app-permissions.txt` says, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
+| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request and those our programs offer still exist on Flathub and Homebrew, that those for children are rated for them, that the first-boot ones reach no more of the computer than `tests/app-permissions.txt` says, and that the AI models to pick are on Docker Hub, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
-| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies. Tests the keys and passwords of the patched login and lock screens on Fedora's code (`tests/greeter`, also on pull requests that change them) |
+| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries every change that we make to COSMIC's programs on the main branch of their code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies. Tests the keys and passwords of the patched login and lock screens on Fedora's code (`tests/greeter`, also on pull requests that change them) |
 | Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites. Then at `stable` from outside, its signatures, provenance and versions, and at what others say of the project (OpenSSF, the domain's registration and mail records, internet.nl) against the last values (`tests/published-state.json`) |
 | Thursdays, 03:23 | `test-system.yml` | Installs the published `testing` in virtual machines, one for each part of `tests/system`, for what the boot test has no time for: what each account may do and the web filter, a power cut, a full disk and a clock that jumps, what the computer contacts beside what the Privacy page tells, the apps opened by turns, two linked computers, other hardware, the end of a child's day, another version and back, the installer of the published ISO, the start of each window and the panel on each wallpaper. In the first week of the month, the settings that Fedora's security guide checks (OpenSCAP) as well. While its issue is open, the apps and the settings of the week when it opened run again, until they pass |
 | Fridays, 03:53 | `check-details.yml` | The spelling of the apps, the site and the guide in every language (on pull requests that change them too), secrets in the repository's history, and the protections of our programs in `testing` |
@@ -309,7 +309,9 @@ a virtual machine. `promote-stable.yml` runs it on the image about to become
   days: the 10 GB free tier counts every bucket of the account.
 - The ISO tool (titanoboa) is pinned to an older commit on purpose, and its
   Renovate rule is paused: its newer versions no longer have the recipe that
-  `build-live-iso.yml` runs ([decisions.md](decisions.md#how-it-is-built)).
+  `build-live-iso.yml` runs ([decisions.md](decisions.md#how-it-is-built)). The
+  "Upstreams that stopped moving" issue says when to move
+  ("An upstream that stopped").
 
 ## COSMIC updates
 
@@ -380,11 +382,15 @@ changes to COSMIC no longer fitting the new code:
     `/usr/libexec/sterenn-switch-user`). The open sessions are read again
     at each signal of logind, on one connection, and every 30 seconds.
 
-  `check-cosmic-patches.yml` tries this patch, `zbus.patch`, the applets'
-  one and the password dialog's one every Wednesday on the main branch of
-  COSMIC's code: its issue says which parts to adapt before the next release.
+  `check-cosmic-patches.yml` tries every change below on the main branch of
+  COSMIC's code each Wednesday: its issue says which parts to adapt before the
+  next release. When one patch cannot fit both the release that Fedora ships
+  and that code, the adapted one goes beside it as `user-switch.next.patch`:
+  the build takes it by itself once the other no longer applies, with a
+  warning, and it is then renamed to `user-switch.patch`.
 
-  To regenerate it against the new release:
+  To regenerate it against the new release (or against `master`, for the next
+  one):
   1. Clone `pop-os/cosmic-greeter` and check out the new release tag (for
      example `epoch-1.12.0`).
   2. Apply the old patch with fuzz (`patch -p1 --fuzz=3 <
@@ -420,13 +426,13 @@ changes to COSMIC no longer fitting the new code:
   (`10-sterenn-parental.rules`).
 - **COSMIC Store and Files** (`build_files/store/patch.py`,
   `build_files/filemanager/patch.py`). Each replacement must match exactly
-  once. The build log names the one that no longer matches: update its
-  "before" text to the new code.
+  once (`build_files/cosmic_source.py`). The build log names the one that no
+  longer matches: update its "before" text to the new code.
 - **"in English only"** in the log of the login screen, COSMIC Store or COSMIC
   Files: `build_files/english_only.py` found texts that COSMIC does not have
   in one of our languages. Add them to the patch of the program (`translate()`
   in the two `patch.py`). The build goes on without them.
-- **Compositor** (`build_files/compositor/build.sh`): five changes, the
+- **Compositor** (`build_files/compositor/patch.py`): five changes, the
   background color shown before the wallpaper (`CLEAR_COLOR`), two for
   screens drawn without a graphics card and two for virtual machines with 3D
   (virgl: window captures and apps' buffers). If one no longer matches,
@@ -590,10 +596,10 @@ step. The usual causes:
 | "texts not translated in …, add them to build_files/app_translations/…" | A new Déjà Dup or Input Remapper whose own translation lacks texts | Translate the listed texts in that `.po` file (`apply.py` explains the merge) |
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
 | Lint: ruff | A Python mistake: an unused import or variable, a name never defined | Fix what `ruff check .` shows |
-| Image build: "Base image: unknown content", "unknown link" or another "Base image:" line | Fedora's image has a file that is not its packages' own and that `build_files/verify-base/verify-base.txt` does not have: Fedora changed one, or someone else did | Look for the change in [Fedora's sources of the image](https://gitlab.com/fedora/bootc/base-images), read the file in the image, then write the line that the message gives in that list, through a pull request. "Unknown configuration" is about the image's settings for containers: `configuration()` in `verify-base.py` names those accepted. "Without Fedora's signature" is never to be accepted |
+| Image build or helper stage: "verify-base.txt: unknown content", "verify-helpers.txt: unknown link" or another line that starts with one of these lists | Fedora's image has a file or a link that is not its packages' own, or lacks one of theirs, and that list of `build_files/verify-base` does not say so: Fedora changed it, or someone else did | Look for the change in Fedora's sources of the image ([the bootable one](https://gitlab.com/fedora/bootc/base-images), `fedora-kiwi-descriptions` for the container), read the file in the image, then write the line that the message gives in that list, through a pull request. "Unknown configuration" is about the image's settings for containers, the `config` lines of the list. "Without Fedora's signature", "another package key" and "a certificate that no package has" are never to be accepted |
 | Image build: "The base starts, or gives rights to, other things than …" | The same, for Fedora's image and `02-desktop-base.sh` (`build_files/image-diff/base.txt`) | Check each line, as for the images' lists below |
 | Image build: "The image changes its base or Homebrew's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora's updates. Testing builds of `main` still publish when package names alone differ. Anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
-| Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
+| Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it still has the same key (`build_files/image-diff`) |
 | "Test the whole system": something is "not on the list", "not on the page" or later than its last value | An update of Fedora or of an app brought a right, a site or a delay, or a change of ours did | See what brought it, then add it to the part's list with its reason (`tests/system/*.toml`), after the Privacy page in every language for a site, or fix it |
 | "Check the details": a word "is not in the dictionary" | A mistake, or a word that the dictionary lacks | Fix the text, or add the word to `tests/spelling` |
 | "Check the published site": a value of `tests/published-state.json` went down | A score or a record changed outside the repository | Set it right where it is published. Raise the value in the file once it is better |
@@ -708,6 +714,15 @@ older than it should be, with its limit
   packages get their security fixes at each build of ours
   (`05-fedora-fixes.sh`, `06-kernel.sh`), but nothing else of that image
   moves.
+- **Another image** (Fedora's own, which compiles our programs, or NVIDIA's
+  modules) **or a package repository** (negativo17's for Mesa, the codecs and
+  NVIDIA's driver, Tailscale's): the same. Builds go on with its last
+  packages, so nothing else tells.
+- **titanoboa**, which makes the ISO: `build-live-iso.yml` holds it at the
+  commit that projectbluefin/iso, where the setup of our ISO comes from, also
+  builds with, as its newer versions no longer have the recipe that both run.
+  Once that project moves on, move ours the same way, and turn its Renovate
+  rule on again (`.github/renovate.json5`).
 - **The kernel**: each build takes Fedora's newest (`06-kernel.sh`). When
   `testing` lacks it, look at the daily build. `sterenn-nvidia` alone waits
   for the modules of NVIDIA's driver: its build log has a warning with the
@@ -1158,7 +1173,7 @@ top.
 | Microsoft's Secure Boot certificates | A computer's firmware trusts Fedora's boot loader through them | Those of 2011 in June 2026 (a loader they signed still starts, nothing new is signed with them). Those of 2023 in June 2038 | A computer without those of 2023 refuses a loader signed with them only: the guide's "The computer does not start" says what to do |
 | Universal Blue's akmods key | Signs the NVIDIA image's kernel modules | June 2124 | Each NVIDIA computer enrolls the new one (`ujust enroll-secure-boot-key`) |
 | Universal Blue's image key | Signs the kernel modules' image and Homebrew's | No end date | The build stops at the signature |
-| Fedora's package keys, one per release | Sign the packages, and so the base image (`just verify-base`) | No end date | They come with the new release ("New Fedora release") |
+| Fedora's package keys, one per release | Sign the packages, and so Fedora's two images (`just verify-base`) | No end date | They come with the new release ("New Fedora release") |
 | Flathub's and NVIDIA's (GeForce NOW) | Sign the apps | See `gpg --show-keys` | `build_files/image-diff` names the new fingerprint, and the build stops |
 | negativo17's (NVIDIA's driver, codecs) and Tailscale's | Sign their packages | See `gpg --show-keys` on the `gpgkey` of their repository files | The build stops at the signature of the packages |
 | Mozilla's certificates of the two signed add-ons | Firefox accepts them | December 2036 | Any new version gets a new one |

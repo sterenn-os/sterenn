@@ -157,7 +157,7 @@ msgid "{place}, until {}."
 msgstr "{place}, até {}."
 
 msgid "{place}, from {}."
-msgstr "{place}, desde as {}."
+msgstr "{place}, após as {}."
 
 msgid "The sky stays too light tonight to see the stars."
 msgstr "O céu fica claro demais esta noite para ver as estrelas."

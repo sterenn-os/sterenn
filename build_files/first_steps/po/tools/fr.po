@@ -560,6 +560,15 @@ msgstr "Réessayer"
 msgid "“{}” did not work"
 msgstr "« {} » n’a pas abouti"
 
+msgid "“{}” is done"
+msgstr "« {} » est terminé"
+
+msgid "“{}” is not finished"
+msgstr "« {} » n’est pas terminé"
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr "Sa fenêtre a été fermée avant la fin. Rouvrez-la pour continuer."
+
 msgid "Passwords"
 msgstr "Mots de passe"
 
@@ -683,6 +692,10 @@ msgstr "Photos"
 
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Retirer une application garde vos jeux et vos sauvegardes. Fortnite : avec GeForce NOW."
+
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "NVIDIA ne prend pas en charge GeForce NOW avec ses propres cartes graphiques sur ce type de bureau : essayez-le d’abord gratuitement."
 
 msgid "School and science"
 msgstr "École et sciences"
@@ -1496,6 +1509,11 @@ msgstr "Version du {}"
 
 msgid "Later"
 msgstr "Plus tard"
+
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] "et {} autre"
+msgstr[1] "et {} autres"
 
 msgid "Also: {}"
 msgstr "Aussi : {}"
@@ -3058,6 +3076,18 @@ msgstr "Elles attendent une connexion sans limite de données."
 msgid "Update them yourself in COSMIC Store."
 msgstr "Mettez-les à jour vous-même dans COSMIC Store."
 
+msgid "Changing version…"
+msgstr "Changement de version…"
+
+msgid "Change of version"
+msgstr "Changement de version"
+
+msgid "Cancel the change of version"
+msgstr "Annuler le changement de version"
+
+msgid "Keep this version"
+msgstr "Garder cette version"
+
 msgid "Automatic updates are off"
 msgstr "Mises à jour automatiques coupées"
 
@@ -3098,8 +3128,8 @@ msgstr "Au téléphone : vous vous parlez pendant l’aide."
 msgid "Your helper installs RustDesk"
 msgstr "Votre proche installe RustDesk"
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
-msgstr "Gratuit, pour Windows, Mac, Linux, Android et iPhone : rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
+msgstr "Gratuit : rustdesk.com. Il faut s’y connecter, avec Google par exemple."
 
 msgid "Read out the ID and the password"
 msgstr "Dictez l’ID et le mot de passe"
@@ -3110,8 +3140,8 @@ msgstr "RustDesk les affiche après « Démarrer ». Le mot de passe ne sert q
 msgid "Help someone close"
 msgstr "Aider un proche"
 
-msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "C’est vous qui dépannez ? RustDesk vous montre son écran."
+msgid "To see their screen, sign in to RustDesk."
+msgstr "Pour voir son écran, connectez-vous à RustDesk."
 
 msgid "Open RustDesk"
 msgstr "Ouvrir RustDesk"

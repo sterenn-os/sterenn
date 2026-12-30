@@ -11,6 +11,10 @@ use cosmic::widget::{self, tooltip::Position};
 use std::borrow::Cow;
 use std::time::Duration;
 
+/// The wait of a tooltip that covers something, or on a large target: the
+/// pointer that only crosses it does not open it
+pub const A_MOMENT: Duration = Duration::from_millis(400);
+
 /// `content`, with `words` under it while the pointer is on it
 pub fn under<'a, M: 'a>(
     content: impl Into<cosmic::Element<'a, M>>,
@@ -29,6 +33,17 @@ pub fn above<'a, M: 'a>(
     beside(content, words, Position::Top, Duration::ZERO)
 }
 
+/// The same at its left, past the `over` pixels that lie before it. It
+/// waits: in a narrow window it covers what comes before them
+pub fn before<'a, M: 'a>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    words: impl Into<Cow<'a, str>> + 'a,
+    over: f32,
+) -> cosmic::Element<'a, M> {
+    let words = widget::text::body(words);
+    around(content, words, Position::Left, A_MOMENT, over)
+}
+
 /// `content`, with `tip` beside it once the pointer has been on it for `delay`
 pub fn beside<'a, M: 'a>(
     content: impl Into<cosmic::Element<'a, M>>,
@@ -36,12 +51,25 @@ pub fn beside<'a, M: 'a>(
     position: Position,
     delay: Duration,
 ) -> cosmic::Element<'a, M> {
+    around(content, tip, position, delay, 0.0)
+}
+
+fn around<'a, M: 'a>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    tip: impl Into<cosmic::Element<'a, M>>,
+    position: Position,
+    delay: Duration,
+    gap: f32,
+) -> cosmic::Element<'a, M> {
     let nothing = widget::space::Space::new()
         .width(Length::Fill)
         .height(Length::Fill);
     Element::new(Tip {
         content: content.into(),
-        tip: widget::tooltip(nothing, tip, position).delay(delay).into(),
+        tip: widget::tooltip(nothing, tip, position)
+            .delay(delay)
+            .gap(gap)
+            .into(),
     })
 }
 

@@ -530,7 +530,7 @@ fn a_removed_account_s_home_is_closed() {
         gid: 100,
         home: format!("/home/{user}"),
     };
-    let (lea, paul) = (person("lea", me.uid()), person("paul", 1001));
+    let (lea, paul) = (person("lea", me.uid()), person("paul", me.uid() + 1));
     let before = Accounts::default().with(&[lea.clone(), paul.clone()], 0);
     let gone = |people: &[Person]| before.gone(people, &before.with(people, 60));
     let modes = || folders.map(|folder| mode(&host, folder));

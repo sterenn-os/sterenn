@@ -388,8 +388,8 @@ msgstr "Programas do Windows (.exe) não se instalam aqui, mas quase todos têm 
 msgid "Do my games work?"
 msgstr "Meus jogos funcionam?"
 
-msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
-msgstr "Steam e Heroic se instalam pelo tour, e a maioria dos jogos de Windows roda com o Proton, na Steam. Alguns jogos online com anti-cheat não: confira o seu no <a href=\"https://www.protondb.com/\">ProtonDB</a>. O GeForce NOW, também oferecido no tour, roda alguns deles na nuvem, inclusive o Fortnite. Com uma placa NVIDIA, escolha a versão NVIDIA."
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version, and try GeForce NOW for free before you rely on it: NVIDIA does not support its own cards on this kind of desktop."
+msgstr "Steam e Heroic se instalam pelo tour, e a maioria dos jogos de Windows roda com o Proton, na Steam. Alguns jogos online com anti-cheat não: confira o seu no <a href=\"https://www.protondb.com/\">ProtonDB</a>. O GeForce NOW, também oferecido no tour, roda alguns deles na nuvem, inclusive o Fortnite. Com uma placa NVIDIA, escolha a versão NVIDIA e experimente o GeForce NOW de graça antes de contar com ele: a NVIDIA não dá suporte às próprias placas neste tipo de área de trabalho."
 
 msgid "What if an update breaks something?"
 msgstr "E se uma atualização quebrar algo?"
@@ -831,8 +831,8 @@ msgstr "Para usuários experientes"
 msgid "Good to know"
 msgstr "Bom saber"
 
-msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
-msgstr "Por dentro: o Fedora, o desktop COSMIC dos pacotes oficiais do Fedora e um sistema atômico, as mesmas bases do Fedora COSMIC Atomic."
+msgid "Under the hood: Fedora, the COSMIC desktop built from Fedora’s packages with our changes to some of its programs, and an atomic system, the same foundations as Fedora COSMIC Atomic."
+msgstr "Por dentro: o Fedora, o desktop COSMIC dos pacotes do Fedora, com as nossas mudanças em alguns dos seus programas, e um sistema atômico, as mesmas bases do Fedora COSMIC Atomic."
 
 msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "O Sterenn OS é um projeto jovem: tem menos usuários e testadores que o Fedora. Se você quer o COSMIC do jeito que o Fedora entrega, o Fedora COSMIC Atomic é uma ótima escolha."
@@ -1165,16 +1165,16 @@ msgid "Legal notice · Sterenn OS"
 msgstr "Aviso legal · Sterenn OS"
 
 msgid "Publisher and hosting of the Sterenn OS website, and terms of use of the Sterenn OS name and logo."
-msgstr "Responsável e hospedagem do site do Sterenn OS, e condições de uso do nome e do logotipo do Sterenn OS."
+msgstr "Editor e hospedagem do site do Sterenn OS, e condições de uso do nome e do logotipo do Sterenn OS."
 
 msgid "Publisher and hosting of this website, and terms of use of the Sterenn OS name and logo."
-msgstr "Responsável e hospedagem deste site, e condições de uso do nome e do logotipo do Sterenn OS."
+msgstr "Editor e hospedagem deste site, e condições de uso do nome e do logotipo do Sterenn OS."
 
 msgid "Publisher"
-msgstr "Responsável"
+msgstr "Editor"
 
 msgid "The website sterenn-os.org is published, on a non-professional basis, by the founder of the Sterenn OS project. In accordance with the legal provisions applicable to non-professional publishers, their identification details have been provided to the hosting providers named below and are not made public."
-msgstr "O site sterenn-os.org é publicado, em caráter não profissional, pelo fundador do projeto Sterenn OS. Em conformidade com as disposições legais aplicáveis aos responsáveis não profissionais, seus dados de identificação foram comunicados aos provedores de hospedagem indicados a seguir e não são divulgados."
+msgstr "O site sterenn-os.org é publicado, em caráter não profissional, pelo fundador do projeto Sterenn OS. Em conformidade com as disposições legais aplicáveis aos editores não profissionais, seus dados de identificação foram comunicados aos provedores de hospedagem indicados a seguir e não são divulgados."
 
 msgid "Contact: <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>"
 msgstr "Contato: <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>"

@@ -45,9 +45,13 @@ grep -qsx 'HOMEBREW_NO_ANALYTICS=1' /etc/homebrew/brew.env \
 
 # Only accept key-signed Sterenn OS images (cosign.pub, signed by build.yml).
 # The scope is the whole namespace, so that switching between sterenn and
-# sterenn-nvidia is verified too.
+# sterenn-nvidia is verified too. Red Hat's images are checked as Fedora does,
+# with the keys that containers-common brings.
 IMAGE="ghcr.io/${IMAGE_VENDOR}"
-jq --arg image "$IMAGE" 'del(.transports.docker[$image + "/sterenn"])
+jq --arg image "$IMAGE" --slurpfile fedora /usr/share/containers/policy.json \
+    'del(.transports.docker[$image + "/sterenn"])
+    | .transports.docker += ($fedora[0].transports.docker
+        | {"registry.access.redhat.com", "registry.redhat.io"})
     | .transports.docker[$image] = [{
     "type": "sigstoreSigned",
     "keyPath": "/etc/pki/containers/sterenn.pub",

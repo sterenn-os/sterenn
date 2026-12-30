@@ -545,7 +545,7 @@ vm_check_tuning() {
     # They run at the first start of a new system, which may not be this one
     for unit in atomic-update-ca-trust.service sterenn-crypto-policies.service; do
         ! in_image "/usr/lib/systemd/system/${unit}" \
-            || vm "journalctl -u ${unit} -g '^Finished '" >/dev/null || problems+=("${unit} never ran")
+            || vm "journalctl -u ${unit} -g '^Finished '" >/dev/null || problems+=("${unit} never finished")
     done
     # TRIM now rather than waiting a week: it must succeed and go through the
     # mount table, not the "/" line that the installer writes to fstab
@@ -1151,7 +1151,7 @@ desktop_tour() {
         fi
         # The workspaces overview again, with a window in it: on a screen
         # drawn by the processor, as in this VM, window captures need the
-        # compositor change in build_files/compositor/build.sh
+        # compositor change in build_files/compositor/patch.py
         if [[ "${name}" == 05-files ]]; then
             workspaces_shot 05-workspaces-window
         fi

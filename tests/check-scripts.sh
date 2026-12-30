@@ -2,15 +2,15 @@
 # Tests of scripts, with stubs in place of the commands they call. By lint.sh.
 # - sterenn-docs and sterenn-tips open a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
-# - sterenn-reset-password (live session) sets a forgotten password only.
+# - sterenn-live-start always reaches the desktop, and sterenn-reset-password
+#   sets a forgotten password only (live session).
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
 # - ujust's update recipes go through sterenn-bootc and its helper.
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
-# - check-kids-apps.py (CI) refuses an app for children that is not for them.
-# - pick-parts.sh (CI) picks test parts, vm-lib.sh tells a new SELinux refusal.
+# - vm-lib.sh tells a new SELinux refusal, the CI's checks forget nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -256,6 +256,22 @@ etc="${D}/root/ostree/deploy/default/deploy/aaa.0/etc"
 grep -q "Alex), administrator" <<<"${output}" && ! grep -q "gdm" <<<"${output}" \
     && ok || fail "reset password: the list of accounts (${output})"
 grep -q "subvolid=5 /dev/mapper/sterenn-reset-0" "${LOG}" && ok || fail "reset password: mounted $(grep mount "${LOG}")"
+# Two deployments that differ: every account is listed, as the one with the
+# later date names it. After a wrong clock, that can be the previous one
+other="${D}/root/ostree/deploy/default/deploy/bbb.1/etc"
+sed -i 's/^lea:/tom:/' "${etc}/passwd" "${etc}/shadow"
+echo "wheel:x:10:alex,tom" > "${etc}/group"
+echo "wheel:x:10:" > "${other}/group"
+for expected in "${etc} tom alex tom" "${other} lea tom"; do
+    read -r latest second admins <<<"${expected}"
+    touch -d '1 hour ago' "${etc}" "${other}"
+    touch "${latest}"
+    reset_password $'secret\n2\nnew pass\nnew pass' PASSPHRASE=secret
+    { [[ "${status}" == 0 && "$(grep -c '^  [0-9]*) ' <<<"${output}")" == 3 ]] && grep -q "Done: ${second} " <<<"${output}" \
+        && [[ "$(sed -n 's/^  .) \(.*\) (.*), administrator$/\1/p' <<<"${output}" | paste -sd ' ')" == "${admins}" ]]; } \
+        && ok || fail "reset password, two deployments that differ, ${latest##*/deploy/}: ${output}"
+done
+sed -i 's/^tom:/lea:/' "${etc}/passwd" "${etc}/shadow"
 # A session that cannot give new files the label of the system's: written in
 # place. The old one stays beside, in the shadow- that has it already, or not
 # at all: the account tools could not write over one with another label
@@ -281,6 +297,35 @@ reset_password $'a\nb\nc' PASSPHRASE=secret
 reset_password $'secret\n2\none\ntwo\nthree\nthree' PASSPHRASE=secret
 { [[ "${status}" == 0 ]] && grep -q "not the same" <<<"${output}" \
     && grep -q "Done: lea" <<<"${output}"; } && ok || fail "reset password, two passwords: ${output}"
+
+# --- sterenn-live-start: the language screen, then the desktop --------------
+# (the compositor's stub stays once its program has ended, as cosmic-comp can)
+sed "s|/usr/libexec/sterenn-tour|${STUBS}/sterenn-tour|g; s|/etc/locale.conf|${T}/locale.conf|g" \
+    iso_files/live/sterenn-live-start.sh > "${T}/live-start"
+echo 'LANG=en_US.UTF-8' > "${T}/locale.conf"
+stub cosmic-comp '"$@" & wait; exec /usr/bin/sleep 5'
+stub start-cosmic 'echo "desktop in ${LANG}" >> "${LOG}"'
+stub systemctl
+stub dbus-update-activation-environment
+live_start() { # name, the screen's program, the desktop's language, what is said
+    rm -rf "${T}/live-home"
+    stub sterenn-tour "$2"
+    run HOME="${T}/live-home" timeout 3 bash "${T}/live-start"
+    # (this machine may not have the language)
+    output="$(grep -v "setlocale" <<< "${output}" || true)"
+    { [[ "${status}" == 0 && "${output}" == "$4" ]] && logged "sterenn-tour --live-start" \
+        && logged "desktop in $3"; } && ok || fail "live-start, $1: ${status} ${output} ($(cat "${LOG}"))"
+}
+keeps='mkdir -p "${HOME}/.config/sterenn"; echo fr_CH.UTF-8 > "${HOME}/.config/sterenn/live-language"'
+live_start "a language chosen" "${keeps}" fr_CH.UTF-8 ""
+live_start "the screen fails" "exit 3" en_US.UTF-8 \
+    "The language screen ended with an error: the desktop starts as it is"
+# Chosen before (sterenn-live-restart): no screen
+mkdir -p "${T}/live-home/.config/sterenn"
+echo de_DE.UTF-8 > "${T}/live-home/.config/sterenn/live-language"
+run HOME="${T}/live-home" timeout 3 bash "${T}/live-start"
+{ [[ "${status}" == 0 ]] && ! grep -q "^cosmic-comp" "${LOG}" \
+    && logged "desktop in de_DE.UTF-8"; } && ok || fail "live-start, chosen before: ${output} ($(cat "${LOG}"))"
 
 # --- sterenn-migrate-defaults: an account moves off a wallpaper taken out ---
 H="${T}/home"
@@ -872,9 +917,9 @@ stub pkexec 'exit "${PKEXEC:-0}"'
 stub df 'echo Avail; if [[ "$(grep -c "^df " "${LOG}")" == 1 ]]; then echo 1000000000; else echo "${AFTER:-3500000000}"; fi'
 run "${LIBEXEC}/sterenn-clean"
 { [[ "${status}" == 0 && "${output}" == *"Freed: 2.5GB" ]] \
-    && [[ "$(grep -v '^df ' "${LOG}")" == "$(printf '%s\n' "flatpak uninstall --user --unused --noninteractive -y" \
-        "podman image prune -f" "docker info" "docker image prune -f" "brew --prefix" "brew cleanup --prune=all" \
-        "pkexec /usr/libexec/sterenn-tools-helper clean")" ]]; } \
+    && [[ "$(grep -v '^df ' "${LOG}")" == "$(printf '%s\n' "pkexec /usr/libexec/sterenn-tools-helper clean" \
+        "flatpak uninstall --user --unused --noninteractive -y" "podman image prune -f" "docker info" \
+        "docker image prune -f" "brew --prefix" "brew cleanup --prune=all")" ]]; } \
     && ok || fail "clean: ${output}, $(tr '\n' ';' < "${LOG}")"
 # Docker is not for this account, a step fails, the password is not given
 stub docker 'exit 1'
@@ -1299,6 +1344,120 @@ output="$(refusal bootupctl write file 1 | unexplained)"
 # (a program whose name has a space comes in hexadecimal, without quotes)
 output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
 [[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"
+
+# --- try-cosmic-patches.sh: the changes to COSMIC on its next code ---
+try_patches="${PWD}/.github/scripts/try-cosmic-patches.sh"
+# (code that takes none of them)
+stub git 'case "$*" in clone*) mkdir -p "${@: -1}" ;; *) echo abc1234 ;; esac'
+stub sleep
+run "${try_patches}" "${T}/report"
+[[ "${status}" == 0 ]] && ok || fail "try-cosmic-patches.sh: ${output}"
+while IFS= read -r change; do
+    grep -qF "\`${change}\` no longer applies" "${T}/report" && ok \
+        || fail "try-cosmic-patches.sh does not try ${change}"
+done < <(git ls-files 'build_files/*/patch.py' 'build_files/*/*.patch' | grep -v '\.next\.patch$')
+# (the one adapted to the next release is taken once the other fails)
+grep -qF 'user-switch.next.patch' "${T}/report" && ok || fail "try-cosmic-patches.sh: no try of user-switch.next.patch"
+# (the code of a patch as it was, then with a line beside its changes renamed:
+# the builds would refuse it)
+osd=build_files/osd/session-language.patch
+awk -v to="${T}/osd/" '/^--- a\// { file = to substr($2, 3); n = 1; system("mkdir -p \"$(dirname \"" file "\")\"") }
+    /^@@ / { split($2, at, /[-,]/); for (; n < at[2]; n++) print "" > file }
+    /^( |-[^-])/ { print substr($0, 2) > file; n++ }' "${osd}"
+stub git 'case "$*" in
+    clone*/cosmic-osd) cp -r "${T}/osd" "${@: -1}" ;;
+    clone*) mkdir -p "${@: -1}" ;;
+    *) echo abc1234 ;;
+esac'
+run "${try_patches}" "${T}/report"
+[[ "${output}" == *"${osd} applies on "* ]] && ! grep -qF "${osd}" "${T}/report" && ok \
+    || fail "try-cosmic-patches.sh, a patch that applies: ${output}"
+find "${T}/osd" -type f -exec sed -i '0,/./s/^./renamed &/' {} +
+run "${try_patches}" "${T}/report"
+grep -qF "\`${osd}\` no longer applies" "${T}/report" && ok || fail "try-cosmic-patches.sh, code renamed: ${output}"
+stub git 'exit 1'
+run "${try_patches}" "${T}/report"
+[[ "${status}" == 1 && ! -s "${T}/report" ]] && ok || fail "try-cosmic-patches.sh, no code: ${output}"
+rm "${STUBS}/git" "${STUBS}/sleep"
+
+# --- check-copied-files.py: an original that changed, or that is gone ---
+copies="${T}/copies"
+mkdir -p "${copies}"/{tests,build_files,system_files/etc}
+cp tests/check-copied-files.py "${copies}/tests/"
+echo mine | tee "${copies}/system_files/etc/named" > "${copies}/system_files/etc/unnamed"
+echo "# From name/project, changed" >> "${copies}/system_files/etc/named"
+printf '%s\n' "# https://example.org/name/project" "0123456789ab etc/"{named,unnamed,lost} > "${copies}/build_files/copied-files.txt"
+run python3 -I "${copies}/tests/check-copied-files.py"
+[[ "${status}" == 1 && "${output}" == *"etc/unnamed: changed, without a line"*"etc/lost: named in"*" 2 problem(s)" ]] && ok \
+    || fail "check-copied-files.py, our copies: ${output}"
+copied="$(grep -c '^[0-9a-f]' build_files/copied-files.txt)"
+python3 -I tests/check-copied-files.py --projects | while IFS= read -r project; do mkdir -p "${T}/originals/${project##*/}"; done
+cp system_files/usr/share/licenses/tailscale/LICENSE "${T}/originals/tailscale/"
+run python3 -I tests/check-copied-files.py "${T}/originals"
+[[ "${status}" == 1 && "$(grep -c '^::error::.*: gone from https://' <<<"${output}")" == $((copied - 1)) ]] && ok \
+    || fail "check-copied-files.py, originals gone: ${output}"
+echo >> "${T}/originals/tailscale/LICENSE"
+run python3 -I tests/check-copied-files.py "${T}/originals"
+[[ "${status}" == 1 && "${output}" == *"::error::LICENSE: https://github.com/tailscale/tailscale changed it"* ]] && ok \
+    || fail "check-copied-files.py, an original changed: ${output}"
+# (a project that did not answer)
+rmdir "${T}/originals/common"
+run python3 -I tests/check-copied-files.py "${T}/originals"
+[[ "${status}" == 1 && "${output}" == *"/common could not be read"*"tailscale changed it"* && "${output}" != *"gone from "*"/common."* ]] && ok \
+    || fail "check-copied-files.py, a project not read: ${output}"
+
+# --- check-app-sources.sh: what Flathub no longer describes ---
+sources=(env -C "${T}/sources" "${PWD}/tests/check-app-sources.sh" "${T}/image")
+mkdir -p "${T}/sources" "${T}/image/usr/share/flatpak/preinstall.d" "${T}/image/usr/share/ublue-os/just"
+printf '[Flatpak Preinstall org.example.First]\nIsRuntime=false\n' > "${T}/image/usr/share/flatpak/preinstall.d/a.preinstall"
+echo 'flatpak install org.example.Theme' > "${T}/image/usr/share/ublue-os/just/60-custom.just"
+python3 -I tests/system/apps_offered.py --flathub > "${T}/apps"
+echo org.example.First >> "${T}/apps"
+cp tests/app-permissions.txt "${T}/reached"
+stub flatpak 'case "$*" in
+    *"${UNREAD:-none}"*) exit 1 ;;
+    *--show-metadata*) app="${*: -1}" app="${app#app/}"
+        echo "[Context]"
+        sed -n "s|^${app%%/*} \(.*\) # .*|\1|p" "${T}/reached" ;;
+    remote-ls*--app*) cat "${T}/apps" ;;
+    remote-ls*) cat "${T}/apps"; echo org.example.Theme ;;
+    *app/*) echo "    Runtime: org.example.Platform/x86_64/1" ;;&
+    *"${ENDED:-none}"*) echo "End-of-life: no more fixes" ;;
+esac'
+stub brew
+stub sleep
+run "${sources[@]}"
+[[ "${status}" == 0 && "${output}" != *::* ]] && ok || fail "check-app-sources.sh: ${output}"
+# (an app of the tour, the runtime of them all)
+for what in org.example.First com.usebruno.Bruno org.example.Platform; do
+    run UNREAD="${what}" "${sources[@]}"
+    [[ "${status}" == 1 && "${output}" == *"::error::Flathub does not describe "*"${what}"* ]] && ok \
+        || fail "check-app-sources.sh, ${what} not read: ${output}"
+    run ENDED="${what}" "${sources[@]}"
+    [[ "${status}" == 0 && "${output}" == *"::warning::"*"${what}"*" is end-of-life"* ]] && ok \
+        || fail "check-app-sources.sh, ${what} at its end: ${output}"
+done
+run UNREAD=org.gnome.Loupe "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"Flathub does not say what org.gnome.Loupe reaches"* ]] && ok \
+    || fail "check-app-sources.sh, rights not read: ${output}"
+echo "org.gnome.Loupe devices=all # new" >> "${T}/reached"
+run "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"app-permissions.txt lacks: org.gnome.Loupe devices=all"* ]] && ok \
+    || fail "check-app-sources.sh, a new right: ${output}"
+sed -i '/ # new$/d' "${T}/reached"
+run UNREAD=--app "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"Could not list Flathub"* ]] && ok \
+    || fail "check-app-sources.sh, no list of apps: ${output}"
+stub python3 'exit 1'
+run "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"The apps that our programs offer could not be read"* ]] && ok \
+    || fail "check-app-sources.sh, our programs not read: ${output}"
+rm "${STUBS}/python3"
+sed -i /com.usebruno.Bruno/d "${T}/apps"
+run "${sources[@]}"
+[[ "${status}" == 1 && "${output}" == *"Flathub has no com.usebruno.Bruno"* ]] && ok \
+    || fail "check-app-sources.sh, an app gone: ${output}"
+rm "${STUBS}/flatpak" "${STUBS}/brew" "${STUBS}/sleep"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

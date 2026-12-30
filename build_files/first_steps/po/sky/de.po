@@ -496,7 +496,7 @@ msgid "Regulus"
 msgstr "Regulus"
 
 msgid "At the foot of a backwards question mark."
-msgstr "Unter einem umgedrehten Fragezeichen."
+msgstr "Unter einem gespiegelten Fragezeichen."
 
 msgid "Regulus is the heart of the Lion. Its name means little king."
 msgstr "Regulus ist das Herz des Löwen. Sein Name bedeutet kleiner König."
@@ -625,7 +625,7 @@ msgid "The Lion"
 msgstr "Der Löwe"
 
 msgid "A backwards question mark draws the mane, with Regulus at its foot. A triangle of stars, further on, is the back and the tail."
-msgstr "Ein umgedrehtes Fragezeichen bildet die Mähne, mit Regulus an seinem Fuß. Ein Dreieck aus Sternen weiter hinten ist Rücken und Schwanz."
+msgstr "Ein gespiegeltes Fragezeichen bildet die Mähne, mit Regulus an seinem Fuß. Ein Dreieck aus Sternen weiter hinten ist Rücken und Schwanz."
 
 msgid "The Crab"
 msgstr "Der Krebs"

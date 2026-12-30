@@ -145,6 +145,8 @@ if wait_for 300 'pgrep -x cosmic-panel'; then
     sleep 30
 else
     warning "The live session did not start a COSMIC desktop"
+    vm 'ps -o pid,ppid,etime,stat,wchan:20,args -u liveuser
+        journalctl -b --no-pager -o short-monotonic _UID="$(id -u liveuser)" + SYSLOG_IDENTIFIER=greetd | tail -n 60' || true
 fi
 screenshot "${SHOTS}/00-live-session"
 # The live session starts as one from the login screen does (start-cosmic,
@@ -319,9 +321,8 @@ while vm_running; do
 done
 minutes=$(( (SECONDS - started) / 60 ))
 log "Install finished in ${minutes} minutes"
-# The website says "about half an hour" (index.html, install/), choices
-# included
-(( minutes <= 30 )) || warning "The install took ${minutes} minutes: the website says about half an hour"
+# The live tour says "in ten to thirty minutes" (tour_pages.rs)
+(( minutes <= 30 )) || warning "The install took ${minutes} minutes: the live tour says ten to thirty"
 
 # Types the passphrase at the prompt of the encrypted disk, as a person does
 # (on the keyboard: the boot screen asks there). The prompt shows on the

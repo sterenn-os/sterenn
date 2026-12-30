@@ -150,7 +150,7 @@ Installed the standard edition on a computer with an NVIDIA card (GTX 16xx, RTX 
 ## Get help from someone close {#remote-help | Help from someone close}
 Someone you trust can see your screen from afar and guide you, for the time of a phone call, with RustDesk, a free and open source app. Nothing runs outside of the help: the page starts RustDesk, and stops it.
 
-1. Call the person who will help you, and ask them to install RustDesk: it is free for Windows, Mac, Linux, Android and iPhone, at rustdesk.com.
+1. Call the person who will help you, and ask them to install RustDesk: it is free for Windows, Mac, Linux, Android and iPhone, at rustdesk.com. RustDesk asks them to sign in, at no cost, with an account they already have, Google or GitHub for example. You need no account.
 2. Open **Control Center**, then **Get help from someone close** in **When something is wrong**, and click **Start**. The first time, RustDesk is installed: it takes a few minutes. On an account that is not an administrator's, the password of a parent or an administrator is asked that once.
 3. RustDesk's window shows this computer's **ID** and a **One-time Password**: read them out. Your helper types them in RustDesk.
 4. The computer asks which screen to share: accept. Your helper now sees your screen, and can use the mouse and the keyboard.
@@ -160,9 +160,9 @@ Someone you trust can see your screen from afar and guide you, for the time of a
 
 > warn: **Only with someone you know**. No company calls you to fix your computer. If a stranger asks you to open this page, or for the ID or the password, hang up. While the help lasts, your helper sees everything on the screen: log in to your bank or your mail after the help.
 
-RustDesk's public servers put the two computers in touch, and the connection is encrypted from end to end.
+RustDesk's public servers put the two computers in touch, and the connection is encrypted.
 
-Are you the one helping? **Help someone close**, at the foot of the same page, opens RustDesk: type the other person's ID, then the password they read out to you.
+Are you the one helping? **Help someone close**, at the foot of the same page, opens RustDesk: sign in to it, type the other person's ID, then the password they read out to you.
 
 This page is not on a child's account. There, RustDesk opens only if a parent ticked it among the child's apps. With **Apps validated by a parent** turned off, a child opens it like any other installed app. RustDesk stays installed for the next time: to remove it, see [Remove an app](../apps/#remove).
 
