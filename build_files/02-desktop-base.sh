@@ -276,20 +276,19 @@ packages+=(
     default-fonts-other-mono
     default-fonts-other-sans
     default-fonts-other-serif
+    gdouros-symbola-fonts # (musical signs, Coptic)
     glibc-all-langpacks
     google-noto-sans-balinese-fonts
     google-noto-sans-egyptian-hieroglyphs-fonts
     google-noto-sans-javanese-fonts
     google-noto-sans-sundanese-fonts
     hunspell
-    ibus-anthy
     ibus-chewing
     ibus-gtk3
     ibus-gtk4
     ibus-hangul
     ibus-libpinyin
     ibus-m17n
-    ibus-typing-booster
     langpacks-en
     orca
     speech-dispatcher
@@ -319,7 +318,6 @@ packages+=(
     apr-util
     audit
     bc
-    buildah
     default-editor
     distrobox
     fpaste

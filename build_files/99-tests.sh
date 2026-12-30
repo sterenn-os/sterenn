@@ -926,6 +926,12 @@ for language in ja ko zh-cn zh-hk zh-tw; do
     done
 done
 ! rpm -q google-noto-sans-cjk-fonts || exit 1
+# Signs that only one font has: a musical clef, a Coptic letter
+for sign in 1d11e 2c81; do
+    [[ -n "$(fc-list ":charset=${sign}" file)" ]] || { echo "No font for U+${sign}"; exit 1; }
+done
+# Japanese is typed with Mozc
+rpm -q ibus-mozc
 systemctl is-enabled cups.socket
 systemctl is-enabled fwupd-refresh.timer
 [[ "$(systemctl is-enabled passim.service || true)" == masked ]]
