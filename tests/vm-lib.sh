@@ -758,10 +758,12 @@ ours_or_cosmic() { [[ "${1##*/}" == sterenn* || "${1##*/}" == cosmic* ]]; }
 
 # Usage: demo_start [VARIABLE=value...] <program> [arguments...]
 #   Starts a program as the test user, in its session, with its output in the
-#   journal under the program's name: a panic shows there (vm_check_crashes).
+#   journal under the program's name: a panic shows there (vm_check_crashes),
+#   and an error card (error_cards, from OPENED_AT on).
 demo_start() {
     local settings=""
     while [[ "$1" == *=* ]]; do settings+=" $1"; shift; done
+    OPENED_AT="$(journal_end)"
     vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV}${settings} \
         setsid -f systemd-cat -t ${1##*/} $* >/dev/null 2>&1 </dev/null"
 }
@@ -775,11 +777,19 @@ window_open() {
     still_wait
 }
 
+# Usage: error_cards <program>
+#   The error cards ("... did not work") of one of our programs since
+#   demo_start (failure.rs writes them on its error output)
+error_cards() {
+    vm "journalctl -b --no-pager -o cat -t ${1##*/} --after-cursor='${OPENED_AT}' | grep -A2 '^Did not work: '" || true
+}
+
 # Usage: app_shown <program> [watched]
 #   After the wait for the window of a program the tour started: the program
 #   must still run and, when still_watch watched the screen, its window must
 #   have shown. Otherwise its last output goes to the log, as an app problem
-#   for a COSMIC or Sterenn OS program, a warning for any other.
+#   for a COSMIC or Sterenn OS program, a warning for any other. A window that
+#   nobody has used yet must show no error card.
 app_shown() {
     local program="$1" problem=""
     if ! vm "pgrep -u ${DEMO_USER} -f '^(/usr/bin/)?${program}( |\$)'" >/dev/null; then
@@ -787,6 +797,9 @@ app_shown() {
     elif [[ "${2:-}" == watched ]] && grep -q '^no window' "${WORK}/still.log"; then
         problem="showed no window"
     fi
+    local cards
+    cards="$(error_cards "${program}")"
+    [[ -z "${cards}" ]] || desktop_problem "${program##*/} opens with an error: ${cards//$'\n'/, }"
     [[ -n "${problem}" ]] || return 0
     log "${program##*/}, its last output: $(vm "journalctl -b --no-pager -o cat -t ${program##*/} | tail -n 15" \
         2>/dev/null | tr '\n' ';' | cut -c1-2000)"
@@ -1085,8 +1098,10 @@ desktop_tour() {
     # Backups, Keyboard shortcuts, Tonight's sky and Capsule of the day
     # (Sterenn OS's own apps, images before them skip them). A command may
     # start with VARIABLE=value settings.
-    local entry name cmd program settings fixed stable
+    local entry name cmd program settings fixed stable development
     stable="$(stable_preview)"
+    development="$(sed -n 's/^pub const DEVELOPMENT: usize = \([0-9]*\);$/\1/p' \
+        "${TESTS_DIR}/../build_files/first_steps/src/apps.rs")"
     for entry in "05-files|cosmic-files /home/${DEMO_USER}" "06-settings|cosmic-settings appearance" \
         "06-settings-accessibility|cosmic-settings accessibility" "06-store|cosmic-store" \
         "06-tools-overview|/usr/libexec/sterenn-tools" \
@@ -1101,7 +1116,7 @@ desktop_tour() {
         "06-tools-help|/usr/libexec/sterenn-tools --tool help" \
         "06-tools-remote-help|/usr/libexec/sterenn-tools --tool remote-help" \
         "06-tools-failure|STERENN_TOOLS_PREVIEW=failure /usr/libexec/sterenn-tools --tool space" \
-        "06-tools-developer|STERENN_TOOLS_PREVIEW=developer-tools /usr/libexec/sterenn-tools --tool apps" \
+        "06-tools-developer|/usr/libexec/sterenn-tools --found apps:${development}" \
         "06-tools-games|STERENN_TOOLS_PREVIEW=games /usr/libexec/sterenn-tools --tool apps" \
         "06-tools-disks|/usr/libexec/sterenn-tools --tool disks" \
         "06-tools-transfer|/usr/libexec/sterenn-tools --tool transfer" \
@@ -1161,7 +1176,12 @@ desktop_tour() {
             echo -n "${name}: "
             still_wait
         fi
-        app_shown "${program}" "$([[ "${fixed}" == true ]] || echo watched)"
+        if [[ "${name}" == 06-tools-failure ]]; then
+            # (a made-up card: app_shown would see a real one)
+            [[ -n "$(error_cards "${program}")" ]] || desktop_problem "an error card does not show in the journal"
+        else
+            app_shown "${program}" "$([[ "${fixed}" == true ]] || echo watched)"
+        fi
         # (Files opens in list view: Ctrl+2 shows the folders as a grid of
         # big icons. Files keeps the choice for this account)
         if [[ "${name}" == 05-files ]]; then
@@ -1196,6 +1216,7 @@ desktop_tour() {
         close_app "^(/usr/bin/)?${program}( |\$)"
     done
     vm "rm -f /run/sterenn/preview-*" || true
+    first_openings
 
     # Tools opened again: from its first frame, its rows say what they said
     # when it was last read in full (opened above), so nothing changes as it
@@ -1301,6 +1322,39 @@ desktop_tour() {
     else
         warn "could not lock the session"
     fi
+}
+
+# What a person meets at the first opening of the windows that the pictures
+# show set up (a phone linked, a backup made) and of those with no picture.
+# The phone first (KDE Connect starts with it), then the others at once, to
+# take a few seconds: each must stay, with no error card
+first_openings() {
+    local window from downloads="/home/${DEMO_USER}/Downloads"
+    local windows=("sterenn-tools --tool phone" "sterenn-tools --found name" "sterenn-tour --belongings")
+    in_image /usr/libexec/sterenn-tools || return 0
+    for window in update backup picture fonts battery tablet nvidia; do
+        windows+=("sterenn-tools --tool ${window}")
+    done
+    for window in deb rpm msi; do windows+=("sterenn-tour --open ${downloads}/setup.${window}"); done
+    vm "runuser -u ${DEMO_USER} -- touch ${downloads}/setup.{deb,rpm,msi}" || true
+    from="$(journal_end)"
+    for window in "${windows[@]}"; do
+        # shellcheck disable=SC2086 # the program and its arguments, one word each
+        demo_start /usr/libexec/${window} || warn "could not start ${window}"
+        [[ "${window}" != *phone ]] || sleep 5
+    done
+    sleep 15
+    screenshot "${SHOTS}/06-first-openings"
+    for window in "${windows[@]}"; do
+        vm "pgrep -u ${DEMO_USER} -f '^/usr/libexec/${window}\$'" >/dev/null \
+            || app_problem "${window} closed by itself at its first opening"
+    done
+    OPENED_AT="${from}"
+    for window in sterenn-tools sterenn-tour; do
+        app_shown "/usr/libexec/${window}"
+        close_app "^/usr/libexec/${window} --"
+    done
+    vm "rm -f ${downloads}/setup.{deb,rpm,msi}" || true
 }
 
 # Usage: screens_differ <screenshot> <another one> <middle|bottom>
