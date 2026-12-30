@@ -342,6 +342,7 @@ while IFS= read -r -d '' file; do
     [[ "${file}" == /usr/share/backgrounds/sterenn/* ]] && continue
     grep -qF "source: Path(\"${file}\")," /usr/share/cosmic/com.system76.CosmicThemeBundle.*.Background/v1/base
 done < <(find /usr/share/backgrounds -mindepth 1 ! -type d -print0)
+test ! -e /usr/share/wallpapers/Next
 test ! -e /usr/share/backgrounds/fedora-workstation
 test ! -e "/usr/share/backgrounds/f${FEDORA_MAJOR_VERSION}"
 # Each wallpaper is listed once in COSMIC Settings: no aliases, no copies
@@ -434,6 +435,21 @@ if find /boot -maxdepth 1 -type f | grep .; then
     echo "Files left in /boot"; exit 1
 fi
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
+# One version of the large firmware of NVIDIA's cards, the newest that nouveau
+# asks for (60-initramfs.sh), with every file it needs, here and in the
+# initramfs
+broken="$(find /usr/lib/firmware/nvidia -xtype l)"
+[[ -z "${broken}" ]] || { echo "Firmware links to nothing: ${broken}"; exit 1; }
+gsp="$(modinfo -k "${KVER}" -F firmware nouveau | grep -E '^nvidia/[^/]+/gsp/gsp-' | sort -V \
+    | awk -F/ '{ last[$2] = $0 } END { for (chip in last) print last[chip] }')"
+test -n "${gsp}"
+while IFS= read -r file; do
+    # (most of them are links to the same two files)
+    real="$(realpath -e "/usr/lib/firmware/${file}.xz")"
+    grep -qF " ${real#/}" /tmp/initramfs.txt || { echo "Not in the initramfs: ${file}"; exit 1; }
+    [[ "$(find "/usr/lib/firmware/${file%/*}/" -name 'gsp-*.bin.xz' | wc -l)" == 1 ]] \
+        || { echo "More than one version beside ${file}"; exit 1; }
+done <<< "${gsp}"
 grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/sterenn.plymouth' /tmp/initramfs.txt
 # TPM2 disk unlock (`ujust toggle-tpm2`): the recipe, our checks, the script
@@ -902,6 +918,14 @@ rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
 # another package, and the live ISO's installer cannot be added
 rpm -q noopenh264
 if rpm -q openh264 || grep -h excludepkgs /etc/dnf/repos.override.d/*; then exit 1; fi
+# Chinese, Japanese and Korean: one set of fonts, regular and bold
+for language in ja ko zh-cn zh-hk zh-tw; do
+    for font in sans-serif sans-serif:bold monospace monospace:bold serif serif:bold; do
+        [[ "$(fc-match "${font}:lang=${language}" file)" == *CJK-VF* ]] \
+            || { echo "${language}: no ${font} font"; exit 1; }
+    done
+done
+! rpm -q google-noto-sans-cjk-fonts || exit 1
 systemctl is-enabled cups.socket
 systemctl is-enabled fwupd-refresh.timer
 [[ "$(systemctl is-enabled passim.service || true)" == masked ]]

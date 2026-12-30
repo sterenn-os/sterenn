@@ -12,7 +12,6 @@ FEDORA_PACKAGES=(
     bash-color-prompt
     bcache-tools
     borgbackup
-    containerd
     cryfs
     ddcutil
     evtest
@@ -30,7 +29,6 @@ FEDORA_PACKAGES=(
     gum
     ibus-mozc
     ifuse
-    igt-gpu-tools
     input-remapper
     iwd
     jetbrains-mono-fonts-all

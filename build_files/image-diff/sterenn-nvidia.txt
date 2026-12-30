@@ -68,7 +68,6 @@
 + package cabextract
 + package capstone
 + package cmake-filesystem
-+ package containerd
 + package cosmic-app-library
 + package cosmic-applets
 + package cosmic-bg
@@ -154,7 +153,6 @@
 + package google-crosextra-caladea-fonts
 + package greetd
 + package greetd-selinux
-+ package gsl
 + package gstreamer1-plugins-good-qt
 ? + package gstreamer1-plugins-good-qt6 # weak dependency, built for one Qt version: missing while the base lags behind a Qt update
 + package gtk2
@@ -175,7 +173,6 @@
 + package ibus-mozc
 + package ibus-panel
 + package ifuse
-+ package igt-gpu-tools
 + package input-remapper
 + package iwd
 + package jemalloc
@@ -300,8 +297,6 @@
 + package libnvidia-container-tools
 + package libnvidia-container1
 + package libnvidia-fbc
-+ package liboping
-+ package libpathrs
 + package libpfm
 + package libpskc
 + package libqalculate
@@ -539,7 +534,6 @@
 + package rclone
 + package restic
 + package rsync
-+ package runc
 + package samba
 + package samba-common-tools
 + package samba-dcerpc
@@ -578,8 +572,6 @@
 + package xdg-terminal-exec
 + package xdg-user-dirs
 + package xdriinfo
-+ package xmlrpc-c
-+ package xmlrpc-c-client
 + package xorg-x11-drv-libinput
 + package xorg-x11-nvidia
 + package xorg-x11-server-Xorg
