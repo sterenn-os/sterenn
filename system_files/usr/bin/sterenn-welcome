@@ -34,29 +34,9 @@ case "${action}" in
         exit 2 ;;
 esac
 
-# The file of a locale name (de_CH.UTF-8): same language and region, else
-# same language, else another region of that language
-texts_file() {
-    local name="${1%%[.@]*}" lang candidate
-    lang="${name%%_*}"
-    for candidate in "${dir}/${name}.txt" "${dir}/${lang}.txt" "${dir}/${lang}"_*.txt; do
-        if [[ -f "${candidate}" ]]; then
-            file="${candidate}"
-            return 0
-        fi
-    done
-    return 1
-}
-
-# The messages locale, as gettext reads it. English when there is no file
-file="${dir}/en.txt"
-IFS=: read -r -a names <<< "${LANGUAGE:-}"
-for name in "${names[@]}" "${LC_ALL:-}" "${LC_MESSAGES:-}" "${LANG:-}"; do
-    [[ -n "${name}" ]] || continue
-    if texts_file "${name}" || [[ "${name}" == C* || "${name}" == POSIX ]]; then
-        break
-    fi
-done
+# shellcheck source=system_files/usr/share/sterenn/terminal-texts.sh
+source "${BASH_SOURCE[0]%/*}/../share/sterenn/terminal-texts.sh"
+texts_file "${dir}"
 mapfile -t texts < "${file}"
 tips=("${texts[@]:7}")
 
@@ -69,7 +49,7 @@ guide="sterenn-os.org/${folder#en/}docs"
 
 # The terminal's own colors: readable in its dark and light themes
 title="" command="" link="" note="" bold="" reset="" open='`' close='`'
-if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-dumb}" != dumb ]]; then
+if has_colors 1; then
     title=$'\e[1;34m' command=$'\e[1;34m' link=$'\e[4;34m' note=$'\e[33m' bold=$'\e[1m' reset=$'\e[0m'
     open=$'\1' close=$'\2'
 fi
