@@ -657,8 +657,13 @@ type_text() {
 # Usage: console_login <account>: types its name and DEMO_PASSWORD on the
 #   third text console, left on screen. Returns 1 when no prompt came.
 #   kmscon draws the consoles and starts login, whose terminal is not tty3.
+#   login gives 60 seconds, then another one asks for a name again: the one
+#   that waits is ended, or it could stop between the name and the password.
 console_login() {
+    local waiting
     vm 'chvt 3' && wait_for 30 'pgrep -x login' || return 1
+    waiting="$(vm 'pgrep -x login; pkill -x login')"
+    wait_for 30 "pgrep -x login | grep -vxF '${waiting}'" || return 1
     sleep 4
     type_text "$1"
     monitor "sendkey ret"

@@ -1,6 +1,6 @@
 name: Sign-off
 # Every commit of a pull request needs a sign-off (CONTRIBUTING.md, "Sign
-# your work").
+# your work"), and names the coding assistant when it comes from its branch.
 on:
   pull_request:
     branches:
@@ -36,4 +36,5 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: python3 -I tests/check-sign-off.py "${BASE}..${HEAD}" "${AUTHOR}"
+          BRANCH: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
+        run: python3 -I tests/check-sign-off.py "${BASE}..${HEAD}" "${AUTHOR}" "${BRANCH}"

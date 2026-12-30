@@ -33,10 +33,20 @@ first_boot() {
 }
 offered="$(python3 -I "${here}/system/apps_offered.py" --flathub)" \
     || problem "The apps that our programs offer could not be read"
+first_boot "$1" > first-boot.txt
+grep -hE 'flatpak +(install|info|run|uninstall)|apps=\(|\|flatpak\|' "${just_dir}"/*.just | flatpak_ids > recipes.txt
+sed -nE -e 's/^brew "([^"]*)".*/formula \1/p' -e 's/^cask "([^"]*)".*/cask \1/p' \
+    "${brewfiles[@]}" 2>/dev/null > brewfiles.txt
+# install-dev-tools list: "Label|formula|names" and "Label|cask|names"
+grep -hoE '"[^"|]*\|(formula|cask)\|[^"]*"' "${just_dir}/60-custom.just" | tr -d '"' \
+    | awk -F'|' '{ n = split($3, names, " "); for (i = 1; i <= n; i++) print $2, names[i] }' > dev-tools.txt
+# (a file that has moved, or changed its form, would leave nothing to check)
+for list in first-boot:"first boot's list" recipes:"ujust recipes" brewfiles:Brewfiles dev-tools:"development tools"; do
+    [[ -s "${list%%:*}.txt" ]] || problem "Nothing is read from the ${list#*:} any more"
+done
 {
-    first_boot "$1"
+    cat first-boot.txt recipes.txt
     sed -n 's/^flatpak "\([^"]*\)".*/\1/p' "${brewfiles[@]}" 2>/dev/null
-    grep -hE 'flatpak +(install|info|run|uninstall)|apps=\(|\|flatpak\|' "${just_dir}"/*.just | flatpak_ids
     printf '%s\n' "${offered}"
 } | sort -u > flatpaks.txt
 echo "Flatpak refs to check: $(wc -l < flatpaks.txt)"
@@ -101,13 +111,7 @@ done < <(LC_ALL=C comm -13 reached.txt known.txt)
 
 # Homebrew: taps first, so their formulas and casks are known
 { echo ublue-os/tap; sed -n 's/^tap "\([^"]*\)".*/\1/p' "${brewfiles[@]}" 2>/dev/null; } | sort -u > taps.txt
-{
-    sed -n 's/^brew "\([^"]*\)".*/formula \1/p' "${brewfiles[@]}" 2>/dev/null
-    sed -n 's/^cask "\([^"]*\)".*/cask \1/p' "${brewfiles[@]}" 2>/dev/null
-    # install-dev-tools list: "Label|formula|names" and "Label|cask|names"
-    grep -hoE '"[^"|]*\|(formula|cask)\|[^"]*"' "${just_dir}/60-custom.just" | tr -d '"' \
-        | awk -F'|' '{ n = split($3, names, " "); for (i = 1; i <= n; i++) print $2, names[i] }'
-} | sort -u > brew.txt
+sort -u brewfiles.txt dev-tools.txt > brew.txt
 echo "Homebrew taps: $(xargs < taps.txt)"
 echo "Homebrew formulas and casks to check: $(wc -l < brew.txt)"
 while IFS= read -r tap; do

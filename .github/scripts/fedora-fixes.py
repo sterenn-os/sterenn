@@ -3,9 +3,9 @@
 
 Reads what dnf lists inside each image (`dnf5 advisory list --security
 --json`), completed by crate-fixes.py with the crates of our programs. Fedora's
-fix needs a person when stable has lacked it for more than STABLE_DAYS, when it
-is critical or important and testing already has it, or when testing has lacked
-it for more than TESTING_DAYS. No daily build brings a crate's: it needs one at
+fix needs a person when stable has lacked it for LATE_DAYS, when it is critical
+or important and testing already has it, or when testing has lacked it for more
+than TESTING_DAYS. No daily build brings a crate's: it needs one at
 once. With --issue, the issue TITLE lists those fixes: edited in place, a
 comment only for the ones it did not name yet, closed once none is left. An
 image that could not be read is reported as such, never as up to date: the
@@ -36,6 +36,8 @@ CHANNELS = ("stable", "testing")
 # ships it (SECURITY.md), the daily build to testing within a day or two
 STABLE_DAYS = 15
 TESTING_DAYS = 3
+# That promotion missed it: a few days are left to promote by hand
+LATE_DAYS = 12
 # From here on, a build that enters testing may miss the last weekly
 # promotion before STABLE_DAYS
 PROMOTE_DAYS = STABLE_DAYS - 7
@@ -111,23 +113,24 @@ def advisories(lists, now):
             adv["missing"].add((image, channel))
     for adv in found.values():
         days = (now - adv["since"]) // DAY
+        due = "stable needs it by " + time.strftime("%Y-%m-%d", time.gmtime(adv["since"] + STABLE_DAYS * DAY))
+        if days > STABLE_DAYS:
+            due = f"stable lacks it for {days} days"
         stable = any(channel == "stable" for _, channel in adv["missing"])
         testing = any(channel == "testing" for _, channel in adv["missing"])
-        adv["days"] = days
         adv["why"] = []
         if adv["ours"]:
-            due = time.strftime("%Y-%m-%d", time.gmtime(adv["since"] + STABLE_DAYS * DAY))
             if testing and not adv["fixed"]:
                 adv["why"].append("no fixed version yet: accept it by name, or do without the crate")
             elif testing:
-                adv["why"].append(f"update the crate: stable needs it by {due}")
+                adv["why"].append(f"update the crate: {due}")
             elif adv["severity"].lower() in URGENT or days >= PROMOTE_DAYS:
-                adv["why"].append(f"testing has it: promote sooner, stable needs it by {due}")
+                adv["why"].append(f"testing has it: promote sooner, {due}")
             continue
-        if stable and not testing and adv["severity"].lower() in URGENT:
-            adv["why"].append("testing has it: promote sooner")
-        if stable and days > STABLE_DAYS:
-            adv["why"].append(f"stable lacks it for {days} days")
+        if stable and not testing and (adv["severity"].lower() in URGENT or days >= LATE_DAYS):
+            adv["why"].append(f"testing has it: promote sooner, {due}")
+        elif stable and days >= LATE_DAYS:
+            adv["why"].append(due)
         if testing and days > TESTING_DAYS:
             adv["why"].append(f"testing lacks it for {days} days")
     return sorted(found.values(), key=lambda a: (not a["why"], a["since"], a["name"]))
@@ -285,9 +288,9 @@ def self_test():
         lists, versions, problems = read_results(folder, images)
         assert not problems, problems
         advs = {a["name"]: a for a in advisories(lists, now)}
-        assert advs["FEDORA-2027-a"]["why"] == ["testing has it: promote sooner"], advs["FEDORA-2027-a"]
+        assert advs["FEDORA-2027-a"]["why"] == ["testing has it: promote sooner, stable needs it by 2027-01-28"], advs["FEDORA-2027-a"]
         assert advs["FEDORA-2027-b"]["why"] == [], advs["FEDORA-2027-b"]
-        assert advs["FEDORA-2027-c"]["why"] == ["stable lacks it for 16 days"], advs["FEDORA-2027-c"]
+        assert advs["FEDORA-2027-c"]["why"] == ["testing has it: promote sooner, stable lacks it for 16 days"], advs["FEDORA-2027-c"]
         assert advs["FEDORA-2027-d"]["why"] == ["testing lacks it for 4 days"], advs["FEDORA-2027-d"]
         # Critical, but testing does not have it yet: nothing to promote
         assert advs["FEDORA-2027-e"]["why"] == [], advs["FEDORA-2027-e"]
@@ -301,6 +304,16 @@ def self_test():
         assert "Fixes that need a person (3)" in text and "Brought by the next promotions (2)" in text, text
         assert "| stable (sterenn-nvidia), testing (sterenn-nvidia) |" in row(advs["FEDORA-2027-e"], images)
         assert "| stable, testing | testing lacks it for 4 days |" in row(advs["FEDORA-2027-d"], images)
+
+        # The weekly promotion missed it: named before stable has lacked it too long
+        def late(days, *channels):
+            fix = entry("FEDORA-2027-f", "Moderate", days, "kernel-core-0:6.17.6-300.fc45.x86_64")
+            [adv] = advisories({("sterenn", channel): [fix] for channel in channels}, now)
+            return adv["why"]
+        assert late(LATE_DAYS - 1, "stable") == [], late(LATE_DAYS - 1, "stable")
+        assert late(12, "stable") == ["testing has it: promote sooner, stable needs it by 2027-01-18"], late(12, "stable")
+        assert late(12, "stable", "testing") == ["stable needs it by 2027-01-18", "testing lacks it for 12 days"]
+        assert late(16, "stable", "testing") == ["stable lacks it for 16 days", "testing lacks it for 16 days"]
 
         # A crate of our programs: from the first day, with the day it is due
         def crate(days, severity, *channels, more=()):

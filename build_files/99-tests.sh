@@ -1879,6 +1879,9 @@ grep -q "ConditionPathExists=!/run/ostree-booted" /usr/lib/systemd/system/system
 # ...whose btrfs options (compression) are applied to the root btrfs
 test -x /usr/libexec/sterenn-root-mount-options
 systemctl is-enabled sterenn-root-mount-options.service
+# ...and which gets the room of deleted files back (tests/system/faults.sh)
+systemctl is-enabled sterenn-disk-room.service
+rpm -q btrfs-progs
 
 # System tuning (most of it comes from Fedora, tests/vm-lib.sh
 # vm_check_tuning checks that it is active on a booted system)
@@ -1965,6 +1968,7 @@ sterenn-family-dns@lea.service 3.2
 sterenn-parental-rules-move.service 5.9
 sterenn-switch-user.service 6.9
 sterenn-family-link-apply.service 7.4
+sterenn-disk-room.service 7.5
 flatpak-nuke-fedora.service 7.7
 sterenn-flatpak-catalog.service 7.7
 sterenn-flatpark-off.service 7.7
