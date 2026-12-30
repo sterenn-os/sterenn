@@ -38,17 +38,10 @@ find "${AKMODNV_PATH}"
 # Fedora's Go build of the container toolkit conflicts with NVIDIA's own
 dnf5 config-manager setopt excludepkgs=golang-github-nvidia-container-toolkit
 
-# The driver's repositories (negativo17.org) have one server and dnf's own
-# tries all come within a second: wait for an answer, 10 minutes at most
+# The driver's repositories have one server each: waited for (bin/dnf5), where
+# dnf would go on without the one that does not answer
 dnf5 -y install "${AKMODNV_PATH}"/ublue-os/ublue-os-nvidia-addons-*.rpm
-for try in {1..10}; do
-    dnf5 --repo='fedora-nvidia*' --repo=nvidia-container-toolkit makecache && break
-    if (( try == 10 )); then
-        echo "The NVIDIA repositories do not answer" >&2
-        exit 1
-    fi
-    sleep 60
-done
+dnf5 config-manager setopt fedora-nvidia.skip_if_unavailable=False nvidia-container-toolkit.skip_if_unavailable=False
 
 # Universal Blue's install script, shipped with the modules: installs the
 # driver, the modules, egl-wayland, libva-nvidia-driver and the container
@@ -62,7 +55,8 @@ IMAGE_NAME=base AKMODNV_PATH="${AKMODNV_PATH}" MULTILIB=0 \
 # It adds a repository for a program of other desktops, and turns it off in
 # dnf's own settings, which rpm-ostree does not read
 rm -f /etc/yum.repos.d/_copr*:ublue-os:staging.repo /etc/dnf/vendors.d/*_copr*:ublue-os:staging.conf
-dnf5 config-manager unsetopt copr:copr.fedorainfracloud.org:ublue-os:staging.enabled
+dnf5 config-manager unsetopt copr:copr.fedorainfracloud.org:ublue-os:staging.enabled \
+    fedora-nvidia.skip_if_unavailable nvidia-container-toolkit.skip_if_unavailable
 
 # Three of these packages lack their license: the modules, the firmware (under
 # the driver's) and the settings, whose SELinux module comes from dgx-selinux

@@ -1899,7 +1899,7 @@ msgid "It downloads in the background. Your files and apps stay."
 msgstr "Pobiera się w tle. Twoje pliki i aplikacje zostają."
 
 msgid "Restart when it is ready"
-msgstr "Uruchom ponownie, gdy będzie gotowa"
+msgstr "Uruchom ponownie, gdy będzie gotowy"
 
 msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "Komputer uruchomi się wtedy z własnym sterownikiem NVIDIA."

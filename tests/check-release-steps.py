@@ -603,17 +603,14 @@ def images_apart(world):
         now(*versions)
         for image in json.loads(out["images"]):
             status, text, _ = world.step("promote-stable.yml", "publish-iso", "Check that stable is still the version of the ISO", {
-                "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": f"{image['name']}-live-amd64",
-                "IMAGE": image["image"], "DIGEST": image["digest"]})
+                "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": f"{image['name']}-live-amd64"}, isos(world, image))
             check(f"the ISO of {image['name']} goes online only while stable is its version", (status == 0) == wanted, text)
 
     # What these steps get from the first job, without a condition
     jobs = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]
-    for job, name, given in (("promote", "Promote", ("image", "digest", "left")),
-                             ("publish-iso", "Check that stable is still the version of the ISO", ("image", "digest"))):
-        step = next(step for step in jobs[job]["steps"] if step.get("name") == name)
-        wanted = {name.upper(): f"${{{{ matrix.{name} }}}}" for name in given}
-        check(f"{job} works on what the first job picked", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
+    step = next(step for step in jobs["promote"]["steps"] if step.get("name") == "Promote")
+    wanted = {name.upper(): f"${{{{ matrix.{name} }}}}" for name in ("image", "digest", "left")}
+    check("promote works on what the first job picked", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
     check("promote may read the runs", "actions" in jobs["promote"]["permissions"])
     for recall, moved, wanted in (("true", "success", True), ("true", "failure", True), ("true", "cancelled", True),
                                   ("true", "skipped", False), ("false", "success", False)):
@@ -638,7 +635,7 @@ def notes_of(world):
     """What the release notes of a promotion compare the new stable with."""
     steps = yaml.safe_load((FLOWS / "release-notes.yml").read_text())["jobs"]["notes"]["steps"]
     script = next(step["run"] for step in steps if step.get("id") == "lists")
-    script = script[script.index('previous="$(gh api'):script.index('new_ref="$(ref_of')] + 'echo "since ${OLD}"'
+    script = script[script.index('previous="$('):script.index('new_ref="$(ref_of')] + 'echo "since ${OLD}"'
     old, new = world.digest(STD, "45.20261220"), world.digest(STD, "45.20261222")
     world.state["releases"].append({"tagName": "stable-20261224"})
     world.write()
@@ -650,6 +647,24 @@ def notes_of(world):
         status, text, _ = world.run(script, {"OLD": before, "NEW": old, "RELEASE_TAG": tag, "REWRITE": "", "PREVIOUS_IMAGE": "",
                                              "REPO": "sterenn-os/sterenn"})
         check(f"the notes start from {what}", status == 0 and text.endswith(f"since {wanted}\n"), text)
+
+
+    # The highlights of a release written again
+    step = next(step for step in steps if step.get("name") == "Write the notes")
+    check("the notes know a release written again", step["env"]["REWRITE"] == "${{ inputs.rewrite }}", step["env"])
+    script = step["run"]
+    script = (script[script.index("highlights=()"):script.index("# The version as people read it")]
+              + 'cat "${highlights[1]}"')
+    world.state["releases"][0]["body"] = "Kept"
+    (world.dir / "notes").mkdir()
+    for down, rewrite, wanted in (([], "stable-20261220", "Kept"), (["release view"], "stable-20261220", ""), ([], "", "Kept")):
+        world.state["down"] = down
+        world.write()
+        status, text, _ = world.run(script, {"out": str(world.dir / "notes"), "HIGHLIGHTS": "", "REWRITE": rewrite,
+                                             "RELEASE_TAG": "stable-20261220"})
+        check("a release written again keeps its highlights, or stops",
+              status == 0 and text.strip() == wanted if wanted else status != 0, text)
+    world.state["down"] = []
 
 
 def no_provenance(world):
@@ -677,7 +692,8 @@ def release_files(world):
     env = {"GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn", "DEFAULT_BRANCH": "main"}
     status, text, _ = world.run(script, env)
     check("no ISO online, nothing to attach", status == 0 and not world.called("upload"), text)
-    for name in ("sterenn-live-amd64", "sterenn-nvidia-live-amd64"):
+    for name, image in (("sterenn-live-amd64", STD), ("sterenn-nvidia-live-amd64", NV)):
+        (files / f"{name}.image").write_text(f"{image}@{world.tag(image, 'stable')}\n")
         (files / f"{name}.iso.sha256").write_text(f"{'a' * 64}  {name}.iso\n")
         (files / f"{name}.iso.sha256.sigstore.json").write_text("{}")
     status, text, _ = world.run(script, env)
@@ -711,6 +727,105 @@ def release_files(world):
         "a" * 64 in call and any(each.endswith("/build-live-iso.yml@refs/heads/main") for each in call) for call in checked), checked)
     provenance = json.loads((files / "sterenn-live-amd64.iso.intoto.jsonl").read_text())
     check("the provenance is that of the ISO", provenance == {"of": "sha256:" + "a" * 64}, provenance)
+
+    # ISOs rebuilt by hand name no release: that of stable. Theirs or not,
+    # nothing is attached once stable has moved
+    by_hand = script.replace(" stable-20261220", "")
+    status, text, _ = world.run(by_hand, env)
+    check("the ISOs of stable go to its release", status == 0 and "Attached to stable-20261220" in text, text)
+    sent = len(world.called("upload"))
+    world.state["tags"][NV]["stable"] = world.digest(NV, "45.20261222")
+    world.write()
+    for given in (script, by_hand):
+        status, text, _ = world.run(given, env)
+        check("... and to no newer one", status != 0 and f"{NV}:stable has moved" in text and len(world.called("upload")) == sent, text)
+
+
+def isos(world, image):
+    """A folder with the repository's scripts and the name of the image that its ISO holds."""
+    folder = world.dir / "isos"
+    (folder / "output").mkdir(parents=True, exist_ok=True)
+    if not (folder / ".github").exists():
+        (folder / ".github").symlink_to(ROOT / ".github")
+    (folder / f"output/{image['name']}-live-amd64.image").write_text(f"{image['image']}@{image['digest']}\n")
+    return folder
+
+
+def live_iso(world):
+    """What the ISO build does before and after its long steps."""
+    env = {"IMAGE_REGISTRY": "ghcr.io/Sterenn-OS", "IMAGE_NAME": "sterenn", "IMAGE_TAG": "stable", "FOLLOW_TAG": "stable",
+           "REGISTRY_CREDS": "a:t"}
+    step = ("build-live-iso.yml", "build", "Check the image is published")
+    status, text, out = world.step(*step, env | {"REQUIRED": ""})
+    check("a published image gets its ISO", status == 0 and out == {"published": "true"}, text)
+    for required, wanted in (("", True), ("45.20261299", False)):
+        status, text, out = world.step(*step, env | {"IMAGE_TAG": "45.20261299", "REQUIRED": required})
+        check("an image never published has none, and a promotion stops there",
+              (status == 0) == wanted and out == ({"published": "false"} if wanted else {}), text)
+    world.state["down"] = [f"{STD}:stable"]
+    world.write()
+    status, text, out = world.step(*step, env | {"REQUIRED": ""})
+    check("a silent registry is no image never published", status != 0 and not out and "does not answer" in text, text)
+    world.state["down"] = []
+    world.write()
+
+    # Failed jobs started again once stable has moved
+    folder = isos(world, {"name": "sterenn", "image": STD, "digest": world.tag(STD, "stable")})
+    env = {"IMAGE_REGISTRY": "ghcr.io/Sterenn-OS", "IMAGE_TAG": "", "FOLLOW_TAG": "", "ISO_NAME": "sterenn-live-amd64"}
+    iso = ("build-live-iso.yml", "publish", "Check that stable is still the version of the ISO")
+    notes = ("release-notes.yml", "publish", "Check that stable is still the version of the notes")
+    held = {"IMAGE_REGISTRY": "ghcr.io/Sterenn-OS", "IMAGE_NAME": "sterenn", "DIGEST": world.tag(STD, "stable")}
+    for wanted in (True, False):
+        for step, given, cwd in ((iso, env, folder), (notes, held, ROOT)):
+            status, text, _ = world.step(*step, given, cwd)
+            check(f"{step[0]}: only the version that is stable goes online", (status == 0) == wanted, text)
+        world.state["tags"][STD]["stable"] = world.digest(STD, "45.20261222")
+        world.write()
+    status, text, _ = world.step(*notes, held | {"DIGEST": ""})
+    check("notes that name no version do not go online", status != 0, text)
+
+    # Before anything goes online, and not for an older release written again
+    for name, job, last in (("build-live-iso.yml", "publish", "Upload ISO to Cloudflare R2"),
+                            ("promote-stable.yml", "publish-iso", "Upload ISO to Cloudflare R2"),
+                            ("release-notes.yml", "publish", "Publish the release")):
+        steps = yaml.safe_load((FLOWS / name).read_text())["jobs"][job]["steps"]
+        names = [step.get("name", "") for step in steps]
+        guard = next(i for i, step in enumerate(names) if step.startswith("Check that stable is still"))
+        check(f"{name}: stable is looked at before anything goes online", guard < names.index(last), names)
+        when = {"release-notes.yml": "inputs.rewrite == ''"}.get(name, steps[names.index(last)].get("if"))
+        check(f"{name}: ... each time, and its answer counts", steps[guard].get("if") == when
+              and "continue-on-error" not in steps[guard], steps[guard])
+        if name != "release-notes.yml":
+            kept = next(step for step in steps if step.get("name") == "Keep the signed checksum for the release")
+            check(f"{name}: the release's files come with their image", "output/*.image" in kept["with"]["path"].split(), kept)
+    jobs = yaml.safe_load((FLOWS / "release-notes.yml").read_text())["jobs"]
+    lists = next(step["run"] for step in jobs["notes"]["steps"] if step.get("id") == "lists")
+    version_of = lists[lists.index("version_of() {"):]
+    version_of = version_of[:version_of.index("\n}\n") + 3]
+    for field, held in (("new_digest", world.tag(STD, "stable")), ("new_version", "45.20261222")):
+        asked = "\n".join(line.strip() for line in lists.splitlines() if f"{field}=" in line)
+        for down, wanted in (([], {field: held}), ([f"{STD}:stable"], {})):
+            world.state["down"] = down
+            world.write()
+            status, text, out = world.run(f'new_ref="{STD}:stable"\n{version_of}{asked}', {})
+            check(f"the notes say the {field} they read, or stop", (status == 0) == bool(wanted) and out == wanted, text)
+    world.state["down"] = []
+    world.write()
+    build = yaml.safe_load((FLOWS / "build-live-iso.yml").read_text())["jobs"]["build"]["steps"]
+    named = next(line.strip() for step in build if step.get("name") == "Build ISO"
+                 for line in step["run"].splitlines() if line.endswith('.image"'))
+    held = world.tag(STD, "stable")
+    status, text, _ = world.run(f'image_ref="{STD}:stable" digest="{held}" name=sterenn-live-amd64; {named}', {}, folder)
+    kept = (folder / "output/sterenn-live-amd64.image").read_text()
+    check("the ISO comes with the image it holds", kept == f"{STD}@{held}\n", text)
+    guard = next(step for step in jobs["publish"]["steps"] if step.get("name") == notes[2])
+    check("the notes say which image they read", guard["env"]["DIGEST"] == "${{ needs.notes.outputs.new_digest }}"
+          and jobs["notes"]["outputs"]["new_digest"] == "${{ steps.lists.outputs.new_digest }}")
+    files = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]["release-files"]["if"]
+    for noted, online, wanted in (("success", "success", True), ("failure", "success", True),
+                                  ("skipped", "success", False), ("success", "failure", False)):
+        known = {"needs.release-notes.result": noted, "needs.publish-iso.result": online}
+        check("the release gets its files, also when the README's update failed", bool(value(files, known)) == wanted, known)
 
 
 def stable_outside(world):
@@ -828,6 +943,29 @@ def readme(world):
     check("the commit is signed off and changes the README alone",
           "Signed-off-by:" in git("log", "-1", "--format=%b", "readme-versions", cwd=world.dir / "origin")
           and git("diff", "--name-only", "main", "readme-versions", cwd=world.dir / "origin") == "README.md")
+
+
+def cosmic_branch(world):
+    """The build and the checks of the branch for a new COSMIC."""
+    git = world.git
+    git("init", "-q", "-b", "cosmic", "work")
+    git("commit", "-q", "--allow-empty", "-m", "a", cwd=world.dir / "work")
+    (world.dir / "work/.github").symlink_to(ROOT / ".github")
+    git("remote", "add", "origin", world.dir / "work", cwd=world.dir / "work")
+    head = git("rev-parse", "HEAD", cwd=world.dir / "work")
+    env = {"BRANCH": "cosmic", "GH_REPO": "sterenn-os/sterenn", "GH_TOKEN": "t", "BASE_TAG": "45", "TARGET_TAG": "45",
+           "CURRENT": "1.5.0", "PINNED": "1.4.0"}
+    for name, more, flow, wanted in (("Build the image from the branch", {}, "build.yml", {"run": "7", "sha": head}),
+                                     ("All checks on the branch", {"SHA": head}, "all-checks.yml", {})):
+        for result in ("failure", "success"):
+            world.state["all_checks"], world.state["calls"] = result, []
+            world.write()
+            passes = result == "success"
+            status, text, out = world.step("check-cosmic-version.yml", "update", name, env | more, world.dir / "work")
+            check(f"{flow} counts on the commit of a new COSMIC", (status == 0) == passes and "/actions/runs/7" in text
+                  and (passes or re.search(r"::error::.*/actions/runs/7\b", text))
+                  and out == (wanted if passes else {}) and len(world.called("workflow", "run", flow, "cosmic")) == 1
+                  and (FLOWS / flow).exists() and world.called("run", "list", flow, head), f"{text} {out}")
 
 
 def older_journeys(world):
@@ -1497,7 +1635,7 @@ def value(expression, known):
     is known of the run: anything else is empty."""
     text = str(expression).strip().removeprefix("${{").removesuffix("}}").strip()
     text = re.sub(r"!(?!=)", " not ", text.replace("&&", " and ").replace("||", " or "))
-    text = re.sub(r"\b(?:github|inputs|needs)\.[\w.]+", lambda name: f"known.get({name[0]!r})", text)
+    text = re.sub(r"\b(?:github|inputs|needs)\.[\w.-]+", lambda name: f"known.get({name[0]!r})", text)
     return eval(f"({text})", {"known": known, "cancelled": lambda: known.get("cancelled", False), "always": lambda: True,
                               "format": lambda form, *what: form.format(*what)})
 
@@ -1641,7 +1779,7 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, update_test_tags, promote, summary, recall, images_apart,
-                            notes_of, no_provenance, release_files, stable_outside, site_shots, readme, older_journeys,
+                            notes_of, no_provenance, release_files, live_iso, stable_outside, site_shots, readme, cosmic_branch, older_journeys,
                             all_checks, all_checks_of_a_pull_request, all_checks_and_codeql, codeql,
                             changed_screens, changes_image, mutants_total, lines_covered, mutants_recipe,
                             failure_issue, typed)))

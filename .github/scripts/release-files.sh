@@ -6,7 +6,8 @@
 #
 # Usage: release-files.sh <directory of the signed checksums and attested
 #                          SBOMs> [release tag]
-# Without a tag: the latest release, that of the current stable.
+# Without a tag: the latest release, that of the current stable. Each ISO
+# comes with the image it holds (<ISO name>.image), which must still be stable.
 # Environment: GH_TOKEN, GH_REPO, DEFAULT_BRANCH.
 set -euo pipefail
 
@@ -34,6 +35,7 @@ fi
 
 files=()
 for checksum in "${checksums[@]}"; do
+    .github/scripts/still-stable.sh "$(< "${checksum%.iso.sha256}.image")"
     signature="${checksum}.sigstore.json"
     provenance="${checksum%.sha256}.intoto.jsonl"
     sbom="${checksum%.sha256}.spdx.json"
@@ -41,7 +43,7 @@ for checksum in "${checksums[@]}"; do
     digest="$(cut -d ' ' -f 1 "${checksum}")"
     "${retry}" cosign verify-blob --key cosign.pub --bundle "${signature}" "${checksum}"
     "${retry}" gh api "repos/${GH_REPO}/attestations/sha256:${digest}?predicate_type=provenance" \
-        --jq '.attestations[0].bundle' | tail -n 1 > "${provenance}"
+        --jq '.attestations[0].bundle' > "${provenance}"
     attested "${provenance}" "${digest}" slsaprovenance1
     attested "${signed_sbom}" "${digest}" https://spdx.dev/Document/v2.3
     jq -c '.dsseEnvelope.payload | @base64d | fromjson | .predicate' "${signed_sbom}" > "${sbom}"

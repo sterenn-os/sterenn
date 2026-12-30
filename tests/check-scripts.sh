@@ -8,9 +8,9 @@
 # - sterenn-parental-rules-move loses no rule on a full disk.
 # - ujust's update recipes go through sterenn-bootc and its helper.
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
-# - english_only.py (image build) names COSMIC's texts without a translation.
-# - 06-kernel.sh (image build) takes the newest kernel that fits the image.
-# - vm-lib.sh tells a new SELinux refusal, the CI's checks forget nothing.
+# - english_only.py (image build) names COSMIC's untranslated texts.
+# - retry.sh (CI) and dnf5 (image build) try again. 06-kernel.sh (image build)
+#   takes the newest kernel. vm-lib.sh tells a new SELinux refusal.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -1161,6 +1161,61 @@ $(entry 20 "${stopping}" USER_UNIT stuck.service "Stopping"
 KILLED stuck.service 45.0 s
 slow.service 4.0 s" ]] && ok || fail "time to stop, one killed: ${status}, ${output}"
 
+# --- retry.sh (CI): what a failed try printed is not the command's output -----
+stub sleep
+stub answers 'if [[ "$(grep -c "^answers" "${LOG}")" -lt "$1" ]]; then echo "{an error}"; exit 5; fi
+printf "%s\\n" "${@:2}"'
+for tries in 1 3; do
+    run bash -c '.github/scripts/retry.sh answers "$1" "a b" c 2> /dev/null' - "${tries}"
+    [[ "${status}" == 0 && "${output}" == $'a b\nc' ]] && ok || fail "retry, ${tries} tries (${status}): ${output}"
+done
+run .github/scripts/retry.sh answers 4
+[[ "${status}" == 5 && "$(grep -c '{an error}' <<< "${output}")" == 3 && "$(grep -c '^answers' "${LOG}")" == 3 ]] \
+    && ok || fail "retry, a command that never works (${status}): ${output}"
+
+# --- build_files/bin/dnf5 (image build): a failed download is tried again -----
+# What each call says, one line each: the last one is kept
+stub dnf5 'say="$(sed -n "$(grep -c "^dnf5 " "${LOG}")p" "${T}/dnf5-says")"
+echo "a package"
+[[ -n "${say}" ]] || exit 0
+echo "${say}" >&2
+exit 4'
+dnf5_is() { # what is checked, calls, exit code, what dnf5 says at each call...
+    local what="$1" calls="$2" code="$3"
+    shift 3
+    printf '%s\n' "$@" > "${T}/dnf5-says"
+    run DNF5="${STUBS}/dnf5" bash -c 'found="$(build_files/bin/dnf5 -y install "a b")" || code=$?
+        echo "found: ${found##*$'"'\\n'"'}"
+        exit "${code:-0}"'
+    [[ "${status}" == "${code}" && "$(grep -cE "^dnf5 (--refresh )?-y install a b$" "${LOG}")" == "${calls}" \
+        && "${output}" == *"found: a package" ]] && ok || fail "dnf5, ${what} (${status}): ${output} $(cat "${LOG}")"
+}
+dnf5_is "that works" 1 0 ""
+dnf5_is "a mirror that fails once" 2 0 "Failed to download packages" ""
+[[ "$(grep '^dnf5' "${LOG}")" == $'dnf5 -y install a b\ndnf5 --refresh -y install a b' ]] && ok \
+    || fail "dnf5: a second try with the lists of the first: $(cat "${LOG}")"
+dnf5_is "a mirror that never answers" 5 4 "Failed to download metadata (metalink: https://x): Usable URL not found"{,,,,}
+[[ "${output}" == *"Usable URL not found"* ]] && ok || fail "dnf5: its reasons are lost: ${output}"
+# (a repository left out, then a package that does not install)
+dnf5_is "a failed installation" 1 4 ">>> Failed to download metadata"
+[[ "${output}" != *"trying again"* ]] && ok || fail "dnf5: ${output}"
+dnf5_is "a second try that fails otherwise" 2 4 "Failed to download packages" "No match for argument"
+# Every package step of the image goes through it
+grep -qx 'export PATH="/ctx/build_files/bin:${PATH}"' build_files/build.sh \
+    && ! grep -rnE '/(usr/)?bin/dnf5?\b' build_files/*.sh build_files/*/build.sh && ok || fail "dnf5: a package step without a second try"
+[[ "$(grep -A 1 '^FROM registry.fedoraproject.org/fedora:' Containerfile.helpers)" \
+    == *" AS fedora"$'\n'"COPY build_files/bin/dnf5 /usr/local/bin/dnf5" ]] && ok || fail "dnf5: a helper stage without a second try"
+# dnf goes on without a repository out of reach, if it is not told otherwise.
+# What it is told stays in no image (99-tests.sh)
+while read -r file repo; do
+    grep -qF "${repo}.skip_if_unavailable=False" "build_files/${file}" && ok || fail "${file}: ${repo} can be left out without a word"
+done <<'EOF'
+02-desktop-base.sh fedora-multimedia
+30-packages.sh tailscale-stable
+35-nvidia.sh fedora-nvidia
+35-nvidia.sh nvidia-container-toolkit
+EOF
+
 # --- 06-kernel.sh (image build): Fedora's newest kernel ----------------------
 K="${T}/kernel"
 hook="${K}/install.d/00-image-build.install"
@@ -1333,6 +1388,38 @@ output="$(refusal bootupctl write file 1 | unexplained)"
 # (a program whose name has a space comes in hexadecimal, without quotes)
 output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
 [[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"
+
+# --- vm-lib.sh: a check for updates is tried again after an error of the registry ---
+asked() { # <tries that fail> <their exit code> <what they say> <last status> <tries made>
+    stub ssh "if [ \"\$(grep -c ^ssh \"\${LOG}\")\" -le $1 ]; then echo '$3'; exit $2; fi; echo 'No changes'"
+    : > "${LOG}"
+    status=0
+    output="$(export PATH="${STUBS}:${PATH}" WORK="${T}" SSH_PORT=1
+        # shellcheck source=/dev/null
+        source <(sed -n '/^\(vm\|ask_registry\)() {$/,/^}$/p' tests/vm-lib.sh)
+        ask_registry check 2>"${T}/why")" || status=$?
+    local want="No changes"
+    [[ "$4" == 0 ]] || want="$3"
+    [[ "${output}|${status}|$(grep -c ^ssh "${LOG}")" == "${want}|$4|$5" ]] && ok \
+        || fail "ask_registry, $1 tries end with $2, \"$3\": ${output}, exit ${status}"
+    # What each try that was made again said is in the log
+    [[ "$(grep -cxF -- "$3" "${T}/why")" == "$(($4 == 75 ? $5 : $5 - 1))" ]] && ok \
+        || fail "ask_registry, $1 tries end with $2, says: $(< "${T}/why")"
+}
+stub sleep
+asked 0 0 "" 0 1
+asked 2 1 "error: Pulling: 503" 0 3
+asked 9 1 "error: Pulling: 503" 75 3
+asked 1 255 "Connection closed" 0 2
+# Not the registry: at once
+asked 1 1 "No changes in: x" 1 1
+asked 1 1 $'No changes in: x\nerror: Saving: denied' 1 1
+asked 1 1 $'Update available for: x\nerror: Saving: denied' 1 1
+asked 1 139 "" 139 1
+asked 1 1 "error: Recipe \`check-update\` failed" 1 1
+asked 1 1 "error: recipe \`check-update\` failed" 1 1
+asked 1 1 "error: Version refused: x" 1 1
+grep -qF ' check; exit $?' "${LOG}" && ok || fail "ask_registry: a crash would be taken for an error of ssh"
 
 # --- try-cosmic-patches.sh: the changes to COSMIC on its next code ---
 try_patches="${PWD}/.github/scripts/try-cosmic-patches.sh"

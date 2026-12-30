@@ -8,6 +8,7 @@ use crate::i18n::tr;
 use serde_json::Value;
 use std::path::PathBuf;
 use std::process::Stdio;
+use std::time::Duration;
 use sterenn_apps::host;
 
 const NAME: &str = "org.kde.kdeconnect";
@@ -15,6 +16,9 @@ const DAEMON: &str = "/modules/kdeconnect";
 const DAEMON_INTERFACE: &str = "org.kde.kdeconnect.daemon";
 const DEVICE: &str = "org.kde.kdeconnect.device";
 const NOTIFICATIONS: &str = "kdeconnect_notifications";
+/// How many times the daemon is asked again while it starts, and how often
+const ASKED_AGAIN: usize = 20;
+const EVERY: Duration = Duration::from_millis(100);
 
 /// Where linking a phone stands (KDE Connect's pairState)
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -107,6 +111,21 @@ fn call(
     busctl(&all).map(|answer| answer["data"][0].clone())
 }
 
+/// The same from the daemon itself. It takes its name on the bus just before
+/// it offers this object: the question that starts it can come too early.
+fn ask_daemon(method: &str, signature: &str, args: &[&str]) -> Result<Value, String> {
+    let ask = || call(DAEMON, DAEMON_INTERFACE, method, signature, args);
+    let mut answer = ask();
+    for _ in 0..ASKED_AGAIN {
+        if !matches!(&answer, Err(error) if error.contains("No such object path")) {
+            break;
+        }
+        std::thread::sleep(EVERY);
+        answer = ask();
+    }
+    answer
+}
+
 fn property(path: &str, interface: &str, name: &str) -> Result<Value, String> {
     busctl(&["get-property", NAME, path, interface, name]).map(|answer| answer["data"].clone())
 }
@@ -121,18 +140,12 @@ fn is_phone(kind: &str) -> bool {
 }
 
 pub fn read() -> Result<State, String> {
-    let computer = call(DAEMON, DAEMON_INTERFACE, "announcedName", "", &[])?
+    let computer = ask_daemon("announcedName", "", &[])?
         .as_str()
         .unwrap_or_default()
         .to_owned();
     // All it knows: the linked ones, and the others it sees now
-    let names = call(
-        DAEMON,
-        DAEMON_INTERFACE,
-        "deviceNames",
-        "bb",
-        &["false", "false"],
-    )?;
+    let names = ask_daemon("deviceNames", "bb", &["false", "false"])?;
     let mut phones = Vec::new();
     for (id, name) in names.as_object().into_iter().flatten() {
         let path = device(id);
@@ -187,7 +200,7 @@ pub fn read() -> Result<State, String> {
 
 /// Phones that are on but not listed yet answer again
 pub fn look_again() -> Result<(), String> {
-    call(DAEMON, DAEMON_INTERFACE, "forceOnNetworkChange", "", &[]).map(|_| ())
+    ask_daemon("forceOnNetworkChange", "", &[]).map(|_| ())
 }
 
 pub fn link(id: &str) -> Result<(), String> {
@@ -373,6 +386,32 @@ esac"#;
         assert!(error.starts_with("The name is not activatable\nbusctl call org.kde.kdeconnect"));
         host.program("busctl", "echo 'not json'");
         assert!(read().is_err());
+    }
+
+    #[test]
+    fn waits_for_kde_connect_to_start() {
+        // Asked twice before it offers its object
+        let early =
+            "{ echo \"Call failed: No such object path '/modules/kdeconnect'\" >&2; exit 1; }";
+        let host = Host::new("phone-start");
+        let starting = format!("[ $(wc -l < \"$ROOT/calls\") -gt 2 ] || {early}\n");
+        host.program("busctl", &starting);
+        assert_eq!(look_again(), Ok(()));
+        assert_eq!(host.calls().len(), 3);
+        let host = Host::new("phone-start-read");
+        host.program("busctl", &(starting + DAEMON_ANSWERS));
+        assert_eq!(read().unwrap().computer, "Office");
+        // Never ready: its reason, after the last question. A phone gone is
+        // not waited for, nor any other error
+        host.program("busctl", early);
+        let calls = host.calls().len();
+        assert!(read().unwrap_err().contains("No such object path"));
+        let calls = calls + 1 + ASKED_AGAIN;
+        assert_eq!(host.calls().len(), calls);
+        assert!(ring("a1").is_err());
+        host.program("busctl", "echo 'Access denied' >&2; exit 1");
+        assert!(read().is_err());
+        assert_eq!(host.calls().len(), calls + 2);
     }
 
     #[test]

@@ -451,11 +451,12 @@ vm "grep -qx kept ~${DEMO_USER}/update-test" \
 # The image gone back to reads the rules and times the update left
 children_rules_hold "after going back" || errors=1
 family_kept "after going back" var/home/marie || errors=1
-if [[ "${built}" == false ]]; then
+if [[ "${built}" == false ]] && in_image /usr/libexec/sterenn-bootc; then
     # While the channel still serves the version left, the automatic update
     # does not bring it back: sterenn-bootc as uupd runs it, a check and then
     # an upgrade if the check finds one. The channel is ${TO} since the update.
-    check="$(vm '/usr/libexec/sterenn-bootc upgrade --check 2>&1' || true)"
+    check="$(ask_registry '/usr/libexec/sterenn-bootc upgrade --check')" \
+        || warning "The update check after going back failed (exit $?): ${check}"
     log "Update check after going back: $(tail -n 1 <<<"${check}")"
     if [[ "${check}" != *"No changes in:"* ]]; then
         log "Update after going back: $(vm '/usr/libexec/sterenn-bootc upgrade 2>&1 | tail -n 3' || true)"

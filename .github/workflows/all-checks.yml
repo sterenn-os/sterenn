@@ -8,7 +8,7 @@ name: All checks
 # - On every pull request to main.
 # - Started by check-cosmic-version.yml and release-notes.yml on the branch
 #   they push with the workflow token, which starts no workflow by itself
-#   (.github/scripts/all-checks-run.sh). The rule does not count the check of
+#   (.github/scripts/run-workflow.sh). The rule does not count the check of
 #   a run started this way, so the run also sets a commit status of the same
 #   name, which it does count.
 on:

@@ -1900,10 +1900,10 @@ msgid "Click “Use it”"
 msgstr "Clique em “Usar”"
 
 msgid "It downloads in the background. Your files and apps stay."
-msgstr "Ela é baixada em segundo plano. Seus arquivos e aplicativos ficam."
+msgstr "Ele é baixado em segundo plano. Seus arquivos e aplicativos ficam."
 
 msgid "Restart when it is ready"
-msgstr "Reinicie quando estiver pronta"
+msgstr "Reinicie quando estiver pronto"
 
 msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "O computador então inicia com o driver da NVIDIA."

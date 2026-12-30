@@ -9,6 +9,8 @@ set -euox pipefail
 export IMAGE_NAME IMAGE_VENDOR UBLUE_IMAGE_TAG VERSION
 FEDORA_MAJOR_VERSION="$(rpm -E %fedora)"
 export FEDORA_MAJOR_VERSION
+# (its dnf5 tries a failed download again)
+export PATH="/ctx/build_files/bin:${PATH}"
 
 for step in \
     02-desktop-base.sh \

@@ -72,6 +72,7 @@ jobs:
       # The "Release note" section of each merged pull request
       pull-requests: read
     outputs:
+      new_digest: ${{ steps.lists.outputs.new_digest }}
       new_sha: ${{ steps.lists.outputs.new_sha }}
 
     steps:
@@ -143,9 +144,8 @@ jobs:
           # Version of an image (e.g. 44.20261110.1), empty for the images
           # built before versions looked like this
           version_of() {
-            skopeo inspect --retry-times 3 "docker://$1" \
-              | jq -r '.Labels["org.opencontainers.image.version"] // ""' \
-              | grep -xE '[0-9]+\.[0-9]{8}(\.[0-9]+)?' || true
+            .github/scripts/read-image.sh "$1" org.opencontainers.image.version \
+              | { grep -xE '[0-9]+\.[0-9]{8}(\.[0-9]+)?' || true; }
           }
 
           # NVIDIA driver and kernel (EVR, one line each) of the NVIDIA image
@@ -195,7 +195,7 @@ jobs:
           # and description
           pull_of() {
             local pull permission
-            pull="$(gh api "repos/${REPO}/pulls/$1")" || return 1
+            pull="$(.github/scripts/retry.sh gh api "repos/${REPO}/pulls/$1")" || return 1
             if ! permission="$(gh api "repos/${REPO}/collaborators/$(jq -r .user.login <<< "${pull}")/permission" \
                                  --jq .permission)"; then
               echo "::warning::Rights of the author of pull request $1 not read: the notes use its title" >&2
@@ -206,7 +206,7 @@ jobs:
 
           # Previous stable release: the last one before this one (not this
           # one if promoted again the same day, all of them for a preview)
-          previous="$(gh api "repos/${REPO}/releases?per_page=100" \
+          previous="$(.github/scripts/retry.sh gh api "repos/${REPO}/releases?per_page=100" \
                         --jq "[.[] | select(.draft | not) | .tag_name
                                | select(startswith(\"stable-\") and . < \"${RELEASE_TAG:-stable-99999999}\")]
                               | sort | last // \"\"")"
@@ -228,10 +228,13 @@ jobs:
           new_commit="$(commit_of "${new_ref}")"
           new_sha=""
           if [[ -n "${new_commit}" ]]; then
-            new_sha="$(gh api "repos/${REPO}/commits/${new_commit}" --jq .sha)"
+            new_sha="$(.github/scripts/retry.sh gh api "repos/${REPO}/commits/${new_commit}" --jq .sha)"
           fi
+          new_digest="$(.github/scripts/read-image.sh "${new_ref}" digest)"
+          echo "new_digest=${new_digest}" >> "${GITHUB_OUTPUT}"
           echo "new_sha=${new_sha}" >> "${GITHUB_OUTPUT}"
-          echo "new_version=$(version_of "${new_ref}")" >> "${GITHUB_OUTPUT}"
+          new_version="$(version_of "${new_ref}")"
+          echo "new_version=${new_version}" >> "${GITHUB_OUTPUT}"
 
           args=(--new "${out}/new.tsv")
           # The NVIDIA image moves to stable in the same run (by tag, not
@@ -266,10 +269,10 @@ jobs:
                 # to keep only what changes the system in the notes, and the
                 # pull request a squashed commit came from ("... (#NNN)"),
                 # whose description may hold a "Release note" section
-                gh api "repos/${REPO}/compare/${old_commit}...${new_commit}" \
+                .github/scripts/retry.sh gh api "repos/${REPO}/compare/${old_commit}...${new_commit}" \
                   --jq '.commits | reverse | .[] | [.sha, (.author.login // ""), (.commit.message | split("\n")[0])] | @tsv' \
                   | while IFS=$'\t' read -r sha author subject; do
-                      files="$(gh api "repos/${REPO}/commits/${sha}" --jq '[.files[].filename] | join(" ")')"
+                      files="$(.github/scripts/retry.sh gh api "repos/${REPO}/commits/${sha}" --jq '[.files[].filename] | join(" ")')"
                       printf '%s\t%s\t%s\t%s\n' "${sha}" "${author}" "${subject}" "${files}" >> "${out}/commits.tsv"
                       if [[ "${subject}" =~ \(#([0-9]+)\)$ ]] \
                         && ! pull_of "${BASH_REMATCH[1]}" >> "${out}/pulls.jsonl"; then
@@ -288,6 +291,7 @@ jobs:
           RELEASE_TAG: ${{ github.event_name == 'pull_request' && 'preview' || inputs.release_tag || inputs.rewrite || 'stable' }}
           VERSION: ${{ steps.lists.outputs.new_version }}
           HIGHLIGHTS: ${{ inputs.highlights }}
+          REWRITE: ${{ inputs.rewrite }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
@@ -300,6 +304,9 @@ jobs:
           if [[ -n "${HIGHLIGHTS}" ]]; then
             printf '%s\n' "${HIGHLIGHTS}" > "${out}/highlights.md"
             highlights=(--highlights "${out}/highlights.md")
+          elif [[ -n "${REWRITE}" ]]; then
+            .github/scripts/retry.sh gh release view "${RELEASE_TAG}" --json body --jq .body > "${out}/published.md"
+            highlights=(--keep-highlights "${out}/published.md")
           elif [[ "${GITHUB_EVENT_NAME}" != pull_request ]] \
             && gh release view "${RELEASE_TAG}" --json body --jq .body > "${out}/published.md" 2>/dev/null; then
             highlights=(--keep-highlights "${out}/published.md")
@@ -380,6 +387,13 @@ jobs:
           name: release-notes
           path: ${{ runner.temp }}/notes
 
+      # An older release written again says nothing of stable
+      - name: Check that stable is still the version of the notes
+        if: inputs.rewrite == ''
+        env:
+          DIGEST: ${{ needs.notes.outputs.new_digest }}
+        run: .github/scripts/still-stable.sh "${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}@${DIGEST}"
+
       - name: Publish the release
         # Not when run by hand to refresh the README (no release tag)
         if: inputs.release_tag != '' || inputs.rewrite != ''
@@ -396,14 +410,14 @@ jobs:
           tail -n +3 "${notes}" > "${RUNNER_TEMP}/body.md"
           if [[ -n "${REWRITE}" ]]; then
             # Older release written again: its tag and "Latest" status stay
-            gh release edit "${RELEASE_TAG}" --title "${title}" --notes-file "${RUNNER_TEMP}/body.md"
+            .github/scripts/retry.sh gh release edit "${RELEASE_TAG}" --title "${title}" --notes-file "${RUNNER_TEMP}/body.md"
           elif gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             # Promoted again the same day: the tag moves to the commit now
             # promoted (the image tag of that date moved too), so that the
             # release's sources are the image's, and the notes are replaced
-            gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/${RELEASE_TAG}" \
+            .github/scripts/retry.sh gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/${RELEASE_TAG}" \
               -f sha="${TARGET}" -F force=true >/dev/null
-            gh release edit "${RELEASE_TAG}" --title "${title}" --notes-file "${RUNNER_TEMP}/body.md" --latest
+            .github/scripts/retry.sh gh release edit "${RELEASE_TAG}" --title "${title}" --notes-file "${RUNNER_TEMP}/body.md" --latest
           else
             gh release create "${RELEASE_TAG}" --target "${TARGET}" \
               --title "${title}" --notes-file "${RUNNER_TEMP}/body.md" --latest
@@ -456,7 +470,7 @@ jobs:
             pr="$(gh pr list --head "${head}" --state open --json number --jq '.[0].number')"
           fi
 
-          .github/scripts/all-checks-run.sh "${head}" "${sha}"
+          .github/scripts/run-workflow.sh all-checks.yml "${head}" "${sha}"
           # Only the commit that passed
           gh pr merge "${pr}" --squash --delete-branch --match-head-commit "${sha}" \
             --subject "${title} (#${pr})" \

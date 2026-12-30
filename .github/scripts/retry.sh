@@ -3,13 +3,17 @@
 # fails once must not cost a whole run.
 #
 # Usage: retry.sh <command> [arguments...]
-# Its own messages go to standard error: the command's output can be kept
-# with $(...).
+# The command's output comes once it worked, and can be kept with $(...): what
+# a failed try printed, such as GitHub's answer, goes to standard error with
+# this script's own messages.
 set -uo pipefail
 
+said="$(mktemp)"
+trap 'rm -f "${said}"' EXIT
 for try in 1 2 3; do
-    "$@" && exit 0
+    "$@" > "${said}" && { cat "${said}"; exit 0; }
     status=$?
+    cat "${said}" >&2
     if (( try < 3 )); then
         echo "::warning::Try ${try} of 3 failed (exit ${status}), next one in 30 s: $*" >&2
         sleep 30

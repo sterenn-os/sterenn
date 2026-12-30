@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# dnf5 for the builds, before Fedora's in their PATH: a mirror that fails must
+# not cost a build of an hour. A step whose downloads fail is tried again for
+# some minutes, with the packages' lists read anew. Nothing is installed until
+# every download has ended. Any other failure stops the build at once.
+set -uo pipefail
+
+said="$(mktemp)"
+trap 'rm -f "${said}"' EXIT
+again=()
+for wait in 30 60 120 240 0; do
+    { { "${DNF5:-/usr/bin/dnf5}" "${again[@]}" "$@" | tee -a "${said}"; } 2>&1 >&3 | tee -a "${said}" >&2; } 3>&1 && exit 0
+    status=$?
+    grep -q '^Failed to download ' "${said}" || break
+    (( wait > 0 )) || break
+    echo "::warning::A download of dnf5 failed, trying again in ${wait} s" >&2
+    sleep "${wait}"
+    again=(--refresh)
+    : > "${said}"
+done
+exit "${status}"
