@@ -332,11 +332,13 @@ uploads the ISO to Cloudflare R2 once `stable` has moved.
 - New versions of image-builder are major ones: Renovate proposes them, a
   person merges them.
 - **To go back** to an ISO of each image, made with the tool used before:
-  revert the pull request "ISO: Build one ISO with image-builder", which holds the publishing and the website too.
+  revert the pull request "ISO: Build one ISO with image-builder", which holds
+  the publishing and the website too.
 - **A version from before the single ISO** has a website with a second
-  download, for NVIDIA, whose file is gone. After a recall to one, that button
-  fails until the next promotion: deploy the website by hand from a branch
-  ("A website fix sooner", above).
+  download, for NVIDIA, whose file is deleted when an ISO is published. While
+  such a version is `stable` (the first single ISO, or a recall), deploy the
+  website by hand from a branch right after the ISO ("A website fix sooner",
+  above).
 
 ## COSMIC updates
 

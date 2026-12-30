@@ -374,7 +374,6 @@ jobs:
       id-token: write  # its attest jobs
       packages: read
       issues: write
-      pull-requests: read
     uses: ./.github/workflows/build-live-iso.yml
     with:
       image_tag: ${{ needs.pick.outputs.version }}
@@ -546,11 +545,8 @@ jobs:
 
       - name: Check that stable is still the version of the ISO
         env:
-          IMAGES: ${{ needs.pick.outputs.images }}
-        run: |
-          refs="$(jq -r 'map("\(.image)@\(.digest)") | join(" ")' <<< "${IMAGES}")"
-          read -ra images <<< "${refs}"
-          .github/scripts/still-stable.sh "${images[@]}"
+          IMAGE: ${{ needs.iso.outputs.image }}
+        run: .github/scripts/still-stable.sh "${IMAGE}"
 
       - name: Upload ISO to Cloudflare R2
         env:

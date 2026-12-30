@@ -268,11 +268,11 @@ msgstr "Scarica Sterenn OS"
 msgid "Live ISO: try it before installing."
 msgstr "ISO live: provalo prima di installarlo."
 
-msgid "about <span data-iso-size>5.8</span> GB"
-msgstr "circa <span data-iso-size>5,8</span>&nbsp;GB"
-
 msgid "Download the live ISO"
 msgstr "Scarica la ISO live"
+
+msgid "about <span data-iso-size>5.8</span> GB"
+msgstr "circa <span data-iso-size>5,8</span>&nbsp;GB"
 
 msgid "x86-64"
 msgstr "x86-64"
@@ -506,9 +506,6 @@ msgstr "Il programma di installazione chiede anche il tuo nome e una password: f
 
 msgid "Sterenn OS then starts by default. To start Windows, use the key of step 4 and pick <em>Windows Boot Manager</em>."
 msgstr "Poi Sterenn OS parte per impostazione predefinita. Per avviare Windows, usa il tasto del passo 4 e scegli <em>Windows Boot Manager</em>."
-
-msgid "Yes"
-msgstr "Yes"
 
 msgid "Welcome"
 msgstr "Benvenuti"

@@ -332,8 +332,8 @@ msgstr "Revisar"
 msgid "Installation guide"
 msgstr "Guía de instalación"
 
-msgid "Keep Windows next to it, choose where to install, the NVIDIA key."
-msgstr "Conservar Windows al lado, elegir dónde instalar, la clave de NVIDIA."
+msgid "Keep Windows next to it, choose where to install."
+msgstr "Conservar Windows al lado, elegir dónde instalar."
 
 msgid "Control Center"
 msgstr "Centro de control"

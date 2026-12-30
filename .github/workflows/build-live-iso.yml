@@ -24,6 +24,10 @@ on:
         description: "Attest the ISO, when it will be published"
         type: boolean
         required: true
+    outputs:
+      image:
+        description: "The image in the ISO, by digest"
+        value: ${{ jobs.build.outputs.image }}
   pull_request:
     branches:
       - main
@@ -85,9 +89,12 @@ jobs:
           persist-credentials: false
 
       # The image put in the ISO is signed with our key (cosign.pub): its digest
-      # checked here, and pulled by digest
+      # checked here, and pulled by digest. A version's tag can be moved: the
+      # image must say that it is that version.
       - name: Get the image
         id: image
+        env:
+          WANTED: ${{ inputs.image_tag }}
         run: |
           set -euo pipefail
           name="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}"
@@ -95,10 +102,15 @@ jobs:
           image="${name}@${digest}"
           .github/scripts/retry.sh cosign verify --key cosign.pub "${image}" >/dev/null
           .github/scripts/retry.sh sudo podman pull --quiet "${image}"
+          version="$(sudo podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "${image}")"
+          if [[ -n "${WANTED}" && "${version}" != "${WANTED}" ]]; then
+            echo "::error::${name}:${WANTED} is version ${version:-unknown}: no ISO of it"
+            exit 1
+          fi
           sudo podman tag "${image}" "${name}:${IMAGE_TAG}"
           {
             echo "image=${image}"
-            echo "version=$(sudo podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "${image}")"
+            echo "version=${version}"
           } | tee -a "${GITHUB_OUTPUT}"
 
       # The live session's own files as the image's commit has them, so the

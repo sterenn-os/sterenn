@@ -606,28 +606,30 @@ def images_apart(world):
     world.state["down"], world.state["runs"] = [], []
     still = ("promote-stable.yml", "publish-iso", "Check that stable is still the version of the ISO")
     iso = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": "sterenn-live-amd64"}
-    for versions, wanted in (((newer, newer), False), ((newer, weekly), False), ((weekly, newer), False), ((weekly, weekly), True)):
-        now(*versions)
-        status, text, _ = world.step(*still, iso | {"IMAGES": out["images"]})
-        check("the ISO goes online only while stable is its version, for both images", (status == 0) == wanted, (versions, text))
     by_hand = ("build-live-iso.yml", "publish", still[2])
     env = {"IMAGE_REGISTRY": "", "IMAGE_NAME": "", "IMAGE_TAG": "", "FOLLOW_TAG": "", "ISO_NAME": ""}
-    for version, wanted in ((weekly, True), (newer, False)):
-        status, text, _ = world.step(*by_hand, env | {"IMAGE": f"{STD}@{world.digest(STD, version)}"})
-        check("... the one made by hand too", (status == 0) == wanted, (version, text))
-    check("... and not when nothing says which images it holds", world.step(*still, iso | {"IMAGES": "[]"})[0] != 0)
+    now(weekly, weekly)
+    for step, given in ((still, iso), (by_hand, env)):
+        for image, wanted in ((f"{STD}@{world.digest(STD, weekly)}", True), (f"{STD}@{world.digest(STD, newer)}", False), ("", False)):
+            status, text, _ = world.step(*step, given | {"IMAGE": image})
+            check("the ISO goes online only while stable is the image in it", (status == 0) == wanted, (step[1], image, text))
 
     # What these steps get from the first job, without a condition
     jobs = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]
-    publish = yaml.safe_load((FLOWS / "build-live-iso.yml").read_text())["jobs"]["publish"]
+    live_iso = yaml.safe_load((FLOWS / "build-live-iso.yml").read_text())
+    publish = live_iso["jobs"]["publish"]
     check("never two uploads of the ISO at once", publish["concurrency"] == jobs["publish-iso"]["concurrency"]
           == {"group": "publish-live-iso", "cancel-in-progress": False}, publish["concurrency"])
     for job, name, wanted in (
             ("promote", "Promote", {name.upper(): f"${{{{ matrix.{name} }}}}" for name in ("image", "digest", "left")}),
-            ("publish-iso", still[2], {"IMAGES": "${{ needs.pick.outputs.images }}"}),
+            ("publish-iso", still[2], {"IMAGE": "${{ needs.iso.outputs.image }}"}),
             ("publish", still[2], {"IMAGE": "${{ needs.build.outputs.image }}"})):
         step = next(step for step in (jobs | {"publish": publish})[job]["steps"] if step.get("name") == name)
         check(f"{job} works on what the first job picked", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
+    check("the ISO's image is the one its build pulled", live_iso[True]["workflow_call"]["outputs"]["image"]["value"]
+          == "${{ jobs.build.outputs.image }}")
+    check("no ISO goes online by hand before it is attested and installed",
+          {"build", "attest", "attest-sbom", "install_test"} <= set(publish["needs"]) and "always()" not in publish["if"], publish["needs"])
     check("promote may read the runs", "actions" in jobs["promote"]["permissions"])
     for recall, moved, wanted in (("true", "success", True), ("true", "failure", True), ("true", "cancelled", True),
                                   ("true", "skipped", False), ("false", "success", False)):
@@ -738,15 +740,22 @@ def iso_images(world):
     image = f"{STD}@{picked}"
 
     world.write()
-    status, text, out = world.step(*get, env, here)
+    status, text, out = world.step(*get, env | {"WANTED": ""}, here)
     check("the ISO holds the stable image, by digest", status == 0 and out == {"image": image, "version": "45.20261220"}, text)
     pulled = [call[-1] for call in world.called("podman", "pull")]
     check("... and pulled so", pulled == [image], pulled)
     world.state["signed"].remove(picked)
     world.write()
-    status, text, out = world.step(*get, env, here)
+    status, text, out = world.step(*get, env | {"WANTED": ""}, here)
     check("an image without our signature makes no ISO", status != 0 and not out, text)
     world.state["signed"].append(picked)
+    moved = world.digest(STD, "45.20261222")
+    for tag, version, wanted in (("45.20261220",) * 2 + (True,), ("45.20261222", "45.20261220", False)):
+        world.state["tags"][STD][tag] = world.digest(STD, version)
+        world.write()
+        status, text, out = world.step(*get, env | {"IMAGE_TAG": tag, "WANTED": tag}, here)
+        check("a version's tag that holds another version makes no ISO", (status == 0, bool(out)) == (wanted, wanted), (tag, text))
+    world.state["tags"][STD]["45.20261222"] = moved
 
     # Two commits: the image's, then main's
     git = world.git

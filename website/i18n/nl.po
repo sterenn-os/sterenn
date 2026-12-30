@@ -268,11 +268,11 @@ msgstr "Sterenn OS downloaden"
 msgid "Live ISO: try it before installing."
 msgstr "Live-ISO: probeer het voor je het installeert."
 
-msgid "about <span data-iso-size>5.8</span> GB"
-msgstr "ongeveer <span data-iso-size>5,8</span> GB"
-
 msgid "Download the live ISO"
 msgstr "De live-ISO downloaden"
+
+msgid "about <span data-iso-size>5.8</span> GB"
+msgstr "ongeveer <span data-iso-size>5,8</span> GB"
 
 msgid "x86-64"
 msgstr "x86-64"
@@ -506,9 +506,6 @@ msgstr "Het installatieprogramma vraagt ook je naam en een wachtwoord: daarmee w
 
 msgid "Sterenn OS then starts by default. To start Windows, use the key of step 4 and pick <em>Windows Boot Manager</em>."
 msgstr "Sterenn OS start daarna standaard. Om Windows te starten, gebruik je de toets van stap 4 en kies je <em>Windows Boot Manager</em>."
-
-msgid "Yes"
-msgstr "Yes"
 
 msgid "Welcome"
 msgstr "Welkom"

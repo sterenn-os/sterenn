@@ -52,7 +52,7 @@ pub const TEXTS: &[&str] = &[
     "{} things to look at before installing",
     "Review",
     "Installation guide",
-    "Keep Windows next to it, choose where to install, the NVIDIA key.",
+    "Keep Windows next to it, choose where to install.",
 ];
 
 /// How a check went
