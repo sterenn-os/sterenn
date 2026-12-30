@@ -145,7 +145,7 @@ ujust toggle-updates
 ## Der NVIDIA-Treiber lädt nicht {#nvidia | NVIDIA}
 Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie das **Kontrollzentrum** und dann **NVIDIA-Treiber** unter **Ihr Computer**: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe [NVIDIA-Grafikkarten](../devices/#nvidia).
 
-Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte (GTX 16xx, RTX 20xx und neuer) installiert? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf **Verwenden**.
+Sie haben nach der Installation eine NVIDIA-Karte (GTX 16xx, RTX 20xx und neuer) eingebaut? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf **Verwenden**.
 
 ## Hilfe von Vertrauten holen {#remote-help | Hilfe von Vertrauten}
 Eine Vertrauensperson kann Ihren Bildschirm aus der Ferne sehen und Sie anleiten, solange Sie telefonieren, mit RustDesk, einer freien und kostenlosen App. Außerhalb der Hilfe läuft nichts: Die Seite startet RustDesk und beendet es.

@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Attaches to a release the files that check its live ISOs: each ISO's
+# Attaches to a release the files that check its live ISO: the ISO's
 # checksum, the checksum's signature, the ISO's build provenance and its SBOM
 # (the file, and the attestation it comes from). Run by promote-stable.yml
 # and build-live-iso.yml once the ISOs are online.

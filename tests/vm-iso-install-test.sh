@@ -1,17 +1,14 @@
 #!/usr/bin/bash
 # ISO install test: installs Sterenn OS from the live ISO with its Anaconda
 # installer (a kickstart that keeps the ISO's own settings) on an empty
-# virtual disk, then boots it with Secure Boot and checks what a person would
-# see: clean boot, updates followed, btrfs, time zone, keyboard, clock, login.
-# Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
-#   <image ref>: the image installed systems should follow (e.g. ...:stable)
-#   EXPECTED_VERSION: the version of the image in the ISO
-#   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the layout
-#     chosen in the installer. With 4 GB of memory and 2 processors
+# virtual disk, then boots it with Secure Boot and checks what a person sees.
+# Usage: tests/vm-iso-install-test.sh <iso> <image to follow> <output dir>
+#   EXPECTED_VERSION: the version in the ISO
+#   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the
+#     installer's layout. With 4 GB of memory and 2 processors
 #   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone, the
 #     clock in local time, the ISO on a USB stick and "Basic Graphics Mode"
-#   NVIDIA=1: a graphics card that looks like NVIDIA's, for which the installer
-#     must choose the NVIDIA edition
+#   NVIDIA=1: a card like NVIDIA's, the installer must choose its edition
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR

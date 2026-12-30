@@ -6,9 +6,9 @@
 # (docs/maintaining.md, "Recall a stable").
 #
 # sterenn and sterenn-nvidia move together, once each one passed an update
-# test and the install test of its live ISO, and sterenn the journeys of a
+# test and its install from the live ISO, and sterenn the journeys of a
 # family (journeys.yml). The tags are copied by digest, so the signature made
-# by build.yml stays valid. Then the tested ISOs go online, the release notes
+# by build.yml stays valid. Then the tested ISO goes online, the release notes
 # are written and the website follows.
 name: Promote stable image
 
@@ -24,7 +24,7 @@ on:
         required: false
         default: ""
       skip_tests:
-        description: "Promote without the update and ISO tests (e.g. to roll stable back quickly). The ISOs are rebuilt afterwards."
+        description: "Promote without the update and ISO tests (e.g. to roll stable back quickly). The ISO is rebuilt afterwards."
         type: boolean
         required: false
         default: false
@@ -346,7 +346,7 @@ jobs:
           title: ${{ matrix.name }} ${{ matrix.from }} → ${{ needs.pick.outputs.version }}
 
   # What a family does with the computer, in the new version (beside the
-  # ISOs, which take longer): stable does not move when a journey fails.
+  # ISO, which takes longer): stable does not move when a journey fails.
   # sterenn alone: sterenn-nvidia adds a driver to the same system.
   journeys:
     name: Journeys
@@ -359,13 +359,13 @@ jobs:
       tag: ${{ needs.pick.outputs.version }}
       revision: ${{ needs.pick.outputs.revision }}
 
-  # The live ISOs of the new version, installed and started in a virtual
-  # machine as from a USB stick, before stable moves: people install with
-  # them. Published below once stable has moved. With a tag given by hand,
-  # they are only tested: their provenance would not name that tag, which
-  # chose the image inside. build-live-iso.yml then builds those to publish.
+  # The live ISO of the new version, installed and started in virtual
+  # machines as from a USB stick, before stable moves: people install with
+  # it. Published below once stable has moved. With a tag given by hand, it
+  # is only tested: its provenance would not name that tag, which chose the
+  # images inside. build-live-iso.yml then builds the one to publish.
   iso:
-    name: Live ISOs
+    name: Live ISO
     needs: pick
     if: needs.pick.outputs.promote == 'true' && !inputs.skip_tests
     permissions:
@@ -380,12 +380,12 @@ jobs:
       image_tag: ${{ needs.pick.outputs.version }}
       attest: ${{ inputs.source_tag == '' }}
 
-  # The ISOs tested above go online after stable has moved: when they would
+  # The ISO tested above goes online after stable has moved: when it would
   # not fit in the free storage, stable stays too, or the website would offer
-  # the older ones beside the new release. Not with a tag given by hand: a
+  # the older one beside the new release. Not with a tag given by hand: a
   # recall must not wait for room.
   iso-room:
-    name: Check the room for the ISOs
+    name: Check the room for the ISO
     needs: [pick, iso]
     if: ${{ !cancelled() && needs.iso.result == 'success' && !inputs.source_tag }}
     runs-on: ubuntu-26.04
@@ -395,6 +395,9 @@ jobs:
     permissions:
       contents: read
       issues: write  # R2 size alert
+    env:
+      # As build-live-iso.yml names it
+      ISO_NAME: ${{ github.event.repository.name }}-live-amd64
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -404,14 +407,12 @@ jobs:
             .github/actions/failure-issue
             .github/scripts
 
-      - name: Download the sizes of the run's ISOs
+      - name: Download the ISO's size
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: iso-size-*
-          path: iso-sizes
-          merge-multiple: true
+          name: iso-size-${{ env.ISO_NAME }}
 
-      - name: Compare them with the room left
+      - name: Compare it with the room left
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -419,7 +420,7 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/upload-iso.sh --check iso-sizes
+        run: .github/scripts/upload-iso.sh --check "${ISO_NAME}.size"
 
   promote:
     name: Promote ${{ matrix.name }}
@@ -508,24 +509,20 @@ jobs:
           .github/scripts/retry.sh cosign verify --key cosign.pub "${IMAGE}:stable" >/dev/null
           echo "- \`${IMAGE}:stable\` is ${VERSION} (\`${DIGEST}\`)" >> "${GITHUB_STEP_SUMMARY}"
 
-  # The ISOs tested above go online, now that they install the current stable
+  # The ISO tested above goes online, now that it installs the current stable
   publish-iso:
-    name: Publish the ${{ matrix.name }} live ISO
+    name: Publish the live ISO
     needs: [pick, iso, promote]
     if: ${{ !cancelled() && needs.promote.result == 'success' && needs.iso.result == 'success' && !inputs.source_tag }}
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     # The signing key and the R2 keys (main branch only, see build.yml)
     environment: release
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.pick.outputs.images) }}
     permissions:
       contents: read
       issues: write  # R2 size alerts
     env:
-      ISO_NAME: ${{ matrix.name }}-live-amd64
+      ISO_NAME: ${{ github.event.repository.name }}-live-amd64
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -543,21 +540,16 @@ jobs:
           name: ${{ env.ISO_NAME }}-iso
           path: output
 
-      - name: Download the sizes of the run's ISOs
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: iso-size-*
-          path: iso-sizes
-          merge-multiple: true
-
       - name: Check that stable is still the version of the ISO
         env:
-          IMAGE: ${{ matrix.image }}
-          DIGEST: ${{ matrix.digest }}
+          IMAGES: ${{ needs.pick.outputs.images }}
         run: |
-          now="$(.github/scripts/read-image.sh "${IMAGE}:stable" digest)"
-          [[ "${now}" == "${DIGEST}" ]] \
-            || { echo "::error::${IMAGE}:stable has moved since (now ${now:-gone}): these ISOs would put an older version online"; exit 1; }
+          images="$(jq -er '.[] | "\(.image) \(.digest)"' <<< "${IMAGES}")"
+          while read -r image digest; do
+            now="$(.github/scripts/read-image.sh "${image}:stable" digest)"
+            [[ "${now}" == "${digest}" ]] \
+              || { echo "::error::${image}:stable has moved since (now ${now:-gone}): this ISO would put an older version online"; exit 1; }
+          done <<< "${images}"
 
       - name: Upload ISO to Cloudflare R2
         env:
@@ -571,7 +563,7 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/upload-iso.sh output "${ISO_NAME}" iso-sizes
+        run: .github/scripts/upload-iso.sh output "${ISO_NAME}"
 
       - name: Keep the signed checksum for the release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -581,7 +573,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Promoted by hand without the tests, or to the tag given: the ISOs are
+  # Promoted by hand without the tests, or to the tag given: the ISO is
   # built from the new stable, attested, tested and published by
   # build-live-iso.yml on its own
   live-iso-later:
@@ -750,15 +742,15 @@ jobs:
             echo "| Build, unit tests, image checks and boot test of both images (published only if they pass) | passed${build:+ ([run](${build}))} |"
             echo "| Update of both images from the previous one, automatic update, rollback of sterenn | $(word "${UPDATE_TEST}") |"
             echo "| Journeys of a family in sterenn, in English and in French | $(word "${JOURNEYS}") |"
-            echo "| Live ISOs installed and started in a virtual machine | $(word "${ISO}") |"
-            echo "| Room online for these ISOs | $(word "${ISO_ROOM}") |"
+            echo "| Live ISO installed and started in virtual machines | $(word "${ISO}") |"
+            echo "| Room online for this ISO | $(word "${ISO_ROOM}") |"
             echo
             echo "| Then | Result |"
             echo "| --- | --- |"
             echo "| stable moved | $(word "${PROMOTE}") |"
-            echo "| Live ISOs online | $(word "${PUBLISH_ISO}") |"
+            echo "| Live ISO online | $(word "${PUBLISH_ISO}") |"
             echo "| Release notes and README | $(word "${RELEASE_NOTES}") |"
-            echo "| ISO checksums, provenance and SBOMs on the release | $(word "${RELEASE_FILES}") |"
+            echo "| ISO checksum, provenance and SBOM on the release | $(word "${RELEASE_FILES}") |"
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Report the result

@@ -875,7 +875,7 @@ picture { display: contents; }
 
 .extras + .more { justify-content: center; margin-top: 56px; }
 
-/* Download panel: the two editions side by side, one button */
+/* Download panel: one button, the size beside it */
 .download {
   margin: 0 0 56px;
   padding: 32px;
@@ -891,63 +891,12 @@ picture { display: contents; }
 
 .download > p { margin: 0 0 22px; color: var(--muted); }
 
-.editions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0 0 20px;
-  padding: 0;
-  border: 0;
-}
-
-.edition {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  cursor: pointer;
-  transition: border-color .15s, background-color .15s;
-}
-
-.edition:hover { border-color: var(--text); }
-
-.edition:has(input:checked) {
-  border-color: var(--button);
-  box-shadow: inset 0 0 0 1px var(--button);
-}
-
-.edition:has(input:focus-visible) {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.edition input {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--button);
-}
-
-.edition strong { display: block; font-weight: 600; }
-.edition small { display: block; color: var(--muted); font-size: var(--fs-sm); }
-
-.edition .size {
-  margin-left: auto;
+.download .size {
+  display: inline-block;
+  margin: 8px 14px 0;
   color: var(--muted);
   font-size: var(--fs-sm);
   white-space: nowrap;
-}
-
-.download .note-nvidia {
-  margin: 16px 0 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  line-height: 1.45;
 }
 
 .fine,
@@ -957,13 +906,10 @@ picture { display: contents; }
   font-size: var(--fs-xs);
 }
 
-/* The installation guide has the same panel in its download step. A step
-   is narrower than the home page: the size goes under the name. */
+.download .size + .fine { margin-top: 16px; }
+
+/* The installation guide has the same panel in its download step */
 .steps .download { margin: 16px 0 0; padding: 20px; }
-.steps .download .editions { margin-bottom: 16px; }
-.steps .edition { flex-wrap: wrap; row-gap: 2px; }
-.steps .edition > span:not(.size) { flex: 1; }
-.steps .edition .size { flex-basis: 100%; margin-left: 30px; }
 
 /* Home: installation in three steps, each on a pale tile, its number first */
 .steps3 {
@@ -995,9 +941,8 @@ picture { display: contents; }
 .steps3 p { margin: 0; color: var(--muted); }
 
 /* A narrow column (the home page's install part beside its title): the
-   choices and the steps one under the other */
+   steps one under the other */
 @container (max-width: 640px) {
-  .editions,
   .steps3 { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -2435,7 +2380,6 @@ input:focus-visible + .point {
   .extras,
   .steps3 { grid-template-columns: 1fr; gap: 12px; }
   .extras { gap: 32px; margin-top: 56px; }
-  .editions { grid-template-columns: 1fr; }
   .footer-cols { grid-template-columns: repeat(3, 1fr); }
   .footer-cols > div:first-child { grid-column: 1 / -1; }
 }
@@ -2462,9 +2406,9 @@ input:focus-visible + .point {
   .split > .intro { font-size: var(--fs-lead); }
   .download { padding: 20px; margin-bottom: 48px; }
   .download .button { width: 100%; }
-  /* In a step, the two choices are the frame */
+  .download .size { margin-right: 0; margin-left: 0; }
+  /* A step is narrow: no frame in it */
   .steps .download { margin-bottom: 0; padding: 0; background: none; }
-  .steps .edition { padding: 14px 16px; }
   .block .steps > li { padding-left: 48px; }
   .footer-cols { grid-template-columns: 1fr 1fr; padding-top: 48px; }
   .docs { padding-top: 40px; }
@@ -2569,7 +2513,6 @@ input:focus-visible + .point {
   .tile::after { display: none; }
   .tile,
   .reasons article { border: 1px solid CanvasText; }
-  .edition:has(input:checked),
   .reason input:checked + .point,
   .doc-nav a[aria-current],
   .doc-toc a[aria-current],

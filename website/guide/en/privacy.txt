@@ -87,7 +87,7 @@ Did it arrive whole? Compare its checksum with the one in its `.sha256` file, wh
 - **On a Mac**: `shasum -a 256 sterenn-live-amd64.iso`
 - **On Linux**: `sha256sum -c sterenn-live-amd64.iso.sha256`, which compares by itself
 
-Does it come from the project? The checksum of each live ISO is signed with the project key, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download the ISO, its `.sha256` file and its `.sha256.sigstore.json` signature into the same folder. The commands below, typed in that folder, fetch the key and check them with [cosign](https://github.com/sigstore/cosign). For the NVIDIA ISO, use the `sterenn-nvidia-live-amd64` names.
+Does it come from the project? The checksum of each live ISO is signed with the project key, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download the ISO, its `.sha256` file and its `.sha256.sigstore.json` signature into the same folder. The commands below, typed in that folder, fetch the key and check them with [cosign](https://github.com/sigstore/cosign).
 
 ::: expert
 ```

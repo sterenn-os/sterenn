@@ -1,7 +1,7 @@
 ---
 # Project website on GitHub Pages: https://sterenn-os.org/
 # Needs Settings > Pages > Source set to "GitHub Actions".
-# The website follows the stable image, as the live ISOs do: it is built from
+# The website follows the stable image, as the live ISO does: it is built from
 # the commit stable was built from (its revision label) and deployed after
 # each stable promotion, weekly or by hand, so its text describes what a new
 # install gets and every screenshot comes from that image

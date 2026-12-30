@@ -54,7 +54,7 @@ came from at the next restart. To keep that system in the boot menu, run
 
 `stable` moves every Tuesday to a `testing` build at least 3 days old, once it
 has passed its tests in virtual machines: the update from the current `stable`,
-the installation from the live ISOs and a family's everyday use. The maintainer
+the installation from the live ISO and a family's everyday use. The maintainer
 can promote a newer build sooner, after the same tests.
 `testing` gets every daily build, and `dev` every merged change: switch with
 `ujust switch-channel testing` (or `dev`) to get changes sooner.

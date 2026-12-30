@@ -137,18 +137,6 @@
       "schedule": ["* 0-7 * * 1"]
     },
     {
-      // Paused: titanoboa's main (5c457c3, "Only use container images")
-      // dropped the Justfile build-live-iso.yml runs, and Bluefin's ISOs stay
-      // on the same commit as ours. upstream-ages.py (fedora-fixes.yml) says
-      // when projectbluefin/iso moves. Turning this back on is part of
-      // migrating build-live-iso.yml then.
-      "description": "titanoboa, the live ISO builder (no releases: latest main commit), paused until Bluefin's ISO moves to its rewrite",
-      "matchDepNames": ["https://github.com/ublue-os/titanoboa"],
-      "groupName": "titanoboa",
-      "schedule": ["* 0-7 * * 1"],
-      "enabled": false
-    },
-    {
       // Supply chain, as for releases above: digests and commits have no
       // release date to wait on (container images outside Docker Hub, git
       // references). Their weekly pull request keeps the value it opened
@@ -212,7 +200,7 @@
   // Starship and the Nerd Font symbols at a pinned release in
   // build_files/30-packages.sh, COSMIC's theme bundles at a pinned commit in
   // build_files/20-cosmic.sh, uupd and uwelcome at a pinned release in their
-  // build.sh, titanoboa at a pinned commit in
+  // build.sh, image-builder at a pinned release in
   // .github/workflows/build-live-iso.yml, Renovate (config validator) at a
   // pinned version and OpenSSF Scorecard at a pinned digest in
   // .github/workflows/lint.yml, chunkah at a pinned digest
@@ -312,15 +300,6 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/build-live-iso\\.yml$/"],
-      "matchStrings": [
-        "TITANOBOA_REPO: \"(?<depName>[^\"]+)\"\\s+TITANOBOA_REF: \"(?<currentDigest>[0-9a-f]{40})\""
-      ],
-      "datasourceTemplate": "git-refs",
-      "currentValueTemplate": "main"
-    },
-    {
-      "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
       "matchStrings": ["RENOVATE_VERSION: \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "renovate",
@@ -328,8 +307,8 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
-      "matchStrings": ["SCORECARD_IMAGE: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "managerFilePatterns": ["/^\\.github/workflows/(?:lint|build-live-iso)\\.yml$/"],
+      "matchStrings": ["(?:SCORECARD_IMAGE|IMAGE_BUILDER): (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
       "datasourceTemplate": "docker"
     },
     {

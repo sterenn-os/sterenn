@@ -1,10 +1,10 @@
 name: Check the published site
 # Every week, looks at what is published as anyone sees it:
 # - the website and the downloads (tests/check-live-site.py): certificates,
-#   pages, search, browser extensions, live ISOs against their signed
+#   pages, search, browser extensions, live ISO against its signed
 #   checksum, links to other sites,
 # - stable (.github/scripts/check-stable.sh): signatures and provenance of
-#   the images and of the ISOs, the same version everywhere,
+#   the images and of the ISO, the same version everywhere,
 # - what others say of the project (tests/check-published-state.py): OpenSSF
 #   Scorecard and Best Practices, the end of the domain's registration and its
 #   mail records, internet.nl.
@@ -49,25 +49,24 @@ jobs:
           # be careful when upgrading major versions
           cosign-release: 'v3.1.6'
 
-      # As the install page tells (the checksums are compared below)
-      - name: Signatures of the ISOs' checksums
+      # As the install page tells (the checksum is compared below)
+      - name: Signature of the ISO's checksum
         run: |
           set -euo pipefail
-          for iso in sterenn-live-amd64.iso sterenn-nvidia-live-amd64.iso; do
-            for file in "${iso}.sha256" "${iso}.sha256.sigstore.json"; do
-              curl -fsS --retry 5 --retry-delay 10 --retry-all-errors \
-                -o "${RUNNER_TEMP}/${file}" "https://download.sterenn-os.org/${file}"
-            done
-            cosign verify-blob --key cosign.pub \
-              --bundle "${RUNNER_TEMP}/${iso}.sha256.sigstore.json" "${RUNNER_TEMP}/${iso}.sha256"
+          iso=sterenn-live-amd64.iso
+          for file in "${iso}.sha256" "${iso}.sha256.sigstore.json"; do
+            curl -fsS --retry 5 --retry-delay 10 --retry-all-errors \
+              -o "${RUNNER_TEMP}/${file}" "https://download.sterenn-os.org/${file}"
           done
+          cosign verify-blob --key cosign.pub \
+            --bundle "${RUNNER_TEMP}/${iso}.sha256.sigstore.json" "${RUNNER_TEMP}/${iso}.sha256"
 
-      # Whole ISOs once a week, read without keeping them
-      - name: Pages, extensions, ISOs and links
+      # The whole ISO once a week, read without keeping it
+      - name: Pages, extensions, ISO and links
         if: ${{ !cancelled() }}
         env:
-          ISOS: ${{ github.event_name != 'pull_request' && '--isos' || '' }}
-        run: python3 -I tests/check-live-site.py ${ISOS:+"${ISOS}"}
+          ISO: ${{ github.event_name != 'pull_request' && '--iso' || '' }}
+        run: python3 -I tests/check-live-site.py ${ISO:+"${ISO}"}
 
   stable:
     name: Look at stable from outside

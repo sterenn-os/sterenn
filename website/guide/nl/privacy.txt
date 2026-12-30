@@ -87,7 +87,7 @@ Is hij heel aangekomen? Vergelijk de controlesom met die in het bestand `.sha256
 - **Op een Mac**: `shasum -a 256 sterenn-live-amd64.iso`
 - **Op Linux**: `sha256sum -c sterenn-live-amd64.iso.sha256`, dat zelf vergelijkt
 
-Komt hij echt van het project? De controlesom van elke live-ISO is ondertekend met de sleutel van het project, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download de ISO, het bestand `.sha256` en de handtekening `.sha256.sigstore.json` in dezelfde map. De opdrachten hieronder, getypt in die map, halen de sleutel op en controleren alles met [cosign](https://github.com/sigstore/cosign). Gebruik voor de NVIDIA-ISO de namen `sterenn-nvidia-live-amd64`.
+Komt hij echt van het project? De controlesom van elke live-ISO is ondertekend met de sleutel van het project, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download de ISO, het bestand `.sha256` en de handtekening `.sha256.sigstore.json` in dezelfde map. De opdrachten hieronder, getypt in die map, halen de sleutel op en controleren alles met [cosign](https://github.com/sigstore/cosign).
 
 ::: expert
 ```

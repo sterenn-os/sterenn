@@ -42,9 +42,9 @@ better as an app they install, or as a page of the guide.
 | Fedora's images are followed by tag, every other image by digest | Each daily build has their latest fixes. Its provenance and its signed list of packages say what it took |
 | An image is not the same bit for bit when it is built again | It takes the packages of the day. Its signature, its list of packages and its provenance are what can be checked. Our own programs do come out the same |
 | Rust is Fedora's: for the image, for the development container, and for the coverage its floors are compared with | One compiler to follow. Only the theme tool, which leaves theme files and no program in the image, builds with the Rust project's own image |
-| The live ISO's tool stays at an older commit | Its newer versions build an ISO in another way. Moving means testing both editions' installs again |
+| One live ISO for both editions, and the installer picks the edition | Nobody has to know their graphics card before the download. The two images share most of their layers, so the ISO is much smaller than two |
 | The website is on GitHub Pages | A workflow of this repository publishes it, with no other account and no other secret |
-| One key signs the images and the ISOs' checksums. Only the jobs that publish from `main` can use it | Installed systems know one key. Changing it takes several steps ([maintaining.md](maintaining.md#change-the-signing-key)) |
+| One key signs the images and the ISO's checksum. Only the jobs that publish from `main` can use it | Installed systems know one key. Changing it takes several steps ([maintaining.md](maintaining.md#change-the-signing-key)) |
 
 ## For the people who use it
 

@@ -19,24 +19,18 @@ mapfile -t all_pages < <(cd "${src}" && find . -name index.html -printf '%P\n' |
 
 # Live ISO download: ISO_BASE_URL is the public URL of the R2 bucket. Until
 # it is set, link to the live ISO workflow runs (needs a GitHub login).
-# One ISO per image: sterenn, and sterenn-nvidia for NVIDIA cards.
 iso_name="sterenn-live-amd64.iso"
-iso_nvidia_name="sterenn-nvidia-live-amd64.iso"
 runs="https://github.com/sterenn-os/sterenn/actions/workflows/build-live-iso.yml?query=branch%3Amain+is%3Asuccess"
 
-# Size of each ISO online (Content-Length), shown next to the download button
-declare -A iso_sizes=()
+# Size of the ISO online (Content-Length), shown beside the download button
+iso_size=""
 if [[ -n "${ISO_BASE_URL:-}" ]]; then
-  for kind in main nvidia; do
-    name="${iso_name}"
-    [[ "${kind}" == nvidia ]] && name="${iso_nvidia_name}"
-    bytes="$(curl -fsSIL --retry 2 --max-time 20 "${ISO_BASE_URL%/}/${name}" 2>/dev/null \
-      | tr -d '\r' | awk 'tolower($1) == "content-length:" { n = $2 } END { print n }' || true)"
-    if [[ "${bytes}" =~ ^[0-9]+$ ]] && (( bytes > 100000000 )); then
-      iso_sizes[${kind}]="$(awk -v b="${bytes}" 'BEGIN { printf "%.1f", b / 1e9 }')"
-      echo "${name}: ${iso_sizes[${kind}]} GB"
-    fi
-  done
+  bytes="$(curl -fsSIL --retry 2 --max-time 20 "${ISO_BASE_URL%/}/${iso_name}" 2>/dev/null \
+    | tr -d '\r' | awk 'tolower($1) == "content-length:" { n = $2 } END { print n }' || true)"
+  if [[ "${bytes}" =~ ^[0-9]+$ ]] && (( bytes > 100000000 )); then
+    iso_size="$(awk -v b="${bytes}" 'BEGIN { printf "%.1f", b / 1e9 }')"
+    echo "${iso_name}: ${iso_size} GB"
+  fi
 fi
 
 # Desktop screenshots for the screenshots page and the home page preview,
@@ -191,21 +185,18 @@ done
 for page in "${all_pages[@]}"; do
   mkdir -p "$(dirname "${out}/${page}")"
   if [[ -n "${ISO_BASE_URL:-}" ]]; then
-    sed -e "s|@ISO_NVIDIA_URL@|${ISO_BASE_URL%/}/${iso_nvidia_name}|g" \
-        -e "s|@ISO_URL@|${ISO_BASE_URL%/}/${iso_name}|g" \
-      "${src}/${page}" > "${out}/${page}"
-    # The size of the ISOs online, in GB with one decimal (a decimal comma
+    sed -e "s|@ISO_URL@|${ISO_BASE_URL%/}/${iso_name}|g" "${src}/${page}" > "${out}/${page}"
+    # The size of the ISO online, in GB with one decimal (a decimal comma
     # in every language but English). The size written in the page stays if
     # it cannot be read
-    for kind in main nvidia; do
-      size="${iso_sizes[${kind}]:-}"
-      [[ -n "${size}" ]] || continue
+    if [[ -n "${iso_size}" ]]; then
+      size="${iso_size}"
       [[ -f "${root}/website/i18n/${page%%/*}.po" ]] && size="${size/./,}"
-      sed -i "s|<span data-iso-size=\"${kind}\">[^<]*</span>|<span data-iso-size=\"${kind}\">${size}</span>|" "${out}/${page}"
-    done
+      sed -i "s|<span data-iso-size>[^<]*</span>|<span data-iso-size>${size}</span>|" "${out}/${page}"
+    fi
   else
     sed -e 's|<!-- checksum -->.*<!-- /checksum -->||' \
-        -e "s|@ISO_NVIDIA_URL@|${runs}|g" -e "s|@ISO_URL@|${runs}|g" \
+        -e "s|@ISO_URL@|${runs}|g" \
       "${src}/${page}" > "${out}/${page}"
   fi
   # The version in the home pages' structured data (render.py): the stable

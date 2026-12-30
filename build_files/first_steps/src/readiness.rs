@@ -25,7 +25,7 @@ pub const TEXTS: &[&str] = &[
     "Graphics card",
     "{}: the driver is already in the system.",
     "{}: the NVIDIA driver is ready.",
-    "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver.",
+    "{}: the installer adds NVIDIA’s own driver.",
     "{}: no driver, the picture may be slow.",
     "Memory",
     "{} GB: too little, 4 GB is the minimum.",
@@ -305,9 +305,7 @@ pub fn graphics(pci: &[Pci], nvidia: Option<NvidiaCard>) -> Check {
             ("0x10de", Some("nvidia")) => (Status::Good, tr("{}: the NVIDIA driver is ready.")),
             ("0x10de", Some(_)) if nvidia == Some(NvidiaCard::Offered) => (
                 Status::Info,
-                tr(
-                    "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver.",
-                ),
+                tr("{}: the installer adds NVIDIA’s own driver."),
             ),
             _ => (Status::Good, tr("{}: the driver is already in the system.")),
         };
@@ -524,9 +522,9 @@ mod tests {
         // Only the card to look at
         assert!(
             both.caption
-                .starts_with("NVIDIA GeForce RTX 4070. For games")
+                .starts_with("NVIDIA GeForce RTX 4070: the installer")
         );
-        // Nothing to switch to: a card that NVIDIA's driver no longer
+        // Nothing to add: a card that NVIDIA's driver no longer
         // supports, and the NVIDIA edition before its key is allowed
         for nvidia in [NvidiaCard::Older, NvidiaCard::InUse] {
             let checked = graphics(std::slice::from_ref(&nouveau), Some(nvidia));

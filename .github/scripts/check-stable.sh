@@ -1,13 +1,14 @@
 #!/usr/bin/bash
 # The published stable, checked from outside as its users can: both images
-# and both live ISOs signed with our key, built by our workflows from one
+# and the live ISO signed with our key, built by our workflows from one
 # commit of the default branch, of the same version as the latest release and
 # the README.
 #
-# Usage: check-stable.sh <image>... (without a tag: ghcr.io/sterenn-os/sterenn)
+# Usage: check-stable.sh <image>... (without a tag: ghcr.io/sterenn-os/sterenn,
+#   first the one the ISO is named after)
 #   Prints one "::error::" line per problem, returns 1 if there is one.
 # Environment: GH_TOKEN, GH_REPO, DEFAULT_BRANCH, ISO_BASE_URL (where the
-# ISOs are), README (default: README.md).
+# ISO is), README (default: README.md).
 set -euo pipefail
 
 retry=.github/scripts/retry.sh
@@ -55,19 +56,17 @@ jq -e --arg version "F${versions[0]}" '[.name, .body] | any(contains($version))'
     || problem "The latest release, ${release}, does not name the version of stable, F${versions[0]}"
 
 builder="https://github.com/${workflows}/build-live-iso.yml@refs/heads/${DEFAULT_BRANCH}"
-for image in "$@"; do
-    iso="${image##*/}-live-amd64.iso"
-    try "The checksum of ${iso} could not be downloaded" \
-        curl -fsS -o "${work}/${iso}.sha256" "${ISO_BASE_URL}/${iso}.sha256" || continue
-    digest="$(cut -d ' ' -f 1 "${work}/${iso}.sha256")"
-    # The provenance, as the release gives it for the ISO that is online
-    try "The provenance of ${iso} could not be downloaded from ${release}" \
-        gh release download "${release}" -R "${GH_REPO}" -D "${work}" --clobber -p "${iso}.intoto.jsonl" || continue
-    try "The provenance in ${release} could not be verified for the ${iso} online" \
-        cosign verify-blob-attestation --bundle "${work}/${iso}.intoto.jsonl" \
-        --digest "${digest}" --digestAlg sha256 --type slsaprovenance1 \
-        --certificate-identity "${builder}" \
-        --certificate-oidc-issuer https://token.actions.githubusercontent.com || true
-    echo "${iso}: ${digest}, provenance of ${release}"
-done
+iso="${1##*/}-live-amd64.iso"
+try "The checksum of ${iso} could not be downloaded" \
+    curl -fsS -o "${work}/${iso}.sha256" "${ISO_BASE_URL}/${iso}.sha256" || exit 1
+digest="$(cut -d ' ' -f 1 "${work}/${iso}.sha256")"
+# The provenance, as the release gives it for the ISO that is online
+try "The provenance of ${iso} could not be downloaded from ${release}" \
+    gh release download "${release}" -R "${GH_REPO}" -D "${work}" --clobber -p "${iso}.intoto.jsonl" || exit 1
+try "The provenance in ${release} could not be verified for the ${iso} online" \
+    cosign verify-blob-attestation --bundle "${work}/${iso}.intoto.jsonl" \
+    --digest "${digest}" --digestAlg sha256 --type slsaprovenance1 \
+    --certificate-identity "${builder}" \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com || true
+echo "${iso}: ${digest}, provenance of ${release}"
 exit "${errors}"

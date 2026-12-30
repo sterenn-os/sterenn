@@ -3,7 +3,6 @@
 
 - The images, whatever digest we have pinned, and the package repositories
   outside Fedora's: their last change, against the days it may take.
-- The tool that makes the ISO, held back like that of projectbluefin/iso.
 - The kernel of the stable and testing images: how long Fedora has had a newer
   one. Fedora's advisories do not tell: a kernel that fixes a serious flaw can
   come with none, and a new one takes the place of the last, whose age is lost.
@@ -33,7 +32,6 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 CONTAINERFILE = HERE.parent.parent / "Containerfile"
-ISO_WORKFLOW = HERE.parent / "workflows/build-live-iso.yml"
 TITLE = "Upstreams that stopped moving"
 # Days between two builds, with a margin. By their name in the Containerfile:
 # the base image is built every day, Homebrew's every week at least
@@ -50,8 +48,6 @@ REPOSITORIES = {
     "https://negativo17.org/repos/nvidia/fedora-{release}/x86_64": 45,
     "https://pkgs.tailscale.com/stable/fedora/x86_64": 45,
 }
-# Where projectbluefin/iso names the commit of titanoboa it builds with
-ISO_TOOL = "https://raw.githubusercontent.com/projectbluefin/iso/main/.github/workflows/reusable-build-iso-anaconda.yml"
 # Days since the build of the first newer kernel: Fedora tests one for a day
 # or two, NVIDIA's modules and the daily build take another. The weekly
 # promotion takes a testing build of 3 days before. Fedora can test a new series
@@ -108,17 +104,6 @@ def last_change(repomd):
 
 def fetch(url):
     return run("curl", "-fsSL", "--retry", "3", "--retry-all-errors", "--max-time", "60", url)
-
-
-def old_iso_tool(ours, theirs):
-    """The same as old() for the tool of the ISO, given our workflow and the
-    other project's"""
-    commit = re.search(r'TITANOBOA_REF: "([0-9a-f]{40})"', ours)
-    if not commit or "ublue-os/titanoboa" not in theirs:
-        raise ValueError("its commit is not where it was")
-    if commit[1] in theirs:
-        return []
-    return [("`ublue-os/titanoboa`", f"projectbluefin/iso no longer builds with {commit[1][:12]}, as we do", "-", "-")]
 
 
 def epoch(value):
@@ -225,7 +210,6 @@ def read_all(folder, names, now):
 
     for what, age, limit in watched(CONTAINERFILE.read_text()):
         read(what, lambda: old(what, age(what), limit, now))
-    read("ublue-os/titanoboa", lambda: old_iso_tool(ISO_WORKFLOW.read_text(), fetch(ISO_TOOL)))
     for image in names:
         for channel in KERNEL_DAYS:
             read(f"kernel of {image}:{channel}", lambda: old_kernels(
@@ -266,15 +250,6 @@ def self_test():
         raise AssertionError("a repository without a date passes")
     except ValueError:
         pass
-    ours, theirs = f'TITANOBOA_REF: "{"a1" * 20}"', "clone ublue-os/titanoboa, checkout "
-    assert old_iso_tool(ours, theirs + "a1" * 20) == []
-    assert "a1a1a1a1a1a1" in old_iso_tool(ours, theirs + "b2" * 20)[0][1]
-    for unread in (("", theirs), (ours, "404: Not Found")):
-        try:
-            old_iso_tool(*unread)
-        except ValueError:
-            continue
-        raise AssertionError(f"a commit that moved elsewhere passes: {unread}")
 
     # The age is the first missed kernel's: newer ones do not start it again
     missed = kernels("7.3.8-300.fc45", ("7.3.11-300.fc45", 1), ("7.3.9-300.fc45", 9), ("7.3.10-300.fc45", 4),
@@ -298,11 +273,11 @@ def self_test():
         return now - 99 * DAY
 
     with tempfile.TemporaryDirectory() as folder, mock.patch.dict(
-            globals(), built=stopped, changed=stopped, fetch=lambda _: "clone ublue-os/titanoboa, checkout main"):
+            globals(), built=stopped, changed=stopped):
         (Path(folder) / "sterenn.testing.kernels").write_text(missed)
         found, problems = read_all(Path(folder), ["sterenn"], now)
     expected = ("/fedora-bootc:", "/brew:", "/fedora:", "/akmods-nvidia-open:", "/multimedia/", "/nvidia/", "tailscale",
-                "titanoboa", "sterenn:testing")
+                "sterenn:testing")
     assert all(part in what for part, (what, *_) in zip(expected, found, strict=True)), found
     assert len(problems) == 1 and "sterenn:stable" in problems[0], problems
 

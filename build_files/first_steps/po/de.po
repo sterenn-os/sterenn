@@ -255,8 +255,8 @@ msgstr "{}: Der Treiber ist bereits im System."
 msgid "{}: the NVIDIA driver is ready."
 msgstr "{}: Der NVIDIA-Treiber ist bereit."
 
-msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver."
-msgstr "{}. Für Spiele wechseln Sie nach der Installation zur NVIDIA-Edition: ein Klick im Kontrollzentrum → NVIDIA-Treiber."
+msgid "{}: the installer adds NVIDIA’s own driver."
+msgstr "{}: Das Installationsprogramm fügt den Treiber von NVIDIA hinzu."
 
 msgid "{}: no driver, the picture may be slow."
 msgstr "{}: kein Treiber, die Anzeige kann langsam sein."

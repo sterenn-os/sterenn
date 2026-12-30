@@ -268,50 +268,23 @@ msgstr "Télécharger Sterenn OS"
 msgid "Live ISO: try it before installing."
 msgstr "ISO live : essayez-le avant de l’installer."
 
-msgid "Graphics card"
-msgstr "Carte graphique"
-
-msgid "AMD or Intel"
-msgstr "AMD ou Intel"
-
-msgid "Most computers"
-msgstr "La plupart des ordinateurs"
-
-msgid "about <span data-iso-size=\"main\">4.2</span> GB"
-msgstr "environ <span data-iso-size=\"main\">4,2</span>&nbsp;Go"
-
-msgid "NVIDIA"
-msgstr "NVIDIA"
-
-msgid "GTX 16xx, RTX 20xx and newer"
-msgstr "GTX 16xx, RTX 20xx et plus récentes"
-
-msgid "about <span data-iso-size=\"nvidia\">5.1</span> GB"
-msgstr "environ <span data-iso-size=\"nvidia\">5,1</span>&nbsp;Go"
+msgid "about <span data-iso-size>5.8</span> GB"
+msgstr "environ <span data-iso-size>5,8</span>&nbsp;Go"
 
 msgid "Download the live ISO"
 msgstr "Télécharger l’ISO live"
 
-msgid "Older NVIDIA card? Take the AMD or Intel version, which uses the open source driver."
-msgstr "Carte NVIDIA plus ancienne&nbsp;? Prenez la version AMD ou Intel, qui utilise le pilote libre."
-
 msgid "x86-64"
 msgstr "x86-64"
 
-msgid "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a> · <a href=\"docs/privacy/#verify\">how to check it</a>"
-msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a> · <a href=\"docs/privacy/#verify\">comment la vérifier</a>"
+msgid "· <a href=\"@ISO_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\">signature</a> · <a href=\"docs/privacy/#verify\">how to check it</a>"
+msgstr "· <a href=\"@ISO_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\">signature</a> · <a href=\"docs/privacy/#verify\">comment la vérifier</a>"
 
 msgid "On a phone? Download the ISO on the computer you want to install it on."
 msgstr "Sur un téléphone&nbsp;? Téléchargez l’ISO sur l’ordinateur où vous voulez l’installer."
 
 msgid "Send this page"
 msgstr "Envoyer cette page"
-
-msgid "NVIDIA version: <a href=\"@ISO_NVIDIA_URL@\">sterenn-nvidia-live-amd64.iso</a>"
-msgstr "Version NVIDIA&nbsp;: <a href=\"@ISO_NVIDIA_URL@\">sterenn-nvidia-live-amd64.iso</a>"
-
-msgid "· <a href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a>"
-msgstr "· <a href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a>"
 
 msgid "Make the USB stick"
 msgstr "Créez la clé USB"
@@ -334,11 +307,11 @@ msgstr "Le bureau démarre depuis la clé. Quand tout va bien, lancez l’instal
 msgid "<strong>Already on Bluefin, Aurora, Bazzite or Fedora Atomic?</strong> Switch in place."
 msgstr "<strong>Déjà sur Bluefin, Aurora, Bazzite ou Fedora Atomic&nbsp;?</strong> Basculez sur place."
 
-msgid "# only if Secure Boot is on"
-msgstr "# seulement si Secure Boot est activé"
-
 msgid "Copy"
 msgstr "Copier"
+
+msgid "With an NVIDIA card (GTX 16xx, RTX 20xx and newer), write <code>sterenn-nvidia</code> instead of <code>sterenn</code>. If Secure Boot is on, run <code>ujust enroll-secure-boot-key</code> first."
+msgstr "Avec une carte NVIDIA (GTX&nbsp;16xx, RTX&nbsp;20xx et plus récentes), écrivez <code>sterenn-nvidia</code> au lieu de <code>sterenn</code>. Si Secure Boot est activé, lancez d’abord <code>ujust enroll-secure-boot-key</code>."
 
 msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves about once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
 msgstr "Après le redémarrage, Sterenn OS active de lui-même la vérification de la signature de ses mises à jour. Vos comptes gardent leurs fichiers et, si vous venez du bureau GNOME, les mots de passe enregistrés par leurs applications. <code>stable</code> avance environ une fois par semaine. Passez à <code>testing</code> pour recevoir chaque build quotidien, ou à <code>dev</code> pour chaque changement dès sa fusion."
@@ -388,8 +361,8 @@ msgstr "Les programmes Windows (.exe) ne s’installent pas ici, mais presque to
 msgid "Do my games work?"
 msgstr "Mes jeux marchent-ils&nbsp;?"
 
-msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version, and try GeForce NOW for free before you rely on it: NVIDIA does not support its own cards on this kind of desktop."
-msgstr "Steam et Heroic s’installent depuis la visite, et la plupart des jeux Windows tournent grâce à Proton, dans Steam. Certains jeux en ligne avec anti-triche ne marchent pas&nbsp;: vérifiez le vôtre sur <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, proposé aussi dans la visite, en fait tourner certains en streaming, dont Fortnite. Avec une carte NVIDIA, prenez la version NVIDIA, et essayez GeForce NOW gratuitement avant de compter dessus&nbsp;: NVIDIA ne prend pas en charge ses propres cartes sur ce type de bureau."
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, try GeForce NOW for free before you rely on it: NVIDIA does not support its own cards on this kind of desktop."
+msgstr "Steam et Heroic s’installent depuis la visite, et la plupart des jeux Windows tournent grâce à Proton, dans Steam. Certains jeux en ligne avec anti-triche ne marchent pas&nbsp;: vérifiez le vôtre sur <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, proposé aussi dans la visite, en fait tourner certains en streaming, dont Fortnite. Avec une carte NVIDIA, essayez GeForce NOW gratuitement avant de compter dessus&nbsp;: NVIDIA ne prend pas en charge ses propres cartes sur ce type de bureau."
 
 msgid "What if an update breaks something?"
 msgstr "Et si une mise à jour casse quelque chose&nbsp;?"
@@ -451,14 +424,8 @@ msgstr "Sauvegardez vos fichiers"
 msgid "Copy your documents and photos to an external drive or online. Do it even if you keep Windows: a disk mistake happens quickly."
 msgstr "Copiez vos documents et photos sur un disque externe ou en ligne. Faites-le même si vous gardez Windows&nbsp;: une erreur de disque est vite arrivée."
 
-msgid "Download the right version"
-msgstr "Téléchargez la bonne version"
-
-msgid "An NVIDIA graphics card (GeForce GTX 16xx, RTX)? Take the NVIDIA version, otherwise the standard one. To find out, in Windows: <em>Device Manager → Display adapters</em>."
-msgstr "Une carte graphique NVIDIA (GeForce GTX&nbsp;16xx, RTX)&nbsp;? Prenez la version NVIDIA, sinon la version standard. Pour savoir, sous Windows&nbsp;: <em>Gestionnaire de périphériques → Cartes graphiques</em>."
-
-msgid "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a> · <a href=\"../docs/privacy/#verify\">how to check it</a>"
-msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a> · <a href=\"../docs/privacy/#verify\">comment la vérifier</a>"
+msgid "· <a href=\"@ISO_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\">signature</a> · <a href=\"../docs/privacy/#verify\">how to check it</a>"
+msgstr "· <a href=\"@ISO_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\">signature</a> · <a href=\"../docs/privacy/#verify\">comment la vérifier</a>"
 
 msgctxt "install"
 msgid "Make the USB stick"
@@ -543,11 +510,14 @@ msgstr "L’installateur demande aussi votre nom et un mot de passe&nbsp;: ils f
 msgid "Sterenn OS then starts by default. To start Windows, use the key of step 4 and pick <em>Windows Boot Manager</em>."
 msgstr "Sterenn OS démarre ensuite par défaut. Pour lancer Windows, utilisez la touche de l’étape 4 et choisissez <em>Windows Boot Manager</em>."
 
-msgid "NVIDIA version: a blue screen at the first restart"
-msgstr "Version NVIDIA&nbsp;: un écran bleu au premier redémarrage"
+msgid "NVIDIA card: a blue screen at the first restart"
+msgstr "Carte NVIDIA&nbsp;: un écran bleu au premier redémarrage"
 
-msgid "This is normal and happens only once, when Secure Boot is on: it lets the NVIDIA driver load. Use the arrow keys and <kbd>Enter</kbd>. The password is <code>sterennos</code> (the keyboard may be in QWERTY)."
-msgstr "C’est normal et n’arrive qu’une fois, quand Secure Boot est activé&nbsp;: il autorise le pilote NVIDIA. Utilisez les flèches et <kbd>Entrée</kbd>. Le mot de passe est <code>sterennos</code> (le clavier peut être en QWERTY)."
+msgid "A GTX 16xx, an RTX 20xx or a newer card gets NVIDIA’s own driver during the installation. An older one uses the open source driver: there is nothing to do."
+msgstr "Une GTX&nbsp;16xx, une RTX&nbsp;20xx ou une carte plus récente reçoit le pilote de NVIDIA pendant l’installation. Une carte plus ancienne utilise le pilote libre&nbsp;: il n’y a rien à faire."
+
+msgid "The blue screen is normal and appears only once, when Secure Boot is on: it lets the NVIDIA driver load. Use the arrow keys and <kbd>Enter</kbd>. The password is <code>sterennos</code> (the keyboard may be in QWERTY)."
+msgstr "L’écran bleu est normal et n’apparaît qu’une fois, quand Secure Boot est activé&nbsp;: il autorise le pilote NVIDIA. Utilisez les flèches et <kbd>Entrée</kbd>. Le mot de passe est <code>sterennos</code> (le clavier peut être en QWERTY)."
 
 msgid "Enroll key from disk"
 msgstr "Enroll key from disk"

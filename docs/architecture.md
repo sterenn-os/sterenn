@@ -19,7 +19,7 @@ images are built from the same tree, `sterenn` and `sterenn-nvidia`
 | `build_files/NN-*.sh` | One step each: files, COSMIC, the rebuilt programs, packages, services, checks (`99-tests.sh`) |
 | `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) and attested by `build-helpers.yml` |
 | `system_files/` | Files copied into the image as they are: scripts, services, COSMIC defaults, polkit rules |
-| `iso_files/` | What only the live ISO has: its language screen and session start, welcome launcher, installer settings, time zone from the network, and the dock's flatpaks the installer copies to the disk |
+| `iso_files/` | What only the live ISO has, and what builds it (`container/`): its language screen and session start, welcome launcher, installer settings, time zone from the network, and the dock's flatpaks the installer copies to the disk |
 | `branding/` | Logo, wallpapers, fonts, the Firefox theme, and the scripts that draw them |
 | `Justfile` | The same build on a developer's computer (`just build`), and the lint |
 
@@ -876,7 +876,7 @@ section that describes it.
 | Interface | What it takes and gives | Described in |
 | --- | --- | --- |
 | The images | `ghcr.io/sterenn-os/sterenn` and `ghcr.io/sterenn-os/sterenn-nvidia`, with the tags `stable`, `testing`, `dev` and `stable-YYYYMMDD`. The label `org.opencontainers.image.version` gives the version, `org.opencontainers.image.base.name` and `.base.digest` the image of Fedora's it is built from. Each image is signed with the key of `cosign.pub`, with its signed SBOM in the registry and its build provenance in GitHub's attestations. `bootc switch`, `bootc upgrade` and `bootc rollback` move a system between them | "Publishing", below, and the guide's [Check a download](https://sterenn-os.org/docs/privacy/#verify) |
-| The live ISOs | `https://download.sterenn-os.org/`, each with its SHA-256 checksum and the checksum's signature. Their build provenance and signed SBOM are in GitHub's attestations and on the release | "Live ISOs" in [maintaining.md](maintaining.md) |
+| The live ISO | `https://download.sterenn-os.org/`, with its SHA-256 checksum and the checksum's signature. Its build provenance and signed SBOM are in GitHub's attestations and on the release | "Live ISO" in [maintaining.md](maintaining.md) |
 | `ujust` commands | The recipes of `system_files/usr/share/ublue-os/just/60-custom.just`. `ujust` lists them, and each `install-…` has its `remove-…` | The guide's [ujust commands](https://sterenn-os.org/docs/advanced/#ujust) |
 | The apps | `sterenn-apps APP [OPTION...]` and its links in `/usr/libexec` | "The apps", above |
 | Root helpers | The programs of "Changes that need root", through `pkexec`, each with its polkit action (`io.github.sterenn_os.*`). Each takes only the changes its `--help` lists | "Changes that need root", above |
@@ -953,6 +953,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-live-start` (`iso_files/live/`) | greetd's first session, in the live session | The language screen (`sterenn-tour --live-start`), then the desktop in the language chosen. The desktop in the system's language when the screen fails |
 | `sterenn-live-restart` (`iso_files/live/`) | The language screen opened from the welcome, through pkexec | Ends the trial session and runs greetd's first session again, in the new language |
 | `sterenn-live-keyboard` (`iso_files/live/`) | The `%pre` of the installer's `interactive-defaults.ks` | The keyboard chosen in the live session, as a kickstart line, for the installer |
+| `sterenn-live-edition` (`iso_files/live/`) | The `%pre` of the installer's `interactive-defaults.ks` | Which image the installer installs: `sterenn-nvidia` for a card that NVIDIA's driver supports, `sterenn` otherwise |
 | `50-sterenn-live.rules` (`iso_files/live/`, polkit) | The live session | The live user sets the language and keyboard, restarts the session and installs apps without a password prompt |
 
 The lint (`tests/lint.sh`) fails when one of `system_files/`'s units or
@@ -1111,7 +1112,7 @@ service, with SELinux and the unit's sandbox
 `build.yml` publishes each merge to `dev` and each day's build to
 `testing`, each image built, tested, signed and attested by
 `build-image.yml`. `promote-stable.yml` moves `stable` once a week. The website
-(`website/`), the live ISOs and the README screenshots all follow
+(`website/`), the live ISO and the README screenshots all follow
 `stable`. The schedule and what to do when a run fails are in
 [maintaining.md](maintaining.md).
 

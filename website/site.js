@@ -15,34 +15,6 @@ if (lost) {
 // Links within the page scroll to their part once it has loaded (style.css)
 addEventListener("load", () => setTimeout(() => document.documentElement.classList.add("loaded")));
 
-// Graphics card choice: NVIDIA swaps the ISO links and the image name.
-// Remembered per browser. ?gpu=nvidia in the address selects it too.
-const setGpu = (gpu) => {
-  const nvidia = gpu === "nvidia";
-  for (const link of document.querySelectorAll("[data-nvidia-href]")) {
-    link.dataset.mainHref ??= link.getAttribute("href");
-    link.setAttribute("href", nvidia ? link.dataset.nvidiaHref : link.dataset.mainHref);
-  }
-  for (const el of document.querySelectorAll("[data-nvidia-only]")) el.hidden = !nvidia;
-  for (const el of document.querySelectorAll("[data-main-only]")) el.hidden = nvidia;
-  for (const el of document.querySelectorAll("[data-image]")) {
-    el.textContent = nvidia ? "sterenn-nvidia" : "sterenn";
-  }
-  document.querySelector(`input[name="gpu"][value="${nvidia ? "nvidia" : "main"}"]`).checked = true;
-};
-// Only the home pages have the choice (not the documentation pages).
-if (document.querySelector('input[name="gpu"]')) {
-  let gpu = new URLSearchParams(location.search).get("gpu");
-  try { gpu ??= localStorage.getItem("gpu"); } catch {}
-  setGpu(gpu);
-}
-for (const input of document.querySelectorAll('input[name="gpu"]')) {
-  input.addEventListener("change", () => {
-    setGpu(input.value);
-    try { localStorage.setItem("gpu", input.value); } catch {}
-  });
-}
-
 // The words the scripts show, in the page's language (#labels, from
 // website/templates/layout.html)
 const labels = Object.fromEntries(

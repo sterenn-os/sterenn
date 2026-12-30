@@ -252,8 +252,8 @@ msgstr "{}: het stuurprogramma zit al in het systeem."
 msgid "{}: the NVIDIA driver is ready."
 msgstr "{}: het NVIDIA-stuurprogramma is klaar."
 
-msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver."
-msgstr "{}. Voor games stap je na de installatie over op de NVIDIA-editie: één klik in Bedieningspaneel → NVIDIA-stuurprogramma."
+msgid "{}: the installer adds NVIDIA’s own driver."
+msgstr "{}: het installatieprogramma voegt het stuurprogramma van NVIDIA toe."
 
 msgid "{}: no driver, the picture may be slow."
 msgstr "{}: geen stuurprogramma, het beeld kan traag zijn."

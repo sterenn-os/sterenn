@@ -9,21 +9,21 @@
 name: Build live ISO
 
 on:
-  # Run by hand on main: the ISOs of the current stable image, published once
-  # tested. On another branch: those of the testing image, tested only.
+  # Run by hand on main: the ISO of the current stable images, published once
+  # tested. On another branch: that of the testing images, tested only.
   workflow_dispatch:
-  # promote-stable.yml, before stable moves: the ISOs of the image about to be
-  # promoted, tested only. That workflow publishes them once stable has moved,
+  # promote-stable.yml, before stable moves: the ISO of the images about to be
+  # promoted, tested only. That workflow publishes it once stable has moved,
   # so the ISO always installs the current stable image, with its live
   # session as that image's commit has it.
   workflow_call:
     inputs:
       image_tag:
-        description: "Tag of the images put in the ISOs (installed systems still follow stable)"
+        description: "Tag of the images put in the ISO (installed systems still follow stable)"
         type: string
         required: true
       attest:
-        description: "Attest the ISOs, for those that will be published"
+        description: "Attest the ISO, when it will be published"
         type: boolean
         required: true
   pull_request:
@@ -41,7 +41,7 @@ env:
   # Installed systems follow this tag: stable from main, testing from a pull
   # request or another branch, which publish nothing
   FOLLOW_TAG: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing' }}
-  # The images put in the ISOs: the followed tag's, or promote-stable.yml's
+  # The images put in the ISO: the followed tag's, or promote-stable.yml's
   IMAGE_TAG: ${{ inputs.image_tag || (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing') }}
   # output of build.yml, keep in sync
   IMAGE_NAME: "${{ github.event.repository.name }}"
@@ -203,8 +203,8 @@ jobs:
           overwrite: true
 
       # What the ISO holds (SPDX): the packages of its images and what its live
-      # session adds. For the attest-sbom job, which signs it. Not for ISOs
-      # that are only tested: a recall does not wait for it.
+      # session adds. For the attest-sbom job, which signs it. Not for an
+      # ISO that is only tested: a recall does not wait for it.
       - name: Write the SBOM
         if: "!inputs.image_tag || inputs.attest"
         env:
@@ -437,13 +437,6 @@ jobs:
           name: ${{ env.ISO_NAME }}-iso
           path: output
 
-      - name: Download the sizes of the run's ISOs
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: iso-size-*
-          path: iso-sizes
-          merge-multiple: true
-
       - name: Upload ISO to Cloudflare R2
         env:
           # The checksum file is signed with the image key (cosign.pub)
@@ -457,7 +450,7 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/upload-iso.sh output "${ISO_NAME}" iso-sizes
+        run: .github/scripts/upload-iso.sh output "${ISO_NAME}"
 
       - name: Keep the signed checksum for the release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -467,8 +460,8 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The release of the current stable gets the checksums and the SBOMs of its
-  # new ISOs. In a job of its own, as it writes to the release: the signing
+  # The release of the current stable gets the checksum and the SBOM of its
+  # new ISO. In a job of its own, as it writes to the release: the signing
   # key stays out of its reach.
   release-files:
     name: Attach the ISO files to the release
@@ -490,7 +483,7 @@ jobs:
         with:
           cosign-release: 'v3.1.6'
 
-      - name: Download the signed checksums
+      - name: Download the signed checksum
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: iso-signed-checksum-*

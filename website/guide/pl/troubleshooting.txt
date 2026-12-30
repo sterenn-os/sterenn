@@ -145,7 +145,7 @@ ujust toggle-updates
 ## Sterownik NVIDIA się nie ładuje {#nvidia | NVIDIA}
 Na komputerze z Secure Boot sterownik NVIDIA ładuje się dopiero po zezwoleniu. Otwórz **Centrum sterowania**, potem **Sterownik NVIDIA** w sekcji **Twój komputer**: strona pokazuje krok po kroku, co zrobić. Zobacz [Karty graficzne NVIDIA](../devices/#nvidia).
 
-Edycja standardowa zainstalowana na komputerze z kartą NVIDIA (GTX 16xx, RTX 20xx i nowsze)? Ta sama strona proponuje edycję NVIDIA: kliknij **Użyj**.
+Karta NVIDIA (GTX 16xx, RTX 20xx i nowsze) dodana po instalacji? Ta sama strona proponuje edycję NVIDIA: kliknij **Użyj**.
 
 ## Pomoc od bliskiej osoby {#remote-help | Pomoc od bliskiej osoby}
 Ktoś, komu ufasz, może zdalnie zobaczyć twój ekran i poprowadzić cię, na czas rozmowy telefonicznej, z RustDesk, darmową aplikacją o otwartym kodzie. Poza pomocą nic nie działa: strona uruchamia RustDesk i go zatrzymuje.

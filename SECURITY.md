@@ -108,7 +108,7 @@ scripts, services and configuration under `system_files/`), its apps and
 their services (`build_files/first_steps`: Control Center, Parental controls
 and its login module, Downloads, the family backup…), the Sterenn Download
 Manager browser extension, the CI that builds, signs and publishes the
-images and live ISOs, and the website.
+images and live ISO, and the website.
 
 Problems in the software Sterenn OS ships unchanged (Fedora's packages,
 COSMIC, the updater uupd, Flatpak apps) belong to those projects: please report

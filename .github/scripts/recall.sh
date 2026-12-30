@@ -19,7 +19,7 @@ The weekly promotion waits while this issue is open: it would bring the same fau
 
 Until then:
 
-- [ ] The live ISOs of ${now} are online. The website offers those of ${left} until build-live-iso.yml, which starts once both images went back, has ended.
+- [ ] The live ISO of ${now} is online. The website offers that of ${left} until build-live-iso.yml, which starts once both images went back, has ended.
 - [ ] No daily build without the fix is promoted by hand.
 
 The steps are in docs/maintaining.md, "Recall a stable".

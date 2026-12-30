@@ -599,20 +599,20 @@ def images_apart(world):
     world.write()
     promote_images(world, out, "Failed 3 times", attempt=2)
     world.state["down"], world.state["runs"] = [], []
-    for versions, wanted in (((newer, newer), False), ((weekly, weekly), True)):
+    still = ("promote-stable.yml", "publish-iso", "Check that stable is still the version of the ISO")
+    iso = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": "sterenn-live-amd64"}
+    for versions, wanted in (((newer, newer), False), ((newer, weekly), False), ((weekly, newer), False), ((weekly, weekly), True)):
         now(*versions)
-        for image in json.loads(out["images"]):
-            status, text, _ = world.step("promote-stable.yml", "publish-iso", "Check that stable is still the version of the ISO", {
-                "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": f"{image['name']}-live-amd64",
-                "IMAGE": image["image"], "DIGEST": image["digest"]})
-            check(f"the ISO of {image['name']} goes online only while stable is its version", (status == 0) == wanted, text)
+        status, text, _ = world.step(*still, iso | {"IMAGES": out["images"]})
+        check("the ISO goes online only while stable is its version, for both images", (status == 0) == wanted, (versions, text))
+    check("... and not when nothing says which images it holds", world.step(*still, iso | {"IMAGES": "[]"})[0] != 0)
 
     # What these steps get from the first job, without a condition
     jobs = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]
-    for job, name, given in (("promote", "Promote", ("image", "digest", "left")),
-                             ("publish-iso", "Check that stable is still the version of the ISO", ("image", "digest"))):
+    for job, name, wanted in (
+            ("promote", "Promote", {name.upper(): f"${{{{ matrix.{name} }}}}" for name in ("image", "digest", "left")}),
+            ("publish-iso", still[2], {"IMAGES": "${{ needs.pick.outputs.images }}"})):
         step = next(step for step in jobs[job]["steps"] if step.get("name") == name)
-        wanted = {name.upper(): f"${{{{ matrix.{name} }}}}" for name in given}
         check(f"{job} works on what the first job picked", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
     check("promote may read the runs", "actions" in jobs["promote"]["permissions"])
     for recall, moved, wanted in (("true", "success", True), ("true", "failure", True), ("true", "cancelled", True),
@@ -677,20 +677,19 @@ def release_files(world):
     env = {"GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn", "DEFAULT_BRANCH": "main"}
     status, text, _ = world.run(script, env)
     check("no ISO online, nothing to attach", status == 0 and not world.called("upload"), text)
-    for name in ("sterenn-live-amd64", "sterenn-nvidia-live-amd64"):
-        (files / f"{name}.iso.sha256").write_text(f"{'a' * 64}  {name}.iso\n")
-        (files / f"{name}.iso.sha256.sigstore.json").write_text("{}")
+    name = "sterenn-live-amd64"
+    (files / f"{name}.iso.sha256").write_text(f"{'a' * 64}  {name}.iso\n")
+    (files / f"{name}.iso.sha256.sigstore.json").write_text("{}")
     status, text, _ = world.run(script, env)
     check("an ISO without its SBOM: nothing is attached", status != 0 and not world.called("upload"), text)
     # Under the name that the workflow gives it
-    for name in ("sterenn-live-amd64", "sterenn-nvidia-live-amd64"):
-        statement = json.dumps({"predicateType": SPDX, "predicate": {"name": f"{name}.iso", "é": 1}}).encode()
-        (world.dir / "attestation.json").write_text(
-            json.dumps({"dsseEnvelope": {"payload": base64.b64encode(statement).decode()}}) + "\n")
-        given = {"BUNDLE": str(world.dir / "attestation.json"), "ISO_NAME": name,
-                 "IMAGE_REGISTRY": "", "IMAGE_TAG": "", "FOLLOW_TAG": ""}
-        status, text, _ = world.step("build-live-iso.yml", "attest-sbom", "Name the attested SBOM", given, world.dir)
-        check(f"the attested SBOM of {name} is kept", status == 0, text)
+    statement = json.dumps({"predicateType": SPDX, "predicate": {"name": f"{name}.iso", "é": 1}}).encode()
+    (world.dir / "attestation.json").write_text(
+        json.dumps({"dsseEnvelope": {"payload": base64.b64encode(statement).decode()}}) + "\n")
+    given = {"BUNDLE": str(world.dir / "attestation.json"), "ISO_NAME": name,
+             "IMAGE_REGISTRY": "", "IMAGE_NAME": "", "IMAGE_TAG": "", "FOLLOW_TAG": ""}
+    status, text, _ = world.step("build-live-iso.yml", "attest-sbom", "Name the attested SBOM", given, world.dir)
+    check("the attested SBOM is kept", status == 0, text)
     for file in (world.dir / "attested").iterdir():
         file.rename(files / file.name)
     world.state["down"] = [SPDX]
@@ -701,11 +700,10 @@ def release_files(world):
     world.write()
     status, text, _ = world.run(script, env)
     sent = [Path(f).name for f in (world.called("upload") or [[]])[0] if ".iso" in f]
-    check("each ISO's checksum, signature, provenance and SBOM are attached",
-          status == 0 and len(set(sent)) == 10 and "sterenn-nvidia-live-amd64.iso.intoto.jsonl" in sent
-          and "sterenn-nvidia-live-amd64.iso.spdx.json" in sent, text)
-    sbom = json.loads((files / "sterenn-nvidia-live-amd64.iso.spdx.json").read_text())
-    check("the SBOM is what the attestation holds", sbom == {"name": "sterenn-nvidia-live-amd64.iso", "é": 1}, sbom)
+    check("the ISO's checksum, signature, provenance and SBOM are attached", status == 0 and set(sent) == {
+        f"{name}.iso.{end}" for end in ("sha256", "sha256.sigstore.json", "intoto.jsonl", "spdx.json", "spdx.intoto.jsonl")}, text)
+    sbom = json.loads((files / f"{name}.iso.spdx.json").read_text())
+    check("the SBOM is what the attestation holds", sbom == {"name": f"{name}.iso", "é": 1}, sbom)
     checked = [call for call in world.called("verify-blob-attestation") if SPDX in call]
     check("the SBOM must be that of the ISO, attested by the workflow that builds it", checked and all(
         "a" * 64 in call and any(each.endswith("/build-live-iso.yml@refs/heads/main") for each in call) for call in checked), checked)
@@ -717,8 +715,7 @@ def stable_outside(world):
     """The weekly look at the published stable, and each thing it must see"""
     isos = world.dir / "isos"
     isos.mkdir()
-    for name in ("sterenn", "sterenn-nvidia"):
-        (isos / f"{name}-live-amd64.iso.sha256").write_text(f"{'a' * 64}  {name}-live-amd64.iso\n")
+    (isos / "sterenn-live-amd64.iso.sha256").write_text(f"{'a' * 64}  sterenn-live-amd64.iso\n")
     readme = world.dir / "README.md"
     readme.write_text("In the current `stable` image (Sterenn OS Polaris, F45.20261220):\n")
     env = {"GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn", "DEFAULT_BRANCH": "main",
@@ -733,8 +730,8 @@ def stable_outside(world):
     checked = world.called("attestation", "verify")
     check("each image's provenance names the workflow, the branch and the commit",
           len(checked) == 2 and main_builds(checked), checked)
-    check("each ISO's provenance is that of its checksum", len(
-        [call for call in world.called("verify-blob-attestation") if "a" * 64 in call]) == 2, world.state["calls"])
+    check("the ISO's provenance is that of its checksum", len(
+        [call for call in world.called("verify-blob-attestation") if "a" * 64 in call]) == 1, world.state["calls"])
     good = copy.deepcopy(world.state)
 
     def missed(what, wanted, **changes):

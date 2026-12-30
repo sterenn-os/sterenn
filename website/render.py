@@ -481,7 +481,7 @@ def page(lang, langs, at, title, description, main):
 def structured_data(langs, url, description):
     """What search engines read of the project, on each language's home page:
     the site (the name search results give it, read on the root page) and
-    the system. build.sh fills in the version and the ISOs' addresses."""
+    the system. build.sh fills in the version and the ISO's address."""
     languages = sorted(lang.code for lang in langs.values())
     graph = [
         {"@type": "WebSite", "@id": SITE_URL + "#website", "name": "Sterenn OS",
@@ -490,7 +490,7 @@ def structured_data(langs, url, description):
          "softwareVersion": "@VERSION@", "description": unescape(description), "url": url,
          "applicationCategory": "OperatingSystem", "operatingSystem": "Linux",
          "processorRequirements": "x86-64", "inLanguage": languages,
-         "downloadUrl": ["@ISO_URL@", "@ISO_NVIDIA_URL@"],
+         "downloadUrl": "@ISO_URL@",
          "screenshot": SITE_URL + "img/screenshots/first-steps-1.webp",
          "releaseNotes": "https://github.com/sterenn-os/sterenn/releases",
          "license": "https://www.apache.org/licenses/LICENSE-2.0",
