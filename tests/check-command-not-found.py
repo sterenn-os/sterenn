@@ -185,7 +185,7 @@ with tempfile.TemporaryDirectory() as made:
             ("es", {"LC_ALL": "es_ES.UTF-8", "LC_MESSAGES": "it_IT.UTF-8"}),
             ("nl", {"LANGUAGE": "ja:nl:fr", "LC_ALL": "de_DE.UTF-8"}),
             ("en", {"LANGUAGE": "en_GB:fr", "LC_ALL": "de_DE.UTF-8"}),
-            ("en", {"LANGUAGE": "C", "LC_ALL": "de_DE.UTF-8"}), ("en", {"LANGUAGE": "ja", "LC_ALL": "de_DE.UTF-8"})):
+            ("en", {"LANGUAGE": "C:fr", "LC_ALL": "de_DE.UTF-8"}), ("en", {"LANGUAGE": "ja", "LC_ALL": "de_DE.UTF-8"})):
         want = (TEXTS / f"{language}.txt").read_text().splitlines()[0].replace("{command}", "ncdu")
         check(want in terminal.ESCAPES.sub("", said("ncdu", **variables)), f"{variables}: not in {language}")
 
