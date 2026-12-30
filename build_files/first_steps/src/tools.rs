@@ -93,8 +93,8 @@ const TEXTS: &[&str] = &[
     "Help on this tool",
     "Installed.",
     // The repair tile's caption: one short line
-    "{} app removed. Put it back?",
-    "{} apps removed. Put them back?",
+    "{} app missing. Put it back?",
+    "{} apps missing. Put them back?",
 ];
 
 /// What `sterenn-switch-user` says when it cannot lock the screen
@@ -946,6 +946,9 @@ impl Application for App {
                 // (Protect your files: where the copy stands)
                 (self.tool == Some(Tool::Backup))
                     .then(|| self.backup.subscription().map(Message::Backup)),
+                self.maintenance
+                    .subscription()
+                    .map(|reads| reads.map(Message::Maintenance)),
             ]
             .into_iter()
             .flatten(),

@@ -17,8 +17,8 @@ use crate::webapp_icons::{
     cache_icon, cache_paths, cached_icon, icon_missing, install_icon, set_icon, site_icons,
 };
 use crate::webapp_launcher::{
-    WebApp, app_id, desktop_entry, firefox_installed, host, icon_file, icon_paths, installed,
-    launcher, normalize, pin, profile, refresh_app_list, restart_dock, valid_id, write_profile,
+    FIREFOX, WebApp, app_id, desktop_entry, host, icon_file, icon_paths, installed, launcher,
+    normalize, pin, profile, refresh_app_list, restart_dock, valid_id, write_profile,
 };
 use crate::webapp_site::{fetch, name_from_host, site_name};
 use cosmic::app::Task;
@@ -250,7 +250,7 @@ impl Page {
     }
 
     fn add(&mut self, name: Option<&'static str>, url: String) -> Task<Message> {
-        if !firefox_installed() {
+        if !crate::system::app_installed(FIREFOX) {
             let site = name.unwrap_or_else(|| host(&url).unwrap_or(&url));
             self.failed = Some(Failed::new(
                 fill(tr("Add {}"), site),

@@ -131,8 +131,8 @@ const CAPTIONS: &[(&str, &str, &[&str])] = &[
     ("The open driver is in use.", "", &[]),
     ("Back to the version of {}", "28 de fevereiro", &[]),
     ("The guided tour of the first start.", "", &[]),
-    ("1 app removed. Put it back?", "", &["Later"]),
-    ("{} apps removed. Put them back?", "12", &["Later"]),
+    ("{} app missing. Put it back?", "1", &["Later"]),
+    ("{} apps missing. Put them back?", "12", &["Later"]),
 ];
 
 /// Every caption a row can show fits on its one line beside the buttons
@@ -296,8 +296,8 @@ fn large_tiles_fit() {
             ("NVIDIA’s driver waits for your OK", ""),
             ("A disk did not open at startup", ""),
             ("A drawing tablet is not recognized", ""),
-            ("An app that comes with Sterenn OS was removed", ""),
-            ("{} apps that come with Sterenn OS were removed", "12"),
+            ("An app that comes with Sterenn OS is missing", ""),
+            ("{} apps that come with Sterenn OS are missing", "12"),
         ]);
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {

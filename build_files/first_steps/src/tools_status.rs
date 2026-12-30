@@ -17,9 +17,9 @@ pub const TEXTS: &[&str] = &[
     "Free up space removes what is unused. Your files stay.",
     "This computer stays on the version you chose, without updates.",
     "Open Update to see why.",
-    "An app that comes with Sterenn OS was removed",
-    "{} app that comes with Sterenn OS was removed",
-    "{} apps that come with Sterenn OS were removed",
+    "An app that comes with Sterenn OS is missing",
+    "{} app that comes with Sterenn OS is missing",
+    "{} apps that come with Sterenn OS are missing",
     "Repair puts them back in one click.",
     "Repair puts it back in one click.",
     "A drawing tablet is not recognized",
@@ -64,8 +64,8 @@ impl App {
                 0 => Summary::Unknown,
                 count => Summary::Warns(fill(
                     tr_n(
-                        "{} app removed. Put it back?",
-                        "{} apps removed. Put them back?",
+                        "{} app missing. Put it back?",
+                        "{} apps missing. Put them back?",
                         count as u64,
                     ),
                     &count.to_string(),
@@ -224,7 +224,7 @@ struct Known {
     system: Option<Result<updates_status::Summary, String>>,
     /// The devices with a firmware update
     devices: Option<usize>,
-    /// How many of the apps that come with Sterenn OS were removed
+    /// How many of the apps that come with Sterenn OS are missing
     missing: usize,
 }
 
@@ -333,12 +333,12 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                 Alert {
                     tool,
                     title: if count == 1 {
-                        tr("An app that comes with Sterenn OS was removed").to_owned()
+                        tr("An app that comes with Sterenn OS is missing").to_owned()
                     } else {
                         fill(
                             tr_n(
-                                "{} app that comes with Sterenn OS was removed",
-                                "{} apps that come with Sterenn OS were removed",
+                                "{} app that comes with Sterenn OS is missing",
+                                "{} apps that come with Sterenn OS are missing",
                                 count as u64,
                             ),
                             &count.to_string(),
@@ -522,7 +522,7 @@ mod tests {
             },
         )
         .1;
-        assert_eq!(one.title, "An app that comes with Sterenn OS was removed");
+        assert_eq!(one.title, "An app that comes with Sterenn OS is missing");
         assert_eq!(one.button, "Repair");
         let three = alert_for(
             Tool::Repair,
@@ -533,7 +533,7 @@ mod tests {
             },
         )
         .1;
-        assert_eq!(three.title, "3 apps that come with Sterenn OS were removed");
+        assert_eq!(three.title, "3 apps that come with Sterenn OS are missing");
     }
 
     #[test]

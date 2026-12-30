@@ -239,6 +239,37 @@ fn the_small_windows_can_be_pressed() {
     );
 }
 
+/// Thunderbird is asked for while the first apps still install: the card says
+/// that it comes. There and broken: a problem to report
+#[test]
+fn an_app_that_still_installs_comes_by_itself() {
+    let test = "use_tests::an_app_that_still_installs_comes_by_itself";
+    use_check::on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        a_laptop(host);
+        use_check::gives(host, "flatpak", "echo 'nicht installiert' >&2; exit 1");
+        host.write(
+            "/usr/share/flatpak/preinstall.d/sterenn.preinstall",
+            "[Flatpak Preinstall org.mozilla.thunderbird]\n",
+        );
+        let mut lea =
+            use_check::Person::<App<BelongingsDialog>>::opens(Mode::Belongings, BELONGINGS_SIZE);
+        lea.clicks("Open Thunderbird");
+        lea.sees("This app is not installed yet. On a new computer, it comes by itself in a few minutes, once online. Otherwise, Repair in Control Center puts it back.");
+        assert!(!lea.shows("Report the problem"));
+        lea.clicks("Close");
+
+        host.write("/var/lib/flatpak/app/org.mozilla.thunderbird/current", "");
+        // (Flatseal does not come with this system)
+        for app in ["Open Thunderbird", "Open Flatseal"] {
+            lea.clicks(app);
+            lea.sees("Something unexpected went wrong. Nothing was changed.");
+            lea.sees("Report the problem");
+            lea.clicks("Close");
+        }
+    });
+}
+
 #[test]
 fn the_shortcuts_can_be_pressed() {
     nothing_goes_wrong::<App<ShortcutsApp>>(
@@ -258,6 +289,8 @@ fn the_first_steps_end() {
         use_check::gives_all(host);
         a_laptop(host);
         system::tour_write(PENDING, "");
+        let first_boot = "/usr/share/flatpak/preinstall.d/sterenn.preinstall";
+        host.write(first_boot, "[Flatpak Preinstall org.gnome.Loupe]\n");
         let mut lea = use_check::Person::<App<FirstStepsTour>>::opens(Mode::FirstSteps, TOUR_SIZE);
         lea.clicks("Windows");
         let mut titles = Vec::new();
@@ -305,6 +338,23 @@ fn the_first_steps_end() {
         lea.clicks("Try again");
         lea.until(|lea| !lea.shows("Install"));
         lea.sees("Show the steps");
+        // The Wi-Fi chosen meanwhile: the row goes, and the first-boot apps
+        // show once they come, a moment later
+        let looked = |host: &crate::host::Host| {
+            let looks = |call: &&String| call.starts_with("systemctl is-active");
+            host.calls().iter().filter(looks).count()
+        };
+        // (offline, the end of what was installing is seen too)
+        lea.window.app.preinstall_running = true;
+        lea.until(|lea| lea.window.app.preinstall_progress().is_none());
+        lea.is_answered(Message::Online(None));
+        lea.sees("No internet connection");
+        let before = looked(host);
+        use_check::gives(host, "nmcli", "echo full");
+        lea.until(|lea| !lea.shows("No internet connection"));
+        lea.until(|_| looked(host) > before);
+        use_check::gives(host, "systemctl", "echo activating");
+        lea.until(|lea| lea.window.app.preinstall_progress() == Some((0, 1)));
 
         lea.clicks("Get started");
         assert!(lea.left());

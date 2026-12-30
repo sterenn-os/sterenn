@@ -159,6 +159,9 @@ msgstr "Le serveur ne répond pas. Réessaie dans quelques minutes."
 msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Un problème inattendu est survenu. Rien n’a été modifié."
 
+msgid "This app is not installed yet. On a new computer, it comes by itself in a few minutes, once online. Otherwise, Repair in Control Center puts it back."
+msgstr "Cette application n’est pas encore installée. Sur un ordinateur neuf, elle arrive toute seule en quelques minutes, une fois connecté à Internet. Sinon, « Réparer », dans le Centre de contrôle, la remet."
+
 msgid "Try again"
 msgstr "Réessayer"
 

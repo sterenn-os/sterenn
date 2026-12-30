@@ -28,7 +28,7 @@ use std::time::Duration;
 use sterenn_apps::toasts::{Toasts, to_read};
 use sterenn_apps::{
     after_close, apps, devtools, display_size, double_click, failure, flatpaks, hardware, host,
-    i18n, layout, process, space_key, style, system, toggle, units, web_apps,
+    i18n, layout, network, process, space_key, style, system, toggle, units, web_apps,
 };
 
 #[cfg(test)]
@@ -226,7 +226,7 @@ enum Message {
     /// "Try again" of an install that did not work: its apps and its
     /// developer tools
     InstallAgain(Vec<String>, Vec<usize>),
-    /// Every few seconds: which apps are installed now
+    /// Every few seconds: what changes by itself is looked at again
     Tick,
     /// Flatpak apps, Homebrew tools, first-boot apps still installing, the
     /// web apps' names
@@ -234,6 +234,8 @@ enum Message {
     /// A child opens one of its apps (a number of Child::apps)
     OpenApp(usize),
     Computer(Computer),
+    /// Whether the internet is there, looked at while it is not
+    Online(Option<bool>),
     /// The live session's hardware checks
     Readiness(Vec<readiness::Check>),
     /// The live welcome's Change: the language screen in a window, then
@@ -316,6 +318,8 @@ struct App<T: Tour> {
     web_apps: Vec<String>,
     preinstall: Vec<String>,
     preinstall_running: bool,
+    /// How many more times to look for them, once the internet came
+    looks: u8,
     /// The apps ticked in each category's list (numbers of
     /// Category::tools())
     picks: Vec<BTreeSet<usize>>,
@@ -536,6 +540,7 @@ impl<T: Tour> Application for App<T> {
                 Vec::new()
             },
             preinstall_running: false,
+            looks: 0,
             picks: vec![BTreeSet::new(); CATEGORIES.len()],
             brew: BTreeSet::new(),
             sub: None,
@@ -789,9 +794,7 @@ impl<T: Tour> Application for App<T> {
             Message::InstallAndNext => return self.install_chosen(),
             Message::InstallDone(outcome) => return self.install_done(outcome),
             Message::InstallAgain(apps, tools) => return self.install_again(apps, tools),
-            Message::Tick => {
-                return check_apps();
-            }
+            Message::Tick => return self.look_again(),
             Message::Apps(apps, brew, running, web_apps) => {
                 // Bitwarden just installed: its Firefox extension too
                 if self.bitwarden_pending && apps.contains(BITWARDEN) {
@@ -806,12 +809,9 @@ impl<T: Tour> Application for App<T> {
                 self.web_apps = web_apps;
             }
             Message::OpenApp(i) => return self.open_child_app(i),
-            Message::Computer(computer) => {
-                self.computer = Some(computer);
-            }
-            Message::Readiness(checks) => {
-                self.readiness = Some(checks);
-            }
+            Message::Computer(computer) => self.computer = Some(computer),
+            Message::Online(online) => return self.went_online(online),
+            Message::Readiness(checks) => self.readiness = Some(checks),
             Message::ChangeLanguage => return self.change_language(),
             Message::LanguageChanged => self.language = live_locale::current(),
             Message::CopyReport => {
@@ -958,8 +958,7 @@ impl<T: Tour> Application for App<T> {
             _ => None,
         });
         let mut all = vec![keys, sterenn_apps::page_keys::keys().map(Message::Keys)];
-        // While apps install, look again every few seconds
-        if self.preinstall_progress().is_some() || matches!(self.install, Install::Running { .. }) {
+        if self.looks_again() {
             all.push(cosmic::iced::time::every(Duration::from_secs(3)).map(|_| Message::Tick));
         }
         Subscription::batch(all)

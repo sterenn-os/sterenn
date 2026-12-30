@@ -60,19 +60,6 @@ pub fn profile(id: &str) -> PathBuf {
     crate::system::home().join(format!(".var/app/{FIREFOX}/data/sterenn-web-apps/{name}"))
 }
 
-pub fn firefox_installed() -> bool {
-    ["/var/lib/flatpak/app", ".local/share/flatpak/app"]
-        .iter()
-        .any(|dir| {
-            let dir = if dir.starts_with('/') {
-                PathBuf::from(dir)
-            } else {
-                crate::system::home().join(dir)
-            };
-            dir.join(FIREFOX).is_dir()
-        })
-}
-
 /// The site's host, without "www." (netflix.com for
 /// "https://www.netflix.com/")
 pub fn host(url: &str) -> Option<&str> {

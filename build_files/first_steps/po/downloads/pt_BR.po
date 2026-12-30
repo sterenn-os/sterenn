@@ -435,6 +435,9 @@ msgstr "O servidor não responde. Tente de novo em alguns minutos."
 msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Algo inesperado deu errado. Nada foi alterado."
 
+msgid "This app is not installed yet. On a new computer, it comes by itself in a few minutes, once online. Otherwise, Repair in Control Center puts it back."
+msgstr "Este aplicativo ainda não está instalado. Em um computador novo, ele chega sozinho em poucos minutos, com a internet conectada. Caso contrário, “Reparar”, na Central de controle, o coloca de volta."
+
 msgid "Network settings"
 msgstr "Configurações de rede"
 

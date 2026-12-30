@@ -867,6 +867,9 @@ msgstr "Serwer nie odpowiada. Spróbuj ponownie za kilka minut."
 msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Coś nieoczekiwanie poszło nie tak. Nic nie zostało zmienione."
 
+msgid "This app is not installed yet. On a new computer, it comes by itself in a few minutes, once online. Otherwise, Repair in Control Center puts it back."
+msgstr "Ta aplikacja nie jest jeszcze zainstalowana. Na nowym komputerze pojawia się sama po kilku minutach, gdy jest połączenie z internetem. W innym razie przywraca ją „Napraw” w Centrum sterowania."
+
 msgid "Try again"
 msgstr "Spróbuj ponownie"
 

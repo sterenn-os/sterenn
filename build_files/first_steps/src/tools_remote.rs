@@ -140,7 +140,7 @@ impl Page {
     pub fn new() -> Self {
         Page {
             found: Found {
-                installed: installed(),
+                installed: crate::system::app_installed(RUSTDESK),
                 running: false,
             },
             read: false,
@@ -440,16 +440,6 @@ fn row<'a>(
         .into()
 }
 
-fn installed() -> bool {
-    let user = crate::system::xdg("XDG_DATA_HOME", ".local/share")
-        .join("flatpak/app")
-        .join(RUSTDESK);
-    std::path::Path::new("/var/lib/flatpak/app")
-        .join(RUSTDESK)
-        .exists()
-        || user.exists()
-}
-
 /// The ids of the Flatpak apps running in this session
 fn running_apps() -> String {
     std::process::Command::new("flatpak")
@@ -467,7 +457,7 @@ fn runs(listed: &str) -> bool {
 
 fn read() -> Found {
     Found {
-        installed: installed(),
+        installed: crate::system::app_installed(RUSTDESK),
         running: runs(&running_apps()),
     }
 }

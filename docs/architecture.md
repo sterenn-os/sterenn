@@ -964,7 +964,7 @@ Variables the programs read, for the tests and the screenshots:
 
 | Variable | Read by | What |
 | --- | --- | --- |
-| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `developer-tools`, `games`, `offline`, `backup`, `phone`, `rename` or `tiles` |
+| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `games`, `offline`, `backup`, `phone`, `rename` or `tiles` |
 | `STERENN_PARENTAL_PREVIEW` | Parental controls, `--more-time` | The code (`code`) or the password (`password`) step at once |
 | `STERENN_UPDATES_STATUS_JSON`, `STERENN_UPDATES_FOUND_JSON` | Tools (`updates_status.rs`) | Files read in place of `bootc status --json` and of the version the last check found |
 | `STERENN_OS_RELEASE` | The apps (`edition.rs`) | A file read in place of `/usr/lib/os-release` |

@@ -856,6 +856,9 @@ msgstr ""
 msgid "Something unexpected went wrong. Nothing was changed."
 msgstr ""
 
+msgid "This app is not installed yet. On a new computer, it comes by itself in a few minutes, once online. Otherwise, Repair in Control Center puts it back."
+msgstr ""
+
 msgid "Try again"
 msgstr ""
 
