@@ -115,7 +115,7 @@ if name == "gh":
                  for i in state["issues"] if i["user"] == "bot" and i["state"] == "open"])
         if "/compare/" in where:
             end({"status": state["compare"]})
-        if "/actions/runs?" in where:
+        if "/runs?" in where:
             now = state["runs"]
             # What GitHub lists the next times, if it changes
             if state["next_runs"]:
@@ -391,13 +391,13 @@ def weekly_build(world, days=3):
     return f"45.{day}.10"
 
 
-def promote_images(world, picked, stopped=""):
+def promote_images(world, picked, stopped="", attempt=1):
     """The jobs that move stable. STOPPED: what they say when they must not"""
     for image in json.loads(picked["images"]):
         status, text, _ = world.step("promote-stable.yml", "promote", "Promote", {
             "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "GH_ACTOR": "a", "GH_TOKEN": "t", "IMAGE": image["image"],
-            "DIGEST": image["digest"], "STABLE": image["stable"], "LEFT": image["left"],
-            "RECALLS": picked["recalls"], "RELEASE_TAG": picked["release_tag"], "VERSION": picked["version"]})
+            "DIGEST": image["digest"], "LEFT": image["left"],
+            "RELEASE_TAG": picked["release_tag"], "VERSION": picked["version"]}, GITHUB_RUN_ATTEMPT=str(attempt))
         check(f"{image['name']}: {stopped or 'is promoted'}", (status == 0) != bool(stopped) and stopped in text, text)
 
 
@@ -550,9 +550,8 @@ def images_apart(world):
     now(weekly, old)
     status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
     check("a promotion whose first image moved goes on", status == 0 and out["promote"] == "true", text)
-    for _ in ("the failed job", "both once more"):
-        promote_images(world, out)
-        check("... for the other one", now() == [weekly, weekly], now())
+    promote_images(world, out)
+    check("... for the other one", now() == [weekly, weekly], now())
 
     # A recall between the two: one image goes back, the other one forward
     now(old, newer)
@@ -566,22 +565,21 @@ def images_apart(world):
           now() == [weekly, weekly] and world.tag(NV, "stable-20261229") == world.digest(NV, weekly)
           and world.tag(STD, "stable-20261220") == world.digest(STD, old), world.state["tags"])
 
-    # Days later, stable moved by hand to a newer version
-    now(old, old)
+    # Its failed jobs, started again: this run is number 1
+    now(weekly, old)
     _, _, out = world.step(*pick, pick_env(EVENT="schedule"))
-    now(newer, newer)
-    promote_images(world, out, "stable has moved since")
-    check("the jobs of an old run do not take stable back", now() == [newer, newer], now())
-    # Its first image moved, then was recalled: stable is what that run saw
-    now(old, old)
-    world.state["issues"].append({"number": 7, "title": RECALL, "user": "bot", "state": "open", "comments": []})
+    earlier, later = a_run("promote-stable", "failure", number=0), a_run("promote-stable", "success", number=2)
+    for since, stopped, wanted in (([], "", weekly), ([earlier], "", weekly), ([later, earlier], "Another promotion ended since", old)):
+        world.state["runs"] = since
+        now(old, old)
+        promote_images(world, out, stopped, attempt=2)
+        check("an old run started again moves stable only when it is the last one", now() == [wanted, wanted], now())
+    promote_images(world, out)
+    check("a run started once asks for no other", now() == [weekly, weekly], now())
+    world.state["down"] = ["/runs?"]
     world.write()
-    promote_images(world, out, "stable was recalled since")
-    check("the jobs of an old run do not bring a recalled version back", now() == [old, old], now())
-    status, text, by_hand = world.step(*pick, pick_env(SOURCE_TAG=newer))
-    promote_images(world, by_hand)
-    check("a promotion by hand goes on while the recall is open", now() == [newer, newer], now())
-    world.state["issues"].clear()
+    promote_images(world, out, "Failed 3 times", attempt=2)
+    world.state["down"], world.state["runs"] = [], []
     for versions, wanted in (((newer, newer), False), ((weekly, weekly), True)):
         now(*versions)
         for image in json.loads(out["images"]):
@@ -592,12 +590,16 @@ def images_apart(world):
 
     # What these steps get from the first job, without a condition
     jobs = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]
-    of_image = {name.upper(): f"${{{{ matrix.{name} }}}}" for name in ("image", "digest", "stable", "left")}
-    for job, name, wanted in (
-            ("promote", "Promote", of_image | {"RECALLS": "${{ needs.pick.outputs.recalls }}"}),
-            ("publish-iso", "Check that stable is still the version of the ISO", {k: of_image[k] for k in ("IMAGE", "DIGEST")})):
+    for job, name, given in (("promote", "Promote", ("image", "digest", "left")),
+                             ("publish-iso", "Check that stable is still the version of the ISO", ("image", "digest"))):
         step = next(step for step in jobs[job]["steps"] if step.get("name") == name)
-        check(f"{job} looks at the stable that the first job saw", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
+        wanted = {name.upper(): f"${{{{ matrix.{name} }}}}" for name in given}
+        check(f"{job} works on what the first job picked", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
+    check("promote may read the runs", "actions" in jobs["promote"]["permissions"])
+    for back, moved, attempt, wanted in (("true", "success", 1, True), ("true", "failure", 1, True), ("true", "failure", 2, False),
+                                         ("true", "success", 2, True), ("true", "skipped", 1, False), ("false", "success", 1, False)):
+        known = {"needs.pick.outputs.recall": back, "needs.promote.result": moved, "github.run_attempt": attempt}
+        check("a recall holds the weekly run, for one image too", bool(value(jobs["recall"]["if"], known)) == wanted, known)
 
     del world.state["images"][world.digest(NV, weekly)]["org.opencontainers.image.version"]
     world.write()
@@ -617,12 +619,14 @@ def notes_of(world):
     script = next(step["run"] for step in steps if step.get("id") == "lists")
     script = script[script.index('previous="$(gh api'):script.index('new_ref="$(ref_of')] + 'echo "since ${OLD}"'
     old, new = world.digest(STD, "45.20261220"), world.digest(STD, "45.20261222")
+    world.state["releases"].append({"tagName": "stable-20261224"})
+    world.write()
     for what, before, tag, wanted in (
-            ("the stable it replaces", old, "stable-20261222", old),
-            ("the release before, promoted twice in a day", new, "stable-20261220", new),
-            ("the release before, when sterenn was already there", new, "stable-20261222", "stable-20261220"),
+            ("the release before", "", "stable-20261222", "stable-20261220"),
+            ("the stable that a recall leaves", new, "stable-20261222", new),
+            ("the release before, for a recall on the day of its release", new, "stable-20261224", "stable-20261220"),
             ("nothing, for the first stable", "", "stable-20261220", "")):
-        status, text, _ = world.run(script, {"OLD": before, "NEW": new, "RELEASE_TAG": tag, "REWRITE": "", "PREVIOUS_IMAGE": "",
+        status, text, _ = world.run(script, {"OLD": before, "NEW": old, "RELEASE_TAG": tag, "REWRITE": "", "PREVIOUS_IMAGE": "",
                                              "REPO": "sterenn-os/sterenn"})
         check(f"the notes start from {what}", status == 0 and text.endswith(f"since {wanted}\n"), text)
 

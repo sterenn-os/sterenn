@@ -16,8 +16,9 @@ import os
 import re
 import sys
 
-# (the lists that tests read, as words or packages, are no tests)
-TEST_FILES = re.compile(r"^tests/.+\.(?:sh|py|js|rs)$|(?:^|/)99-tests\.sh$|_(?:tests?|check)\.rs$|-test\.(?:sh|py)$")
+# (the lists that tests read, as words or packages, are no tests, but the input
+# that made a program stop is one, and so is a right that nothing has any more)
+TEST_FILES = re.compile(r"^tests/(?:.+\.(?:sh|py|js|rs)|fuzz/seeds/.+|system/rights\.toml)$|(?:^|/)99-tests\.sh$|_(?:tests?|check)\.rs$|-test\.(?:sh|py)$")
 # Among the added lines, a test written beside the code it tests, or more in one
 ADDED_TEST = re.compile(r"^\+\s*(?:#\[test\]|assert(?:_eq|_ne)?!\()", re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -91,7 +92,8 @@ def self_test():
     assert not tests_of([code])
     assert not tests_of([{**code, "filename": "tests/old.sh", "status": "removed"}])
     assert not tests_of([{**code, "filename": "tests/spelling/en.txt"}, {**code, "filename": "tests/system/network.toml"}])
-    assert tests_of([code, {**code, "filename": "tests/vm-lib.sh"}])
+    for name in ("tests/vm-lib.sh", "tests/fuzz/seeds/answers/long", "tests/system/rights.toml"):
+        assert tests_of([code, {**code, "filename": name}])
     assert tests_of([{**code, "filename": "build_files/first_steps/src/tour_tests.rs"}])
     assert tests_of([{**code, "patch": "+    #[test]\n+    fn opens() {}"}])
     assert tests_of([{**code, "patch": "+        assert_eq!(name(), \"a\");"}])

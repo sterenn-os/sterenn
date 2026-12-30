@@ -65,14 +65,12 @@ jobs:
       # true when stable goes back to an older version, from this one
       recall: ${{ steps.pick.outputs.recall }}
       recalled: ${{ steps.pick.outputs.recalled }}
-      # The issue of an earlier recall, while it is open
-      recalls: ${{ steps.pick.outputs.recalls }}
       version: ${{ steps.pick.outputs.version }}
       revision: ${{ steps.pick.outputs.revision }}
       images: ${{ steps.pick.outputs.images }}
-      # sterenn's, for the release notes
+      # sterenn's, for the release notes: left is empty unless it goes back
       digest: ${{ steps.pick.outputs.digest }}
-      previous: ${{ steps.pick.outputs.previous }}
+      left: ${{ steps.pick.outputs.left }}
       release_tag: ${{ steps.pick.outputs.release_tag }}
     steps:
       - name: Checkout
@@ -251,11 +249,10 @@ jobs:
           nv_to="$(to_of "${nv}" "${nv_digest}")"
           images="$(jq -cn \
             --arg std "${std}" --arg std_digest "${std_digest}" --arg std_from "${std_from}" \
-            --arg std_to "${std_to}" --arg std_stable "${std_stable}" --arg nv_stable "${nv_stable}" \
+            --arg std_to "${std_to}" --arg std_left "${std_left}" --arg nv_left "${nv_left}" \
             --arg nv "${nv}" --arg nv_digest "${nv_digest}" --arg nv_from "${nv_from}" --arg nv_to "${nv_to}" \
-            --arg std_left "${std_left}" --arg nv_left "${nv_left}" \
-            '[{suffix: "", image: $std, name: ($std | split("/") | last), digest: $std_digest, stable: $std_stable, left: $std_left, from: $std_from, to: $std_to},
-              {suffix: "nvidia", image: $nv, name: ($nv | split("/") | last), digest: $nv_digest, stable: $nv_stable, left: $nv_left, from: $nv_from, to: $nv_to}]')"
+            '[{suffix: "", image: $std, name: ($std | split("/") | last), digest: $std_digest, left: $std_left, from: $std_from, to: $std_to},
+              {suffix: "nvidia", image: $nv, name: ($nv | split("/") | last), digest: $nv_digest, left: $nv_left, from: $nv_from, to: $nv_to}]')"
           revision="$(.github/scripts/read-image.sh "${std}@${std_digest}" org.opencontainers.image.revision)"
           # Built by build-image.yml from that commit of the default branch
           # (its provenance). A warning for a tag given by hand: the images
@@ -278,13 +275,12 @@ jobs:
           {
             echo "promote=${promote}"
             echo "recall=${recall}"
-            echo "recalls=${recalls}"
             echo "recalled=${stable_version}"
             echo "version=${version}"
             echo "revision=${revision}"
             echo "images=${images}"
             echo "digest=${std_digest}"
-            echo "previous=${std_stable}"
+            echo "left=${std_left}"
             echo "release_tag=stable-$(date -u +%Y%m%d)"
           } >> "${GITHUB_OUTPUT}"
 
@@ -440,8 +436,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.pick.outputs.images) }}
     permissions:
+      actions: read  # the promotions since
       contents: read
-      issues: read  # the recall's issue
       packages: write
     steps:
       - name: Checkout
@@ -469,20 +465,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE: ${{ matrix.image }}
           DIGEST: ${{ matrix.digest }}
-          STABLE: ${{ matrix.stable }}
           LEFT: ${{ matrix.left }}
-          RECALLS: ${{ needs.pick.outputs.recalls }}
           RELEASE_TAG: ${{ needs.pick.outputs.release_tag }}
           VERSION: ${{ needs.pick.outputs.version }}
         run: |
           set -euo pipefail
           creds="${GH_ACTOR}:${GH_TOKEN}"
-          # (already there: this image moved before the run failed)
-          REGISTRY_CREDS="${creds}" .github/scripts/stable-unmoved.sh "${IMAGE}" "${STABLE}" "${DIGEST}"
-          # (a recall puts back the stable that this run saw)
-          recalls="$(.github/scripts/retry.sh .github/actions/failure-issue/issue.sh number "${RECALL_ISSUE}")"
-          [[ -z "${recalls}" || "${recalls}" == "${RECALLS}" ]] \
-            || { echo "::error::stable was recalled since this run looked at it (issue ${recalls}): only a new run can move it again"; exit 1; }
+          # Failed jobs can be started again days later, with the version that
+          # the first job picked then. A promotion since may have moved stable,
+          # or recalled that version: this one would undo it
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then
+            last="$(.github/scripts/retry.sh gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/promote-stable.yml/runs?status=completed&per_page=20" \
+              --jq '[.workflow_runs[].id] | max // 0')"
+            (( last <= GITHUB_RUN_ID )) \
+              || { echo "::error::Another promotion ended since this one (run ${last}): only a new run can move stable"; exit 1; }
+          fi
           tags=(stable "${RELEASE_TAG}")
           # A recall: the dated tags of the version left follow, or Control
           # Center would offer it as a past week
@@ -556,7 +554,10 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
           DIGEST: ${{ matrix.digest }}
-        run: .github/scripts/stable-unmoved.sh "${IMAGE}" "${DIGEST}"
+        run: |
+          now="$(.github/scripts/read-image.sh "${IMAGE}:stable" digest)"
+          [[ "${now}" == "${DIGEST}" ]] \
+            || { echo "::error::${IMAGE}:stable has moved since (now ${now:-gone}): these ISOs would put an older version online"; exit 1; }
 
       - name: Upload ISO to Cloudflare R2
         env:
@@ -612,7 +613,7 @@ jobs:
       pull-requests: write
     uses: ./.github/workflows/release-notes.yml
     with:
-      old: ${{ needs.pick.outputs.previous }}
+      old: ${{ needs.pick.outputs.left }}
       new: ${{ needs.pick.outputs.digest }}
       release_tag: ${{ needs.pick.outputs.release_tag }}
       highlights: ${{ inputs.highlights }}
@@ -622,7 +623,11 @@ jobs:
   recall:
     name: Report the recall
     needs: [pick, promote, release-notes]
-    if: ${{ !cancelled() && needs.pick.outputs.recall == 'true' && needs.promote.result == 'success' }}
+    # Also when it failed for an image: the other one may have gone back. Not
+    # once started again, when it can have stopped before it moved any
+    if: >-
+      ${{ !cancelled() && needs.pick.outputs.recall == 'true' && (needs.promote.result == 'success'
+      || needs.promote.result == 'failure' && github.run_attempt == 1) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:

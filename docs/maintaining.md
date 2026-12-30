@@ -153,17 +153,17 @@ passed go online, then the release notes and the website follow.
   build (a failed run, or a base image that lags) and, for the kernel of
   `sterenn-nvidia`, at NVIDIA's modules ("An upstream that stopped"). When
   `stable` has lacked one for 12 days, the weekly promotion missed it: look at
-  the last one. Each fix that it lacks has the day it needs it by, 15 days after the fix
-  came out: promote sooner if the weekly promotion comes after that day. For a
-  crate of our programs, which SECURITY.md promises that day for, update it
-  first (see "A vulnerable crate"). The issue closes on its own once no fix
-  needs a person.
+  the last one. The issue gives the day by which `stable` needs each fix, 15
+  days after it came out: promote sooner if the weekly promotion comes after
+  that day. For a crate of our programs, which SECURITY.md promises that day
+  for, update it first (see "A vulnerable crate"). The issue closes on its own
+  once no fix needs a person.
 - **When `stable` moved for one image alone** (the run says that it "differs
-  between the images"): start that run's failed jobs again. They stop
-  when `stable` has moved or was recalled since: run it by hand then, with the
-  version of the image that is ahead as `source_tag`, which brings the other
-  one to it. The weekly run takes neither back: it waits for a build newer
-  than both.
+  between the images"): start that run's failed jobs again. They stop when
+  another promotion ended since. Run the workflow by hand then, with the
+  version of the image that is ahead as `source_tag`, or after a recall the one
+  that it went back to: the other image follows. The weekly run takes neither
+  back: it waits for a build newer than both.
 - **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
   until the problem is fixed.
 
