@@ -1805,6 +1805,9 @@ msgstr "Szybszy w grach i 3D. Około 2 GB do pobrania."
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "Sterownik NVIDIA ruszy po ponownym uruchomieniu"
 
+msgid "Downloading the NVIDIA edition…"
+msgstr "Pobieranie edycji NVIDIA…"
+
 msgid "A blue screen asks for your OK first."
 msgstr "Niebieski ekran poprosi najpierw o zgodę."
 
@@ -1823,8 +1826,8 @@ msgstr "Na niebieskim ekranie"
 msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
 msgstr "Za każdym razem: strzałka w dół, potem Enter. Jako hasło wpisz sterennos, potem Enter: podczas pisania nic nie widać."
 
-msgid "The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."
-msgstr "Komputer zaproponuje potem ponowne uruchomienie (Reboot): Enter. Zrób zdjęcie tej strony, podczas uruchamiania jej nie widać."
+msgid "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "Komputer zaproponuje potem ponowne uruchomienie (Reboot): Enter. Zrób zdjęcie tej strony telefonem, podczas uruchamiania jej nie widać."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "W tym komputerze nie ma karty graficznej NVIDIA: jego otwarty sterownik jest już właściwy."

@@ -311,7 +311,7 @@ def nvidia_edition(person):
     waits_for_the_download(person, "sterenn-nvidia:stable")
     # (the page then shows the blue screens to come)
     tool(person, t("NVIDIA driver"))
-    screen.see(t("On the blue screen"))
+    screen.see(t("A blue screen asks for your OK first."))
     screen.shot("nvidia-downloaded")
     tool(person, t("Update"))
     restarts_from_there(person, "nvidia", lambda: allows_the_driver(person))

@@ -369,10 +369,10 @@ fn apps_and_the_computer() {
     // enrolled (some versions of mokutil then end with a failure). One that
     // the blue screen did not take is missing again, not queued.
     let key = "/etc/pki/akmods/certs/akmods-ublue.der";
+    let queue = "/sys/firmware/efi/efivars/MokNew-605dab50-e046-4300-abb6-3dd810dd8b23";
     let (missing, queued) = (Some(DriverKey::Missing), Some(DriverKey::Queued));
     for (state, known, asked) in [
         ("enabled", "is not enrolled", missing),
-        ("enabled", "is already in the enrollment request", queued),
         ("enabled", "is already enrolled", None),
         ("enabled", "is already in db", None),
         ("disabled", "is not enrolled", None),
@@ -385,6 +385,10 @@ fn apps_and_the_computer() {
         assert_eq!(driver_key(), None);
         host.write(key, "");
         assert_eq!(driver_key(), asked, "{state}, {known}");
+        // (only root reads what is queued: mokutil says the same here)
+        host.write(queue, "");
+        assert_eq!(driver_key(), asked.and(queued), "{state}, {known}, queued");
+        std::fs::remove_file(host.path(queue)).unwrap();
     }
     std::fs::remove_file(host.path("/bin/mokutil")).unwrap();
     // Firmware updates: the devices that have one, in an answer that is

@@ -1792,6 +1792,9 @@ msgstr "Sneller in games en 3D. Ongeveer 2 GB downloaden."
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "Het NVIDIA-stuurprogramma start bij de volgende herstart"
 
+msgid "Downloading the NVIDIA edition…"
+msgstr "De NVIDIA-editie downloaden…"
+
 msgid "A blue screen asks for your OK first."
 msgstr "Een blauw scherm vraagt eerst om je akkoord."
 
@@ -1810,8 +1813,8 @@ msgstr "Op het blauwe scherm"
 msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
 msgstr "Elke keer: pijl omlaag, dan Enter. Typ als wachtwoord sterennos, dan Enter: tijdens het typen zie je niets."
 
-msgid "The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."
-msgstr "De computer stelt dan voor om te herstarten (Reboot): Enter. Maak een foto van deze pagina, tijdens het herstarten zie je hem niet."
+msgid "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "De computer stelt dan voor om te herstarten (Reboot): Enter. Maak met je telefoon een foto van deze pagina, tijdens het herstarten zie je hem niet."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Geen NVIDIA-videokaart in deze computer: het open stuurprogramma is al het juiste."

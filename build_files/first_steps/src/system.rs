@@ -604,9 +604,11 @@ pub enum DriverKey {
 }
 
 /// The key that signs NVIDIA's driver, None with Secure Boot off or the key
-/// enrolled (mokutil reads the firmware's lists, no root needed)
+/// enrolled (the firmware's lists: no root needed, but for what the queue
+/// holds: that there is one says enough)
 pub fn driver_key() -> Option<DriverKey> {
     const KEY: &str = "/etc/pki/akmods/certs/akmods-ublue.der";
+    const QUEUE: &str = "/sys/firmware/efi/efivars/MokNew-605dab50-e046-4300-abb6-3dd810dd8b23";
     // (what it says, whatever its exit code: that one depends on the version)
     let says = |args: &[&str]| {
         host::program("mokutil")
@@ -620,11 +622,11 @@ pub fn driver_key() -> Option<DriverKey> {
     if !host::file(KEY).exists() || !says(&["--sb-state"]).contains("SecureBoot enabled") {
         return None;
     }
-    let key = says(&["--test-key", KEY]);
-    if key.contains("already in the enrollment request") {
-        Some(DriverKey::Queued)
-    } else if key.contains("is already") {
+    // ("already enrolled", or "already in db")
+    if says(&["--test-key", KEY]).contains("is already") {
         None
+    } else if host::file(QUEUE).exists() {
+        Some(DriverKey::Queued)
     } else {
         Some(DriverKey::Missing)
     }

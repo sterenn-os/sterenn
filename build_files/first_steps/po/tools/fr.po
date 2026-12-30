@@ -1804,6 +1804,9 @@ msgstr "Plus rapide en jeu et en 3D. Environ 2 Go à télécharger."
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "Le pilote de NVIDIA démarre au prochain redémarrage"
 
+msgid "Downloading the NVIDIA edition…"
+msgstr "Téléchargement de l’édition NVIDIA…"
+
 msgid "A blue screen asks for your OK first."
 msgstr "Un écran bleu demande d’abord votre accord."
 
@@ -1822,8 +1825,8 @@ msgstr "Sur l’écran bleu"
 msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
 msgstr "À chaque fois : la flèche du bas, puis Entrée. Pour le mot de passe, tapez sterennos, puis Entrée : rien ne s’affiche pendant la saisie."
 
-msgid "The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."
-msgstr "L’ordinateur propose ensuite de redémarrer (Reboot) : Entrée. Prenez cette page en photo, elle n’est plus visible pendant le redémarrage."
+msgid "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "L’ordinateur propose ensuite de redémarrer (Reboot) : Entrée. Prenez cette page en photo avec votre téléphone, elle n’est plus visible pendant le redémarrage."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Pas de carte graphique NVIDIA dans cet ordinateur : son pilote libre est déjà le bon."

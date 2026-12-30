@@ -1806,6 +1806,9 @@ msgstr ""
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr ""
 
+msgid "Downloading the NVIDIA edition…"
+msgstr ""
+
 msgid "A blue screen asks for your OK first."
 msgstr ""
 
@@ -1824,7 +1827,7 @@ msgstr ""
 msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
 msgstr ""
 
-msgid "The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgid "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."
 msgstr ""
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."

@@ -334,11 +334,15 @@ impl Page {
 
     /// The card of what needs attention: the first alert not put aside,
     /// the next one named under it (None: nothing, or all put aside)
-    pub fn alert_view<'a>(&'a self, alerts: &[Alert]) -> Option<Element<'a, Message>> {
+    pub fn alert_view<'a>(
+        &'a self,
+        alerts: &[Alert],
+        suggested: bool,
+    ) -> Option<Element<'a, Message>> {
         let mut shown = alerts.iter().filter(|alert| !self.hides(alert));
         let first = shown.next()?;
         let next = shown.next().map(also);
-        Some(alert_card(first, next))
+        Some(alert_card(first, next, suggested))
     }
 }
 
@@ -370,7 +374,7 @@ fn card_row<'a>(
 }
 
 /// The most urgent alert, the next one named under it
-fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
+fn alert_card<'a>(alert: &Alert, next: Option<String>, suggested: bool) -> Element<'a, Message> {
     let space_xxs = theme::spacing().space_xxs;
     let caption: Element<'a, Message> = match next {
         None => dim_caption(alert.caption.clone())
@@ -380,10 +384,15 @@ fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
         Some(also) => dim_caption(also).ellipsize(ONE_LINE).into(),
     };
     let (leave, left) = alert.leave();
+    let open = if suggested {
+        widget::button::suggested(tr(alert.button))
+    } else {
+        widget::button::standard(tr(alert.button))
+    };
     let buttons = widget::row::with_capacity(2)
         .spacing(space_xxs)
         .align_y(Alignment::Center)
-        .push(widget::button::suggested(tr(alert.button)).on_press(alert.action.clone()))
+        .push(open.on_press(alert.action.clone()))
         .push(crate::style::quiet_button(tr(leave)).on_press(left));
     let symbol = if alert.offer {
         offer_symbol(alert)

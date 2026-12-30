@@ -106,8 +106,8 @@ fn language_now() -> String {
 }
 
 /// What the rows said last time, to show until what they say now is
-/// read: nothing in another language. Update and Go back only on the same
-/// system
+/// read: nothing in another language. Update, Go back and the NVIDIA driver
+/// only on the same system
 pub fn kept() -> Kept {
     std::fs::read_to_string(kept_path())
         .map(|text| kept_from(&text, &language_now(), &system_now()))
@@ -122,7 +122,8 @@ fn kept_from(text: &str, language: &str, system: &str) -> Kept {
         return Kept::default();
     }
     let same_system = kept.system == system;
-    let here = |tool: &Tool| same_system || !matches!(tool, Tool::Update | Tool::Rollback);
+    let here =
+        |tool: &Tool| same_system || !matches!(tool, Tool::Update | Tool::Rollback | Tool::Nvidia);
     Kept {
         tiles: kept
             .tiles
@@ -255,6 +256,13 @@ mod tests {
         let alerts = [
             (5, alert(Tool::Backup, "Set up", Message::Backups)),
             (6, alert(Tool::Update, "Open", Message::Go(Tool::Update))),
+            (
+                8,
+                Alert {
+                    offer: true,
+                    ..alert(Tool::Nvidia, "Open", Message::Go(Tool::Nvidia))
+                },
+            ),
         ];
         let mut kept = Remembered {
             language: "en".to_owned(),
@@ -273,9 +281,10 @@ mod tests {
         let text = serde_json::to_string(&kept).unwrap();
         let again = kept_from(&text, "en", "45.20261129").alerts;
         assert_eq!(again, alerts);
+        assert!(again[2].1.offer && !again[1].1.offer);
         assert!(matches!(again[0].1.action, Message::Backups));
         assert!(matches!(again[1].1.action, Message::Go(Tool::Update)));
-        // Another version started: Update tells another one
+        // Another version started: Update and NVIDIA tell another one
         assert_eq!(kept_from(&text, "en", "45.20261130").alerts, alerts[..1]);
         // A file with the tiles only
         let older = r#"{"language":"en","system":"","tiles":[["space","Unknown"]]}"#;

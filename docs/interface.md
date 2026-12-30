@@ -167,7 +167,8 @@ Few sizes, so that the windows of the product line up:
 - Something new to take or leave (`Summary::Offers`: NVIDIA's driver) has
   the same card on The essentials and in the header of the tiles, after
   every warning, without the warning color, and with No thanks in place of
-  Later: it does not come back, and its row stays in its theme.
+  Later: it does not come back, and its row stays in its theme. A warning on
+  the page keeps the suggested button. The theme's tile says the offer too.
 - A row of such a page that is not a tool has the same shape: the first
   steps tour, or a page of COSMIC Settings under the heading In Settings,
   its symbol without the accent disc because it is not ours.

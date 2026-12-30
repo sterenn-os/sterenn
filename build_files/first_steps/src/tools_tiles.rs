@@ -213,8 +213,9 @@ impl App {
             Some([first, rest @ ..]) => {
                 let mut said = first.title.trim_end_matches('.').to_owned();
                 // (counted only: their tiles say them)
-                if !rest.is_empty() {
-                    said = format!("{said} · {}", and_more(rest.len()));
+                let others = tools_menu::warnings(rest);
+                if others > 0 {
+                    said = format!("{said} · {}", and_more(others));
                 }
                 let (leave, left) = first.leave();
                 let act = widget::button::suggested(tr(first.button))
@@ -268,10 +269,10 @@ impl App {
     /// else what it holds
     fn section_tile(&self, section: Section, alerts: &[Alert]) -> Element<'_, Message> {
         let mut icon = common::tool_icon(section.icon(), 44);
-        let here: Vec<&Alert> = alerts
+        let (offers, here): (Vec<&Alert>, Vec<&Alert>) = alerts
             .iter()
-            .filter(|alert| !alert.offer && section.tools().contains(&alert.tool))
-            .collect();
+            .filter(|alert| section.tools().contains(&alert.tool))
+            .partition(|alert| alert.offer);
         let running = section
             .tools()
             .iter()
@@ -280,7 +281,10 @@ impl App {
                 _ => None,
             });
         let caption = match (here.as_slice(), running) {
-            ([], None) => tr(caption_of(section)).to_owned(),
+            ([], None) => offers.first().map_or_else(
+                || tr(caption_of(section)).to_owned(),
+                |offer| offer.title.clone(),
+            ),
             ([], Some(running)) => {
                 icon = at_work(icon);
                 running

@@ -325,9 +325,9 @@ case "$1" in
         read_image
         if [[ "${repo}" == *-nvidia ]]; then
             echo "This system already follows the NVIDIA edition."
-            exit 0
+        else
+            follow "${repo}-nvidia:${tag}"
         fi
-        follow "${repo}-nvidia:${tag}"
         # The driver is signed with this key: without it, Secure Boot refuses
         # to load the driver
         if [[ -f /etc/pki/akmods/certs/akmods-ublue.der && "$(mokutil --sb-state 2>/dev/null)" == *"SecureBoot enabled"* ]]; then

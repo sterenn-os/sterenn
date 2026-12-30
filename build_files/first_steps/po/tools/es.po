@@ -1802,7 +1802,10 @@ msgid "Faster for games and 3D. About 2 GB to download."
 msgstr "Más rápido en juegos y 3D. Unos 2 GB de descarga."
 
 msgid "NVIDIA’s driver starts at the next restart"
-msgstr "El controlador de NVIDIA empieza en el próximo reinicio"
+msgstr "El controlador de NVIDIA arranca en el próximo reinicio"
+
+msgid "Downloading the NVIDIA edition…"
+msgstr "Descargando la edición NVIDIA…"
 
 msgid "A blue screen asks for your OK first."
 msgstr "Una pantalla azul pide antes tu permiso."
@@ -1822,8 +1825,8 @@ msgstr "En la pantalla azul"
 msgid "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."
 msgstr "Cada vez: la flecha hacia abajo y luego Intro. Como contraseña, escribe sterennos y luego Intro: no se ve nada al escribir."
 
-msgid "The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."
-msgstr "El ordenador propone después reiniciar (Reboot): Intro. Haz una foto de esta página, no se ve durante el reinicio."
+msgid "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."
+msgstr "El ordenador propone después reiniciar (Reboot): Intro. Haz una foto de esta página con el móvil, no se ve durante el reinicio."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Este ordenador no tiene tarjeta gráfica NVIDIA: su controlador libre ya es el adecuado."

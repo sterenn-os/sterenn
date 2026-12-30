@@ -94,6 +94,9 @@ for version in 0.7.2 0.7.3; do
 done
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn-nvidia:stable)" run sterenn-updates-helper edition nvidia
 { [[ "${status}" == 0 ]] && says "already follows" && ! grep -q "sterenn-bootc switch" "${LOG}"; } && ok || fail "nvidia again: ${output}"
+# (a second try, once the image is there: the key that was not queued is)
+SECURE_BOOT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn-nvidia:stable)" run sterenn-updates-helper edition nvidia
+{ [[ "${status}" == 0 ]] && says "already follows" && logged "mokutil --import ${T}/key.der"; } && ok || fail "nvidia again, its key: ${output}"
 # The automatic updates turned back on, even when masked, or off, with the
 # timer that starts one after a sleep: also when bootc says nothing
 FAILING=status run sterenn-updates-helper automatic on

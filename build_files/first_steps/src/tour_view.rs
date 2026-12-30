@@ -624,8 +624,8 @@ impl<T: Tour> App<T> {
         // What the computer needs: several things in one row, so that the
         // family and the guide stay in sight (Show lists them)
         let (nvidia, mut computer): (Vec<_>, Vec<_>) = (self.computer_rows(space_s).into_iter())
-            // (NVIDIA's driver always in sight: it is offered here only once)
-            .partition(|(name, _)| *name == "NVIDIA graphics card");
+            // (NVIDIA's driver always in sight of who can install it)
+            .partition(|(name, _)| *name == "NVIDIA graphics card" && system::is_admin());
         if computer.len() >= 2 && !self.computer_shown {
             let names: Vec<&str> = computer.iter().map(|(name, _)| tr(name)).collect();
             computer = vec![(

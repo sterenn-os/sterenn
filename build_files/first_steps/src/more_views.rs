@@ -167,6 +167,30 @@ impl Page {
         )
     }
 
+    /// What the row of the NVIDIA driver says
+    pub(super) fn nvidia_summary(&self, state: &State) -> Summary {
+        match (state.nvidia, state.driver_key) {
+            (Some(NvidiaCard::InUse | NvidiaCard::Ready), Some(DriverKey::Missing)) => {
+                Summary::Warns(tr("Its driver waits for your OK.").to_owned())
+            }
+            (Some(NvidiaCard::Offered), _) if self.busy == Some(Job::Nvidia) => {
+                Summary::Working(tr("Downloading the NVIDIA edition…").to_owned())
+            }
+            // (to who can install it)
+            (Some(NvidiaCard::Offered), _) if crate::system::is_admin() => {
+                Summary::Offers(tr("NVIDIA’s own driver is available").to_owned())
+            }
+            (Some(NvidiaCard::Offered), _) => {
+                Summary::Says(tr("The open driver is in use.").to_owned())
+            }
+            (Some(NvidiaCard::Ready), _) | (Some(NvidiaCard::InUse), Some(DriverKey::Queued)) => {
+                Summary::Says(tr("NVIDIA’s driver starts at the next restart").to_owned())
+            }
+            // Nothing to do: no row (the search still finds its page)
+            (Some(NvidiaCard::InUse | NvidiaCard::Older) | None, _) => Summary::Hidden,
+        }
+    }
+
     /// The NVIDIA edition and its driver key: where things stand, and the
     /// steps that go with it
     pub(super) fn nvidia<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
@@ -748,6 +772,6 @@ fn driver_key_steps(row: Element<'_, Message>) -> Element<'_, Message> {
         .push(text::heading(tr("On the blue screen")))
         .push(line("Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type."))
         .push(crate::style::tile_grid(screens, 4))
-        .push(line("The computer then offers to restart: Enter. Take a photo of this page with your phone, it is not there during the restart."))
+        .push(line("The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart."))
         .into()
 }

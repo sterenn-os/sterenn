@@ -405,7 +405,7 @@ msgid "Faster for games and 3D. About 2 GB to download."
 msgstr "Más rápido en juegos y 3D. Unos 2 GB de descarga."
 
 msgid "NVIDIA’s driver starts at the next restart"
-msgstr "El controlador de NVIDIA empieza en el próximo reinicio"
+msgstr "El controlador de NVIDIA arranca en el próximo reinicio"
 
 msgid "A blue screen asks for your OK first."
 msgstr "Una pantalla azul pide antes tu permiso."
