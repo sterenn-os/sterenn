@@ -1,15 +1,31 @@
 name: Personal info
-# No personal information in the files, commits or pull request text
-# (tests/check-personal-info.py). Fork pull requests run without PERSONAL_TERMS.
+# No personal information in what this repository makes public
+# (tests/check-personal-info.py): the files and commits of every pull request
+# and of main, and each text that a maintainer writes on GitHub, with the
+# earlier versions that GitHub shows of it. A pull request from a fork runs
+# without PERSONAL_TERMS. Every run ends: one that a newer run stopped would
+# say nothing about its text.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
     branches:
       - main
-    types: [opened, synchronize, reopened, edited]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  issues:
+    types: [opened, edited]
+  # Safe here: main's script reads the comment, nothing of a pull request runs
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  discussion:
+    types: [created, edited]
+  discussion_comment:
+    types: [created, edited]
+  release:
+    types: [published, edited]
 
 # No rights by default: each job declares the ones it needs
 permissions: {}
@@ -17,25 +33,111 @@ permissions: {}
 jobs:
   check:
     name: Personal info
+    # Of a bot, the commits and files of its pull requests, and its releases
+    if: >-
+      contains(fromJSON('["pull_request", "push", "release"]'), github.event_name)
+      || (github.event.comment || github.event.review || github.event.discussion || github.event.issue).user.type == 'User'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
+      discussions: read
+      issues: read
+      pull-requests: read
     steps:
-      # Full history for the commit range, files only for the head
+      # The whole history for a range of commits
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
+          fetch-depth: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && '0' || '1' }}
 
-      # The script reads the pull request's text from the event's file: a
-      # variable's value would show in the log
-      - name: Check the files, the commits and the pull request's text
+      # What an edit took out of a text stays in its "edited" menu, for
+      # everyone to read, until its author deletes that version there. What
+      # someone from outside writes is not read: they could write names until
+      # a run that fails tells them which one is private. (The author
+      # association shows private organization members as contributors here)
+      - name: Get the earlier versions of the text
+        id: text
+        if: github.event_name != 'push' && github.event_name != 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ (github.event.comment || github.event.review || github.event.discussion || github.event.issue).user.login }}
+          ID: ${{ (github.event.comment || github.event.review || github.event.discussion || github.event.issue || github.event.pull_request).node_id }}
+          QUERY: >-
+            query($id: ID!, $endCursor: String) { node(id: $id) { ... on Comment {
+            userContentEdits(first: 100, after: $endCursor) {
+            nodes { createdAt diff } pageInfo { hasNextPage endCursor } } } } }
+        run: |
+          # (into a file from the start again at each try)
+          rights() {
+            gh api "repos/${GITHUB_REPOSITORY}/collaborators/${AUTHOR}/permission" --jq .permission > "${RUNNER_TEMP}/rights" \
+              || grep -q 'is not a user' "${RUNNER_TEMP}/rights"  # An account that is gone
+          }
+          versions() {
+            gh api graphql --paginate -f id="${ID}" -f query="${QUERY}" \
+              --jq '.data.node | if . then .userContentEdits.nodes[]? else error("GitHub does not show this text") end' \
+              > "${RUNNER_TEMP}/versions"
+          }
+          export -f rights versions
+          if [[ "${GITHUB_EVENT_NAME}" != pull_request ]]; then
+            .github/scripts/retry.sh bash -c rights
+            if ! grep -qxE 'admin|write' "${RUNNER_TEMP}/rights"; then
+              echo "Written by someone from outside the project: not read"
+              echo "outside=true" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+          fi
+          .github/scripts/retry.sh bash -c versions
+
+      # The script reads the text from the event's file: a variable's value
+      # would show in the log
+      - name: Check the files, the commits and the text
+        if: steps.text.outputs.outside != 'true'
         env:
           # (in no environment, whose approval each pull request would wait for)
           PERSONAL_TERMS: ${{ secrets.PERSONAL_TERMS }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: tests/check-personal-info.py "${BASE}..${HEAD}"
+          WORDS_EXPECTED: ${{ github.repository == 'sterenn-os/sterenn' && (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) }}
+          # (the commits of a merged pull request are gone with its branch)
+          EVENT: ${{ github.event.pull_request.merged && 'merged' || github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.after }}
+        run: |
+          case "${EVENT}" in
+            push) arguments=("${BASE}..${HEAD}") ;;
+            pull_request) arguments=("${BASE}..${HEAD}" --event) ;;
+            *) arguments=(--event) ;;
+          esac
+          if [[ -f "${RUNNER_TEMP}/versions" ]]; then
+            export VERSIONS="${RUNNER_TEMP}/versions"
+          fi
+          tests/check-personal-info.py "${arguments[@]}"
+
+  # An open pull request shows the result of its commits and description. No
+  # later run closes this issue: each one is about another text
+  report:
+    name: Open an issue
+    needs: check
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.merged) && contains(fromJSON('["failure", "cancelled"]'), needs.check.result)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' \
+            "The ${GITHUB_WORKFLOW} workflow failed (${GITHUB_EVENT_NAME}): ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            "" \
+            "The run says where. Once that is repaired (docs/maintaining.md, \"Personal information\"), close this issue: no later run does." \
+            > "${RUNNER_TEMP}/issue.md"
+          .github/actions/failure-issue/issue.sh say "CI failure: ${GITHUB_WORKFLOW}" "${RUNNER_TEMP}/issue.md"

@@ -1,0 +1,8 @@
+#!/usr/bin/bash
+# Refuses a commit whose message holds personal information (`just hooks`).
+# Git takes some lines out of a message: comments, and the changes that
+# `git commit -v` shows below its scissors.
+set -euo pipefail
+
+sed '/^# -* >8 -*$/,$d' "$1" | git stripspace --strip-comments \
+    | python3 -I "$(dirname "$0")/../check-personal-info.py" --text

@@ -98,6 +98,7 @@ on:
       - 'tests/guide-labels-elsewhere.txt'
       - 'tests/check-interface.py'
       - 'tests/check-personal-info.py'
+      - 'tests/hooks/**'
       - '.github/workflows/personal-info.yml'
       - '.github/workflows/all-checks.yml'
       - '.github/workflows/pr-title.yml'

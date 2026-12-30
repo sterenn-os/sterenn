@@ -27,6 +27,7 @@ earliest times.
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
+| Each merge to `main`, and each issue, comment, review, discussion or release that a maintainer writes | `personal-info.yml` | Looks for personal information in what is public ("Personal information", below). Its issue is closed by hand |
 | Saturdays, 00:43 | `check-next-fedora.yml` | Once Fedora publishes the base image of the release after ours, builds the image on it and starts it in a virtual machine, and keeps the "What the next Fedora breaks" issue open while something does not work yet. Publishes nothing |
 | Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), and those that the tests of the scripts run as root notice (`tests/shell-mutants.py`). Fails under a floor. The tests that press everything in the windows go further than in the image build, and go through them with the keyboard alone, with double clicks, on a slow computer, on one where nothing works, in a narrow window, going on before an answer came, and leaving in the middle of what is under way (`people_check.rs`, whose counts are in the run's log). The scripts run as root also start twice at once, and the screen time goes through thousands of random days |
@@ -635,7 +636,7 @@ step. The usual causes:
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
-| "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text, or an assistant's private link in the last two | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
+| "Personal info" | An email address, home folder, phone number, private term, picture metadata or assistant's private link in a file, a commit, or the pull request's text or its earlier versions. A kind of file that the check cannot read | Take it out (invented names in tests, `exiftool -all=` on pictures), also of the earlier commits and versions: "Personal information" below. Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author. On a branch of the coding assistant, a commit that does not name it (`Co-Authored-By:`) | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work"). For the assistant's line, `git commit --amend`. A person's own commit goes on a branch of another name |
 | "All checks" | Another workflow of the same commit failed (the log names the first one, while others can still run), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
 | "All checks": "Did not start on …" | GitHub missed the pull request (`lint.yml`), or its change from a draft to ready for review (the others) | Push the next commit. For the others, making it a draft and ready again is enough |
@@ -793,6 +794,39 @@ When a pull request conflicts with `main`, its CI does not run: merge `main`
 into it first. In `.po` files, a conflict often ends on a `msgid` line whose
 `msgstr` is outside the conflict markers. When keeping both sides, check that
 every `msgid` still has its `msgstr` and that no text appears twice.
+
+### Personal information
+
+The repository is public, and so is what GitHub keeps of it: each commit of a
+pull request, even once a later one corrects it, and the earlier versions of
+a description or a comment. `tests/check-personal-info.py` reads them all
+(`personal-info.yml`) and says where something is, never what. To repair:
+
+- **In a commit of a pull request**: a new commit is not enough. Rewrite the
+  branch (`git rebase --interactive`) and push it again. GitHub still shows the
+  old commit to whoever has its address: when that matters, ask
+  [GitHub Support](https://support.github.com/) to remove it.
+- **In a description or a comment**: edit the text, then open its "edited"
+  menu, choose the earlier version and delete it from the history. Then re-run
+  the last "Personal info" run, then "All checks": deleting a version starts
+  no run. An earlier title cannot be deleted, and the check does not read it.
+- **In a commit of `main`**: its history is not rewritten. Take the text out
+  of the files, and see that the next one is stopped sooner.
+- **An invented name that it refuses** in a home folder: add it to
+  `TEST_ACCOUNTS`, in the script.
+- **A kind of file that it cannot read**: look at what the file says of its
+  maker (`exiftool`, `strings`), then add it to `LOOKED_AT`.
+
+Anywhere but in the commits and the description of an open pull request, a
+finding opens the "CI failure: Personal info" issue. Close it by hand: a later
+run is about another text. What someone from outside the project writes is not
+read: the result would let them guess the private words. For the same reason
+their pull requests are checked without these words, so look for names there
+before you merge one.
+
+`just hooks`, once per copy of the repository, makes git refuse a commit whose
+message holds personal information, and a push that would publish some. It
+looks for private words too when `PERSONAL_TERMS` is in the environment.
 
 ## Test coverage
 
@@ -1122,9 +1156,11 @@ top.
 - GitHub's secret scanning and push protection are on (repository
   settings, "Advanced Security"): a push holding a known kind of secret is
   refused.
-- `PERSONAL_TERMS`, an optional repository secret: private words that the
-  personal info check also looks for (a name, a town), one per line. Only
-  where a word is found shows in the log, never the word.
+- `PERSONAL_TERMS`, a repository secret: private words that the personal info
+  check also looks for (a name, a town), one per line. The words of one line
+  count together (a first name and a surname). Only where a word is found
+  shows in the log, never the word. When the secret is empty, the check fails
+  but for the pull requests of forks, which cannot read it.
 - Losing the signing key breaks updates for every installed system. To
   change it, images carry the signatures of both keys for a while (below).
 - The NVIDIA image's kernel modules are signed with Universal Blue's akmods

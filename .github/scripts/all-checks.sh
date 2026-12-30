@@ -18,7 +18,7 @@ sha="$1"
 # runs of a draft that left the long tests out say so in their title
 # (build.yml, test-update.yml). Once it is ready for review, they do not
 # count: those that this starts are awaited
-counted='[.workflow_runs[] | .file = (.path | split("/")[-1])
+counted='[.[] | .file = (.path | split("/")[-1])
     | select(.file != "all-checks.yml")
     | select((.conclusion == "action_required" and .actor.login == "github-actions[bot]") | not)]
   | [(., map(select(.event == "pull_request"))) | group_by(.workflow_id)[]
@@ -43,8 +43,8 @@ missing=0
 screens=unknown
 [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] || screens=none
 while true; do
-    if ! runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${sha}&per_page=100" \
-        --jq "${counted}" 2>/dev/null)"; then
+    if ! runs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${sha}&per_page=100" \
+        --jq '.workflow_runs[]' 2>/dev/null | jq -s "${counted}")"; then
         # GitHub's API can fail for a moment: give up only after 10 in a row
         errors=$((errors + 1))
         if (( errors >= 10 )); then
