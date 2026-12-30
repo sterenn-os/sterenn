@@ -337,8 +337,10 @@ uploads the ISO to Cloudflare R2 once `stable` has moved.
 - **A version from before the single ISO** has a website with a second
   download, for NVIDIA, whose file is deleted when an ISO is published. While
   such a version is `stable` (the first single ISO, or a recall), deploy the
-  website by hand from a branch right after the ISO ("A website fix sooner",
-  above).
+  website by hand once the new ISO is online and the promotion's own website
+  run has ended: `pages.yml` with, as `ref`, a branch made from `stable`'s
+  commit that takes only `website/` from `main`
+  (`git checkout origin/main -- website`).
 
 ## COSMIC updates
 

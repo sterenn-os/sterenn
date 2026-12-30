@@ -626,8 +626,11 @@ def images_apart(world):
             ("publish", still[2], {"IMAGE": "${{ needs.build.outputs.image }}"})):
         step = next(step for step in (jobs | {"publish": publish})[job]["steps"] if step.get("name") == name)
         check(f"{job} works on what the first job picked", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
+    build = live_iso["jobs"]["build"]
     check("the ISO's image is the one its build pulled", live_iso[True]["workflow_call"]["outputs"]["image"]["value"]
-          == "${{ jobs.build.outputs.image }}")
+          == "${{ jobs.build.outputs.image }}" and build["outputs"]["image"] == "${{ steps.image.outputs.image }}")
+    check("... for the version asked for", next(step for step in build["steps"] if step.get("id") == "image")["env"]
+          == {"WANTED": "${{ inputs.image_tag }}"})
     check("no ISO goes online by hand before it is attested and installed",
           {"build", "attest", "attest-sbom", "install_test"} <= set(publish["needs"]) and "always()" not in publish["if"], publish["needs"])
     check("promote may read the runs", "actions" in jobs["promote"]["permissions"])

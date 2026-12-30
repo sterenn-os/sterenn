@@ -1,7 +1,8 @@
 [Unit]
 Description=Set the live session's time zone from the network
 Documentation=file:///usr/libexec/sterenn-live-timezone
-After=NetworkManager.service
+# livesys sets UTC first (livesys-session-extra.sh)
+After=NetworkManager.service livesys.service
 # The installer's boot option to turn its geolocation off applies here too
 ConditionKernelCommandLine=!inst.geoloc=0
 
