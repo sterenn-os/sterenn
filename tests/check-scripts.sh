@@ -256,6 +256,22 @@ etc="${D}/root/ostree/deploy/default/deploy/aaa.0/etc"
 grep -q "Alex), administrator" <<<"${output}" && ! grep -q "gdm" <<<"${output}" \
     && ok || fail "reset password: the list of accounts (${output})"
 grep -q "subvolid=5 /dev/mapper/sterenn-reset-0" "${LOG}" && ok || fail "reset password: mounted $(grep mount "${LOG}")"
+# Two deployments that differ: every account is listed, as the one with the
+# later date names it. After a wrong clock, that can be the previous one
+other="${D}/root/ostree/deploy/default/deploy/bbb.1/etc"
+sed -i 's/^lea:/tom:/' "${etc}/passwd" "${etc}/shadow"
+echo "wheel:x:10:alex,tom" > "${etc}/group"
+echo "wheel:x:10:" > "${other}/group"
+for expected in "${etc} tom alex tom" "${other} lea tom"; do
+    read -r latest second admins <<<"${expected}"
+    touch -d '1 hour ago' "${etc}" "${other}"
+    touch "${latest}"
+    reset_password $'secret\n2\nnew pass\nnew pass' PASSPHRASE=secret
+    { [[ "${status}" == 0 && "$(grep -c '^  [0-9]*) ' <<<"${output}")" == 3 ]] && grep -q "Done: ${second} " <<<"${output}" \
+        && [[ "$(sed -n 's/^  .) \(.*\) (.*), administrator$/\1/p' <<<"${output}" | paste -sd ' ')" == "${admins}" ]]; } \
+        && ok || fail "reset password, two deployments that differ, ${latest##*/deploy/}: ${output}"
+done
+sed -i 's/^tom:/lea:/' "${etc}/passwd" "${etc}/shadow"
 # A session that cannot give new files the label of the system's: written in
 # place. The old one stays beside, in the shadow- that has it already, or not
 # at all: the account tools could not write over one with another label
