@@ -7,8 +7,9 @@ test notices it when it fails or never ends. Those that do not build, or that
 .cargo/mutants.toml excludes, do not count.
 
 Prints the mutants missed, the files under 90%, then the total. With --check,
-exits with 1 under a floor, or when mutants are missing. With --exclusions, reads the list of every mutant and names the lines of
-mutants.toml that match none any more.
+exits with 1 under a floor, or when mutants are missing. With --exclusions,
+reads the list of every mutant and names the lines of mutants.toml that match
+none any more.
 
 Usage: tests/mutants.py [--check] <outcomes.json>...
        cargo mutants --list --no-config -p <package>... | tests/mutants.py --exclusions

@@ -127,6 +127,10 @@ if name == "gh":
             end({"artifacts": state["artifacts"]})
         if "/actions/runs/" in where:
             end({"event": state["event"]})
+        if "/releases?" in where:
+            end([{"tag_name": r["tagName"], "draft": False} for r in state["releases"]])
+        if "/releases/tags/" in where:
+            end(code=int(all(r["tagName"] != where.split("/")[-1] for r in state["releases"])))
         if where.endswith("/releases/latest"):
             end(state["releases"][0] | {"tag_name": state["releases"][0]["tagName"]})
         if "/attestations/" in where:
@@ -387,14 +391,14 @@ def weekly_build(world, days=3):
     return f"45.{day}.10"
 
 
-def promote_images(world, picked, wanted=True):
+def promote_images(world, picked, stopped=""):
+    """The jobs that move stable. STOPPED: what they say when they must not"""
     for image in json.loads(picked["images"]):
         status, text, _ = world.step("promote-stable.yml", "promote", "Promote", {
             "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "GH_ACTOR": "a", "GH_TOKEN": "t", "IMAGE": image["image"],
             "DIGEST": image["digest"], "STABLE": image["stable"], "LEFT": image["left"],
-            "RELEASE_TAG": picked["release_tag"], "VERSION": picked["version"]})
-        check(f"{image['name']} is promoted", status == 0, text) if wanted else check(
-            f"{image['name']} is not promoted once stable has moved", status != 0 and "stable has moved since" in text, text)
+            "RECALLS": picked["recalls"], "RELEASE_TAG": picked["release_tag"], "VERSION": picked["version"]})
+        check(f"{image['name']}: {stopped or 'is promoted'}", (status == 0) != bool(stopped) and stopped in text, text)
 
 
 def main_builds(calls):
@@ -546,8 +550,9 @@ def images_apart(world):
     now(weekly, old)
     status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
     check("a promotion whose first image moved goes on", status == 0 and out["promote"] == "true", text)
-    promote_images(world, out)
-    check("... for the other one", now() == [weekly, weekly], now())
+    for _ in ("the failed job", "both once more"):
+        promote_images(world, out)
+        check("... for the other one", now() == [weekly, weekly], now())
 
     # A recall between the two: one image goes back, the other one forward
     now(old, newer)
@@ -565,8 +570,18 @@ def images_apart(world):
     now(old, old)
     _, _, out = world.step(*pick, pick_env(EVENT="schedule"))
     now(newer, newer)
-    promote_images(world, out, wanted=False)
+    promote_images(world, out, "stable has moved since")
     check("the jobs of an old run do not take stable back", now() == [newer, newer], now())
+    # Its first image moved, then was recalled: stable is what that run saw
+    now(old, old)
+    world.state["issues"].append({"number": 7, "title": RECALL, "user": "bot", "state": "open", "comments": []})
+    world.write()
+    promote_images(world, out, "stable was recalled since")
+    check("the jobs of an old run do not bring a recalled version back", now() == [old, old], now())
+    status, text, by_hand = world.step(*pick, pick_env(SOURCE_TAG=newer))
+    promote_images(world, by_hand)
+    check("a promotion by hand goes on while the recall is open", now() == [newer, newer], now())
+    world.state["issues"].clear()
     for versions, wanted in (((newer, newer), False), ((weekly, weekly), True)):
         now(*versions)
         for image in json.loads(out["images"]):
@@ -574,6 +589,15 @@ def images_apart(world):
                 "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": f"{image['name']}-live-amd64",
                 "IMAGE": image["image"], "DIGEST": image["digest"]})
             check(f"the ISO of {image['name']} goes online only while stable is its version", (status == 0) == wanted, text)
+
+    # What these steps get from the first job, without a condition
+    jobs = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]
+    of_image = {name.upper(): f"${{{{ matrix.{name} }}}}" for name in ("image", "digest", "stable", "left")}
+    for job, name, wanted in (
+            ("promote", "Promote", of_image | {"RECALLS": "${{ needs.pick.outputs.recalls }}"}),
+            ("publish-iso", "Check that stable is still the version of the ISO", {k: of_image[k] for k in ("IMAGE", "DIGEST")})):
+        step = next(step for step in jobs[job]["steps"] if step.get("name") == name)
+        check(f"{job} looks at the stable that the first job saw", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
 
     del world.state["images"][world.digest(NV, weekly)]["org.opencontainers.image.version"]
     world.write()
@@ -585,6 +609,22 @@ def images_apart(world):
     status, text, out = world.step(*pick, pick_env())
     check("the first stable needs none before it", status == 0 and (out["promote"], out["recall"]) == ("true", "false"), text)
     promote_images(world, out)
+
+
+def notes_of(world):
+    """What the release notes of a promotion compare the new stable with."""
+    steps = yaml.safe_load((FLOWS / "release-notes.yml").read_text())["jobs"]["notes"]["steps"]
+    script = next(step["run"] for step in steps if step.get("id") == "lists")
+    script = script[script.index('previous="$(gh api'):script.index('new_ref="$(ref_of')] + 'echo "since ${OLD}"'
+    old, new = world.digest(STD, "45.20261220"), world.digest(STD, "45.20261222")
+    for what, before, tag, wanted in (
+            ("the stable it replaces", old, "stable-20261222", old),
+            ("the release before, promoted twice in a day", new, "stable-20261220", new),
+            ("the release before, when sterenn was already there", new, "stable-20261222", "stable-20261220"),
+            ("nothing, for the first stable", "", "stable-20261220", "")):
+        status, text, _ = world.run(script, {"OLD": before, "NEW": new, "RELEASE_TAG": tag, "REWRITE": "", "PREVIOUS_IMAGE": "",
+                                             "REPO": "sterenn-os/sterenn"})
+        check(f"the notes start from {what}", status == 0 and text.endswith(f"since {wanted}\n"), text)
 
 
 def no_provenance(world):
@@ -776,6 +816,7 @@ def older_journeys(world):
         for name in (*files, *(["tests/new.sh"] if number else [])):
             (work / name).parent.mkdir(parents=True, exist_ok=True)
             (work / name).write_text(str(number))
+        shutil.copy(ROOT / ".github/scripts/retry.sh", work / ".github/scripts")
         git("add", ".", cwd=work)
         git("commit", "-q", "-m", "a", cwd=work)
         commits.append(git("rev-parse", "HEAD", cwd=work))
@@ -1540,9 +1581,11 @@ def weekly_by_hand():
                               (hand | {"github.ref": "refs/heads/change"}, False), (READY, False)):
             check(f"{name}: which runs are the weekly one", bool(value(reads, known)) == wanted, known)
         report = jobs["report"]
-        for event, revision, wanted in (("schedule", "", True), ("workflow_dispatch", "c", True),
-                                        ("workflow_dispatch", "", False), ("pull_request", "", False)):
-            known = {"github.event_name": event, "needs.pick.outputs.revision": revision}
+        for event, picked, revision, wanted in (
+                ("schedule", "failure", "", True), ("workflow_dispatch", "success", "c", True),
+                ("workflow_dispatch", "failure", "c", False), ("workflow_dispatch", "success", "", False),
+                ("pull_request", "success", "", False)):
+            known = {"github.event_name": event, "needs.pick.result": picked, "needs.pick.outputs.revision": revision}
             check(f"{name}: which runs report", bool(value(report["if"], known)) == wanted, known)
         for picked, passed, whole, wanted in (
                 ("success", "success", "true", "success"), ("success", "failure", "true", "failure"),
@@ -1564,7 +1607,7 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, update_test_tags, promote, summary, recall, images_apart,
-                            no_provenance, release_files, stable_outside, site_shots, readme, older_journeys,
+                            notes_of, no_provenance, release_files, stable_outside, site_shots, readme, older_journeys,
                             all_checks, all_checks_of_a_pull_request, all_checks_and_codeql, codeql,
                             changed_screens, changes_image, mutants_total, lines_covered, mutants_recipe,
                             failure_issue, typed)))

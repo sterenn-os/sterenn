@@ -216,9 +216,11 @@ jobs:
             NEW="${REWRITE}"
             OLD="${previous:-${PREVIOUS_IMAGE}}"
           elif [[ -n "${RELEASE_TAG}" && -n "${previous}" ]] \
-            && gh api "repos/${REPO}/releases/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+            && { [[ "${OLD}" == "${NEW}" ]] || gh api "repos/${REPO}/releases/tags/${RELEASE_TAG}" >/dev/null 2>&1; }; then
             # Promoted again the same day: these notes replace that release's,
-            # so they start from the release before it, not from its image
+            # so they start from the release before it, not from its image. The
+            # same when this image was already stable without a release, and
+            # only the NVIDIA one moved
             OLD="${previous}"
           fi
 

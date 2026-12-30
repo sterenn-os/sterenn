@@ -51,7 +51,8 @@ def problems(commits, pr_author, branch=""):
         elif not any(accepted(e, author_email, pr_author) for e in emails):
             found.append((sha, "signed off by neither its author nor the pull request's author"))
         if branch.startswith(ASSISTANT_BRANCH) and ASSISTANT not in [author_email, *signers(co_authors)]:
-            found.append((sha, f"no line \"Co-Authored-By: ... <{ASSISTANT}>\", on a branch of the assistant"))
+            found.append((sha, f"no line \"Co-Authored-By: ... <{ASSISTANT}>\", on a branch of the assistant "
+                               "(add it with `git commit --amend`, or take a branch of another name for your own commit)"))
     return found
 
 
@@ -111,9 +112,9 @@ def main():
     for sha, why in found:
         print(f"::error::Commit {sha[:12]}: {why}")
     if found:
-        sys.exit(f"{len({sha for sha, _ in found})} of {len(commits)} commits lack a line. Sign each commit "
-                 f"with `git commit -s` (the Developer Certificate of Origin, {DCO}), then "
-                 "`git rebase --signoff origin/main` to add the line to the commits already made.")
+        sys.exit(f"{len({sha for sha, _ in found})} of {len(commits)} commits lack a line. To sign off, "
+                 f"commit with `git commit -s` (the Developer Certificate of Origin, {DCO}), and "
+                 "add the line to the commits already made with `git rebase --signoff origin/main`.")
     print(f"Every commit signed off ({len(commits)})")
 
 

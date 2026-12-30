@@ -116,7 +116,9 @@ jobs:
   report:
     name: Report the result
     needs: [pick, journeys]
-    if: always() && (github.event_name == 'schedule' || needs.pick.outputs.revision != '')
+    if: >-
+      always() && (github.event_name == 'schedule'
+      || needs.pick.result == 'success' && needs.pick.outputs.revision != '')
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:

@@ -45,12 +45,22 @@ def tests_of(files):
             and (TEST_FILES.search(file["filename"]) or ADDED_TEST.search(file.get("patch") or ""))]
 
 
+def touched(patch):
+    """Each part of a patch up to its last added line, without the lines
+    removed: what is new, and the function that it is in"""
+    held = "\n".join(line for line in patch.split("\n") if not line.startswith("-"))
+    parts = re.split(r"^(?=@@ )", held, flags=re.MULTILINE)
+    return "\n".join(found[0] for part in parts if (found := re.match(r"(?:.*\n)*\+.*", part)))
+
+
 def named(line, tests):
-    """Whether a "Test:" line names one of these files, or what one gains"""
+    """Whether a "Test:" line names one of these files, or a function there
+    that is new or gains a line"""
+    names = filter(None, (name.removesuffix("()").split("::")[-1] for name in re.findall(r"`([^`\s]+)`", line)))
     return any(
         re.search(rf"(?:^|/){re.escape(name)}$", file["filename"])
-        or re.search(rf"^\+.*(?<![\w-]){re.escape(name)}(?![\w-])", file.get("patch") or "", re.MULTILINE)
-        for name in re.findall(r"`([^`\s]+)`", line) for file in tests)
+        or re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", touched(file.get("patch") or ""))
+        for name in names for file in tests)
 
 
 def missing(body, files):
@@ -89,7 +99,8 @@ def self_test():
     assert not tests_of([{"filename": "a.rs", "status": "modified"}])
 
     files = [code, {"filename": "tests/vm-lib.sh", "status": "modified"},
-             {**code, "filename": "src/sky_tests.rs", "patch": " fn old() {}\n+    fn stars_show() {"}]
+             {**code, "filename": "src/sky_tests.rs", "patch": "+    fn stars_show() {\n fn old() {}\n"
+              "@@ -9,2 +9,3 @@ fn moon_shows() {\n-    gone();\n+    assert!(moon());\n fn last() {\n@@ -20 +21 @@ fn other() {\n-    a();"}]
     assert "changes no test" in missing(body, [code]) and not missing(body, files)
     assert not missing(body.format("- No test: only a real printer shows it"), [code])
     three = body + "- Fix: Sky: The stars show\n- Fix: Backup: It ends\n"
@@ -98,7 +109,8 @@ def self_test():
             ("- Test: `vm-lib.sh`, a second start\n- Test: `stars_show`\n", "3 fixes and 2 lines"),
             ("- Test: `vm-lib.sh`\n- Test: `stars_show`\n- No test: only a real printer shows it\n", ""),
             ("- Test: `tests/vm-lib.sh`\n- Test: `sky_tests.rs`\n- Test: `lib.sh`\n", "`lib.sh`"),
-            ("- Test: `vm-lib.sh`\n- Test: `old`\n- Test: `stars`\n", "`old`"),
+            ("- Test: `vm-lib.sh`\n- Test: `sky_tests::stars_show`\n- Test: `moon_shows()`\n", ""),
+            *((f"- Test: `{name}`\n", f"`{name}`") for name in ("old", "stars", "gone", "last", "other", "()", "sky_tests::")),
             ("- Test: vm-lib.sh\n", "vm-lib.sh"), ("- Test: `tour.rs`\n", "`tour.rs`")):
         said = missing(three.format(tests), files)
         assert wanted in said and bool(wanted) == bool(said), (tests, said)

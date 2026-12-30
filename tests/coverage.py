@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Line coverage of the apps by their unit tests, from the lcov report of
-`cargo llvm-cov` on standard input, against four floors:
+`cargo llvm-cov`, against four floors and a least number of lines:
 
 - the code the root programs are built from (core/: the shared library and
   the programs it builds, keys/, pam/), 90%.
@@ -9,8 +9,7 @@
 - each of these modules on its own, 50%, or the share LOW gives it.
 - the whole code, windows included, 80%.
 
-Each share is worth what it was measured on, so it has a least number of
-lines too. The tests' own lines (*_tests.rs, HANDS, #[cfg(test)] modules) are left out.
+The tests' own lines (*_tests.rs, HANDS, #[cfg(test)] modules) are left out.
 Prints the modules under their floor, then the shares.
 
 Usage: cargo llvm-cov --workspace --lcov | tests/coverage.py [--check]

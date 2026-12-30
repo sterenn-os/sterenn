@@ -65,6 +65,8 @@ jobs:
       # true when stable goes back to an older version, from this one
       recall: ${{ steps.pick.outputs.recall }}
       recalled: ${{ steps.pick.outputs.recalled }}
+      # The issue of an earlier recall, while it is open
+      recalls: ${{ steps.pick.outputs.recalls }}
       version: ${{ steps.pick.outputs.version }}
       revision: ${{ steps.pick.outputs.revision }}
       images: ${{ steps.pick.outputs.images }}
@@ -276,6 +278,7 @@ jobs:
           {
             echo "promote=${promote}"
             echo "recall=${recall}"
+            echo "recalls=${recalls}"
             echo "recalled=${stable_version}"
             echo "version=${version}"
             echo "revision=${revision}"
@@ -438,6 +441,7 @@ jobs:
         include: ${{ fromJSON(needs.pick.outputs.images) }}
     permissions:
       contents: read
+      issues: read  # the recall's issue
       packages: write
     steps:
       - name: Checkout
@@ -467,6 +471,7 @@ jobs:
           DIGEST: ${{ matrix.digest }}
           STABLE: ${{ matrix.stable }}
           LEFT: ${{ matrix.left }}
+          RECALLS: ${{ needs.pick.outputs.recalls }}
           RELEASE_TAG: ${{ needs.pick.outputs.release_tag }}
           VERSION: ${{ needs.pick.outputs.version }}
         run: |
@@ -474,6 +479,10 @@ jobs:
           creds="${GH_ACTOR}:${GH_TOKEN}"
           # (already there: this image moved before the run failed)
           REGISTRY_CREDS="${creds}" .github/scripts/stable-unmoved.sh "${IMAGE}" "${STABLE}" "${DIGEST}"
+          # (a recall puts back the stable that this run saw)
+          recalls="$(.github/scripts/retry.sh .github/actions/failure-issue/issue.sh number "${RECALL_ISSUE}")"
+          [[ -z "${recalls}" || "${recalls}" == "${RECALLS}" ]] \
+            || { echo "::error::stable was recalled since this run looked at it (issue ${recalls}): only a new run can move it again"; exit 1; }
           tags=(stable "${RELEASE_TAG}")
           # A recall: the dated tags of the version left follow, or Control
           # Center would offer it as a past week

@@ -44,9 +44,12 @@ closes none.
 
 Once the fix is merged, start that workflow by hand on `main` with its form as
 it is, rather than wait for its hour: the run closes the issue, or shows the
-next fault the same day. The promotion is the exception, as it moves `stable`.
-One that failed after `stable` moved only runs again a week later: once
-repaired by hand, close its issue.
+next fault the same day. `test-journeys.yml` and `test-system.yml` look at
+`testing`, with the tests of its commit: run `build.yml` first. Three do not go
+this way. `scorecard.yml` runs at the next merge, `pages.yml` puts `stable`'s
+website online ("A website fix sooner"), and `promote-stable.yml` moves
+`stable`. A promotion that failed after `stable` moved only runs again a week
+later: once repaired by hand, close its issue.
 
 Two badges of the README follow the project's practices:
 
@@ -150,16 +153,17 @@ passed go online, then the release notes and the website follow.
   build (a failed run, or a base image that lags) and, for the kernel of
   `sterenn-nvidia`, at NVIDIA's modules ("An upstream that stopped"). When
   `stable` has lacked one for 12 days, the weekly promotion missed it: look at
-  the last one. Each fix has the day `stable` needs it by, 15 days after it
+  the last one. Each fix that it lacks has the day it needs it by, 15 days after the fix
   came out: promote sooner if the weekly promotion comes after that day. For a
   crate of our programs, which SECURITY.md promises that day for, update it
   first (see "A vulnerable crate"). The issue closes on its own once no fix
   needs a person.
 - **When `stable` moved for one image alone** (the run says that it "differs
-  between the images"): start that run's failed jobs again. They stop if
-  `stable` has moved since. Then run it by hand with the version of the image
-  that is ahead as `source_tag`, which brings the other one to it. The weekly
-  run takes neither back: it waits for a build newer than both.
+  between the images"): start that run's failed jobs again. They stop
+  when `stable` has moved or was recalled since: run it by hand then, with the
+  version of the image that is ahead as `source_tag`, which brings the other
+  one to it. The weekly run takes neither back: it waits for a build newer
+  than both.
 - **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
   until the problem is fixed.
 
@@ -630,7 +634,7 @@ step. The usual causes:
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text, or an assistant's private link in the last two | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
-| "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author. On a branch of the coding assistant, a commit that does not name it (`Co-Authored-By:`) | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work"). For the assistant's line, `git commit --amend` |
+| "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author. On a branch of the coding assistant, a commit that does not name it (`Co-Authored-By:`) | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work"). For the assistant's line, `git commit --amend`. A person's own commit goes on a branch of another name |
 | "All checks" | Another workflow of the same commit failed (the log names the first one, while others can still run), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
 | "All checks": "Did not start on …" | GitHub missed the pull request (`lint.yml`), or its change from a draft to ready for review (the others) | Push the next commit. For the others, making it a draft and ready again is enough |
 | "All checks": "screen(s) changed that the description does not name" | The pull request changes how a screen of our apps looks | See "The screens of our apps" below |
