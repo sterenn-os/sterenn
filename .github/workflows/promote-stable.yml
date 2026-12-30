@@ -623,11 +623,8 @@ jobs:
   recall:
     name: Report the recall
     needs: [pick, promote, release-notes]
-    # Also when it failed for an image: the other one may have gone back. Not
-    # once started again, when it can have stopped before it moved any
-    if: >-
-      ${{ !cancelled() && needs.pick.outputs.recall == 'true' && (needs.promote.result == 'success'
-      || needs.promote.result == 'failure' && github.run_attempt == 1) }}
+    # Also when an image failed: the other one may have gone back
+    if: ${{ !cancelled() && needs.pick.outputs.recall == 'true' && needs.promote.result != 'skipped' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -642,7 +639,19 @@ jobs:
             .github/actions/failure-issue
             .github/scripts
 
+      - name: Look for an image that went back
+        id: back
+        env:
+          IMAGES: ${{ needs.pick.outputs.images }}
+        run: |
+          jq -r '.[] | "\(.image) \(.digest)"' <<< "${IMAGES}" | while read -r image digest; do
+            # (no answer: rather an issue too many)
+            now="$(.github/scripts/read-image.sh "${image}:stable" digest)" || now="${digest}"
+            [[ "${now}" != "${digest}" ]] || echo "any=true" >> "${GITHUB_OUTPUT}"
+          done
+
       - name: Mark the release and open the issue
+        if: steps.back.outputs.any == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
