@@ -637,6 +637,7 @@
 + unit sterenn-backup.timer # ours (docs/architecture.md)
 + unit sterenn-boot-names.service # ours (docs/architecture.md)
 + unit sterenn-crypto-policies.service # the cryptography policy follows the system's updates
++ unit sterenn-disk-room.service # ours (docs/architecture.md)
 + unit sterenn-family-folder-rules.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.service # ours (docs/architecture.md)

@@ -6,6 +6,7 @@ systemctl enable \
     brew-setup.service \
     sterenn-boot-names.service \
     sterenn-crypto-policies.service \
+    sterenn-disk-room.service \
     sterenn-family-folder.path \
     sterenn-family-folder-rules.path \
     sterenn-family-folder.service \

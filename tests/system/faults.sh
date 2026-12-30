@@ -107,6 +107,11 @@ full_disk() {
     vm 'rm -f /var/full-*; sync'
     rules_set tom 90 || problem "the rules cannot be set once there is room again"
     [[ "$(limit_of tom)" == 90 ]] || problem "the rules are not those set once there is room again"
+    # A stop that soon after leaves the room taken (sterenn-disk-room.service)
+    power_cut
+    wait_for 60 "btrfs filesystem usage -b /var | grep -qE 'Device unallocated:\s+[0-9]{11}'" \
+        || problem "the disk does not get its room back: $(vm 'btrfs filesystem usage /var' | grep unallocated:)
+$(vm 'journalctl -b -u sterenn-disk-room.service -o cat --no-pager | tail -n 5')"
 }
 
 power_cuts() {
