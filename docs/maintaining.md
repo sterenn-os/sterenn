@@ -193,7 +193,8 @@ When a `stable` turns out bad, point it back to a good version:
    starts, has replaced it (about an hour and a half). When the fault is
    in the installer itself, delete the `.iso` file first, on Cloudflare's
    dashboard (R2, the bucket that `R2_BUCKET` names): the download fails
-   instead.
+   instead. A version from before the single ISO needs one more step ("Live
+   ISO").
 5. Merge the fix. Then either promote it by hand once it is in `testing`
    (`source_tag` left empty) and close the issue, or close the issue once
    a build with the fix is 3 days old.
@@ -335,12 +336,12 @@ uploads the ISO to Cloudflare R2 once `stable` has moved.
   revert the pull request "ISO: Build one ISO with image-builder", which holds
   the publishing and the website too.
 - **A version from before the single ISO** has a website with a second
-  download, for NVIDIA, whose file is deleted when an ISO is published. After
-  a recall to one, once its ISO is online, run `pages.yml` with a branch as
+  download, for NVIDIA, whose file is deleted when an ISO is published. While
+  one is `stable`, once its ISO is online, run `pages.yml` with a branch as
   `ref`: `stable`'s commit, and `iso_nvidia_name="${iso_name}"` in its
   `website/build.sh`. Both buttons then give the single ISO. Do it again after
-  each run of `promote-stable.yml` while that version is `stable`: it deploys
-  the website of `stable` as it was.
+  each run of `promote-stable.yml` until the next version: it deploys the
+  website of `stable` as it was.
 
 ## COSMIC updates
 
