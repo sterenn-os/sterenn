@@ -17,10 +17,15 @@ mapfile -d '' session_env < "/proc/${pid}/environ"
 as_user() { (cd / && runuser -u "${user}" -- env -i "${session_env[@]}" "$@"); }
 ms() { echo $(( $(date +%s%N) / 1000000 )); }
 
-start="$(ms)"
-message="$(as_user timeout 30 sterenn-welcome 2>&1)"
-echo "Welcome message printed in $(( $(ms) - start )) ms"
-[[ "${message}" == *sterenn-os.org/*"ujust --choose"* ]] || echo "FAIL the terminal's welcome message is not right: ${message}"
+# An image older than the message does not have it
+if [[ -x /usr/bin/sterenn-welcome ]]; then
+    start="$(ms)"
+    message="$(as_user timeout 30 sterenn-welcome 2>&1)"
+    echo "Welcome message printed in $(( $(ms) - start )) ms"
+    [[ "${message}" == *sterenn-os.org/*"ujust --choose"* ]] || echo "FAIL the terminal's welcome message is not right: ${message}"
+else
+    echo "sterenn-welcome: not in this image"
+fi
 
 echo "Session: $(printf '%s\n' "${session_env[@]}" | grep -aE '^(XDG_CURRENT_DESKTOP|DBUS_SESSION_BUS_ADDRESS)=' | xargs)"
 start="$(ms)"
