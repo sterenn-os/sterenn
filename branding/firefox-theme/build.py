@@ -26,7 +26,7 @@ import sys
 import zipfile
 
 ID = "firefox-theme@sterenn-os.github.io"
-VERSION = "1.3"
+VERSION = "1.4"
 UPDATES = "https://sterenn-os.org/extensions/updates.json"
 
 DARK = {
@@ -48,6 +48,8 @@ DARK = {
     "icons_attention": "#7fe0ff",
     "button_background_hover": "rgba(255, 255, 255, 0.10)",
     "button_background_active": "rgba(255, 255, 255, 0.17)",
+    # No line between the tabs and the address bar: it would cross the fox
+    "toolbar_top_separator": "rgba(0, 0, 0, 0)",
     "toolbar_bottom_separator": "rgba(4, 12, 40, 0.55)",
     "toolbar_vertical_separator": "rgba(160, 200, 255, 0.20)",
     "toolbar_field": "#10245a",
@@ -90,6 +92,7 @@ LIGHT = {
     "icons_attention": "#1d47c4",
     "button_background_hover": "rgba(13, 30, 80, 0.08)",
     "button_background_active": "rgba(13, 30, 80, 0.14)",
+    "toolbar_top_separator": "rgba(0, 0, 0, 0)",
     "toolbar_bottom_separator": "rgba(29, 63, 168, 0.16)",
     "toolbar_vertical_separator": "rgba(29, 63, 168, 0.20)",
     "toolbar_field": "#fbfcff",
@@ -168,16 +171,16 @@ FOX_LINES = (
 FOX_EYE = ((47.4, 18.7), (53, 16.7), (59.3, 18.4), (54.1, 20.8))
 FOX_NOSE, FOX_EAR_TIP = (6.3, 19.6), (91.9, -31.7)
 # Its size and place: the head over the tab strip and the address bar
-# row, between the address field and the buttons, its nape 187 px from the
-# right, the neck fading out at the bottom. The star it looks at, up to the
-# left, lights it
+# row, between the address field and the account button, its nape 209 px from
+# the right, the neck fading out over the bookmarks bar. The star it looks at,
+# up to the left, lights it
 FOX_SCALE = .72
-FOX_LEFT = WIDTH - 187 - 115 * FOX_SCALE
+FOX_LEFT = WIDTH - 209 - 115 * FOX_SCALE
 FOX_TOP = 2 - min(y for _, y in FOX_RING) * FOX_SCALE
 STAR = (round(FOX_LEFT + min(x for x, _ in FOX_RING) * FOX_SCALE - 98), 10)
-# The account button, first of those after the address field: the drawing
-# fades out around it
-ACCOUNT = (WIDTH - 169, 66)
+# How much of the fox shows down the header (y in px, opacity): whole over the
+# tabs and the address bar, gone at the end of the bookmarks bar
+FOX_FADE = ((0, 1), (62, 1), (74, .82), (84, .56), (94, .3), (104, .11), (114, 0))
 STARLIGHT = (-.55, -.6, .58)
 
 
@@ -276,6 +279,7 @@ def fox(dark):
     outline = len(FOX_RING)
     left, right = min(x for x, _ in FOX_RING), max(x for x, _ in FOX_RING)
     rng = random.Random(5)
+    stops = "".join(f'<stop offset="{y / HEIGHT:.4g}" stop-color="#fff" stop-opacity="{a}"/>' for y, a in FOX_FADE)
     defs = (f'<linearGradient id="line" x1="{left:g}" y1="0" x2="{right:g}" y2="0" gradientUnits="userSpaceOnUse">'
             f'<stop offset="0" stop-color="{head}"/><stop offset="1" stop-color="{tail}"/></linearGradient>'
             f'<linearGradient id="bloom" x1="{left:g}" y1="0" x2="{right:g}" y2="0" gradientUnits="userSpaceOnUse">'
@@ -287,16 +291,9 @@ def fox(dark):
             f'<feGaussianBlur stdDeviation="{2.2 * px:.2f}"/></filter>'
             f'<filter id="close" x="-15%" y="-30%" width="130%" height="160%">'
             f'<feGaussianBlur stdDeviation="{.8 * px:.2f}"/></filter>'
-            # The neck fades out at the bottom of the address bar row
-            '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">'
-            '<stop offset="0" stop-color="#fff"/><stop offset=".74" stop-color="#fff"/>'
-            '<stop offset=".82" stop-color="#fff" stop-opacity=".5"/>'
-            '<stop offset=".88" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-            '<radialGradient id="button"><stop offset=".3" stop-color="#000" stop-opacity=".9"/>'
-            '<stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+            f'<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">{stops}</linearGradient>'
             f'<mask id="fading" maskUnits="userSpaceOnUse" x="0" y="0" width="{WIDTH}" height="{HEIGHT}">'
-            f'<rect x="0" y="0" width="{WIDTH}" height="100" fill="url(#fade)"/>'
-            f'<circle cx="{ACCOUNT[0]}" cy="{ACCOUNT[1]}" r="26" fill="url(#button)"/></mask>')
+            f'<rect x="0" y="0" width="{WIDTH}" height="{HEIGHT}" fill="url(#fade)"/></mask>')
     light = lighting(points)
     # Facets: lit by the star at night, shaded by day
     body = ""
@@ -527,10 +524,14 @@ def sky(dark):
 
 def files():
     """The theme's files, by path inside the add-on."""
+    # The version is in the names: under a name it already drew, an open
+    # Firefox keeps the earlier drawing until its next start
+    drawings = {name: f"{name}-{VERSION}.svg" for name in ("fox-dark", "fox-light", "sky-dark", "sky-light")}
+
     def look(colors, mode):
         return {
             "colors": colors,
-            "images": {"additional_backgrounds": [f"fox-{mode}.svg", f"sky-{mode}.svg"]},
+            "images": {"additional_backgrounds": [drawings[f"fox-{mode}"], drawings[f"sky-{mode}"]]},
             "properties": {
                 "additional_backgrounds_alignment": ["right top", "left top"],
                 "additional_backgrounds_tiling": ["no-repeat", "repeat-x"],
@@ -554,10 +555,10 @@ def files():
     return {
         # Without a final newline: the signed file has none
         "manifest.json": json.dumps(manifest, indent=2).encode(),
-        "fox-dark.svg": drawing(True),
-        "fox-light.svg": drawing(False),
-        "sky-dark.svg": sky(True),
-        "sky-light.svg": sky(False),
+        drawings["fox-dark"]: drawing(True),
+        drawings["fox-light"]: drawing(False),
+        drawings["sky-dark"]: sky(True),
+        drawings["sky-light"]: sky(False),
     }
 
 
