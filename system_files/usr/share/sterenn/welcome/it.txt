@@ -4,6 +4,7 @@ Tutti i comandi
 Nascondi questo messaggio
 Consiglio:
 Aggiornamento pronto: riavvia per installarlo.
+Ctrl + clic
 
 **Un aggiornamento ha rotto qualcosa?** Apri il **Centro di controllo**, poi **Aggiornare**, e fai clic su **Torna a questa**: la versione lasciata non viene reinstallata.
 Gli aggiornamenti si installano in background. Esegui `ujust update` per aggiornare subito.

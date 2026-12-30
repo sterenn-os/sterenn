@@ -4,6 +4,7 @@ Todos os comandos
 Ocultar esta mensagem
 Dica:
 Atualização pronta: reinicie para instalar.
+Ctrl + clique
 
 **Uma atualização quebrou algo?** Abra a **Central de controle**, depois **Atualizar**, e clique em **Voltar para esta**: a versão deixada não é instalada de novo.
 As atualizações são instaladas em segundo plano. Execute `ujust update` para atualizar agora mesmo.

@@ -6,9 +6,9 @@
 # Usage: sterenn-welcome [on | off | toggle]
 #
 # The texts are in /usr/share/sterenn/welcome, one file per language (en.txt,
-# fr.txt, pt_BR.txt for a regional variant...): the six texts of `texts` below,
-# an empty line, then one tip per line, with `commands` and **bold** words. To
-# add a language, add its file with the same lines in the same order.
+# fr.txt, pt_BR.txt for a regional variant...): the seven texts of `texts`
+# below, an empty line, then one tip per line, with `commands` and **bold**
+# words. To add a language, add its file with the same lines in the same order.
 set -euo pipefail
 
 dir="${STERENN_WELCOME_DIR:-/usr/share/sterenn/welcome}"
@@ -38,7 +38,7 @@ esac
 source "${BASH_SOURCE[0]%/*}/../share/sterenn/terminal-texts.sh"
 texts_file "${dir}"
 mapfile -t texts < "${file}"
-tips=("${texts[@]:7}")
+tips=("${texts[@]:8}")
 
 # The site's folder of a language: fr, pt-br, none for English
 folder="${file##*/}"
@@ -48,9 +48,9 @@ folder="${folder/_/-}"
 guide="sterenn-os.org/${folder#en/}docs"
 
 # The terminal's own colors: readable in its dark and light themes
-title="" command="" link="" note="" bold="" reset="" open='`' close='`'
+title="" command="" link="" note="" dim="" bold="" reset="" open='`' close='`'
 if has_colors 1; then
-    title=$'\e[1;34m' command=$'\e[1;34m' link=$'\e[4;34m' note=$'\e[33m' bold=$'\e[1m' reset=$'\e[0m'
+    title=$'\e[1;34m' command=$'\e[1;34m' link=$'\e[4;34m' note=$'\e[33m' dim=$'\e[2m' bold=$'\e[1m' reset=$'\e[0m'
     open=$'\1' close=$'\2'
 fi
 # The logo is in our own font: not on a text console, nor through SSH
@@ -101,16 +101,24 @@ column=0
 for label in "${labels[@]}"; do
     (( ${#label} <= column )) || column=${#label}
 done
+# Where the addresses and commands start: beside their labels, or under them
+start=$(( column + 3 ))
+(( start + 25 <= width )) || start=2
+# How to open the link, in our own terminals (as the logo), when it has room
+hint=""
+if [[ -n "${logo}" ]] && (( start + ${#guide} + 3 + ${#texts[6]} <= width )); then
+    hint=" ${dim}(${texts[6]})${reset}"
+fi
 printf '\n  %s%s%s%s\n\n' "${title}" "${logo}" "${texts[0]}" "${reset}"
 for i in 0 1 2; do
     shown="${command}${values[i]}${reset}"
     if [[ "${values[i]}" == "${guide}" && -n "${link}" ]]; then
-        shown=$'\e]8;;'"https://${guide}/"$'\e\\'"${link}${guide}${reset}"$'\e]8;;\e\\'
+        shown=$'\e]8;;'"https://${guide}/"$'\e\\'"${link}${guide}${reset}"$'\e]8;;\e\\'"${hint}"
     fi
-    if (( column + 3 + 25 > width )); then
+    if (( start == 2 )); then
         printf '  %s\n    %s\n' "${labels[i]}" "${shown}"
     else
-        printf '  %s%*s%s\n' "${labels[i]}" $(( column + 3 - ${#labels[i]} )) "" "${shown}"
+        printf '  %s%*s%s\n' "${labels[i]}" $(( start - ${#labels[i]} )) "" "${shown}"
     fi
 done
 echo

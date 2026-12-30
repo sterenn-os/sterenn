@@ -4,6 +4,7 @@ All commands
 Hide this message
 Tip:
 Update ready: restart to install it.
+Ctrl + click
 
 **Did an update break something?** Open **Control Center**, then **Update**, and click **Go back to it**: the version you leave is not installed again.
 Updates install in the background. Run `ujust update` to update right now.

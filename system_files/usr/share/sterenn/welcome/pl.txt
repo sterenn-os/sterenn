@@ -4,6 +4,7 @@ Wszystkie polecenia
 Ukryj tę wiadomość
 Porada:
 Aktualizacja gotowa: uruchom ponownie, aby ją zainstalować.
+Ctrl + kliknięcie
 
 **Aktualizacja coś zepsuła?** Otwórz **Centrum sterowania**, potem **Aktualizuj**, i kliknij **Wróć do niej**: wersja, którą opuszczasz, nie zostanie zainstalowana ponownie.
 Aktualizacje instalują się w tle. Uruchom `ujust update`, aby zaktualizować od razu.

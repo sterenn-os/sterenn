@@ -4,6 +4,7 @@ Todos los comandos
 Ocultar este mensaje
 Consejo:
 Actualización lista: reinicia para instalarla.
+Ctrl + clic
 
 **¿Una actualización rompió algo?** Abre el **Centro de control**, luego **Actualizar**, y haz clic en **Volver a esta**: la versión que dejas no se vuelve a instalar.
 Las actualizaciones se instalan en segundo plano. Ejecuta `ujust update` para actualizar ahora mismo.
