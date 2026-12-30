@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # A power cut, a full disk and a clock that jumps: the rules of a child and
-# the time used hold, and so does the version that starts. For
+# the time used hold, and so does the version that starts. And a first start
+# without the internet: the apps come once it is there. For
 # tests/vm-system-test.sh. The days themselves are counted by thousands in
 # the unit tests (build_files/first_steps/src/parental_turn_days.rs).
 
@@ -8,6 +9,25 @@ RULES=/var/lib/sterenn/parental-rules
 STATE=/var/lib/sterenn/parental-controls
 STATUS="/usr/libexec/sterenn-parental-daemon status"
 cuts=0
+
+# shellcheck disable=SC2034 # Read by vm_start, for its first start
+before_start() { VM_OFFLINE=1; }
+
+# The Wi-Fi of a laptop is often chosen on the desktop, after its first start
+first_start_offline() {
+    local catalog=/var/lib/flatpak/appstream/flathub/x86_64/active
+    log "A first start without the internet"
+    wait_for 300 'systemctl is-active flatpak-preinstall.service' \
+        || problem "a first start without the internet waits for the apps"
+    vm "test ! -e ${catalog}" || problem "the machine already had the internet"
+    cable_in
+    # (an older image has no such script)
+    in_image /usr/lib/NetworkManager/dispatcher.d/90-sterenn-first-apps || return 0
+    wait_for 300 'flatpak list --system --app --columns=application | grep .' && vm "test -e ${catalog}" \
+        || { problem "the apps of the first start and their catalog do not come with the internet"
+             vm "nmcli general; journalctl -b --no-pager -n 40 -u NetworkManager-dispatcher.service \
+                 -u sterenn-flatpak-catalog.service -u flatpak-preinstall.service" || true; }
+}
 
 # Usage: rules_of <minutes a day>
 rules_of() {
@@ -188,6 +208,7 @@ update_cut() {
 
 part_run() {
     local child
+    first_start_offline
     for child in tom lea; do
         vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '$(rules_of 120)' \
             | /usr/libexec/sterenn-parental-helper add-child ${child} ${child^}" || fail "No account for ${child}"

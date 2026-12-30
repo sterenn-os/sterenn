@@ -2,7 +2,7 @@
 # Checks of the small scripts that services and udev start as root: updates
 # signed, FlatPark off, the installation's record, the NVIDIA parts of Flatpak
 # apps, the installer's disk options, USB sticks, "Switch user", the shell of
-# the rescue mode, the hooks of the first start
+# the rescue mode, the apps of the first start, the hooks of the first start
 # (tests/check-helpers.sh)
 # shellcheck source=tests/helpers/common.sh
 source "$(dirname "$0")/common.sh"
@@ -286,6 +286,35 @@ opens "root=UUID=1 systemd.unit=multi-user.target rescued 10 bs"
 for word in systemd.unit=rescue.target rescue single s S 1; do opens "root=UUID=1 ${word} quiet" rescue; done
 for word in systemd.unit=emergency.target emergency -b; do opens "root=UUID=1 ${word}" emergency; done
 opens "rescue emergency" "emergency rescue"
+
+# --- 90-sterenn-first-apps (NetworkManager) ----------------------------------
+sed "s|^DONE=/run/|DONE=${T}/run/|" \
+    system_files/usr/lib/NetworkManager/dispatcher.d/90-sterenn-first-apps > "${T}/first-apps"
+chmod +x "${T}/first-apps"
+grep -qx "DONE=${T}/run/sterenn/first-apps-online" "${T}/first-apps" || fail "first-apps: the mark of this computer"
+stub systemctl '[[ "$1" != show ]] || echo "${STATE:-active}"'
+network() { # what NetworkManager says, of the internet
+    CONNECTIVITY_STATE="$2" run first-apps "" "$1"
+}
+for case in "connectivity-change PORTAL" "connectivity-change LIMITED" "up FULL"; do
+    # shellcheck disable=SC2086 # two words
+    network ${case}
+    { quiet && ran .; } && ok || fail "first-apps, ${case}: ${output}"
+done
+# The service has not run yet, is off (the live session), or runs
+for state in inactive activating; do
+    STATE="${state}" network connectivity-change FULL
+    { quiet && ran "start|reset"; } && ok || fail "first-apps, ${state}: ${output}"
+done
+for state in active failed; do
+    rm -rf "${T}/run"
+    STATE="${state}" network connectivity-change FULL
+    { quiet && ran "start|reset" "systemctl reset-failed flatpak-preinstall.service
+systemctl start --no-block sterenn-flatpak-catalog.service
+systemctl restart --no-block flatpak-preinstall.service"; } && ok || fail "first-apps, the internet comes, ${state}: ${output}"
+done
+network connectivity-change FULL
+{ quiet && ran .; } && ok || fail "first-apps, the internet comes back: ${output}"
 
 # --- The setup hooks, each run once ------------------------------------------
 # What says which ones are done: libsetup.sh, by itself first

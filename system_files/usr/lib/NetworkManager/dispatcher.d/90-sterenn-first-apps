@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+# The apps of the first start and COSMIC Store's catalog, when the internet
+# comes after the start (a laptop whose Wi-Fi is chosen on the desktop).
+# Without it, flatpak says that there is nothing to do and ends well: the
+# service is done, and would wait for the next start. Once per start: flatpak
+# has nothing to do when every app is there.
+set -euo pipefail
+
+DONE=/run/sterenn/first-apps-online
+
+[[ "${2:-}" == connectivity-change && "${CONNECTIVITY_STATE:-}" == FULL && ! -e "${DONE}" ]] || exit 0
+# (still to run, or running: left alone. Off in the live session)
+state="$(systemctl show -P ActiveState flatpak-preinstall.service)"
+[[ "${state}" == active || "${state}" == failed ]] || exit 0
+mkdir -p "${DONE%/*}"
+touch "${DONE}"
+systemctl reset-failed flatpak-preinstall.service
+systemctl start --no-block sterenn-flatpak-catalog.service
+systemctl restart --no-block flatpak-preinstall.service

@@ -578,6 +578,8 @@ done
 systemctl is-enabled sterenn-flatpak-catalog.service
 systemctl is-enabled flatpak-appstream-refresh.timer
 grep -qx 'Before=flatpak-preinstall.service' /usr/lib/systemd/system/sterenn-flatpak-catalog.service
+# ... or once the internet comes, after a start without it
+test -x /usr/lib/NetworkManager/dispatcher.d/90-sterenn-first-apps
 grep -q '^ExecStart=/usr/bin/flatpak update --appstream --system' /usr/lib/systemd/system/flatpak-appstream-refresh.service
 test -f /usr/share/flatpak/preinstall.d/sterenn.preinstall
 # ... and no other first-boot list

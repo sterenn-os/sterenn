@@ -91,6 +91,11 @@ vm_start() {
         extra+=(-drive file="${VM_CDROM}",media=cdrom,readonly=on)
     fi
     extra+=(${VM_EXTRA_ARGS[@]+"${VM_EXTRA_ARGS[@]}"})
+    # VM_OFFLINE: no internet until cable_in, from a second network card whose
+    # cable is out. The first one only lets this machine in
+    # shellcheck disable=SC2054 # QEMU options are comma-separated
+    [[ -z "${VM_OFFLINE:-}" ]] \
+        || extra+=(-netdev user,id=net1,net=10.0.3.0/24 -device virtio-net-pci,netdev=net1,id=cable)
     # Networks go in the public zone, where the image closes ssh: a zone of
     # the tests' own lets QEMU's gateway (the host) in, written at boot by
     # systemd-tmpfiles from a credential
@@ -114,7 +119,7 @@ vm_start() {
         -drive if=pflash,format=raw,readonly=on,file="${ovmf_code}" \
         -drive if=pflash,format="${format}",file="${vars}" \
         -drive file="${disk}",format="${format}",if=virtio \
-        -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 \
+        -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22${VM_OFFLINE:+,restrict=on} \
         -device virtio-net-pci,netdev=net0 \
         -device "${VM_GPU:-virtio-vga},xres=1920,yres=1080" \
         -display "${VM_DISPLAY:-none}" \
@@ -123,6 +128,13 @@ vm_start() {
         -qmp unix:"${WORK}/qmp.sock",server,nowait \
         -pidfile "${WORK}/qemu.pid" -daemonize \
         "${extra[@]}"
+    [[ -z "${VM_OFFLINE:-}" ]] || monitor "set_link cable off"
+}
+# The internet comes to a machine started with VM_OFFLINE, for its next
+# starts too
+cable_in() {
+    monitor "set_link cable on"
+    VM_OFFLINE=""
 }
 
 # A time zone where it is 16:00 now (else 15:00 or 17:00): a city for each
