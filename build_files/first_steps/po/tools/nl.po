@@ -1883,10 +1883,10 @@ msgid "Click “Use it”"
 msgstr "Klik op ‘Gebruiken’"
 
 msgid "It downloads in the background. Your files and apps stay."
-msgstr "Ze wordt op de achtergrond gedownload. Je bestanden en apps blijven."
+msgstr "Het wordt op de achtergrond gedownload. Je bestanden en apps blijven."
 
 msgid "Restart when it is ready"
-msgstr "Herstart als ze klaar is"
+msgstr "Herstart als het klaar is"
 
 msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "De computer start dan met het eigen stuurprogramma van NVIDIA."

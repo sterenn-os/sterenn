@@ -474,7 +474,7 @@ msgid "Working…"
 msgstr "En curso…"
 
 msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
-msgstr "Usa la edición NVIDIA, con el controlador de NVIDIA."
+msgstr "Usas la edición NVIDIA, con el controlador de NVIDIA."
 
 msgid "virt-manager: Windows or Linux in a window."
 msgstr "virt-manager: Windows o Linux en una ventana."
