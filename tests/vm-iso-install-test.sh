@@ -500,17 +500,20 @@ fi
 # serves the image of the ISO, there is nothing to download. bootc alone
 # offers it again, as the installer pulled no image by that tag.
 found=""
-if raw="$(vm 'timeout 300 bootc upgrade --check')"; then
+if raw="$(ask_registry 'timeout 300 bootc upgrade --check')"; then
     echo "${raw}"
     found="$(sed -n 's/^  Digest: //p' <<<"${raw}" | head -n 1)"
+elif [[ $? =~ ^(75|124)$ ]]; then # (124: no answer in time)
+    warning "The registry did not answer the installed system: ${raw}"
 else
-    warning "bootc upgrade --check failed on the installed system"
+    error "bootc upgrade --check failed on the installed system: ${raw}"
 fi
 if [[ -n "${found}" && "${found}" == "$(vm_booted_digest)" ]]; then
     if vm "grep -q 'the one running' /usr/libexec/sterenn-bootc"; then
-        check="$(vm 'timeout 300 /usr/libexec/sterenn-bootc upgrade --check' || true)"
+        check="$(ask_registry 'timeout 300 /usr/libexec/sterenn-bootc upgrade --check')" \
+            || error "The first update check failed (exit $?): ${check}"
         [[ "${check}" == *"No changes in:"* ]] \
-            || error "The first update check offers the installed version again: ${check}"
+            || error "The first update check does not say that the installed version is the newest: ${check}"
     else
         echo "::notice::The installed image offers its own version again at its first update check (fixed in newer images)"
     fi

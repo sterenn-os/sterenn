@@ -1389,6 +1389,36 @@ output="$(refusal bootupctl write file 1 | unexplained)"
 output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
 [[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"
 
+# --- vm-lib.sh: a check for updates is tried again after an error of the registry ---
+asked() { # <tries that fail> <their exit code> <what they say> <last status> <tries made>
+    stub ssh "if [ \"\$(grep -c ^ssh \"\${LOG}\")\" -le $1 ]; then echo '$3'; exit $2; fi; echo 'No changes'"
+    : > "${LOG}"
+    status=0
+    output="$(export PATH="${STUBS}:${PATH}" WORK="${T}" SSH_PORT=1
+        # shellcheck source=/dev/null
+        source <(sed -n '/^\(vm\|ask_registry\)() {$/,/^}$/p' tests/vm-lib.sh)
+        ask_registry check 2>"${T}/why")" || status=$?
+    local want="No changes"
+    [[ "$4" == 0 ]] || want="$3"
+    [[ "${output}|${status}|$(grep -c ^ssh "${LOG}")" == "${want}|$4|$5" ]] && ok \
+        || fail "ask_registry, $1 tries end with $2, \"$3\": ${output}, exit ${status}"
+    # What each try that was made again said is in the log
+    [[ "$(grep -cxF -- "$3" "${T}/why")" == "$(($4 == 75 ? $5 : $5 - 1))" ]] && ok \
+        || fail "ask_registry, $1 tries end with $2, says: $(< "${T}/why")"
+}
+stub sleep
+asked 0 0 "" 0 1
+asked 2 1 "error: Pulling: 503" 0 3
+asked 9 1 "error: Pulling: 503" 75 3
+asked 1 255 "Connection closed" 0 2
+# Not the registry: at once
+asked 1 1 "No changes in: x" 1 1
+asked 1 139 "" 139 1
+asked 1 1 "error: Recipe \`check-update\` failed" 1 1
+asked 1 1 "error: recipe \`check-update\` failed" 1 1
+asked 1 1 "error: Version refused: x" 1 1
+grep -qF ' check; exit $?' "${LOG}" && ok || fail "ask_registry: a crash would be taken for an error of ssh"
+
 # --- try-cosmic-patches.sh: the changes to COSMIC on its next code ---
 try_patches="${PWD}/.github/scripts/try-cosmic-patches.sh"
 # (code that takes none of them)

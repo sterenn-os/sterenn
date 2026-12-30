@@ -232,7 +232,14 @@ boot_names_right || { echo "::error::The boot menu does not name the version (ab
 # image of TARGET_IMGREF is an update for this test build: set it aside as
 # the Updates app's helper would, then pretend another version was.
 hold=/var/lib/sterenn/update-hold checked=/var/lib/sterenn/update-checked
-upgrade_check="$(vm "bootc upgrade --check" 2>&1)" || upgrade_check=""
+wrong_check() { # <what is wrong> <what the check said>
+    echo "::error::$1"
+    echo "The check said: ${2:-nothing}"
+    vm 'tail -n +1 /var/lib/sterenn/update-* /run/sterenn/update-*' 2>&1 || true
+    errors=1
+}
+upgrade_check="$(ask_registry "bootc upgrade --check")" || [[ $? -eq 75 ]] \
+    || wrong_check "bootc's check failed" "${upgrade_check}"
 # While a check runs, bootc can say that it waits before its answer: the
 # answer must stay readable for the programs that ask it (vm_status)
 answer="$(vm 'bootc upgrade --check > /dev/null 2>&1 & sleep 0.5; bootc status --json; wait')" || answer=""
@@ -241,35 +248,38 @@ sed -n '/^{/,$p' <<<"${answer}" | jq -e .status.booted >/dev/null \
     || { echo "::error::bootc's status cannot be read during a check"; errors=1; }
 available="$(sed -n 's/^  Digest: //p' <<<"${upgrade_check}" | head -n 1)"
 if [[ -n "${available}" ]]; then
-    vm "mkdir -p ${hold%/*} && echo '${available} 44.test' > ${hold}"
-    held_check="$(vm "/usr/libexec/sterenn-bootc upgrade --check" 2>&1)" || held_check=""
+    held_check="$(ask_registry "mkdir -p ${hold%/*} && echo '${available} 44.test' > ${hold} \
+        && /usr/libexec/sterenn-bootc upgrade --check")" \
+        || wrong_check "sterenn-bootc's check failed (exit $?)" "${held_check}"
     echo "${held_check}"
     grep -q '^No changes in: ' <<<"${held_check}" && vm "test -s ${hold}" \
-        || { echo "::error::sterenn-bootc offers the version set aside again"; errors=1; }
+        || wrong_check "sterenn-bootc's check does not leave out the version set aside" "${held_check}"
     # Up to date: noted for the Updates app (updates_checked.rs), an update
     # found is not
     vm "test -e ${checked}" || { echo "::error::sterenn-bootc did not note the check"; errors=1; }
     vm "rm -f ${checked}"
-    vm "echo 'sha256:0000000000000000000000000000000000000000000000000000000000000000 44.old' > ${hold}"
-    new_check="$(vm "/usr/libexec/sterenn-bootc upgrade --check" 2>&1)" || new_check=""
+    # (the note is written at each try: the check removes it)
+    new_check="$(ask_registry "echo 'sha256:0000000000000000000000000000000000000000000000000000000000000000 44.old' > ${hold} \
+        && /usr/libexec/sterenn-bootc upgrade --check")" \
+        || wrong_check "sterenn-bootc's check failed (exit $?)" "${new_check}"
     grep -q '^Update available for: ' <<<"${new_check}" && vm "test ! -e ${hold} && test ! -e ${checked}" \
-        || { echo "::error::sterenn-bootc does not offer a newer version after one was set aside"; errors=1; }
+        || wrong_check "sterenn-bootc's check does not offer a newer version after one was set aside" "${new_check}"
     vm "rm -f ${hold}"
     # "Check now" runs the same check in its own unit, sandboxed, and notes
     # the version found for the Updates app. `ujust check-update` starts
     # that unit and says what it found
     found=/run/sterenn/update-found.json
     vm "rm -f ${found}"
-    if ! check_update="$(vm "timeout 300 ujust check-update" 2>&1)"; then
+    if ! check_update="$(ask_registry "timeout 300 ujust check-update")"; then
         echo "${check_update}"
         vm "journalctl -b --no-pager -o cat -u sterenn-update-check.service | tail -n 30" || true
         echo "::error::Check now (ujust check-update, sterenn-update-check.service) failed"
         errors=1
     fi
     [[ "$(vm "jq -r .digest ${found}" 2>/dev/null)" == "${available}" ]] \
-        || { echo "::error::Check now did not note ${available} for the Updates app"; errors=1; }
+        || wrong_check "Check now did not note ${available} for the Updates app" "${check_update}"
     grep -q '^A new version is available: ' <<<"${check_update}" \
-        || { echo "::error::ujust check-update does not say that a new version is available"; errors=1; }
+        || wrong_check "ujust check-update does not say that a new version is available" "${check_update}"
 else
     warning "No update offered for ${TARGET_IMGREF} (${upgrade_check}): the update hold was not tested"
 fi

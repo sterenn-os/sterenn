@@ -179,6 +179,27 @@ vm() {
         -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         -o ConnectTimeout=5 -o BatchMode=yes root@127.0.0.1 "$@"
 }
+# Usage: ask_registry <command>
+#   What a check for updates says, up to 3 tries: the registry can miss a
+#   question. Only after an error of bootc ("error: ...") or of ssh (255), and
+#   75 when the last try ends so too: any other failure is one of the image,
+#   as is a version refused.
+ask_registry() {
+    local try said status
+    for try in 1 2 3; do
+        status=0
+        # (exit: ssh would also give 255 for a program that crashed)
+        said="$(vm "$1; exit \$?" 2>&1)" || status=$?
+        [[ "${status}" -ne 0 ]] || break
+        [[ "${status}" -eq 255 ]] || grep '^error: ' <<<"${said}" \
+            | grep -qvE '^error: ([Rr]ecipe |Version refused: )' || break
+        printf '%s\n' "::warning::Try ${try} of 3 failed (exit ${status}): $1" "${said}" >&2
+        status=75
+        (( try == 3 )) || sleep 30
+    done
+    printf '%s\n' "${said}"
+    return "${status}"
+}
 # Usage: in_image <file of ours>
 #   Whether the image has it (an older one may not). Without it, what needs
 #   it is not tested, and the log says so.
