@@ -61,6 +61,7 @@ mod tests {
             demo:x:1004:1004::/var/lib/demo:/bin/bash\n\
             zoe:x:60000:60000::/home/zoe:/bin/bash\n\
             nobody:x:65534:65534:Kernel Overflow User:/:/usr/sbin/nologin\n\
+            max:x:1007:x::/home/max:/bin/bash\n\
             paul:x:1006:1006:/home/paul\n";
         let person = |user: &str, uid, gid, home: &str| Person {
             user: user.into(),

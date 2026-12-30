@@ -58,7 +58,7 @@ impl Seen {
         self.uid == person.uid && self.home.is_some() && self.home == home_id(person)
     }
 
-    /// What to keep of this account, noted as `user`, to recognise it under
+    /// What to keep of this account, noted as `user`, to recognize it under
     /// another name: its home folder and its names
     fn awaited_after(&self, user: &str) -> Option<Awaited> {
         let mut awaited = self.awaited.clone().or_else(|| {

@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 /// The child's file, under its home folder
 pub const STATE: &str = ".local/state/sterenn/missions.json";
-/// The most bytes read of it: a few hundred are written
+/// The largest one read, in bytes: a few hundred are written
 pub const MOST: u64 = 16 * 1024;
 
 /// A constellation of the missions
