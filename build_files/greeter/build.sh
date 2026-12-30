@@ -54,10 +54,17 @@ if grep -rqiE 'switch[-_ ]?user|user[-_ ]?switch|fast[-_ ]?user' "${src}/src" "$
     exit 1
 fi
 
-# No fuzz: when a new cosmic-greeter no longer takes the patch, this build
-# fails and the COSMIC update pull request waits for it to be adapted
-patch --directory="${src}" --strip=1 --forward --fuzz=0 \
-    < "$(dirname "$0")/user-switch.patch"
+# user-switch.next.patch, when there is one, is the same change for the code
+# of the next COSMIC. No fuzz: when a new cosmic-greeter takes neither, this
+# build fails and the COSMIC update pull request waits for it to be adapted.
+switch_user="$(dirname "$0")/user-switch.patch"
+next="$(dirname "$0")/user-switch.next.patch"
+if [ -f "${next}" ] && ! patch --directory="${src}" --strip=1 --forward --fuzz=0 --dry-run \
+    < "${switch_user}" >/dev/null; then
+    echo "::warning::cosmic-greeter takes user-switch.next.patch: rename it to user-switch.patch"
+    switch_user="${next}"
+fi
+patch --directory="${src}" --strip=1 --forward --fuzz=0 < "${switch_user}"
 grep -q 'Sterenn OS: with 2 accounts or more' "${src}/src/greeter.rs"
 grep -q 'Sterenn OS: "Switch user"' "${src}/src/lib.rs"
 python3 "$(dirname "$0")/english_only.py" "${src}/i18n"

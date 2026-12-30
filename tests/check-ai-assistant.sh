@@ -4,9 +4,10 @@
 # this checks that today's versions still work with
 # /usr/libexec/sterenn-ai-assistant. Then asks the model a question through
 # Goose, and checks that the model server answers no one without the key.
+# Before, that the models to pick are still there and as big as we say.
 #
 # Usage: tests/check-ai-assistant.sh
-# Needs: Homebrew, 4 GB of disk and the network. It installs what the
+# Needs: Homebrew, skopeo, 4 GB of disk and the network. It installs what the
 # assistant installs, for this account.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -51,6 +52,23 @@ esac
 EOS
 chmod +x "${work}/brew/bin/"* "${work}/stubs/systemctl"
 export PATH="${work}/stubs:${PATH}"
+
+# The models to pick, by the digest that downloads, on Docker Hub (ai.rs)
+models="$(dirname "$0")/../build_files/first_steps/src/ai.rs"
+checked=0
+while read -r reference download; do
+    manifest="$(skopeo inspect --raw --retry-times 3 "docker://docker.io/ai/${reference/:*@/@}")" \
+        || fail "${reference} is no longer on Docker Hub: pick another one (ai.rs)"
+    download="${download//_/}"
+    size="$(jq '[.layers[].size] | add' <<<"${manifest}")"
+    echo "${reference%%@*}: ${size} bytes to download"
+    # (said to a tenth of a GB)
+    (( size > download - 50000000 && size < download + 50000000 )) \
+        || fail "${reference} is ${size} bytes to download, not ${download} (ai.rs)"
+    checked=$((checked + 1))
+done < <(sed -n '/^pub const MODELS/,/^];/p' "${models}" \
+    | sed -nE 's/^ *reference: "(.*)",$/\1/p; s/^ *download: ([0-9_]+),$/\1/p' | paste -d ' ' - -)
+(( checked > 0 && checked == $(grep -c '^    Model {$' "${models}") )) || fail "${checked} of the models to pick were checked (ai.rs)"
 
 echo "Setting the assistant up, with ${MODEL%%@*}"
 "${ASSISTANT}" setup "${MODEL}" || fail "the setup did not finish"

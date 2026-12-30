@@ -84,12 +84,14 @@ How they are obtained:
 - Container images are pulled by tag for Fedora's, so that each build has
   their latest updates, and by digest for the others (`Containerfile`,
   `Containerfile.helpers`, `Justfile`).
-- Fedora signs its packages, not its bootable image. Before anything of that
+- Fedora signs its packages, not its images. Before anything of the bootable
   image runs, `just verify-base` checks each file in it against the packages
-  that Fedora's key signed, and that its configuration holds nothing for a
-  build to run. The files that no package has are in
-  `build_files/verify-base/verify-base.txt`, with their content when they run
-  or hold settings.
+  that Fedora's key signed, that none was taken away, and that its
+  configuration holds nothing for a build to run. The files and links that no
+  package has are in `build_files/verify-base/verify-base.txt`, with their
+  content when they run or hold settings. `just build-helpers` does the same
+  with the container image in which our programs are compiled
+  (`verify-helpers.txt`).
 - Crates follow each `Cargo.lock` (`--locked`), npm packages each
   `package-lock.json` (`npm ci`), and GitHub Actions are pinned by commit.
 - dnf installs Fedora's packages during the build.
@@ -873,7 +875,7 @@ section that describes it.
 
 | Interface | What it takes and gives | Described in |
 | --- | --- | --- |
-| The images | `ghcr.io/sterenn-os/sterenn` and `ghcr.io/sterenn-os/sterenn-nvidia`, with the tags `stable`, `testing`, `dev` and `stable-YYYYMMDD`. The label `org.opencontainers.image.version` gives the version. Each image is signed with the key of `cosign.pub`, with its signed SBOM in the registry and its build provenance in GitHub's attestations. `bootc switch`, `bootc upgrade` and `bootc rollback` move a system between them | "Publishing", below, and the guide's [Check a download](https://sterenn-os.org/docs/privacy/#verify) |
+| The images | `ghcr.io/sterenn-os/sterenn` and `ghcr.io/sterenn-os/sterenn-nvidia`, with the tags `stable`, `testing`, `dev` and `stable-YYYYMMDD`. The label `org.opencontainers.image.version` gives the version, `org.opencontainers.image.base.name` and `.base.digest` the image of Fedora's it is built from. Each image is signed with the key of `cosign.pub`, with its signed SBOM in the registry and its build provenance in GitHub's attestations. `bootc switch`, `bootc upgrade` and `bootc rollback` move a system between them | "Publishing", below, and the guide's [Check a download](https://sterenn-os.org/docs/privacy/#verify) |
 | The live ISOs | `https://download.sterenn-os.org/`, each with its SHA-256 checksum and the checksum's signature. Their build provenance and signed SBOM are in GitHub's attestations and on the release | "Live ISOs" in [maintaining.md](maintaining.md) |
 | `ujust` commands | The recipes of `system_files/usr/share/ublue-os/just/60-custom.just`. `ujust` lists them, and each `install-…` has its `remove-…` | The guide's [ujust commands](https://sterenn-os.org/docs/advanced/#ujust) |
 | The apps | `sterenn-apps APP [OPTION...]` and its links in `/usr/libexec` | "The apps", above |

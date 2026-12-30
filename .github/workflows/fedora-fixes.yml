@@ -125,6 +125,7 @@ jobs:
           sparse-checkout: |
             .github/actions
             .github/scripts
+            .github/workflows
 
       - name: Check the report's rules
         run: |
