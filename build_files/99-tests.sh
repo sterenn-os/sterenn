@@ -436,17 +436,20 @@ if find /boot -maxdepth 1 -type f | grep .; then
 fi
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
 # The large firmware of NVIDIA's cards (60-initramfs.sh): for each chip that
-# nouveau lists, the newest version there is, in the initramfs too, and none
-# that no chip takes
+# nouveau lists, the newest of its versions that is there, in the initramfs too,
+# and none that no chip takes
 broken="$(find /usr/lib/firmware/nvidia -xtype l)"
 [[ -z "${broken}" ]] || { echo "Firmware links to nothing: ${broken}"; exit 1; }
+listed="$(modinfo -k "${KVER}" -F firmware nouveau | grep -E '^nvidia/[^/]+/gsp/gsp-[0-9.]+\.bin$' | sort -V)"
 wanted=()
-while IFS= read -r chip; do
-    file="$(find "/usr/lib/firmware/nvidia/${chip}/gsp/" -name 'gsp-*.bin.xz' | sort -V | tail -n1)"
-    [[ -n "${file}" ]] || { echo "No GSP firmware for ${chip}"; exit 1; }
-    wanted+=("$(realpath -e "${file}")")
-done < <(modinfo -k "${KVER}" -F firmware nouveau | sed -nE 's|^nvidia/([^/]+)/gsp/gsp-[0-9.]+\.bin$|\1|p' | sort -u)
-[[ "${#wanted[@]}" -gt 0 ]]
+for chip in $(cut -d/ -f2 <<< "${listed}" | sort -u); do
+    kept=""
+    while IFS= read -r file; do
+        [[ ! -s "/usr/lib/firmware/${file}.xz" ]] || kept="$(realpath "/usr/lib/firmware/${file}.xz")"
+    done < <(grep "^nvidia/${chip}/" <<< "${listed}")
+    [[ -n "${kept}" ]] || { echo "No GSP firmware for ${chip}"; exit 1; }
+    wanted+=("${kept}")
+done
 diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
     <(find /usr/lib/firmware/nvidia -path '*/gsp/gsp-*.bin.xz' -type f | sort)
 diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
