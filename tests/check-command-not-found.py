@@ -33,7 +33,7 @@ def formula(name, *commands, bottle="x86_64_linux", keg_only=None, disabled=Fals
     """A formula as in formula.json, and what is of Linux alone (`linux`)"""
     return {
         "name": name, "disabled": disabled, "executables": list(commands),
-        "requirements": [{"name": need, "version": "15"} for need in needs],
+        "requirements": [{"name": need, "specs": specs} for need, specs in needs],
         "bottle": {"stable": {"files": {"arm64_tahoe": {}, bottle: {}}}} if bottle else {},
         "keg_only": keg_only is not None,
         "keg_only_reason": {"reason": keg_only, "explanation": ""} if keg_only else None,
@@ -47,8 +47,8 @@ FORMULAS = [
     formula("dash", "a-b"), formula("dot", "a.b"),
     formula("script", "script-only", bottle="all"),
     formula("apart-on-macos", "found", keg_only=":shadowed_by_macos"),
-    formula("free-on-linux", "free", needs=["macos"], linux={"requirements": []}),
-    formula("other-need", "needy", needs=["arch"]),
+    formula("free-on-linux", "free", needs=[("macos", ["stable"])], linux={"requirements": []}),
+    formula("needy", "needy", needs=[("arch", ["stable"]), ("macos", ["head"])]),
     # Nothing to offer: not in the PATH once installed, not for this
     # computer, given up, of another system, no name of a command
     formula("apart", "missing-1", keg_only="it conflicts with another"),
@@ -56,8 +56,11 @@ FORMULAS = [
     formula("macos", "missing-3", bottle="arm64_linux"),
     formula("source", "missing-4", bottle=None),
     formula("old", "missing-5", disabled=True),
-    formula("script-of-macos", "missing-6", bottle="all", needs=["macos"]),
-    formula("apt", "apt"), formula("gnu-sed", "gsed"),
+    formula("script-of-macos", "missing-6", bottle="all", needs=[("macos", ["stable", "head"])]),
+    formula("old-macos", "missing-7", bottle="all", needs=[("maximum_macos", ["stable"])]),
+    formula("apt", "apt"), formula("dpkg", "dpkg"), formula("makepkg", "makepkg", "pacman"), formula("snap", "snap"),
+    *(formula(name, f"g-{name}") for name in (
+        "findutils", "gnu-indent", "gnu-sed", "gnu-time", "gnu-units", "grep", "make")),
     formula("odd", "../odd", "[", "-odd", "odd\nname"),
     {key: value for key, value in formula("library").items() if key != "executables"},
 ]
@@ -67,7 +70,7 @@ found apart-on-macos
 free free-on-linux
 many four one three
 ncdu ncdu
-needy other-need
+needy needy
 rg ripgrep
 script-only script
 """
@@ -130,8 +133,9 @@ with tempfile.TemporaryDirectory() as made:
     offers("many", "brew install four", "brew install one", "brew install three")
     for command in ("code", "codium", "docker", "docker-compose", "zed"):
         offers(command, "ujust install-dev-tools")
-    for command in ("ncd", "cdu", "ncdu2", "n.du", ".*", "", "ncdu ncdu", "-m", "apt", "../odd", "[", "missing-1"):
+    for command in ("ncd", "cdu", "ncdu2", "n.du", ".*", "", "ncdu ncdu", "-m", "pacman", "../odd", "[", "missing-1"):
         nothing(command)
+    nothing("ncdu", PATH=str(home))
 
     offers("ncdu", "brew install ncdu", account="Camille Martin", **OTHER)
     offers("many", "brew install four", "brew install one", "brew install three", account="Camille Martin", **OTHER)

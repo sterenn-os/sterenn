@@ -1923,11 +1923,11 @@ install -o nobody /dev/null /tmp/typed/.zshrc  # (or zsh asks for its settings)
 install -D /dev/null /tmp/typed/brew/bin/brew
 for start in "bash -lic" "zsh -ic" "fish -ic" "bash -lc" "zsh -lc" "fish -c"; do
     for missing in ncdu sterenn-none; do
-        said="$(timeout 60 env HOME=/tmp/typed LANG=fr_FR.UTF-8 TERM=xterm STERENN_BREW_PREFIX=/tmp/typed/brew \
+        said="$(timeout 60 env HOME=/tmp/typed LANG=C.UTF-8 TERM=xterm STERENN_BREW_PREFIX=/tmp/typed/brew \
             setpriv --reuid=nobody --clear-groups python3 -Ic 'import os, pty, sys
 print("status", os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' ${start} "${missing}" < /dev/null)"
         right="brew install ${missing}"
-        [[ "${start} ${missing}" == *"ic ncdu" ]] || right="not found|introuvable|Unknown command"
+        [[ "${start} ${missing}" == *"ic ncdu" ]] || right="not found|Unknown command"
         [[ "${said}" =~ (${right}) && "${said}" == *"status 127" ]] \
             || { echo "The message about ${missing} is not right with ${start}: ${said}"; exit 1; }
     done

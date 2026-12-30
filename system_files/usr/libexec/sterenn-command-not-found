@@ -16,6 +16,8 @@ command="${1:-}"
 brew="${STERENN_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}/bin/brew"
 share="${BASH_SOURCE[0]%/*}/../share/sterenn"
 [[ -t 2 && "${command}" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ && -e "${brew}" ]] || exit 1
+# With a PATH that lacks the system's folders, every command is missing
+type -P grep stat >/dev/null || exit 1
 
 case "${command}" in
     code | codium | docker | docker-compose | zed) lines=("ujust install-dev-tools") ;;

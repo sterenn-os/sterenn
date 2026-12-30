@@ -25,8 +25,9 @@ for formula in json.load(sys.stdin):
     # The values are macOS's, except where Linux has its own
     formula |= formula["variations"].get("x86_64_linux", {})
     bottles = formula["bottle"].get("stable", {}).get("files", {})
-    installs = bottles.keys() & {"x86_64_linux", "all"} and not formula["disabled"] \
-        and all(need["name"] != "macos" for need in formula["requirements"])
+    # ("maximum_macos" too. Not when only the development version, "head", does)
+    needs_macos = any(need["name"].endswith("macos") and "stable" in need["specs"] for need in formula["requirements"])
+    installs = bottles.keys() & {"x86_64_linux", "all"} and not formula["disabled"] and not needs_macos
     # The commands of a keg only formula are not in the PATH once installed
     keg_only = formula["keg_only"] and formula["keg_only_reason"]["reason"] not in MACOS_REASONS
     if not installs or keg_only or formula["name"] in LEFT_OUT:
