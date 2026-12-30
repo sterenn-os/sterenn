@@ -271,10 +271,8 @@ msgstr "ISO live: experimente antes de instalar."
 msgid "Download the live ISO"
 msgstr "Baixar a ISO live"
 
-#, fuzzy
-#| msgid "about <span data-iso-size>5.8</span> GB"
 msgid "about <span data-iso-size>4.9</span> GB"
-msgstr "cerca de <span data-iso-size>5,8</span>&nbsp;GB"
+msgstr "cerca de <span data-iso-size>4,9</span>&nbsp;GB"
 
 msgid "x86-64"
 msgstr "x86-64"
