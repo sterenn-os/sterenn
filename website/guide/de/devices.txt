@@ -64,7 +64,7 @@ Leerzeichen und Akzente werden zu dem, was ein Netzwerk annimmt: Aus *Léas Lapt
 **Was drinsteckt**, auf **Ihr Computer**, zeigt, woraus der Computer besteht. Auf einem ROG- oder TUF-Laptop von ASUS bietet diese Seite außerdem **ROG Control Center** an, das Lüfter, Tastaturbeleuchtung und Leistung steuert: Klicken Sie neben dem Modell auf **Installieren**, geben Sie das Passwort eines Administrators ein und klicken Sie dann auf **Öffnen**.
 
 ## NVIDIA-Grafikkarten {#nvidia | NVIDIA}
-Mit einer NVIDIA-Karte (GTX 16xx, RTX 20xx und neuer) laufen Spiele und Grafik-Apps mit dem eigenen Treiber von NVIDIA besser, den die Installation von selbst hinzufügt. Für eine ältere Karte ist der freie Treiber der richtige: Es gibt nichts zu tun.
+Mit einer NVIDIA-Karte (GTX 16xx, RTX 20xx und neuer) laufen Spiele und Grafik-Apps mit dem eigenen Treiber von NVIDIA besser, den das Installationsprogramm von selbst hinzufügt. Für eine ältere Karte ist der freie Treiber der richtige: Es gibt nichts zu tun.
 
 So fügen Sie ihn später hinzu, zum Beispiel für eine neue Karte:
 1. Öffnen Sie das **Kontrollzentrum**, dann **NVIDIA-Treiber** unter **Ihr Computer**, und klicken Sie auf **Verwenden**. Die NVIDIA-Ausgabe wird im Hintergrund heruntergeladen. Ihre Dateien und Apps bleiben, wie sie sind.

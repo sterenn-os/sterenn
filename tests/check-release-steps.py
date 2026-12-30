@@ -36,7 +36,7 @@ FLOWS = ROOT / ".github/workflows"
 STD, NV = "ghcr.io/sterenn-os/sterenn", "ghcr.io/sterenn-os/sterenn-nvidia"
 RECALL = "stable was recalled: the weekly promotion waits"
 
-# gh, skopeo, cosign, podman and sleep: one program, under each name
+# gh, skopeo, cosign, sleep and sudo: one program, under each name
 STAND_IN = r'''#!/usr/bin/env python3
 import fcntl, json, os, subprocess, sys
 path = os.environ["STATE"]
@@ -75,6 +75,11 @@ def digest_of(ref):
     image, tag = ref.rsplit(":", 1)
     return state["tags"].get(image, {}).get(tag)
 
+# Root's podman, on an image pulled by digest
+if name == "sudo" and args[:3] == ["podman", "image", "inspect"]:
+    end(state["images"][digest_of(args[-1])]["org.opencontainers.image.version"])
+if name == "sudo" and args[:2] in (["podman", "pull"], ["podman", "tag"]):
+    end()
 if name == "sleep" or args[:2] == ["auth", "setup-git"]:
     end()
 if name == "cosign":
@@ -211,7 +216,7 @@ class World:
         self.file = self.dir / "state.json"
         bin_dir = self.dir / "bin"
         bin_dir.mkdir()
-        for name in ("gh", "skopeo", "cosign", "sleep"):
+        for name in ("gh", "skopeo", "cosign", "sleep", "sudo"):
             (bin_dir / name).write_text(STAND_IN)
             (bin_dir / name).chmod(0o755)
         self.state = {"calls": [], "signed": [], "issues": [], "runs": [], "next_runs": [], "pulls": [], "unknown_people": [],
@@ -605,6 +610,12 @@ def images_apart(world):
         now(*versions)
         status, text, _ = world.step(*still, iso | {"IMAGES": out["images"]})
         check("the ISO goes online only while stable is its version, for both images", (status == 0) == wanted, (versions, text))
+    by_hand = ("build-live-iso.yml", "publish", still[2])
+    env = {"IMAGE_REGISTRY": "", "IMAGE_NAME": "", "IMAGE_TAG": "", "FOLLOW_TAG": "", "ISO_NAME": ""}
+    for version, wanted in ((weekly, True), (newer, False)):
+        refs = " ".join(f"{image}@{world.digest(image, version)}" for image in (STD, NV))
+        status, text, _ = world.step(*by_hand, env | {"IMAGES": refs})
+        check("... the one made by hand too", (status == 0) == wanted, (version, text))
     check("... and not when nothing says which images it holds", world.step(*still, iso | {"IMAGES": "[]"})[0] != 0)
 
     # What these steps get from the first job, without a condition
@@ -709,6 +720,60 @@ def release_files(world):
         "a" * 64 in call and any(each.endswith("/build-live-iso.yml@refs/heads/main") for each in call) for call in checked), checked)
     provenance = json.loads((files / "sterenn-live-amd64.iso.intoto.jsonl").read_text())
     check("the provenance is that of the ISO", provenance == {"of": "sha256:" + "a" * 64}, provenance)
+
+
+def iso_images(world):
+    """The images that an ISO is made of, and the live session's files."""
+    get = ("build-live-iso.yml", "build", "Get the images")
+    env = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "IMAGE_NAME": "sterenn", "IMAGE_TAG": "stable", "FOLLOW_TAG": "stable",
+           "ISO_NAME": "sterenn-live-amd64"}
+    here = world.dir / "iso"
+    here.mkdir()
+    for name in (".github", "cosign.pub"):
+        (here / name).symlink_to(ROOT / name)
+
+    def images():
+        (here / "images.txt").unlink(missing_ok=True)
+        world.write()
+        return world.step(*get, env, here)
+
+    status, text, out = images()
+    both = " ".join(f"{image}@{world.tag(image, 'stable')}" for image in (STD, NV))
+    check("the ISO holds both stable images, by digest", status == 0 and out == {"list": both, "version": "45.20261220"}, text)
+    good = copy.deepcopy(world.state)
+    world.state["tags"][NV]["stable"] = world.digest(NV, "45.20261222")
+    status, text, out = images()
+    check("two versions make no ISO", status != 0 and not out and "not of the same version" in text, text)
+    world.state = copy.deepcopy(good)
+    world.state["signed"].remove(world.tag(NV, "stable"))
+    status, text, out = images()
+    check("an image without our signature makes no ISO", status != 0 and not out, text)
+    world.state = good
+
+    # Two commits: the image's, then main's
+    git = world.git
+    clone = world.dir / "clone"
+    git("init", "-q", "-b", "main", "clone")
+    git("remote", "add", "origin", str(clone), cwd=clone)
+    (clone / ".github").symlink_to(ROOT / ".github")
+    live, build = clone / "iso_files/live.sh", clone / "iso_files/container/build.sh"
+    build.parent.mkdir(parents=True)
+    commits = []
+    for version in ("before", "image", "main"):
+        live.write_text(version)
+        if version != "before":
+            build.write_text(version)
+        git("add", "iso_files", cwd=clone)
+        git("commit", "-q", "-m", version, cwd=clone)
+        commits.append(git("rev-parse", "HEAD", cwd=clone).strip())
+    files = ("build-live-iso.yml", "build", "Live session files of the image")
+    for commit, wanted in ((commits[1], ("image", "main")), (commits[0], ("main", "main"))):
+        git("reset", "-q", "--hard", commits[2], cwd=clone)
+        world.state["images"][world.tag(STD, "stable")]["org.opencontainers.image.revision"] = commit
+        world.write()
+        status, text, _ = world.step(*files, env | {"IMAGES": both}, clone)
+        found = (live.read_text(), build.read_text())
+        check("the live session is the image's, what builds the ISO is main's", status == 0 and found == wanted, (found, text))
 
 
 def stable_outside(world):
@@ -1638,7 +1703,7 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, update_test_tags, promote, summary, recall, images_apart,
-                            notes_of, no_provenance, release_files, stable_outside, site_shots, readme, older_journeys,
+                            notes_of, no_provenance, release_files, iso_images, stable_outside, site_shots, readme, older_journeys,
                             all_checks, all_checks_of_a_pull_request, all_checks_and_codeql, codeql,
                             changed_screens, changes_image, mutants_total, lines_covered, mutants_recipe,
                             failure_issue, typed)))

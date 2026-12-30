@@ -86,8 +86,8 @@ Before `stable` moves, for each image:
   (`tests/vm-family.sh`), and three children's parental rules (web filter,
   apps validated by a parent, screen time, bedtime) must still apply after the
   update and after going back.
-- Its live ISO is built from the new image, installed in a virtual machine
-  with the installer and started.
+- The live ISO is built from the new images. The installer installs this one
+  from it in a virtual machine, which must then start.
 
 A family's journeys (`journeys.yml`) also run on `sterenn`, in English and in
 French: a first login, a child's account and its day, a backup and so on, by
@@ -331,11 +331,15 @@ for each image. `promote-stable.yml` runs it on the images about to become
   days: the 10 GB free tier counts every bucket of the account.
 - image-builder takes a single image to install, so `build.sh` adds the
   second one to the manifest that it writes. It stops when a new version of
-  image-builder writes that manifest in another way. Renovate proposes the new
-  versions, which are merged by hand once the install test passed.
+  image-builder writes that manifest in another way. Its new versions are major
+  ones: Renovate proposes them, a person merges them.
 - **To go back** to an ISO of each image, made with the tool used before:
-  revert the commit "ISO: Build one ISO for both editions with
-  image-builder", which changed the website with it.
+  revert the pull request "ISO: Build one ISO for both editions with
+  image-builder", which holds the publishing and the website too.
+- **A version from before the single ISO** has a website with a second
+  download, for NVIDIA, whose file is gone. After a recall to one, that button
+  fails until the next promotion: deploy the website by hand from a branch
+  ("A website fix sooner", above).
 
 ## COSMIC updates
 
@@ -650,7 +654,7 @@ step. The usual causes:
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
 
-Every download in CI, and the upload of the ISOs, is tried again before
+Every download in CI, and the upload of the ISO, is tried again before
 failing a run: `.github/scripts/retry.sh` around a command,
 `.github/scripts/apt-install.sh` for Ubuntu packages, `--retry-times 3` for
 skopeo, `--retry` for curl. A new workflow step does the same, and installs
@@ -1170,7 +1174,7 @@ top.
 | What | Kept in | Read by | Changed |
 | --- | --- | --- | --- |
 | Signing key (`SIGNING_SECRET`) | Environment `release`, and a spare copy offline | The jobs that sign an image or the checksum of an ISO | When it leaked, is lost, or a person who had it leaves. Not for its age: each computer has to learn the new one |
-| R2 keys (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`), with the account's id (`R2_ACCOUNT_ID`) | Environment `release` | The jobs that publish the ISOs, and the one that looks for room for them | Once a year |
+| R2 keys (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`), with the account's id (`R2_ACCOUNT_ID`) | Environment `release` | The jobs that publish the ISO, and the one that looks for room for it | Once a year |
 | Mozilla keys (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`) | Environment `mozilla` | "Sign with Mozilla", once a maintainer approves | Once a year |
 | A job's own token (`GITHUB_TOKEN`) | Nowhere: GitHub makes one for each job | That job, with the rights it declares | It ends with the job |
 

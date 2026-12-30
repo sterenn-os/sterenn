@@ -248,8 +248,12 @@ xconfig --startxonboot
 poweroff
 
 # NVIDIA edition: the test cannot answer the blue screen that asks to enroll
-# the driver's Secure Boot key at the first boot, so withdraw the request.
+# the driver's Secure Boot key at the first boot, so withdraw the request,
+# once noted for the checks.
 %post --nochroot
+logs="\${ANA_INSTALL_PATH:-/mnt/sysroot}/var/log/anaconda"
+mkdir -p "\${logs}"
+mokutil --list-new > "\${logs}/queued-key.txt" 2>&1 || :
 mokutil --revoke-import 2>/dev/null || :
 %end
 EOF
@@ -268,7 +272,8 @@ exec dbus-run-session -- anaconda --cmdline --kickstart=/root/ks.cfg
 EOF
 # The computer's devices as they are, and one more with NVIDIA=1: the oldest
 # card that its driver supports
-[[ -z "$(vm /usr/libexec/sterenn-live-edition)" ]] || error "The installer would choose the NVIDIA edition without its card"
+edition="$(vm /usr/libexec/sterenn-live-edition)" || error "sterenn-live-edition failed"
+[[ -z "${edition}" ]] || error "The installer would choose the NVIDIA edition without its card"
 if [[ -n "${NVIDIA:-}" ]]; then
     vm 'set -e
         card=/run/test-devices/0000:7f:00.0
@@ -409,6 +414,15 @@ vm 'tar -cz -C /tmp/anaconda-logs .' | tar -xz -C "${OUT}/anaconda" 2>/dev/null 
 # btrfs layout, no network spoke...), matched on VARIANT_ID in os-release
 grep -q "The 'sterenn' profile is detected" "${OUT}"/anaconda/anaconda.log 2>/dev/null \
     || error "The installer did not use the Sterenn OS profile: $(grep -ho "The '[^']*' profile is detected" "${OUT}"/anaconda/anaconda.log 2>/dev/null || echo 'anaconda.log missing')"
+# The driver's key waits for the blue screen with the NVIDIA edition only
+queued="$(cat "${OUT}/anaconda/queued-key.txt" 2>/dev/null || true)"
+if [[ -z "${queued}" ]]; then
+    error "The keys queued by the installer are unknown"
+elif grep -q '^\[key ' <<< "${queued}"; then
+    [[ -n "${NVIDIA:-}" ]] || error "The installer asks to allow NVIDIA's key without its edition"
+elif [[ -n "${NVIDIA:-}" ]]; then
+    error "The installer did not queue the key of NVIDIA's driver: ${queued}"
+fi
 if vm 'findmnt -n -o SOURCE /run/rootfsbase' >/dev/null 2>&1; then
     fail "The live ISO booted again instead of the installed system"
 fi

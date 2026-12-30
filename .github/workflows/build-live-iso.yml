@@ -94,6 +94,8 @@ jobs:
     permissions:
       contents: read
       packages: read
+    outputs:
+      images: ${{ steps.images.outputs.list }}
 
     steps:
       - name: Install cosign
@@ -111,30 +113,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # The live session's own files as the image's commit has them, so the
-      # live session matches the system it installs (main's may already
-      # differ from stable's). The build and test tools stay main's.
-      # Pull requests and branches test their own.
-      - name: Live session files of the image
-        if: env.FOLLOW_TAG == 'stable'
-        run: |
-          set -euo pipefail
-          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
-          revision="$(skopeo inspect --retry-times 3 "docker://${image_ref}" \
-            | jq -r '.Labels["org.opencontainers.image.revision"] // empty')"
-          if [[ ! "${revision}" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::${image_ref} has no revision label: its live session files are unknown"
-            exit 1
-          fi
-          .github/scripts/retry.sh git fetch --quiet --depth 1 origin "${revision}"
-          if ! git cat-file -e FETCH_HEAD:iso_files/container/build.sh 2>/dev/null; then
-            echo "::notice::${image_ref} is older than this way to build the ISO: main's live session files"
-            exit 0
-          fi
-          rm -rf iso_files
-          git checkout --quiet FETCH_HEAD -- iso_files
-          echo "Live session files of ${image_ref} (${revision:0:7})"
-
       # The images put in the ISO are signed with our key (cosign.pub): their
       # digests checked here, and pulled by digest
       - name: Get the images
@@ -150,13 +128,42 @@ jobs:
             version="$(sudo podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "${image}@${digest}")"
             echo "${image}@${digest} ${version}" | tee -a images.txt
           done
-          # Both are of one build: they share their layers, and move together
+          # Both are of one build: they share their layers, and move together.
+          # Between the two, a pull request's run fails too: start it again
           [[ "$(cut -d ' ' -f 2 images.txt | sort -u | wc -l)" == 1 ]] \
             || { echo "::error::The two images are not of the same version: run this again once both are published"; exit 1; }
           {
             echo "list=$(cut -d ' ' -f 1 images.txt | paste -sd ' ')"
             echo "version=${version}"
           } >> "${GITHUB_OUTPUT}"
+
+      # The live session's own files as the image's commit has them, so the
+      # live session matches the system it installs (main's may already
+      # differ from stable's). What builds the ISO (container/) and tests it
+      # stays main's, as does image-builder. Pull requests and branches test
+      # their own.
+      - name: Live session files of the image
+        if: env.FOLLOW_TAG == 'stable'
+        env:
+          IMAGES: ${{ steps.images.outputs.list }}
+        run: |
+          set -euo pipefail
+          image="${IMAGES%% *}"
+          revision="$(.github/scripts/read-image.sh "${image}" org.opencontainers.image.revision)"
+          if [[ ! "${revision}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::${image} has no revision label: its live session files are unknown"
+            exit 1
+          fi
+          .github/scripts/retry.sh git fetch --quiet --depth 1 origin "${revision}"
+          if ! git cat-file -e FETCH_HEAD:iso_files/container/build.sh 2>/dev/null; then
+            echo "::notice::${image} is older than this way to build the ISO: main's live session files"
+            exit 0
+          fi
+          rm -rf iso_files
+          git checkout --quiet FETCH_HEAD -- iso_files
+          rm -rf iso_files/container
+          git checkout --quiet HEAD -- iso_files/container
+          echo "Live session files of ${image} (${revision:0:7})"
 
       # Ubuntu's AppArmor profile for bubblewrap also applies inside
       # containers, and refuses the mounts of image-builder's stages
@@ -409,13 +416,17 @@ jobs:
   # steps.
   publish:
     name: Publish the live ISO
-    needs: [attest, attest-sbom, install_test]
+    needs: [build, attest, attest-sbom, install_test]
     if: >-
       github.event_name != 'pull_request' && !inputs.image_tag &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     environment: release
+    # Never two uploads at once: an ISO could get the other's checksum
+    concurrency:
+      group: publish-live-iso
+      cancel-in-progress: false
     permissions:
       contents: read
       issues: write  # R2 size alerts
@@ -436,6 +447,13 @@ jobs:
         with:
           name: ${{ env.ISO_NAME }}-iso
           path: output
+
+      - name: Check that stable is still the version of the ISO
+        env:
+          IMAGES: ${{ needs.build.outputs.images }}
+        run: |
+          read -ra images <<< "${IMAGES}"
+          .github/scripts/still-stable.sh "${images[@]}"
 
       - name: Upload ISO to Cloudflare R2
         env:

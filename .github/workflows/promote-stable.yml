@@ -518,6 +518,10 @@ jobs:
     timeout-minutes: 60
     # The signing key and the R2 keys (main branch only, see build.yml)
     environment: release
+    # As in build-live-iso.yml
+    concurrency:
+      group: publish-live-iso
+      cancel-in-progress: false
     permissions:
       contents: read
       issues: write  # R2 size alerts
@@ -544,12 +548,9 @@ jobs:
         env:
           IMAGES: ${{ needs.pick.outputs.images }}
         run: |
-          images="$(jq -er '.[] | "\(.image) \(.digest)"' <<< "${IMAGES}")"
-          while read -r image digest; do
-            now="$(.github/scripts/read-image.sh "${image}:stable" digest)"
-            [[ "${now}" == "${digest}" ]] \
-              || { echo "::error::${image}:stable has moved since (now ${now:-gone}): this ISO would put an older version online"; exit 1; }
-          done <<< "${images}"
+          refs="$(jq -r 'map("\(.image)@\(.digest)") | join(" ")' <<< "${IMAGES}")"
+          read -ra images <<< "${refs}"
+          .github/scripts/still-stable.sh "${images[@]}"
 
       - name: Upload ISO to Cloudflare R2
         env:

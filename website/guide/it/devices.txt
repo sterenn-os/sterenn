@@ -64,7 +64,7 @@ Spazi e accenti diventano ciò che una rete accetta: *Portatile di Léa* diventa
 **Cosa c'è dentro**, in **Il tuo computer**, mostra di cosa è fatto il computer. Su un portatile ROG o TUF di ASUS, quella pagina propone anche **ROG Control Center**, che regola le ventole, l'illuminazione della tastiera e le prestazioni: fai clic su **Installa** accanto al modello, scrivi la password di un amministratore, poi fai clic su **Apri**.
 
 ## Schede grafiche NVIDIA {#nvidia | NVIDIA}
-Con una scheda NVIDIA (GTX 16xx, RTX 20xx e successive), i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, che l'installazione aggiunge da sola. Per una scheda più vecchia il driver libero è quello giusto: non c'è niente da fare.
+Con una scheda NVIDIA (GTX 16xx, RTX 20xx e successive), i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, che il programma di installazione aggiunge da solo. Per una scheda più vecchia il driver libero è quello giusto: non c'è niente da fare.
 
 Per aggiungerlo più tardi, per esempio per una scheda nuova:
 1. Apri il **Centro di controllo**, poi **Driver NVIDIA** in **Il tuo computer**, e fai clic su **Usala**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.

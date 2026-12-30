@@ -20,6 +20,7 @@ podman build --cap-add all --device /dev/fuse \
     --security-opt label=disable --security-opt seccomp=unconfined \
     --build-arg "IMAGE=${standard}" \
     --build-arg "FOLLOW_TAG=${FOLLOW_TAG:?}" --build-arg "EMBEDDED_TAG=${standard##*:}" \
+    --build-context "repository=${files}/.." \
     -f "${files}/container/Containerfile" -t localhost/sterenn-live "${files}"
 
 image_builder() {

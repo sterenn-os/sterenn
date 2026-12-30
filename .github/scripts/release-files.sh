@@ -2,7 +2,7 @@
 # Attaches to a release the files that check its live ISO: the ISO's
 # checksum, the checksum's signature, the ISO's build provenance and its SBOM
 # (the file, and the attestation it comes from). Run by promote-stable.yml
-# and build-live-iso.yml once the ISOs are online.
+# and build-live-iso.yml once the ISO is online.
 #
 # Usage: release-files.sh <directory of the signed checksums and attested
 #                          SBOMs> [release tag]
@@ -13,7 +13,7 @@ set -euo pipefail
 dir="$1"
 tag="${2:-}"
 retry=.github/scripts/retry.sh
-# Who signs the attestations: the workflow that builds the ISOs, on main
+# Who signs the attestations: the workflow that builds the ISO, on main
 builder="https://github.com/${GH_REPO}/.github/workflows/build-live-iso.yml@refs/heads/${DEFAULT_BRANCH}"
 
 # Stops unless that workflow attested this of the ISO:
