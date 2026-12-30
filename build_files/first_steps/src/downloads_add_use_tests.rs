@@ -151,7 +151,9 @@ fn the_files_of_a_torrent_are_chosen() {
         lea.clicks("stars.pdf");
         lea.sees("Files: 2 · 4.0\u{a0}MB in all · 120\u{a0}GB free");
         lea.clicks("Download");
-        let add = json!({ "do": "add_torrent", "hash": "0123", "files": [0, 1] });
+        let add = json!({
+            "do": "add_torrent", "hash": "0123", "link": MAGNET, "files": [0, 1],
+        });
         lea.until(|_| asked.lock().unwrap().last() == Some(&add));
         lea.sees("Atlas");
         assert!(lea.presses_named("More actions"));
@@ -238,6 +240,146 @@ fn what_cannot_come_is_said() {
         lea.clicks("Show the file");
         let add = json!({ "do": "add", "links": ["https://example.org/new.zip"] });
         lea.until(|_| asked.lock().unwrap().contains(&add));
+    });
+}
+
+/// Léa pastes more links than one request takes: every one is looked at and
+/// comes, in the order pasted. The list has no room for the last ones: that is
+/// said, and they are there again to try later
+#[test]
+fn every_link_pasted_comes() {
+    let test = "use_tests::add::every_link_pasted_comes";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let asked = engine_that_says(json!({}), |request, says| {
+            let links = request["links"].as_array().cloned().unwrap_or_default();
+            let taken = &links[..links.len().min(list::MOST_LINKS)];
+            let first: Vec<Value> = taken
+                .iter()
+                .map(|link| json!({ "link": link, "name": "a.jpg", "size": 1_000_000 }))
+                .collect();
+            if request["do"] == "look" {
+                return json!({ "ok": true, "files": first });
+            }
+            // (the list takes 100 more)
+            let had = says["added"].as_u64().unwrap_or_default() as usize;
+            let room = taken.len().min(100 - had);
+            says["added"] = json!(had + room);
+            json!({ "ok": room > 0, "ids": vec![1; room], "left": taken[room..] })
+        });
+        let links: Vec<String> = (0..102)
+            .map(|at| format!("https://example.org/{at}.jpg"))
+            .collect();
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.is_answered(Message::Pasted(Some(links.join("\n"))));
+        lea.sees("Files: 102 · 102\u{a0}MB in all · 120\u{a0}GB free");
+        lea.clicks("Download");
+        lea.sees(
+            "2 links left aside: too many downloads are waiting. Try again once some have arrived.",
+        );
+        let added: Vec<Value> = asked
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|request| request["do"] == "add")
+            .flat_map(|request| request["links"].as_array().cloned().unwrap_or_default())
+            .collect();
+        assert_eq!(added, links);
+        lea.clicks("Try again");
+        lea.sees("Files: 2 · 2.0\u{a0}MB in all · 120\u{a0}GB free");
+        let Some(Dialog::Add(adding)) = &lea.window.app.dialog else {
+            panic!("Add links is closed");
+        };
+        assert_eq!(adding.links.text().trim(), links[100..].join("\n"));
+    });
+}
+
+/// The engine stops while the links are added: those it did not get are there
+/// again with "Try again"
+#[test]
+fn links_come_back_from_a_lost_engine() {
+    let test = "use_tests::add::links_come_back_from_a_lost_engine";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let says = json!({ "torrents": "on", "settings": { "torrents": true } });
+        engine_that_says(says, |request, _| {
+            let links = request["links"].as_array().cloned().unwrap_or_default();
+            if request["do"] == "add" {
+                std::fs::remove_file(list::socket_path()).expect("its socket");
+                return json!({ "ok": true, "ids": links, "left": [links[0]] });
+            }
+            if request["do"] == "torrent" {
+                let film = json!({
+                    "hash": "0123", "name": "Atlas", "size": 1_000_000, "count": 1, "files": [],
+                });
+                return json!({ "ok": true, "torrents": [{ "link": MAGNET, "torrent": film }] });
+            }
+            let files: Vec<Value> = links
+                .iter()
+                .map(|link| json!({ "link": link, "name": "a.jpg", "size": 1_000_000 }))
+                .collect();
+            json!({ "ok": true, "files": files })
+        });
+        let links: Vec<String> = (0..=list::MOST_LINKS)
+            .map(|at| format!("https://example.org/{at}.jpg"))
+            .collect();
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.is_answered(Message::Pasted(Some(format!(
+            "{}\n{MAGNET}",
+            links.join("\n")
+        ))));
+        lea.sees("Files: 52 · 52.0\u{a0}MB in all · 120\u{a0}GB free");
+        lea.clicks("Download");
+        lea.sees("“Add links” did not work");
+        lea.sees("The downloads could not be reached.");
+        lea.clicks("Try again");
+        lea.until(|lea| match &lea.window.app.dialog {
+            Some(Dialog::Add(adding)) => {
+                let last = [&*links[0], &*links[list::MOST_LINKS], MAGNET].join("\n");
+                adding.links.text().trim() == last
+            }
+            _ => false,
+        });
+    });
+}
+
+/// Léa comes back to "Add links" long after: the engine no longer knows the
+/// torrent. Its link is there again, a file whose name has a space too
+#[test]
+fn a_torrent_forgotten_comes_back() {
+    let test = "use_tests::add::a_torrent_forgotten_comes_back";
+    on_a_new_account(test, |host| {
+        const FILM: &str = "/home/lea/Downloads/My film.torrent";
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let says = json!({ "torrents": "on", "settings": { "torrents": true } });
+        engine_that_says(says, |request, _| match request["do"].as_str() {
+            Some("torrent") => {
+                let film = json!({
+                    "hash": "0123", "name": "Atlas", "size": 1_000_000, "count": 1, "files": [],
+                });
+                json!({ "ok": true, "torrents": [{ "link": FILM, "torrent": film }] })
+            }
+            Some("add_torrent") => json!({ "ok": false, "ids": [] }),
+            _ => json!({ "ok": true }),
+        });
+        let links = vec!["file:///home/lea/Downloads/My%20film.torrent".to_owned()];
+        let flags = Flags {
+            open: None,
+            links: links.clone(),
+        };
+        let mut lea = Person::<App>::opens(flags, SIZE);
+        lea.sees("Atlas");
+        lea.clicks("Download");
+        lea.sees("“Add links” did not work");
+        lea.sees("The download stopped. Try again.");
+        lea.clicks("Try again");
+        lea.until(|lea| match &lea.window.app.dialog {
+            Some(Dialog::Add(adding)) => adding.links.text().trim() == links[0],
+            _ => false,
+        });
     });
 }
 

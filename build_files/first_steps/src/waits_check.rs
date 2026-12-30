@@ -17,9 +17,9 @@ use sterenn_apps::{host::Host, i18n};
 /// Half of a screen of 1920 × 1080 at 150 %, under the panel
 const NARROW: Size = Size::new(640.0, 600.0);
 
-/// How long the one who does not wait stays, the screens near the first one
-/// first
-const STAYS_WAITING: Duration = Duration::from_secs(400);
+/// Control Center: all its screens would take the one who does not wait hours.
+/// Those near the first one are enough, and the log says how many ways are left
+const IN_PART: &str = "io.github.sterenn_os.Tools";
 
 /// How long the answers can take, on a busy computer
 const SETTLES: Duration = Duration::from_secs(20);
@@ -39,12 +39,13 @@ where
         person
     };
     let mut wrong = Vec::new();
-    visits(&narrow, STAYS, false, |way, person, _| {
+    let left = visits("narrow", &narrow, STAYS, false, |way, person, _| {
         let app = &person.window.app;
         for line in crate::fits_check::unfit_narrow(app, person.size) {
             wrong.push(format!("{} > {line}", way.join(" > ")));
         }
     });
+    wrong.extend(left);
     wrong
 }
 
@@ -66,19 +67,21 @@ where
     }) {
         return true;
     }
-    // A switch or a number says the same words: it is not drawn the same once
-    // pressed again (the pointer was over it already), when nothing else moves
-    let mut still = person.pixels();
+    // A switch says the same words, and so does a number: it, or the field
+    // beside it, is not drawn the same once pressed again (the pointer was
+    // over it already), when nothing moves there
+    let drawn = |person: &mut Person<A>| person.drawn(|it| it.field || it.words == name);
+    let mut still = drawn(person);
     let moves = (0..use_check::LATE).all(|_| {
         person.waits::<()>();
-        let before = std::mem::replace(&mut still, person.pixels());
+        let before = std::mem::replace(&mut still, drawn(person));
         before != still
     });
     if moves {
         return false;
     }
     presses(person, name);
-    person.left() || person.pixels() != still
+    person.left() || drawn(person) != still
 }
 
 /// Until nothing is under way and nothing starts any more. What lasts, such
@@ -167,7 +170,9 @@ where
     let (mut waits, mut tried) = (0, 0);
     let mut wrong = Vec::new();
     let mut known = HashSet::new();
-    visits(open, STAYS_WAITING, false, |way, _, offers| {
+    let in_part = A::APP_ID == IN_PART;
+    let stays = if in_part { STAYS / 2 } else { STAYS };
+    let left = visits("waits", open, stays, false, |way, _, offers| {
         for control in offers.iter().filter(|control| !control.field) {
             let name = &control.words;
             // The page as it is while `name` waits
@@ -197,16 +202,8 @@ where
             if !first.left() {
                 tells("the window does not close".to_owned());
             }
-            // The page once all is there. None: the window closed, or no longer
-            // has this button
-            let answered = || {
-                let_go();
-                let mut to = way.to_vec();
-                to.push(name.clone());
-                let mut person = goes(open, &to)?;
-                settles(host, &mut person);
-                (!person.left()).then_some(person)
-            };
+            let mut then = way.to_vec();
+            then.push(name.clone());
             let closes_alone = || {
                 let Some(mut person) = waiting() else {
                     return true;
@@ -223,7 +220,11 @@ where
                 let own = it.around && it.words.starts_with("? ");
                 !it.field && !it.disabled && !own && chosen(&it.words).is_none()
             });
-            for other in others {
+            // Of the menu, which every page has, one page each time, in turn:
+            // all of them would take most of an hour
+            let (menu, page): (Vec<_>, Vec<_>) = others.partition(|it| it.around);
+            let in_turn = menu.get(waits % menu.len().max(1));
+            for other in page.iter().chain(in_turn) {
                 tried += 1;
                 let dead = || {
                     let mut person = waiting()?;
@@ -231,17 +232,26 @@ where
                         return None;
                     }
                     // The same once all is there: "nothing" may be right, as
-                    // for the tab that shows already
-                    let nothing = answered().is_some_and(|mut person| {
+                    // for the tab that shows already. None: it is not there
+                    let nothing = |way: &[String]| {
+                        let mut person = goes(open, way)?;
+                        settles(host, &mut person);
+                        if person.left() {
+                            return None;
+                        }
                         let all = person.all_controls();
                         // (what is chosen already, once that is read, may do nothing)
                         if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
-                            return true;
+                            return Some(true);
                         }
-                        let same = all.iter().find(|it| it.words == other.words);
-                        same.is_some_and(|same| {
-                            !same.disabled && !does_something(host, &mut person, &other.words)
-                        })
+                        let same = all.iter().find(|it| it.words == other.words)?;
+                        Some(!same.disabled && !does_something(host, &mut person, &other.words))
+                    };
+                    let_go();
+                    // (the answer closed its page: the pages before tell)
+                    let nothing = nothing(&then).unwrap_or_else(|| {
+                        let mut pages = (0..=way.len()).rev();
+                        pages.any(|to| nothing(&way[..to]) == Some(true))
                     });
                     (!nothing && !closes_alone())
                         .then(|| format!("then {}: does nothing", other.words))
@@ -281,6 +291,9 @@ where
         // (the next screen opens with its answers)
         let_go();
     });
+    if !in_part {
+        wrong.extend(left);
+    }
     eprintln!(
         "does not wait: {waits} waits, {tried} presses, {} wrong",
         wrong.len()

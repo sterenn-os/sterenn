@@ -440,22 +440,18 @@ fn write(board: &Board) -> Element<'_, Message> {
             .collect();
     let choice = |(to, person, name): &(To, Option<&Person>, String)| -> Element<'_, Message> {
         let picked = board.to == Some(*to);
-        let said = style::chosen_name(name.clone(), picked);
-        let button = match person.and_then(|person| person.picture.clone()) {
-            Some(handle) => {
-                style::picture_button(handle, style::PICTURE, picked, said, Message::To(*to))
-            }
-            None => style::round_button(
-                match person {
-                    Some(person) => picture_of(Some(person), style::PICTURE),
-                    None => family(style::PICTURE),
-                },
-                style::PICTURE,
-                picked,
-                said,
-                Message::To(*to),
-            ),
+        // (no accent color on a choice: its ring says that it is picked)
+        let picture = match person {
+            Some(person) => picture_of(Some(person), style::PICTURE),
+            None => style::plain_disc("system-users-symbolic", style::PICTURE),
         };
+        let button = style::round_button(
+            picture,
+            style::PICTURE,
+            picked,
+            name.clone(),
+            Message::To(*to),
+        );
         let name = style::caption(name.clone()).center();
         widget::column::with_capacity(2)
             .spacing(space_xxs)
@@ -547,7 +543,7 @@ fn leave_buttons<'a>(leave: &'a str) -> Element<'a, Message> {
         .spacing(space_xs)
         .padding([space_s, space_m, space_m, space_m])
         .push(widget::space::horizontal())
-        .push(widget::button::standard(tr("Cancel")).on_press(Message::Back))
+        .push(widget::button::standard(tr("Cancel")).on_press(Message::Cancel))
         .push(widget::button::suggested(leave).on_press(Message::Leave))
         .into()
 }

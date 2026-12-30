@@ -108,20 +108,21 @@ impl App {
                     .on_press_maybe((!self.busy).then_some(Message::Back)),
             )
             .push(create);
-        let content = widget::column::with_capacity(4)
+        let content = widget::column::with_capacity(3)
             .spacing(space_m)
             .push(screen)
             .push(bedtime)
-            .push(allowed)
-            .push(buttons);
-        self.frame(
+            .push(allowed);
+        let step = fill(
+            tr("Step 2 of 2: {}’s rules, to start with"),
+            self.name.trim(),
+        );
+        let header = style::page_header_with(
             self.picked_picture(),
             tr("Add a child account").to_owned(),
-            Some(fill(
-                tr("Step 2 of 2: {}’s rules, to start with"),
-                self.name.trim(),
-            )),
-            content.into(),
-        )
+            vec![style::dim_caption(step).wrapping(Wrapping::Word).into()],
+            None,
+        );
+        style::page_frame_above(self.up(), header, content.into(), buttons.into())
     }
 }

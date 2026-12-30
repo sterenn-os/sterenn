@@ -386,7 +386,7 @@ impl App {
         let icon = if ours {
             tool_icon(icon, 32)
         } else {
-            crate::overview::plain_icon(icon, 32)
+            crate::style::plain_disc(icon, 32)
         };
         let mut row = widget::row::with_capacity(3)
             .spacing(space_s)

@@ -14,6 +14,14 @@ const TOM: u32 = 1002;
 const SENT: &str = "Tab 5";
 const RECEIVED: &str = "Tab 1";
 
+/// Whether the field of the note has nothing in it, as its count says
+fn nothing_written(lea: &mut Person<Board>) -> bool {
+    let texts = lea.texts();
+    texts
+        .iter()
+        .any(|it| it.starts_with("140 characters left."))
+}
+
 fn owned_by(path: &Path, uid: u32) -> bool {
     std::os::unix::fs::chown(path, Some(uid), None).is_ok()
 }
@@ -182,8 +190,12 @@ fn a_note_goes_to_everyone_and_is_followed() {
     });
 }
 
-/// From a note being written or answered: the link above the title leads
-/// back to the board, as Cancel and Escape do, and nothing is left
+/// Something a person does on the board
+type Way = fn(&mut Person<Board>);
+
+/// From a note being written or answered: the link above the title, Cancel
+/// and Escape lead back to the board, and nothing is left. Only Cancel
+/// forgets the words
 #[test]
 fn a_note_not_left_leads_back() {
     let test = "board::use_tests::a_note_not_left_leads_back";
@@ -197,21 +209,62 @@ fn a_note_not_left_leads_back() {
             ("Write a note…", "Write a note", "The note"),
             ("Reply…", "Reply to Tom", "Your reply"),
         ] {
-            let ways: [fn(&mut Person<Board>); 3] = [
-                |lea| assert!(lea.presses_named("Family board")),
-                |lea| lea.clicks("Cancel"),
-                |lea| lea.presses(Named::Escape),
+            let ways: [(bool, Way); 3] = [
+                (true, |lea| assert!(lea.presses_named("Family board"))),
+                (true, |lea| lea.presses(Named::Escape)),
+                (false, |lea| lea.clicks("Cancel")),
             ];
-            for way in ways {
+            for (stays, way) in ways {
                 lea.clicks(opens_it);
                 lea.sees(title);
                 writes(&mut lea, field, "Yes");
                 way(&mut lea);
                 lea.sees("Notes left on this computer.");
                 assert!(!lea.shows(title));
+                lea.clicks(opens_it);
+                lea.sees(title);
+                assert_eq!(nothing_written(&mut lea), !stays);
+                lea.clicks("Cancel");
             }
         }
         assert!(notes_in("tom").is_empty());
+    });
+}
+
+/// A note for Tom, then an answer to Tom, both left for later: each one comes
+/// back where it was written, and goes once it is left
+#[test]
+fn what_is_written_waits_for_the_next_time() {
+    let test = "board::use_tests::what_is_written_waits_for_the_next_time";
+    on_a_new_account(test, |host| {
+        if !family(host) {
+            return;
+        }
+        tom_writes("Can we have pizza?");
+        let mut lea = opens();
+        lea.clicks("Write a note…");
+        lea.presses_named("Tom");
+        writes(&mut lea, "The note", "Dinner at 7");
+        lea.presses(Named::Escape);
+        lea.clicks("Reply…");
+        assert!(nothing_written(&mut lea));
+        writes(&mut lea, "Your reply", "Yes");
+        lea.presses(Named::Escape);
+
+        lea.clicks("Write a note…");
+        lea.clicks("Leave the note");
+        lea.sees("For Tom");
+        assert!(notes_in("tom")[0].1.contains("Dinner at 7"));
+        lea.presses_named(RECEIVED);
+        lea.clicks("Reply…");
+        lea.clicks("Reply");
+        lea.sees("In reply to “Can we have pizza?”");
+        assert_eq!(notes_in("tom").len(), 2);
+
+        lea.clicks("Write a note…");
+        assert!(nothing_written(&mut lea));
+        lea.clicks("Leave the note");
+        lea.sees("Choose who it is for.");
     });
 }
 
@@ -285,5 +338,37 @@ fn the_board_says_why_it_is_empty() {
         opens().sees("The family board is not ready yet. It will be after the computer restarts.");
         host.write("/etc/passwd", "lea:x:1000:1000:Léa:/home/lea:/bin/bash\n");
         opens().sees("The family board is for computers with several accounts.");
+    });
+}
+
+/// The accent color, on who a note can be for, is for the one picked alone
+#[test]
+fn who_is_picked_has_the_accent_color() {
+    let test = "board::use_tests::who_is_picked_has_the_accent_color";
+    on_a_new_account(test, |host| {
+        if !family(host) {
+            return;
+        }
+        let mut lea = opens();
+        lea.clicks("Write a note…");
+        let accent = cosmic::theme::active()
+            .cosmic()
+            .accent
+            .base
+            .into_format::<u8, u8>();
+        let accent = [accent.red, accent.green, accent.blue];
+        let has_it = |lea: &mut Person<Board>, name: &str| {
+            let drawn = lea.drawn(|it| it.words == name);
+            assert!(!drawn.is_empty(), "{name}");
+            drawn.iter().any(|pixel| pixel[..3] == accent)
+        };
+        assert!(!has_it(&mut lea, "The whole family"));
+        lea.presses_named("The whole family");
+        lea.moves_to(Point::new(1.0, 1.0));
+        assert!(has_it(&mut lea, "The whole family, current choice"));
+        lea.presses_named("Tom");
+        lea.moves_to(Point::new(1.0, 1.0));
+        assert!(!has_it(&mut lea, "The whole family"));
+        assert!(has_it(&mut lea, "Tom, current choice"));
     });
 }

@@ -255,8 +255,10 @@ impl Page {
             Message::Start(role) if self.found.installed => return self.launch(role),
             Message::Start(role) => {
                 self.installing = Some(role);
+                // (then RustDesk opens)
+                let install = after_close::step(true, flatpaks::install(vec![RUSTDESK.to_owned()]));
                 return Task::perform(
-                    flatpaks::install(vec![RUSTDESK.to_owned()]),
+                    after_close::told(tr(Tool::RemoteHelp.title()), install),
                     move |outcome| cosmic::Action::App(Message::Installed(role, outcome)),
                 );
             }

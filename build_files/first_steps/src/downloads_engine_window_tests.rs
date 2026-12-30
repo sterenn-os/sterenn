@@ -39,8 +39,32 @@ fn looks_at_the_window_s_links() {
     let long = format!("https://example.org/{}", "x".repeat(crate::MOST_LINK));
     assert_eq!(
         ask(&shared, &json!({"do": "add_video", "link": long})),
-        json!({"ok": false, "ids": []})
+        json!({"ok": false, "ids": [], "left": []})
     );
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+/// A list that is full takes no more, and says which links it left. What is on
+/// its way already is not one of them
+#[test]
+fn a_full_list_says_what_it_leaves() {
+    let folder = folder("full");
+    let shared = Arc::new(Shared::new(Engine::load(&folder, &folder.join(".state"))));
+    let add = |links: &[String]| ask(&shared, &json!({"do": "add", "links": links}));
+    let link = |at: usize| format!("https://example.org/{at}");
+    let links: Vec<String> = (0..199).map(link).collect();
+    for part in links.chunks(crate::list::MOST_LINKS) {
+        let answer = add(part);
+        assert_eq!(answer["ids"].as_array().unwrap().len(), part.len());
+        assert_eq!(answer["left"], json!([]));
+    }
+    let answer = add(&[199, 200, 0, 201].map(link));
+    assert_eq!(answer["ids"].as_array().unwrap().len(), 2);
+    assert_eq!(answer["left"], json!([link(200), link(201)]));
+    // A page's video neither
+    ask(&shared, &json!({"do": "set", "videos": true}));
+    let video = json!({"do": "add_video", "link": link(202)});
+    assert_eq!(ask(&shared, &video)["left"], json!([link(202)]));
     std::fs::remove_dir_all(&folder).unwrap();
 }
 

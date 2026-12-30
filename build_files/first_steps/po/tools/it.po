@@ -560,6 +560,15 @@ msgstr "Riprova"
 msgid "“{}” did not work"
 msgstr "«{}» non è riuscito"
 
+msgid "“{}” is done"
+msgstr "«{}» è terminato"
+
+msgid "“{}” is not finished"
+msgstr "«{}» non è terminato"
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr "La finestra è stata chiusa prima della fine. Riaprila per continuare."
+
 msgid "Passwords"
 msgstr "Password"
 
@@ -1500,6 +1509,11 @@ msgstr "Versione del {}"
 
 msgid "Later"
 msgstr "Più tardi"
+
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] "e {} altro"
+msgstr[1] "e altri {}"
 
 msgid "Also: {}"
 msgstr "Inoltre: {}"
@@ -3061,6 +3075,18 @@ msgstr "Aspettano una connessione senza limite di dati."
 
 msgid "Update them yourself in COSMIC Store."
 msgstr "Aggiornale tu in COSMIC Store."
+
+msgid "Changing version…"
+msgstr "Cambio di versione in corso…"
+
+msgid "Change of version"
+msgstr "Cambio di versione"
+
+msgid "Cancel the change of version"
+msgstr "Annullare il cambio di versione"
+
+msgid "Keep this version"
+msgstr "Tenere questa versione"
 
 msgid "Automatic updates are off"
 msgstr "Aggiornamenti automatici disattivati"

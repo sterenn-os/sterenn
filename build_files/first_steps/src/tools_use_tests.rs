@@ -2,6 +2,7 @@
 
 use super::*;
 use cosmic::iced::keyboard::{Modifiers, key::Named};
+use cosmic::iced::{Point, Rectangle, Size};
 use press_check::nothing_goes_wrong;
 use use_check::{Person, gives, on_a_new_account};
 
@@ -148,5 +149,81 @@ fn a_setting_is_found_changed_and_undone() {
         lea.sees("Light, current choice");
         lea.presses_letter(Modifiers::CTRL, "z");
         lea.sees("Dark, current choice");
+    });
+}
+
+/// The page of tiles names one alert, with its button: where a padlock is
+/// before it, a standard account reads whose password it asks for
+#[test]
+fn the_tiles_say_what_asks_for_a_password() {
+    let test = "use_tests::the_tiles_say_what_asks_for_a_password";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(host, "id", "echo tom");
+        let mut tom = Person::<App>::opens(tools_start::Start::default(), SIZE);
+        tom.clicks("Tiles");
+        // (after the system's version, which says nothing here)
+        tom.clicks("Later");
+        tom.sees("Set up");
+        tom.sees("A padlock marks what asks for Léa’s password.");
+    });
+}
+
+/// Where the pixels that changed are, but in `button`
+fn changed(size: Size, button: Rectangle, before: &[u8], after: &[u8]) -> Option<Rectangle> {
+    let line = size.width as usize;
+    let pixels = before.chunks(4).zip(after.chunks(4)).enumerate();
+    pixels
+        .filter(|(_, (before, after))| before != after)
+        .map(|(at, _)| Point::new((at % line) as f32, (at / line) as f32))
+        .filter(|at| !button.expand(4.0).contains(*at))
+        .map(|at| Rectangle::new(at, Size::new(1.0, 1.0)))
+        .reduce(|one, other| one.union(&other))
+}
+
+/// The words beside a button of the header bar leave what is around it to
+/// see and to press
+#[test]
+fn the_header_bars_tooltips_cover_nothing() {
+    let test = "use_tests::the_header_bars_tooltips_cover_nothing";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(host, "id", "echo lea wheel");
+        for tiles in [false, true] {
+            let mut lea = Person::<App>::opens(tools_start::Start::default(), SIZE);
+            if tiles {
+                lea.clicks("Tiles");
+            }
+            let controls = lea.all_controls();
+            for name in ["Menu", "Tiles"] {
+                let named = |it: &&use_check::Shown| it.words.starts_with(name);
+                let button = controls.iter().find(named).expect(name);
+                lea.moves_to(Point::new(1.0, lea.size.height - 1.0));
+                let before = lea.pixels();
+                let comes = std::time::Instant::now();
+                lea.moves_to(button.at.center());
+                let passing = lea.pixels();
+                // (a busy computer can draw it too late to tell)
+                if comes.elapsed() < sterenn_apps::tip::A_MOMENT {
+                    assert_eq!(changed(lea.size, button.at, &before, &passing), None);
+                }
+                std::thread::sleep(sterenn_apps::tip::A_MOMENT);
+                let after = lea.pixels();
+                let words = changed(lea.size, button.at, &before, &after).expect(name);
+                for other in controls.iter().filter(|it| it.at != button.at) {
+                    let over = other.at.intersection(&words);
+                    assert_eq!(over, None, "{name}, over {} (tiles: {tiles})", other.words);
+                }
+            }
+            // (over the menu, so not for a pointer on its way there)
+            let picture = controls.iter().find(|it| it.words == "Your picture");
+            let picture = picture.expect("the picture").at;
+            lea.moves_to(Point::new(1.0, lea.size.height - 1.0));
+            let before = lea.pixels();
+            lea.moves_to(picture.center());
+            assert_eq!(changed(lea.size, picture, &before, &lea.pixels()), None);
+        }
     });
 }

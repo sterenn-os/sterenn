@@ -356,6 +356,11 @@ msgid_plural "And {} more links left aside."
 msgstr[0] "Und {} weiterer Link übergangen."
 msgstr[1] "Und {} weitere Links übergangen."
 
+msgid "{} link left aside: too many downloads are waiting. Try again once some have arrived."
+msgid_plural "{} links left aside: too many downloads are waiting. Try again once some have arrived."
+msgstr[0] "{} Link übergangen: Zu viele Downloads warten bereits. Versuchen Sie es erneut, sobald einige angekommen sind."
+msgstr[1] "{} Links übergangen: Zu viele Downloads warten bereits. Versuchen Sie es erneut, sobald einige angekommen sind."
+
 msgid "Download"
 msgstr "Herunterladen"
 

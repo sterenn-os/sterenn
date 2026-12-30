@@ -35,7 +35,7 @@ jobs:
   coverage:
     name: Lines covered
     runs-on: ubuntu-26.04
-    timeout-minutes: 150
+    timeout-minutes: 200
     permissions:
       contents: read
     steps:

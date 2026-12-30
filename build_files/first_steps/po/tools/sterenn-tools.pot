@@ -561,6 +561,15 @@ msgstr ""
 msgid "“{}” did not work"
 msgstr ""
 
+msgid "“{}” is done"
+msgstr ""
+
+msgid "“{}” is not finished"
+msgstr ""
+
+msgid "Its window was closed before the end. Open it again to go on."
+msgstr ""
+
 msgid "Passwords"
 msgstr ""
 
@@ -1502,6 +1511,11 @@ msgstr ""
 
 msgid "Later"
 msgstr ""
+
+msgid "and {} other"
+msgid_plural "and {} others"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Also: {}"
 msgstr ""
@@ -3062,6 +3076,18 @@ msgid "They wait for a connection without a data limit."
 msgstr ""
 
 msgid "Update them yourself in COSMIC Store."
+msgstr ""
+
+msgid "Changing version…"
+msgstr ""
+
+msgid "Change of version"
+msgstr ""
+
+msgid "Cancel the change of version"
+msgstr ""
+
+msgid "Keep this version"
 msgstr ""
 
 msgid "Automatic updates are off"

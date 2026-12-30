@@ -356,6 +356,11 @@ msgid_plural "And {} more links left aside."
 msgstr[0] "Nog {} link opzijgezet."
 msgstr[1] "Nog {} links opzijgezet."
 
+msgid "{} link left aside: too many downloads are waiting. Try again once some have arrived."
+msgid_plural "{} links left aside: too many downloads are waiting. Try again once some have arrived."
+msgstr[0] "{} link opzijgezet: er wachten al te veel downloads. Probeer het opnieuw zodra er enkele klaar zijn."
+msgstr[1] "{} links opzijgezet: er wachten al te veel downloads. Probeer het opnieuw zodra er enkele klaar zijn."
+
 msgid "Download"
 msgstr "Downloaden"
 

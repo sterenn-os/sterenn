@@ -52,7 +52,7 @@ impl App {
     /// to the child's page, from the second step of "Add a child account"
     /// to the first one, from the others to the first page. Not on the
     /// first page. Off while the account is created
-    fn up(&self) -> Option<Element<'_, Message>> {
+    pub(super) fn up(&self) -> Option<Element<'_, Message>> {
         if self.locked() {
             return None;
         }

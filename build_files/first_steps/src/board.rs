@@ -207,6 +207,9 @@ pub struct Answered {
     pub unread: bool,
 }
 
+/// Who a note is for, and its words
+type Draft = (Option<To>, text_editor::Content<cosmic::Renderer>);
+
 /// The note whose removal is asked, by its id (of its first copy, for one
 /// sent)
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -236,7 +239,11 @@ pub enum Message {
     To(To),
     Edit(text_editor::Action),
     Leave,
+    /// Escape, or the link above the title: what is written stays for the
+    /// next time
     Back,
+    /// What is written is not wanted any more
+    Cancel,
     Read(String),
     /// Asks first
     Remove(Removing),
@@ -270,6 +277,9 @@ pub struct Board {
     pub(crate) to: Option<To>,
     pub(crate) answering: Option<Answered>,
     pub(crate) editor: text_editor::Content<cosmic::Renderer>,
+    /// What was written and not left, until the window closes, by the note
+    /// it answers (None: a note of its own)
+    drafts: BTreeMap<Option<String>, Draft>,
     pub(crate) problem: Option<String>,
     pub(crate) quiet: bool,
     /// Now and the moments shown (notes written, read), in local time
@@ -612,7 +622,27 @@ impl Board {
     fn write(&mut self) -> Task<Message> {
         self.page = Page::Write;
         self.problem = None;
+        if let Some((to, editor)) = self.drafts.remove(&self.answers()) {
+            let there = |to: &To| self.takers().any(|person| *to == To::One(person.uid));
+            self.to = to.filter(|to| *to == To::All || there(to));
+            self.editor = editor;
+        }
         focus_note()
+    }
+
+    /// The note that the one being written answers
+    fn answers(&self) -> Option<String> {
+        self.answering
+            .as_ref()
+            .map(|answered| answered.note.id.clone())
+    }
+
+    /// Keeps what is written for the next time, when it is anything
+    fn keep_draft(&mut self) {
+        if !self.editor.text().trim().is_empty() {
+            let draft = (self.to, std::mem::take(&mut self.editor));
+            self.drafts.insert(self.answers(), draft);
+        }
     }
 
     fn show(&mut self, tab: Tab) {
@@ -657,7 +687,11 @@ impl Board {
             // (over the page: what did not work, then the question)
             Message::Back if !self.cards.is_empty() => failure::step_back(&mut self.cards),
             Message::Back if self.removing.is_some() => self.removing = None,
-            Message::Back => self.back(),
+            Message::Back => {
+                self.keep_draft();
+                self.back();
+            }
+            Message::Cancel => self.back(),
             Message::Read(id) => self.read(&id),
             Message::Remove(removing) => self.removing = Some(removing),
             Message::KeepNote => self.removing = None,
@@ -845,6 +879,7 @@ impl Application for Board {
             to: None,
             answering: None,
             editor: text_editor::Content::new(),
+            drafts: BTreeMap::new(),
             problem: None,
             quiet: state::quiet(),
             today: None,

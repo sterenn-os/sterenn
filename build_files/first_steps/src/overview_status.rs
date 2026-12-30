@@ -124,7 +124,7 @@ fn continued(sentence: &str) -> String {
 }
 
 /// "Also: updates are paused": the alert that comes after the first one
-pub fn also(next: &Alert) -> String {
+fn also(next: &Alert) -> String {
     tr("Also: {}").replacen("{}", &continued(&next.title), 1)
 }
 

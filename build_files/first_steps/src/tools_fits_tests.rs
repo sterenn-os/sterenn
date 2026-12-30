@@ -1,6 +1,7 @@
 // Control Center: what shows at its default size
 
 use super::*;
+use std::collections::BTreeSet;
 
 /// The check itself sees a page that scrolls, a text cut and a caption on
 /// two lines, and nothing wrong with what fits
@@ -279,6 +280,69 @@ fn opened_in_a_tool(wrong: &mut Vec<String>) {
     }
 }
 
+/// What the header of the tiles says of each thing that needs attention, two
+/// others or one counted beside it: on one line but in a narrow window
+fn tiles_header(wrong: &mut Vec<String>) {
+    let backup = |what: &str| {
+        let mut facts = overview::states::facts().into_iter();
+        let (_, facts) = facts.find(|(name, _)| name == what).expect("the backup");
+        Message::Overview(overview::Message::Facts(Box::new(facts)))
+    };
+    let firmware = |devices| Message::Overview(overview::Message::Firmware(Some(devices)));
+    let computer = |state| Message::More(more::Message::State(state));
+    let removed = |apps| Message::Maintenance(maintenance::Message::State(housekeeping(apps)));
+    // (what is less urgent than most: a tablet, and an old backup)
+    let tablet = || {
+        let mut states = more::states::pages().into_iter();
+        let unknown = states.find(|(tool, what, _)| *tool == Tool::Tablet && *what == "not known");
+        computer(unknown.expect("a tablet").2)
+    };
+    let mut all: Vec<Vec<Message>> = Vec::new();
+    for (_, facts) in overview::states::facts() {
+        let facts = Message::Overview(overview::Message::Facts(Box::new(facts)));
+        all.push(vec![facts, tablet(), firmware(2)]);
+    }
+    for (_, _, state) in more::states::pages() {
+        all.push(vec![
+            computer(state),
+            backup("backup, too old"),
+            firmware(2),
+        ]);
+    }
+    for apps in [1, 12] {
+        all.push(vec![removed(apps), tablet(), firmware(2)]);
+    }
+    for devices in [1, 12] {
+        all.push(vec![firmware(devices), tablet()]);
+    }
+    for (_, status) in update_statuses() {
+        all.push(vec![updated(&status), backup("backup, too old"), tablet()]);
+        all.push(vec![updated(&status), tablet()]);
+    }
+    let mut said = BTreeSet::new();
+    for messages in all {
+        let mut app = opened_on(None);
+        for message in messages.into_iter().chain([Message::Tiles(true)]) {
+            let _ = app.update(message);
+        }
+        let alerts = app.alerts_of(|_| true).expect("all is read");
+        if alerts.len() < 2 || !said.insert((alerts[0].title.clone(), alerts.len())) {
+            continue;
+        }
+        for size in [(1000.0, 693.0), (520.0, 1400.0)] {
+            app.tiles.fit(size.0);
+            let mut found = Vec::new();
+            let what = format!("tiles, {}, {size:?}", alerts[0].title);
+            fits_check::look_first(&mut found, &app, size, &what);
+            let header = |line: &str| size.0 == 1000.0 && line.contains(" · ");
+            found.retain(|line| !line.contains(" takes 2 lines ") || header(line));
+            wrong.append(&mut found);
+        }
+    }
+    let titles: BTreeSet<_> = said.iter().map(|(title, _)| title).collect();
+    assert!(titles.len() > 15, "{titles:#?}");
+}
+
 /// The page of tiles, in windows of several widths, then the pages it opens,
 /// with their way back to it. The window opens on it from then on, until the
 /// menu is chosen again.
@@ -317,6 +381,7 @@ fn tiles(wrong: &mut Vec<String>) {
         let _ = app.on_escape();
         assert!(app.on_tiles(), "{section:?}");
     }
+    tiles_header(wrong);
     let _ = app.update(Message::Tiles(false));
     assert!(new().nav_model().is_some());
 }

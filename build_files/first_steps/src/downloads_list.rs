@@ -11,6 +11,9 @@ use std::path::{Path, PathBuf};
 pub const APP_ID: &str = "io.github.sterenn_os.Downloads";
 /// From this size on a file is "large": two of them at a time
 pub const LARGE: u64 = 100_000_000;
+/// The links of one request to the engine, at most (the window sends more in
+/// several)
+pub const MOST_LINKS: usize = 50;
 /// Finished lines leave the list after this many days
 pub const KEPT_DAYS: u64 = 90;
 

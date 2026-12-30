@@ -320,10 +320,12 @@ pub async fn restart() {
     systemctl(&["restart", UNITS[1]]).await;
 }
 
+/// Looking at links waits for their sites
+pub const WAIT: Duration = Duration::from_secs(60);
+
 /// One request to the engine, and its answer
 pub async fn ask(request: Value) -> Result<Value, String> {
-    // Looking at links waits for the sites: up to a minute
-    ask_waiting(request, Duration::from_secs(60)).await
+    ask_waiting(request, WAIT).await
 }
 
 /// A request whose answer takes longer: looking for videos (a minute or

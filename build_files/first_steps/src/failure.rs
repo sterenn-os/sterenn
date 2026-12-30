@@ -10,6 +10,7 @@
 // does not answer). A program started from a button is watched a moment:
 // one that ends at once with an error is a failure too.
 
+use crate::after_close;
 use crate::i18n::{tr, without_context};
 use crate::process::{spawn, spawn_with};
 use crate::units::size;
@@ -17,7 +18,8 @@ use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, theme};
-use std::process::Stdio;
+use std::path::Path;
+use std::process::{ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -91,6 +93,25 @@ pub struct Failure {
     pub details: String,
 }
 
+impl Failure {
+    /// What went wrong and what to do, in words
+    pub fn reason(&self) -> String {
+        match &self.cause {
+            Cause::Known(reason) => reason.clone(),
+            Cause::Offline => said(
+                "No internet connection. Connect to a network, then try again. Nothing was changed.",
+            )
+            .to_owned(),
+            Cause::DiskFull(free) => said(
+                "The disk is full ({} free). Free up space with Control Center, then try again.",
+            )
+            .replacen("{}", &free.map(size).unwrap_or_default(), 1),
+            Cause::Server => said("The server does not answer. Try again in a few minutes.").to_owned(),
+            Cause::Other => tr("Something unexpected went wrong. Nothing was changed.").to_owned(),
+        }
+    }
+}
+
 /// What a page hands to its window when a change did not work (the window
 /// shows the card): what it was, why, and the page's message that tries
 /// again
@@ -156,51 +177,36 @@ pub async fn output(
     input: Option<String>,
     keep: bool,
 ) -> Printed {
-    use tokio::io::AsyncWriteExt;
-    let child = tokio::process::Command::from(crate::host::program(program))
-        .args(&args)
-        .stdin(if input.is_some() {
-            Stdio::piped()
-        } else {
-            Stdio::null()
-        })
-        .stdout(if keep { Stdio::piped() } else { Stdio::null() })
-        .stderr(Stdio::piped())
-        .spawn();
-    let mut child = match child {
-        Ok(child) => child,
-        Err(error) => {
-            eprintln!("Could not start {program}: {error}");
-            return Some(Err(failure(&format!("{program}: {error}"))));
-        }
-    };
-    if let (Some(input), Some(mut stdin)) = (input, child.stdin.take()) {
-        let _ = stdin.write_all(input.as_bytes()).await;
-    }
-    match child.wait_with_output().await {
-        Ok(output) if output.status.success() => Some(Ok(output.stdout)),
-        // pkexec, or a script that ran it and passed its exit code on
-        Ok(output)
-            if cancelled(
-                output.status.code(),
-                &String::from_utf8_lossy(&output.stderr),
-            ) =>
-        {
-            None
-        }
+    let mut command = tokio::process::Command::from(crate::host::program(program));
+    let printed = if keep { Stdio::piped() } else { Stdio::null() };
+    command.args(&args).stdout(printed);
+    match after_close::output(command, input).await {
         Ok(output) => {
-            let error = String::from_utf8_lossy(&output.stderr);
-            eprintln!("{program} {args:?}: {}\n{error}", output.status);
-            Some(Err(failure(&format!(
-                "{error}\n{program}: {}",
-                output.status
-            ))))
+            let outcome = outcome(program, output.status, &output.stderr);
+            if let Some(Err(_)) = &outcome {
+                let said = String::from_utf8_lossy(&output.stderr);
+                eprintln!("{program} {args:?}: {}\n{said}", output.status);
+            }
+            outcome.map(|result| result.map(|()| output.stdout))
         }
         Err(error) => {
             eprintln!("{program}: {error}");
             Some(Err(failure(&format!("{program}: {error}"))))
         }
     }
+}
+
+/// How a program ended, from its status and what it said on its error output
+pub(crate) fn outcome(program: &str, status: ExitStatus, said: &[u8]) -> Outcome {
+    let error = String::from_utf8_lossy(said);
+    if status.success() {
+        return Some(Ok(()));
+    }
+    // pkexec, or a script that ran it and passed its exit code on
+    if cancelled(status.code(), &error) {
+        return None;
+    }
+    Some(Err(failure(&format!("{error}\n{program}: {status}"))))
 }
 
 /// How long a program that was started is watched: one that is not
@@ -225,23 +231,18 @@ async fn started_within(program: &str, args: Vec<String>, watch: Duration) -> Op
     if let Some(file) = log.as_ref().and_then(|(_, file)| file.try_clone().ok()) {
         command.stderr(file);
     }
-    let said = |log: Option<(std::path::PathBuf, std::fs::File)>| {
-        let (path, _) = log?;
-        let said = std::fs::read_to_string(&path).ok();
-        // (the program keeps the file it writes to, its name goes)
-        let _ = std::fs::remove_file(&path);
-        said
-    };
+    let path = log.as_ref().map(|(path, _)| path.as_path());
     let mut child = match command.spawn() {
         Ok(child) => child,
         Err(error) => {
-            said(log);
+            log_said(path);
             eprintln!("Could not start {program}: {error}");
             return Some(local(&format!("{program}: {error}")));
         }
     };
     let ended = tokio::time::timeout(watch, child.wait()).await;
-    let said = said(log).unwrap_or_default();
+    let said = log_said(path).unwrap_or_default();
+    let said = String::from_utf8_lossy(&said);
     match ended {
         // Still running: it works. Waited for aside, so that it does not
         // stay in the process list as a zombie once it ends
@@ -265,7 +266,7 @@ async fn started_within(program: &str, args: Vec<String>, watch: Duration) -> Op
 
 /// A file of its own for what a started program says (the cache folder: a
 /// talkative program must not fill the memory that holds /tmp)
-fn launch_log() -> Option<(std::path::PathBuf, std::fs::File)> {
+pub(crate) fn launch_log() -> Option<(std::path::PathBuf, std::fs::File)> {
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let dir = std::env::var_os("XDG_CACHE_HOME")
         .map(std::path::PathBuf::from)
@@ -280,6 +281,14 @@ fn launch_log() -> Option<(std::path::PathBuf, std::fs::File)> {
     ));
     let file = std::fs::File::create(&path).ok()?;
     Some((path, file))
+}
+
+/// What the program said there. It keeps the file it writes to, whose name
+/// goes
+pub(crate) fn log_said(log: Option<&Path>) -> Option<Vec<u8>> {
+    let said = std::fs::read(log?).ok();
+    let _ = std::fs::remove_file(log?);
+    said
 }
 
 /// Starts a program from a button (`started`), in the background. The page
@@ -495,23 +504,6 @@ impl<J: Clone> Card<J> {
         })
     }
 
-    /// What went wrong and what to do, in words
-    fn reason(&self) -> String {
-        match &self.failure.cause {
-            Cause::Known(reason) => reason.clone(),
-            Cause::Offline => said(
-                "No internet connection. Connect to a network, then try again. Nothing was changed.",
-            )
-            .to_owned(),
-            Cause::DiskFull(free) => said(
-                "The disk is full ({} free). Free up space with Control Center, then try again.",
-            )
-            .replacen("{}", &free.map(size).unwrap_or_default(), 1),
-            Cause::Server => said("The server does not answer. Try again in a few minutes.").to_owned(),
-            Cause::Other => tr("Something unexpected went wrong. Nothing was changed.").to_owned(),
-        }
-    }
-
     /// The card, as a dialog over the window: the reason, Try again and
     /// Close, the network settings or the report as a third button, and
     /// the technical details under a button
@@ -521,7 +513,7 @@ impl<J: Clone> Card<J> {
     ) -> Element<'a, M> {
         let dialog = widget::dialog()
             .title(tr("“{}” did not work").replacen("{}", &self.title, 1))
-            .body(self.reason());
+            .body(self.failure.reason());
         if self.reporting {
             return dialog
                 .control(text::body(said(REPORT_NOTE)).wrapping(Wrapping::Word))
@@ -593,7 +585,7 @@ impl<J: Clone> Card<J> {
         map: impl Fn(CardMessage) -> M + 'a,
     ) -> Element<'a, M> {
         let space = theme::spacing();
-        let reason = self.reason();
+        let reason = self.failure.reason();
         let icon = crate::style::symbol("dialog-warning-symbolic", 24)
             .apply(widget::container)
             .class(theme::Container::custom(|theme| {
@@ -848,7 +840,7 @@ mod tests {
         let failure = known("A file is still open on this disk.".to_owned());
         assert_eq!(failure.details, "");
         let card = Card::new("Other disks", failure, ());
-        assert_eq!(card.reason(), "A file is still open on this disk.");
+        assert_eq!(card.failure.reason(), "A file is still open on this disk.");
     }
 
     /// What a page hands to its window becomes the card, with the message

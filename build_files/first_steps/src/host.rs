@@ -7,7 +7,7 @@
 #[cfg(not(any(test, feature = "stand-in")))]
 pub use real::{
     carried, chown, env, exchange, fchown, file, input, lchown, lock_accounts, program, quit,
-    set_xattr, settle, signal, stdin, try_lock, unlock_accounts, xattr,
+    replaced_by, set_xattr, settle, signal, stdin, try_lock, unlock_accounts, waited, xattr,
 };
 
 /// A file system whose writes `settle` puts where GRUB reads them
@@ -19,7 +19,7 @@ pub enum FileSystem {
 
 mod real {
     use std::path::{Path, PathBuf};
-    use std::process::Command;
+    use std::process::{Command, ExitStatus};
 
     /// A file or folder of the system
     pub fn file(path: &str) -> PathBuf {
@@ -47,6 +47,29 @@ mod real {
         std::process::exit(0)
     }
 
+    /// Another program takes the place of this one: the same process, which
+    /// keeps what it started. Comes back only when it could not start
+    pub fn replaced_by(program: &mut Command) -> std::io::Error {
+        std::os::unix::process::CommandExt::exec(program)
+    }
+
+    /// How a program that this one started ended, once it does. None: it is
+    /// not there
+    pub fn waited(pid: u32) -> Option<ExitStatus> {
+        let pid = i32::try_from(pid).ok().filter(|pid| *pid > 0)?;
+        let mut status = 0;
+        loop {
+            // SAFETY: a plain integer, and one that the call writes
+            let ended = unsafe { waitpid(pid, &raw mut status, 0) };
+            if ended == pid {
+                return Some(std::os::unix::process::ExitStatusExt::from_raw(status));
+            }
+            if std::io::Error::last_os_error().kind() != std::io::ErrorKind::Interrupted {
+                return None;
+            }
+        }
+    }
+
     /// What the program was given on its standard input
     pub fn input() -> Option<String> {
         let mut text = String::new();
@@ -61,6 +84,7 @@ mod real {
 
     unsafe extern "C" {
         fn kill(pid: i32, signal: i32) -> i32;
+        fn waitpid(pid: i32, status: *mut i32, options: i32) -> i32;
         fn lckpwdf() -> i32;
         fn ulckpwdf() -> i32;
         fn setxattr(
@@ -253,15 +277,15 @@ mod real {
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
     Host, Quit, carried, chown, env, exchange, fchown, file, in_english, input, lchown, left_out,
-    lock_accounts, program, quit, set_xattr, settle, signal, stdin, try_lock, unlock_accounts,
-    wait_for, xattr,
+    lock_accounts, program, quit, replaced_by, set_xattr, settle, signal, stdin, try_lock,
+    unlock_accounts, wait_for, waited, xattr,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
 mod stand_in {
     use std::cell::RefCell;
     use std::path::{Path, PathBuf};
-    use std::process::Command;
+    use std::process::{Command, ExitStatus};
     use std::sync::OnceLock;
 
     thread_local! {
@@ -285,6 +309,15 @@ mod stand_in {
         std::panic::resume_unwind(Box::new(Quit))
     }
 
+    /// Started beside the test, which goes on
+    pub fn replaced_by(program: &mut Command) -> std::io::Error {
+        if root().is_none() {
+            return super::real::replaced_by(program);
+        }
+        let started = program.spawn();
+        started.map_or_else(|error| error, |_| std::io::Error::other("still the test"))
+    }
+
     // Without a Host, the real system, as outside tests: the tests of the
     // programs that do not use one read the files they always read
 
@@ -304,6 +337,10 @@ mod stand_in {
             .with(|input| input.borrow().clone())
             .unwrap_or_default();
         Box::new(std::io::Cursor::new(text.into_bytes()))
+    }
+
+    pub fn waited(pid: u32) -> Option<ExitStatus> {
+        super::real::waited(pid)
     }
 
     pub fn env(name: &str) -> Option<String> {
