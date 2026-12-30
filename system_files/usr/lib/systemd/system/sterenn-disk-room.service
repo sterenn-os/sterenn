@@ -1,0 +1,32 @@
+# On a disk that takes TRIM (discard=async), btrfs gives the room of deleted
+# files back about a minute later. A computer that stops before then leaves it
+# set aside for the contents of files, for good. Once nothing is left for the
+# names of new files, none fits on a disk with room, and updates fail.
+# -dusage=0: only the areas that are empty, so nothing is moved. A disk that is
+# already stuck needs some files deleted first, then a restart.
+[Unit]
+Description=Room of deleted files given back to the disk
+Documentation=man:btrfs-balance(8)
+ConditionPathIsMountPoint=/sysroot
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/findmnt --noheadings --types btrfs --options discard=async --mountpoint /var
+ExecStart=-/usr/bin/btrfs balance start -dusage=0 /var
+TimeoutStartSec=15min
+Nice=19
+IOWeight=10
+LockPersonality=yes
+PrivateNetwork=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectSystem=strict
+ReadWritePaths=/var
+RestrictRealtime=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

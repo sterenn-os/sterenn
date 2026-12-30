@@ -17,7 +17,7 @@ on:
   workflow_call:
     inputs:
       old:
-        description: "Previous stable image: digest (sha256:...) or tag. Empty: no previous image."
+        description: "Stable image that a recall leaves: digest (sha256:...) or tag. Empty: the image of the release before."
         type: string
         default: ""
       new:
@@ -216,9 +216,10 @@ jobs:
             NEW="${REWRITE}"
             OLD="${previous:-${PREVIOUS_IMAGE}}"
           elif [[ -n "${RELEASE_TAG}" && -n "${previous}" ]] \
-            && gh api "repos/${REPO}/releases/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
-            # Promoted again the same day: these notes replace that release's,
-            # so they start from the release before it, not from its image
+            && { [[ -z "${OLD}" ]] || gh api "repos/${REPO}/releases/tags/${RELEASE_TAG}" >/dev/null 2>&1; }; then
+            # Not from the stable replaced, which may have no notes: its
+            # promotion failed half way, or its notes are of the same day and
+            # these ones replace them
             OLD="${previous}"
           fi
 

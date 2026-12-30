@@ -27,7 +27,7 @@ failed build or promotion makes it later: a weekly check opens an issue when `st
 than 15 days old. A daily check lists the security fixes of Fedora and of the
 crates in our programs that `stable` and `testing` lack, in both editions (the
 crates that COSMIC takes from git are not looked up). It opens an issue when
-`stable` has lacked one of Fedora's for more than 15 days, when an important
+`stable` has lacked one of Fedora's for 12 days, when an important
 one is already in `testing`, which can then be promoted to `stable` sooner,
 and from the first day `testing` lacks a crate's. Another issue opens when
 the base image is no longer rebuilt, or when the kernel stays behind Fedora's.

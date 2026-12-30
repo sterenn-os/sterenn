@@ -8,7 +8,8 @@
 ## Tests
 
 <!-- What you ran, what you saw, and what is not tested yet. A fix comes with a
-test that sees the defect without it. When there can be none, a line says why:
+test that sees the defect without it. With several fixes, a line for each names
+its test: "Test: `file or function`". When there can be none, the line says why:
 "No test: ...". -->
 
 ## Screens

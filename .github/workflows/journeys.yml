@@ -64,7 +64,7 @@ jobs:
           REVISION: ${{ inputs.revision }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          git fetch --quiet --no-tags --unshallow --filter=blob:none origin "${DEFAULT_BRANCH}"
+          .github/scripts/retry.sh git fetch --quiet --no-tags --unshallow --filter=blob:none origin "${DEFAULT_BRANCH}"
           if [[ ! "${REVISION}" =~ ^[0-9a-f]{40}$ ]] \
               || ! git merge-base --is-ancestor "${REVISION}" FETCH_HEAD; then
             echo "::error::${REVISION} is not a commit of ${DEFAULT_BRANCH}"

@@ -19,7 +19,7 @@ The weekly promotion waits while this issue is open: it would bring the same fau
 
 Until then:
 
-- [ ] The live ISOs of ${now} are online. The website offers those of ${left} until the run of build-live-iso.yml that this recall started ends.
+- [ ] The live ISOs of ${now} are online. The website offers those of ${left} until build-live-iso.yml, which starts once both images went back, has ended.
 - [ ] No daily build without the fix is promoted by hand.
 
 The steps are in docs/maintaining.md, "Recall a stable".
@@ -31,6 +31,8 @@ releases="$("${retry}" gh release list --limit 20 --json tagName,name)"
 release="$(jq -r --arg name "(F${left}," '[.[] | select(.name | contains($name)).tagName][0] // empty' <<< "${releases}")"
 if [[ -n "${release}" ]]; then
     old="$("${retry}" gh release view "${release}" --json body --jq .body)"
+    # (said already, by the run that took the other image back)
+    [[ "${old}" != '> [!WARNING]'*'This version was recalled on '* ]] || old="$(tail -n +4 <<< "${old}")"
     notes="$(mktemp)"
     {
         printf '> [!WARNING]\n> This version was recalled on %s. ' "$(date -u +%F)"
