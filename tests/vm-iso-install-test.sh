@@ -504,7 +504,7 @@ if raw="$(ask_registry 'timeout 300 bootc upgrade --check')"; then
     echo "${raw}"
     found="$(sed -n 's/^  Digest: //p' <<<"${raw}" | head -n 1)"
 elif [[ $? =~ ^(75|124)$ ]]; then # (124: no answer in time)
-    warning "The registry did not answer the installed system: ${raw}"
+    warning "bootc upgrade --check got no answer on the installed system: ${raw:-nothing said}"
 else
     error "bootc upgrade --check failed on the installed system: ${raw}"
 fi

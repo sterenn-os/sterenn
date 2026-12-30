@@ -1413,6 +1413,8 @@ asked 9 1 "error: Pulling: 503" 75 3
 asked 1 255 "Connection closed" 0 2
 # Not the registry: at once
 asked 1 1 "No changes in: x" 1 1
+asked 1 1 $'No changes in: x\nerror: Saving: denied' 1 1
+asked 1 1 $'Update available for: x\nerror: Saving: denied' 1 1
 asked 1 139 "" 139 1
 asked 1 1 "error: Recipe \`check-update\` failed" 1 1
 asked 1 1 "error: recipe \`check-update\` failed" 1 1
