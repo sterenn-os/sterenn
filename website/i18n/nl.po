@@ -388,8 +388,8 @@ msgstr "Windows-programma’s (.exe) installeer je hier niet, maar bijna elk pro
 msgid "Do my games work?"
 msgstr "Werken mijn games?"
 
-msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
-msgstr "Steam en Heroic installeer je vanuit de rondleiding, en de meeste Windows-games draaien via Proton van Steam. Sommige onlinegames met anticheat werken niet: controleer de jouwe op <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, ook aangeboden in de rondleiding, laat er een aantal in de cloud draaien, Fortnite inbegrepen. Met een NVIDIA-kaart neem je de NVIDIA-versie."
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version, and try GeForce NOW for free before you rely on it: NVIDIA does not support its own cards on this kind of desktop."
+msgstr "Steam en Heroic installeer je vanuit de rondleiding, en de meeste Windows-games draaien via Proton van Steam. Sommige onlinegames met anticheat werken niet: controleer de jouwe op <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, ook aangeboden in de rondleiding, laat er een aantal in de cloud draaien, Fortnite inbegrepen. Met een NVIDIA-kaart neem je de NVIDIA-versie, en probeer je GeForce NOW eerst gratis uit voordat je erop rekent: NVIDIA ondersteunt de eigen kaarten niet op dit soort bureaublad."
 
 msgid "What if an update breaks something?"
 msgstr "En als een update iets kapotmaakt?"
@@ -664,7 +664,7 @@ msgid "More time"
 msgstr "Meer tijd"
 
 msgid "The child asks, and a parent approves with their password or the parental code."
-msgstr "Het kind vraagt, een ouder keurt het goed met een wachtwoord of de oudercode."
+msgstr "Het kind vraagt, een ouder keurt het goed met het eigen wachtwoord of de oudercode."
 
 msgid "Screenshot: Your rules"
 msgstr "Schermfoto: Jouw regels"
@@ -831,8 +831,8 @@ msgstr "Voor ervaren gebruikers"
 msgid "Good to know"
 msgstr "Goed om te weten"
 
-msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
-msgstr "Onder de motorkap: Fedora, het COSMIC-bureaublad uit de officiële pakketten van Fedora, en een atomisch systeem, dezelfde basis als Fedora COSMIC Atomic."
+msgid "Under the hood: Fedora, the COSMIC desktop built from Fedora’s packages with our changes to some of its programs, and an atomic system, the same foundations as Fedora COSMIC Atomic."
+msgstr "Onder de motorkap: Fedora, het COSMIC-bureaublad uit de pakketten van Fedora, met onze wijzigingen in enkele programma’s ervan, en een atomisch systeem, dezelfde basis als Fedora COSMIC Atomic."
 
 msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS is een jong project: het heeft minder gebruikers en testers dan Fedora. Wil je COSMIC zoals Fedora het levert, dan is Fedora COSMIC Atomic een heel goede keuze."
@@ -940,7 +940,7 @@ msgid "A child’s Internet tab."
 msgstr "Het tabblad Internet van een kind."
 
 msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
-msgstr "‘Meer tijd’: het kind vraagt, een ouder keurt het goed met een wachtwoord of de oudercode."
+msgstr "‘Meer tijd’: het kind vraagt, een ouder keurt het goed met het eigen wachtwoord of de oudercode."
 
 msgid "Asking for more time."
 msgstr "Om meer tijd vragen."

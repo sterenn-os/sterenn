@@ -35,13 +35,13 @@ Un bambino ha dimenticato la password? Vedi [Cambiare o reimpostare una password
 Ogni giorno della settimana ha il suo tempo.
 
 1. In **Controllo parentale**, fai clic sul nome del bambino.
-2. Nella scheda **Tempo d'uso**, controlla che **Limita il tempo di utilizzo** sia attivo.
+2. Nella scheda **Tempo**, controlla che **Limita il tempo di utilizzo** sia attivo.
 3. Fai clic su un giorno, o su uno dei pulsanti sotto i giorni: **Giorni di scuola**, **Fine settimana** o **Tutti i giorni**.
 4. Regola il tempo con **−** e **+**, o scrivilo, per esempio `45` o `1:20`.
 
-!shot parental-child | La scheda Tempo d'uso di Léa: 2 h nei giorni di scuola, 3 h il mercoledì e nel fine settimana, poi Quando il tempo di utilizzo è finito. | La pagina di un bambino: il tempo di utilizzo di ogni giorno, e cosa succede quando finisce.
+!shot parental-child | La scheda Tempo di Léa: 2 h nei giorni di scuola, 3 h il mercoledì e nel fine settimana, poi Quando il tempo di utilizzo è finito. | La pagina di un bambino: il tempo di utilizzo di ogni giorno, e cosa succede quando finisce.
 
-> note: **Buono a sapersi.** Conta solo il tempo davanti allo schermo: quando un'altra persona usa il computer, o quando lo schermo è bloccato, il tempo si ferma. Il bambino viene avvisato 10, 5 e 1 minuto prima della fine.
+> note: **Buono a sapersi.** Conta solo il tempo di utilizzo: quando un'altra persona usa il computer, o quando lo schermo è bloccato, il tempo si ferma. Il bambino viene avvisato 10, 5 e 1 minuto prima della fine.
 
 ## Fissare l'ora di andare a letto {#bedtime | Ora di andare a letto}
 Di notte, la sessione del bambino si chiude e la schermata di accesso la rifiuta fino al mattino.
@@ -89,7 +89,7 @@ La stessa scheda regola la **Cartella Famiglia**: se è disattivata, il bambino 
 **Collegare un telefono**, subito sotto, permette al bambino di collegare un telefono al proprio account, con [Il tuo telefono](../devices/#phone). Se è disattivato, le foto del telefono possono arrivare solo via cavo. La modifica vale dal prossimo accesso del bambino. Un telefono collegato scambia file con il computer, e può muoverne il puntatore e scriverci.
 
 ## Quando il tempo di utilizzo è finito {#homework | Tempo finito}
-Finito il tempo di utilizzo, la sessione si chiude. Nella pagina del bambino, scheda **Tempo d'uso**, **Quando il tempo di utilizzo è finito** offre altre due scelte:
+Finito il tempo di utilizzo, la sessione si chiude. Nella pagina del bambino, scheda **Tempo**, **Quando il tempo di utilizzo è finito** offre altre due scelte:
 
 - **App per la scuola**, per lasciar finire i compiti: la sessione resta aperta solo con le app e i siti per la scuola. Sceglili in **App sempre consentite** (all'inizio: LibreOffice, GCompris e Scratch) e in **Siti sempre consentiti**, per esempio il sito della scuola. Le altre app si chiudono, e il bambino viene avvisato un minuto prima.
 - **Solo avvisare**, per gli adolescenti: la sessione resta aperta, e il bambino viene avvisato che il tempo è finito. Il tempo oltre il limite appare in giallo nella scheda **Cronologia**.
@@ -146,11 +146,11 @@ I bambini hanno il loro computer, e tu sei su un altro? Collega i due: le richie
 
 Il codice vale una volta, per 10 minuti. Un codice sbagliato non collega nulla: ricomincia su entrambi i computer.
 
-Poi le richieste di ogni bambino compaiono su entrambi i computer, con il nome del computer da cui arrivano. Ogni genitore risponde con la propria password, e il codice genitori vale solo sullo schermo del bambino. Le regole e il tempo d'uso restano sul computer del bambino, che applica la risposta appena è acceso: se è spento, la riceve all'avvio. Ogni computer conta il proprio tempo di utilizzo.
+Poi le richieste di ogni bambino compaiono su entrambi i computer, con il nome del computer da cui arrivano. Ogni genitore risponde con la propria password, e il codice genitori vale solo sullo schermo del bambino. Le regole e il tempo di utilizzo restano sul computer del bambino, che applica la risposta appena è acceso: se è spento, la riceve all'avvio. Ogni computer conta il proprio tempo di utilizzo.
 
 Per vedere i computer collegati, fai clic su **Gestisci** accanto a **Computer collegato**. **Scollega…** ne dimentica uno subito, anche se è spento. L'altro dice che è stato scollegato se è acceso in quel momento. Scollegalo anche lì.
 
-> note: **Buono a sapersi.** I computer si parlano solo dentro la rete di casa, in modo cifrato, e niente passa da internet. Un computer collegato riceve solo i nomi e le immagini dei bambini, il loro tempo d'uso del giorno e le loro richieste: né la cronologia, né le altre regole.
+> note: **Buono a sapersi.** I computer si parlano solo dentro la rete di casa, in modo cifrato, e niente passa da internet. Un computer collegato riceve solo i nomi e le immagini dei bambini, il loro tempo di utilizzo del giorno e le loro richieste: né la cronologia, né le altre regole.
 
 ## Vedere il tempo usato {#history | Tempo usato}
 La scheda **Cronologia** conserva un anno di tempo di utilizzo.
@@ -207,7 +207,7 @@ L'account diventa un account standard, senza limite di tempo, senza filtro e sen
 ## Cosa il controllo parentale non può impedire {#limits | I limiti}
 Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copre il controllo parentale di Sterenn OS, e cosa no.
 
-- Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un bambino non può cambiare l'ora né il fuso orario senza la password di un genitore. Se il computer si avvia con l'orologio indietro (batteria scarica), il tempo già usato resta conteggiato, e non inizia un nuovo giorno prima di 12 ore.
+- Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un bambino non può cambiare l'ora né il fuso orario senza la password di un genitore. Se il computer si avvia con l'orologio indietro (batteria scarica), il tempo già usato resta conteggiato, e per 12 ore non inizia un nuovo giorno.
 - Il filtro rifiuta i modi più comuni per aggirarlo: altri server DNS, il DNS cifrato verso i resolver pubblici più noti e le VPN che un bambino aggiungerebbe. Non ferma il DNS cifrato verso un server poco conosciuto, né un sito aperto con il suo numero (indirizzo IP) invece del suo nome: **Solo siti consentiti** sì. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
 - Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o una VPN in Opera, Vivaldi, Edge, LibreWolf o Waterfox, supera il filtro. **Solo siti consentiti** le ferma tutte. **App approvate da un genitore** impedisce loro di aprirsi: non selezionare questi browser.
 - Un'app consentita può aprire da sola altri programmi: Steam apre i suoi giochi, un terminale esegue i comandi digitati al suo interno. Consenti queste app solo se ciò che aprono è adatto a tuo figlio.

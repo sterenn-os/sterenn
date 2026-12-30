@@ -496,7 +496,7 @@ msgid "Regulus"
 msgstr "Régulus"
 
 msgid "At the foot of a backwards question mark."
-msgstr "Au pied d’un point d’interrogation à l’envers."
+msgstr "Au pied d’un point d’interrogation en miroir."
 
 msgid "Regulus is the heart of the Lion. Its name means little king."
 msgstr "Régulus est le cœur du Lion. Son nom veut dire petit roi."
@@ -625,7 +625,7 @@ msgid "The Lion"
 msgstr "Le Lion"
 
 msgid "A backwards question mark draws the mane, with Regulus at its foot. A triangle of stars, further on, is the back and the tail."
-msgstr "Un point d’interrogation à l’envers dessine la crinière, avec Régulus à son pied. Un triangle d’étoiles, plus loin, forme le dos et la queue."
+msgstr "Un point d’interrogation en miroir dessine la crinière, avec Régulus à son pied. Un triangle d’étoiles, plus loin, forme le dos et la queue."
 
 msgid "The Crab"
 msgstr "Le Cancer"

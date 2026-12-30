@@ -693,6 +693,10 @@ msgstr "Foto"
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Rimuovere un’app mantiene i tuoi giochi e salvataggi. Fortnite: con GeForce NOW."
 
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "NVIDIA non supporta GeForce NOW con le proprie schede grafiche su questo tipo di desktop: provalo prima gratis."
+
 msgid "School and science"
 msgstr "Scuola e scienze"
 
@@ -2756,7 +2760,7 @@ msgid "Keep it somewhere safe: it is needed to get your files back on another co
 msgstr "Da tenere al sicuro: serve per recuperare i tuoi file su un altro computer."
 
 msgid "Keep it safe: it gets your files back on another computer."
-msgstr "Da tenere al sicuro: serve per i file su un altro computer."
+msgstr "Da tenere al sicuro: ti ridà i file su un altro computer."
 
 msgid "Last copy today at {}."
 msgstr "Ultima copia oggi alle {}."
@@ -3113,7 +3117,7 @@ msgid "Only with someone you know"
 msgstr "Solo con qualcuno che conosci"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Nessuna azienda chiama per riparare il computer. Se uno sconosciuto chiede l’ID, riattacca."
+msgstr "Nessuna azienda chiama per riparare il computer. Se uno sconosciuto chiede l’ID o la password, riattacca."
 
 msgid "Call your helper"
 msgstr "Chiama chi ti aiuta"
@@ -3124,8 +3128,8 @@ msgstr "Al telefono: così vi parlate durante l’aiuto."
 msgid "Your helper installs RustDesk"
 msgstr "Chi ti aiuta installa RustDesk"
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
-msgstr "Gratis, per Windows, Mac, Linux, Android e iPhone: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
+msgstr "Gratis: rustdesk.com. Deve accedere, per esempio con Google."
 
 msgid "Read out the ID and the password"
 msgstr "Detta l’ID e la password"
@@ -3136,8 +3140,8 @@ msgstr "RustDesk li mostra dopo «Avvia». La password vale una sola volta."
 msgid "Help someone close"
 msgstr "Aiutare una persona cara"
 
-msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "Sei tu ad aiutare? RustDesk ti mostra l’altro schermo."
+msgid "To see their screen, sign in to RustDesk."
+msgstr "Per vedere l’altro schermo, accedi a RustDesk."
 
 msgid "Open RustDesk"
 msgstr "Apri RustDesk"
@@ -3423,7 +3427,7 @@ msgid "shortcuts, keys, keyboard"
 msgstr "scorciatoie, tasti, tastiera"
 
 msgid "more time, screen time, extra time, ask"
-msgstr "più tempo, tempo davanti allo schermo, chiedere"
+msgstr "più tempo, tempo di utilizzo, tempo davanti allo schermo, chiedere"
 
 # The session's watch (session_watch.rs): an app closed when the computer
 # ran out of memory (watch_memory.rs)

@@ -56,7 +56,7 @@ msgid "Back"
 msgstr "Indietro"
 
 msgid "Screen time"
-msgstr "Tempo d’uso"
+msgstr "Tempo"
 
 msgid "Limit screen time"
 msgstr "Limita il tempo di utilizzo"
@@ -567,7 +567,7 @@ msgid "The session closes at {} all the same."
 msgstr "La sessione si chiude comunque alle {}."
 
 msgid "Bedtime ({}) does not apply to this time."
-msgstr "Questo tempo può superare le {}."
+msgstr "L’ora di andare a letto ({}) non vale."
 
 msgid "B"
 msgstr "B"

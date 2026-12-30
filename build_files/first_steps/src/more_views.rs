@@ -441,8 +441,8 @@ impl Page {
         }
         if n == DEVELOPMENT && !state.brew {
             notes.push(tr(apps::no_brew()));
-        } else if !category.note.is_empty() {
-            notes.push(tr(category.note));
+        } else {
+            notes.extend(apps::category_notes(n, state.nvidia.is_some()));
         }
         // What Apply will do, next to it
         let to_install: BTreeSet<usize> = self.chosen[n].difference(installed).copied().collect();

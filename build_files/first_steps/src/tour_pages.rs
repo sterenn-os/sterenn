@@ -600,7 +600,7 @@ pub(super) fn pages(
             },
             Page::new(
                 "Ready to install?",
-                Some("The installer copies Sterenn OS to your disk, in about ten minutes."),
+                Some("The installer copies Sterenn OS to your disk, in ten to thirty minutes."),
                 Body::Install,
             ),
         ],

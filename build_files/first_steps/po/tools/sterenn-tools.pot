@@ -694,6 +694,10 @@ msgstr ""
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr ""
 
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr ""
+
 msgid "School and science"
 msgstr ""
 
@@ -3126,7 +3130,7 @@ msgstr ""
 msgid "Your helper installs RustDesk"
 msgstr ""
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
 msgstr ""
 
 msgid "Read out the ID and the password"
@@ -3138,7 +3142,7 @@ msgstr ""
 msgid "Help someone close"
 msgstr ""
 
-msgid "Are you the one helping? RustDesk shows you their screen."
+msgid "To see their screen, sign in to RustDesk."
 msgstr ""
 
 msgid "Open RustDesk"

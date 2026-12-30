@@ -567,7 +567,7 @@ msgid "The session closes at {} all the same."
 msgstr "La session se ferme à {} quand même."
 
 msgid "Bedtime ({}) does not apply to this time."
-msgstr "Ce temps peut aller au-delà de {}."
+msgstr "L’heure du coucher ({}) ne compte pas."
 
 msgid "B"
 msgstr "o"

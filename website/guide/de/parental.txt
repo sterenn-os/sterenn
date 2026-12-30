@@ -169,11 +169,11 @@ Oben auf der Startseite von **Jugendschutz** zeigt eine Karte, wie viele Punkte 
 
 - Zwei Administratoren, damit ein vergessenes Passwort geändert werden kann.
 - Ein Passwort auf dem Konto jedes Erwachsenen, damit ein Kind es nicht über den Anmeldebildschirm öffnen kann.
-- Der Dienst, der die Bildschirmzeit zählt und die Regeln anwendet, läuft und hat Platz auf der Festplatte, um die Zeit zu speichern.
+- Der Dienst, der die Bildschirmzeit zählt und die Regeln anwendet: Er muss laufen und auf der Festplatte Platz haben, um die Zeit zu speichern.
 - Die Regeln jedes Kindes: Ist ihre Datei beschädigt, gelten die eines neuen Kindes, bis Sie sie neu festlegen.
-- Das Startmenü ist gesperrt, damit niemand es ändern und so die Regeln umgehen kann.
+- Ein gesperrtes Startmenü, damit niemand es ändern und so die Regeln umgehen kann.
 - Kein Terminal unter den Apps, die ein Kind benutzen darf.
-- Der Webfilter läuft für jedes Kind, das ihn hat.
+- Ein laufender Webfilter für jedes Kind, das ihn hat.
 - Die falschen Elterncodes des Tages.
 - Ein in der letzten Woche vor- oder zurückgestelltes Datum, mit der darunter genutzten Zeit.
 

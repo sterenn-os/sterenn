@@ -34,7 +34,7 @@ WhatsApp, Netflix, Gmail oder jede andere Website kann sich in einem eigenen Fen
 
 !shot web-apps | Web-Apps: fünfzehn bekannte Websites, jede mit einer Schaltfläche +, dann ein Feld für eine andere Seite. | Web-Apps, im Kontrollzentrum.
 
-Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, ebenso der Jugendschutz. Melden Sie sich in jeder einmal an.
+Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, ebenso der Jugendschutz. Melden Sie sich in jeder einmal an. Die Bildqualität von Filmen bestimmt unter Linux der jeweilige Dienst: Prime Video zeigt sie in Standardauflösung, und Disney+ verspricht nicht, dass es funktioniert.
 
 ## Eine App entfernen {#remove}
 - **Eine App aus Apps installieren**: Entfernen Sie ihren Haken und klicken Sie auf **Anwenden**.

@@ -34,7 +34,7 @@ WhatsApp, Netflix, Gmail czy każda inna strona może otwierać się we własnym
 
 !shot web-apps | Aplikacje webowe: piętnaście znanych stron, każda z przyciskiem +, potem pole do dodania innej strony. | Aplikacje webowe w Centrum sterowania.
 
-Aplikacje webowe otwierają się w Firefoksie: działa w nich jego ochrona przed reklamami i śledzeniem, a także kontrola rodzicielska. Zaloguj się raz w każdej z nich.
+Aplikacje webowe otwierają się w Firefoksie: działa w nich jego ochrona przed reklamami i śledzeniem, a także kontrola rodzicielska. Zaloguj się raz w każdej z nich. W Linuksie o jakości obrazu filmów decyduje każdy serwis: Prime Video odtwarza je w standardowej rozdzielczości, a Disney+ nie obiecuje, że zadziała.
 
 ## Usuń aplikację {#remove}
 - **Aplikacja z sekcji Zainstaluj aplikacje**: odznacz ją, potem kliknij **Zastosuj**.

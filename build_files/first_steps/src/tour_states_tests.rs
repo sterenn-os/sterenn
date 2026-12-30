@@ -220,6 +220,16 @@ pub fn first_steps(
     for (what, computer, nvidia) in needs() {
         tour.computer = Some(computer);
         tour.nvidia = nvidia;
+        if what == "an NVIDIA card" {
+            let last = tour.page_i;
+            tour.page_i = (tour.pages.iter())
+                .position(|page| matches!(page.body, Body::Profiles))
+                .expect("the page of the apps");
+            tour.sub = Some(sterenn_apps::apps::GAMES);
+            look(tour, format!("Games, {what}"));
+            tour.sub = None;
+            tour.page_i = last;
+        }
         for shown in [false, true] {
             tour.computer_shown = shown;
             // (listed one by one: only where there are several)

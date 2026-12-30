@@ -139,6 +139,8 @@ Important.
 In the App Library
 In the dock
 Installation
+Location
+Fonts and drivers
 Internet check
 Maximize it
 New to Sterenn OS?

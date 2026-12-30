@@ -150,7 +150,7 @@ En un ordenador con Secure Boot, el controlador NVIDIA solo se carga una vez per
 ## Recibir ayuda de alguien cercano {#remote-help | Ayuda de alguien cercano}
 Una persona de confianza puede ver tu pantalla a distancia y guiarte, mientras dura una llamada, con RustDesk, una aplicación libre y gratuita. Nada funciona fuera de la ayuda: la página inicia RustDesk, y lo detiene.
 
-1. Llama a la persona que te va a ayudar y pídele que instale RustDesk: es gratis para Windows, Mac, Linux, Android y iPhone, en rustdesk.com.
+1. Llama a la persona que te va a ayudar y pídele que instale RustDesk: es gratis para Windows, Mac, Linux, Android y iPhone, en rustdesk.com. RustDesk le pide que inicie sesión, sin coste, con una cuenta que ya tenga, por ejemplo de Google o GitHub. Tú no necesitas ninguna cuenta.
 2. Abre el **Centro de control** y luego **Recibir ayuda de alguien cercano** en **Cuando algo va mal**, y haz clic en **Iniciar**. La primera vez, se instala RustDesk: tarda unos minutos. En una cuenta que no es de administrador, esa vez se pide la contraseña de un padre o una madre, o de un administrador.
 3. La ventana de RustDesk muestra el **ID** de este ordenador y una **Contraseña de un solo uso**: díctalos. Quien te ayuda los escribe en RustDesk.
 4. El ordenador pregunta qué pantalla compartir: acepta. Quien te ayuda ve ahora tu pantalla y puede usar el ratón y el teclado.
@@ -160,9 +160,9 @@ Una persona de confianza puede ver tu pantalla a distancia y guiarte, mientras d
 
 > warn: **Solo con alguien que conoces**. Ninguna empresa te llama para arreglar tu ordenador. Si un desconocido te pide abrir esta página, el ID o la contraseña, cuelga. Durante la ayuda, quien te ayuda ve todo lo que aparece en la pantalla: entra en tu banco o en tu correo después de la ayuda.
 
-Los servidores públicos de RustDesk ponen en contacto los dos ordenadores, y la conexión está cifrada de extremo a extremo.
+Los servidores públicos de RustDesk ponen en contacto los dos ordenadores, y la conexión está cifrada.
 
-¿Eres tú quien ayuda? **Ayudar a alguien cercano**, al pie de la misma página, abre RustDesk: escribe el ID de la otra persona y luego la contraseña que te dicta.
+¿Eres tú quien ayuda? **Ayudar a alguien cercano**, al pie de la misma página, abre RustDesk: inicia sesión en él, escribe el ID de la otra persona y luego la contraseña que te dicta.
 
 Esta página no está en la cuenta de un niño. Allí, RustDesk solo se abre si un padre o una madre lo marcó entre las aplicaciones del niño. Con **Aplicaciones validadas por un padre o una madre** desactivado, un niño lo abre como cualquier otra aplicación instalada. RustDesk queda instalado para la próxima vez: para quitarlo, consulta [Quitar una aplicación](../apps/#remove).
 
@@ -209,4 +209,4 @@ sudo journalctl -b -1 -p err --no-pager
 related:
 - [Actualizaciones](../updates/)
 - [Para usuarios avanzados](../advanced/)
-- [Problemas de seguridad: infórmalos en privado](../privacy/#report)
+- [Problemas de seguridad: informa de ellos en privado](../privacy/#report)

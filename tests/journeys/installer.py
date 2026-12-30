@@ -14,7 +14,7 @@ from person import PARENT_NAME, PARENT_PASSWORD, Person
 from screen import Missing, Screen, wait_still
 
 IMAGE = "ghcr.io/sterenn-os/sterenn:stable"
-# The site says about half an hour, on a computer like this one
+# The live tour says ten to thirty minutes, for a common computer
 INSTALL_TAKES = 50 * 60
 
 

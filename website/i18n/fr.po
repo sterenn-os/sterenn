@@ -388,8 +388,8 @@ msgstr "Les programmes Windows (.exe) ne s’installent pas ici, mais presque to
 msgid "Do my games work?"
 msgstr "Mes jeux marchent-ils&nbsp;?"
 
-msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
-msgstr "Steam et Heroic s’installent depuis la visite, et la plupart des jeux Windows tournent grâce à Proton, dans Steam. Certains jeux en ligne avec anti-triche ne marchent pas&nbsp;: vérifiez le vôtre sur <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, proposé aussi dans la visite, en fait tourner certains en streaming, dont Fortnite. Avec une carte NVIDIA, prenez la version NVIDIA."
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version, and try GeForce NOW for free before you rely on it: NVIDIA does not support its own cards on this kind of desktop."
+msgstr "Steam et Heroic s’installent depuis la visite, et la plupart des jeux Windows tournent grâce à Proton, dans Steam. Certains jeux en ligne avec anti-triche ne marchent pas&nbsp;: vérifiez le vôtre sur <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, proposé aussi dans la visite, en fait tourner certains en streaming, dont Fortnite. Avec une carte NVIDIA, prenez la version NVIDIA, et essayez GeForce NOW gratuitement avant de compter dessus&nbsp;: NVIDIA ne prend pas en charge ses propres cartes sur ce type de bureau."
 
 msgid "What if an update breaks something?"
 msgstr "Et si une mise à jour casse quelque chose&nbsp;?"
@@ -831,8 +831,8 @@ msgstr "Pour les initiés"
 msgid "Good to know"
 msgstr "À savoir"
 
-msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
-msgstr "Sous le capot&nbsp;: Fedora, le bureau COSMIC des paquets officiels de Fedora, et un système atomique, les mêmes fondations que Fedora COSMIC Atomic."
+msgid "Under the hood: Fedora, the COSMIC desktop built from Fedora’s packages with our changes to some of its programs, and an atomic system, the same foundations as Fedora COSMIC Atomic."
+msgstr "Sous le capot&nbsp;: Fedora, le bureau COSMIC des paquets de Fedora, avec nos modifications dans certains de ses programmes, et un système atomique, les mêmes fondations que Fedora COSMIC Atomic."
 
 msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS est un projet jeune&nbsp;: il a moins d’utilisateurs et de testeurs que Fedora. Si vous voulez COSMIC tel que Fedora le livre, Fedora COSMIC Atomic est un très bon choix."

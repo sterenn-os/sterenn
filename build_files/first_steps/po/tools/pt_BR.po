@@ -693,6 +693,10 @@ msgstr "Fotos"
 msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
 msgstr "Remover um aplicativo mantém seus jogos e salvamentos. Fortnite: com o GeForce NOW."
 
+# Under the list of games, on a computer with an NVIDIA card
+msgid "NVIDIA does not support GeForce NOW on this kind of desktop with its own graphics cards: try it for free first."
+msgstr "A NVIDIA não dá suporte ao GeForce NOW com as próprias placas de vídeo neste tipo de área de trabalho: teste primeiro de graça."
+
 msgid "School and science"
 msgstr "Escola e ciência"
 
@@ -3113,7 +3117,7 @@ msgid "Only with someone you know"
 msgstr "Só com alguém que você conhece"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Nenhuma empresa liga para consertar o computador. Se um estranho pedir o ID, desligue."
+msgstr "Nenhuma empresa liga para consertar o computador. Se um estranho pedir o ID ou a senha, desligue."
 
 msgid "Call your helper"
 msgstr "Ligue para quem vai ajudar"
@@ -3124,8 +3128,8 @@ msgstr "Por telefone: assim vocês conversam durante a ajuda."
 msgid "Your helper installs RustDesk"
 msgstr "Quem ajuda instala o RustDesk"
 
-msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
-msgstr "Grátis, para Windows, Mac, Linux, Android e iPhone: rustdesk.com."
+msgid "Free: rustdesk.com. They sign in, with a Google account for example."
+msgstr "Grátis: rustdesk.com. É preciso entrar, por exemplo com o Google."
 
 msgid "Read out the ID and the password"
 msgstr "Dite o ID e a senha"
@@ -3136,8 +3140,8 @@ msgstr "O RustDesk mostra os dois depois de “Iniciar”. A senha só vale uma 
 msgid "Help someone close"
 msgstr "Ajudar alguém próximo"
 
-msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "É você quem ajuda? O RustDesk mostra a tela da pessoa."
+msgid "To see their screen, sign in to RustDesk."
+msgstr "Para ver a tela da pessoa, entre no RustDesk."
 
 msgid "Open RustDesk"
 msgstr "Abrir o RustDesk"
