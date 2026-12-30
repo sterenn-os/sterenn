@@ -62,6 +62,12 @@ pub struct Alert {
 }
 
 impl Alert {
+    /// Whether its card has the page's suggested button: an offer leaves it
+    /// to a row that `warns`
+    pub fn suggested(&self, warns: bool) -> bool {
+        !(self.offer && warns)
+    }
+
     /// The quiet button beside its own, and what it does
     pub fn leave(&self) -> (&'static str, Message) {
         if self.offer {
@@ -142,7 +148,9 @@ fn keep_later(later: &BTreeMap<String, u64>) {
 /// A first letter in lower case, after "Also:" (not in German, where
 /// nouns and the polite "Ihre" keep theirs)
 fn continued(sentence: &str) -> String {
-    if crate::i18n::rules().is_some_and(|language| language.capital_nouns) {
+    // ("NVIDIA’s own driver" keeps its name)
+    let name = sentence.chars().nth(1).is_some_and(char::is_uppercase);
+    if name || crate::i18n::rules().is_some_and(|language| language.capital_nouns) {
         return sentence.to_owned();
     }
     let mut chars = sentence.chars();
@@ -465,6 +473,8 @@ mod tests {
                 "your files are not protected yet"
             );
         }
+        let named = "NVIDIA’s own driver is available";
+        assert_eq!(continued(named), named);
         assert_eq!(continued(""), "");
     }
 
@@ -529,6 +539,8 @@ mod tests {
             action: Message::Go(Tool::Nvidia),
             offer,
         };
+        assert!(alert(false).suggested(true));
+        assert!(alert(true).suggested(false) && !alert(true).suggested(true));
         assert!(!page.hides(&alert(true)));
         page.later.insert(offer_of(Tool::Nvidia), NEVER);
         assert!(page.hides(&alert(true)) && !page.hides(&alert(false)));

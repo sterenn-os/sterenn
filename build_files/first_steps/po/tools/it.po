@@ -462,7 +462,7 @@ msgid "The Sterenn OS look"
 msgstr "L’aspetto di Sterenn OS"
 
 msgid "Use it"
-msgstr "Usala"
+msgstr "Usalo"
 
 msgid "NVIDIA’s own driver, for games and graphics apps."
 msgstr "Il driver di NVIDIA, per giochi e app di grafica."
@@ -1897,13 +1897,13 @@ msgid "They see the new fonts once started again."
 msgstr "Vedono i nuovi caratteri una volta riavviate."
 
 msgid "Click “Use it”"
-msgstr "Fai clic su «Usala»"
+msgstr "Fai clic su «Usalo»"
 
 msgid "It downloads in the background. Your files and apps stay."
 msgstr "Si scarica in background. I tuoi file e le tue app restano."
 
 msgid "Restart when it is ready"
-msgstr "Riavvia quando è pronta"
+msgstr "Riavvia quando è pronto"
 
 msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "Il computer si avvia allora con il driver di NVIDIA."

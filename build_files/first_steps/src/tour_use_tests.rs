@@ -312,6 +312,23 @@ fn the_first_steps_end() {
     });
 }
 
+/// A standard account is not offered NVIDIA's driver, which it cannot install
+#[test]
+fn a_standard_account_installs_no_driver() {
+    let test = "use_tests::a_standard_account_installs_no_driver";
+    use_check::on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        a_laptop(host);
+        use_check::gives(host, "id", "echo tom");
+        let mut tom = use_check::Person::<App<FirstStepsTour>>::opens(Mode::FirstSteps, TOUR_SIZE);
+        while tom.shows("Next") {
+            tom.clicks("Next");
+        }
+        tom.sees("3 things to look at on this computer");
+        assert!(!tom.shows("NVIDIA’s own driver is available"));
+    });
+}
+
 /// Something did not work: Escape and Alt+Left close what says so, on the
 /// page where it happened
 #[test]

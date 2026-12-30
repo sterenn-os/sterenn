@@ -354,8 +354,7 @@ impl App {
     /// The card above the rows: apps being installed, wherever the person
     /// went meanwhile. On The essentials, else, the most urgent thing that
     /// needs attention on the other pages, or the one just put aside
-    /// (whether it has the page's suggested button: an offer leaves it to a
-    /// row that `warns`)
+    /// (whether it has the page's suggested button)
     fn card(
         &self,
         elsewhere: Option<&[Alert]>,
@@ -366,7 +365,7 @@ impl App {
             return Some((card, false));
         }
         if let Some(first) = elsewhere?.first() {
-            let suggested = !(first.offer && warns);
+            let suggested = first.suggested(warns);
             let card = self.overview.alert_view(elsewhere?, suggested)?;
             return Some((card.map(Message::Overview), suggested));
         }

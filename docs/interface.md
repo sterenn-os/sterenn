@@ -127,7 +127,8 @@ Few sizes, so that the windows of the product line up:
   the dots of the steps, then its buttons.
 - A tour's last page fits whatever state the computer is in: what is done
   is one row, and what is left to look at on the computer is one row
-  ("2 things to look at", Show) as soon as there are two.
+  ("2 things to look at", Show) as soon as there are two. NVIDIA's driver
+  has its own row, always in sight.
 - Rows are COSMIC settings sections: the title in semibold
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right. A row that only reminds (shortcuts to know)
