@@ -19,7 +19,7 @@ missing=0
 finished=0
 result=""
 for _ in $(seq 60); do
-    if analysis="$(gh api "${repo}/actions/runs?head_sha=${sha}&per_page=100" \
+    if analysis="$(gh api "${repo}/actions/runs?head_sha=${sha}&event=dynamic&per_page=100" \
         --jq '[.workflow_runs[] | select(.path == "dynamic/github-code-scanning/codeql")]
             | max_by(.created_at) | .status // "missing"')" \
         && result="$(gh api "${repo}/commits/${sha}/check-runs?check_name=CodeQL" \

@@ -508,6 +508,10 @@ lint: check
     tests/lint.sh
     tests/check-personal-info.py
 
+# Make git refuse personal information in a commit's message and in a push
+hooks:
+    git config core.hooksPath tests/hooks
+
 # Lines of the apps covered by their unit tests, and the modules under the
 # floors of tests/coverage.py (needs cargo-llvm-cov, the weekly measure,
 # test-measures.yml, runs it too)

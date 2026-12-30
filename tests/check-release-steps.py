@@ -120,7 +120,7 @@ if name == "gh":
             # What GitHub lists the next times, if it changes
             if state["next_runs"]:
                 state["runs"] = state["next_runs"].pop(0)
-            end({"workflow_runs": now})
+            end({"workflow_runs": now if "--paginate" in args else now[:100]})
         if "/check-runs?" in where:
             end({"check_runs": state["codeql"]})
         if "/actions/artifacts?" in where:
@@ -926,6 +926,9 @@ def all_checks_of_a_pull_request(world):
              [lint, a_run("fuzz", "success"), a_run("fuzz", "failure", **by_hand)], False, None, ""),
             ("a failure of a run by hand before its own", "passed",
              [lint, a_run("fuzz", "failure", event="workflow_dispatch"), a_run("fuzz", "success", **later)], False, None, ""),
+            ("a failure older than a page of runs", "build.yml did not pass",
+             [lint, *(a_run("personal-info", "skipped", number=n, event="pull_request_review_comment") for n in range(100)),
+              a_run("build", "failure")], False, None, ""),
             ("a run by hand stopped after its own", "passed",
              [lint, a_run("fuzz", "success"), a_run("fuzz", "cancelled", **by_hand)], False, None, ""),
             ("a draft", "passed", [lint, a_run("build", "success", title=SHORT)], True, "", ""),

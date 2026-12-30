@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+# Refuses a push that would publish personal information (`just hooks`): in
+# the commits that no remote has yet, their files, and the names of branches.
+set -euo pipefail
+
+python3 -I "$(dirname "$0")/../check-personal-info.py" --push

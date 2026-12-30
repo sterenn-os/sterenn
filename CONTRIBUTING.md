@@ -49,8 +49,13 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
 No personal information goes in the repository, which is public: commit
 with your GitHub noreply address (<https://github.com/settings/emails>),
 and give tests and examples invented names. A check of every pull request
-refuses email addresses, home folders, phone numbers and picture metadata
-(`tests/check-personal-info.py`).
+refuses email addresses, home folders, phone numbers, picture metadata and
+a coding assistant's private links, in the files, the commits and the
+description (`tests/check-personal-info.py`). Run `just hooks` once in your
+copy of the repository: git then refuses such a message when you commit, and
+all the rest when you push, before anything leaves. A later commit does not
+take back what an earlier one published
+([docs/maintaining.md](docs/maintaining.md#personal-information)).
 
 Where things are:
 
