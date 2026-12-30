@@ -119,7 +119,7 @@ ujust toggle-tpm2
 ```
 
 ## Secure Boot en NVIDIA {#secure-boot | Secure Boot}
-Op de NVIDIA-image met Secure Boot aan laadt het stuurprogramma pas als zijn sleutel geregistreerd is. **NVIDIA-stuurprogramma**, in het Bedieningspaneel, begeleidt je. Voer in een terminal de opdracht hieronder uit en herstart: een blauw scherm vraagt om **Enroll MOK**, met het wachtwoord `sterennos` (getypt in een QWERTY-indeling).
+Op de NVIDIA-image met Secure Boot aan laadt het stuurprogramma pas als zijn sleutel geregistreerd is. **NVIDIA-stuurprogramma**, in het Bedieningspaneel, begeleidt je. Voer in een terminal de opdracht hieronder uit en herstart: een blauw scherm vraagt om **Enroll MOK**, met het wachtwoord `sterennos`.
 
 ```
 ujust enroll-secure-boot-key

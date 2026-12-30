@@ -64,14 +64,14 @@ Les espaces et les accents deviennent ce qu'un réseau accepte : *Portable de L�
 **Ce qu'il y a dedans**, dans **Votre ordinateur**, montre de quoi l'ordinateur est fait. Sur un portable ROG ou TUF d'ASUS, cette page propose aussi **ROG Control Center**, qui règle les ventilateurs, l'éclairage du clavier et les performances : cliquez sur **Installer** à côté du modèle et tapez le mot de passe d'un administrateur, puis cliquez sur **Ouvrir**.
 
 ## Cartes graphiques NVIDIA {#nvidia | NVIDIA}
-Avec une carte NVIDIA (GTX 16xx, RTX 20xx et plus récentes), les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA, que l'installateur ajoute de lui-même. Pour une carte plus ancienne, le pilote libre est le bon : il n'y a rien à faire.
+Avec une carte NVIDIA (GTX 16xx, RTX 20xx et plus récentes), les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA : la visite et le Centre de contrôle le proposent après l'installation. Pour une carte plus ancienne, le pilote libre est le bon : il n'y a rien à faire.
 
-Pour l'ajouter plus tard, pour une nouvelle carte par exemple :
+Pour l'ajouter :
 1. Ouvrez le **Centre de contrôle**, puis **Pilote NVIDIA** dans **Votre ordinateur**, et cliquez sur **L'utiliser**. L'édition NVIDIA se télécharge en arrière-plan. Vos fichiers et vos applications restent tels quels.
 2. Redémarrez quand elle est prête.
-3. Si l'ordinateur utilise Secure Boot, la page demande ensuite d'autoriser le pilote une fois : cliquez sur **Autoriser**, puis redémarrez. Sur l'écran bleu, choisissez **Enroll MOK**, puis **Continue** et **Yes**, tapez `sterennos`, et choisissez **Reboot**.
+3. Si l'ordinateur utilise Secure Boot, un écran bleu demande ensuite d'autoriser le pilote : choisissez **Enroll MOK**, puis **Continue** et **Yes**, tapez `sterennos`, et choisissez **Reboot**.
 
-Le clavier de l'écran bleu peut être en QWERTY. Cela n'est demandé qu'une fois : le pilote vient ensuite avec chaque nouvelle version.
+Cela n'est demandé qu'une fois : le pilote vient ensuite avec chaque nouvelle version.
 
 ::: expert
 ```

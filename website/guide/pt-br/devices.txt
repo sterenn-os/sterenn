@@ -64,14 +64,14 @@ Espaços e acentos viram o que uma rede aceita: *Notebook da Léa* vira `Noteboo
 **O que há dentro**, em **Seu computador**, mostra do que o computador é feito. Em um notebook ROG ou TUF da ASUS, essa página também oferece o **ROG Control Center**, que ajusta as ventoinhas, a iluminação do teclado e o desempenho: clique em **Instalar** ao lado do modelo, digite a senha de um administrador e depois clique em **Abrir**.
 
 ## Placas de vídeo NVIDIA {#nvidia | NVIDIA}
-Com uma placa NVIDIA (GTX 16xx, RTX 20xx e mais recentes), jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que o instalador adiciona sozinho. Para uma placa mais antiga, o driver livre é o certo: não há nada a fazer.
+Com uma placa NVIDIA (GTX 16xx, RTX 20xx e mais recentes), jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA: o tour e a Central de controle o oferecem depois da instalação. Para uma placa mais antiga, o driver livre é o certo: não há nada a fazer.
 
-Para adicioná-lo depois, por exemplo para uma placa nova:
+Para adicioná-lo:
 1. Abra a **Central de controle**, depois **Driver NVIDIA** em **Seu computador**, e clique em **Usar**. A edição NVIDIA é baixada em segundo plano. Seus arquivos e aplicativos continuam como estão.
 2. Reinicie quando ela estiver pronta.
-3. Se o computador usa Secure Boot, a página pede depois para permitir o driver uma vez: clique em **Permitir** e reinicie. Na tela azul, escolha **Enroll MOK**, depois **Continue** e **Yes**, digite `sterennos` e escolha **Reboot**.
+3. Se o computador usa Secure Boot, uma tela azul pede depois para permitir o driver: escolha **Enroll MOK**, depois **Continue** e **Yes**, digite `sterennos` e escolha **Reboot**.
 
-O teclado da tela azul pode estar em QWERTY americano. Isso só é pedido uma vez: depois, o driver vem com cada nova versão.
+Isso só é pedido uma vez: depois, o driver vem com cada nova versão.
 
 ::: expert
 ```

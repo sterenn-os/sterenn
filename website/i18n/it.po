@@ -310,9 +310,6 @@ msgstr "<strong>Usi già Bluefin, Aurora, Bazzite o Fedora Atomic?</strong> Pass
 msgid "Copy"
 msgstr "Copia"
 
-msgid "With an NVIDIA card (GTX 16xx, RTX 20xx and newer), write <code>sterenn-nvidia</code> instead of <code>sterenn</code>. If Secure Boot is on, run <code>ujust enroll-secure-boot-key</code> first."
-msgstr "Con una scheda NVIDIA (GTX&nbsp;16xx, RTX&nbsp;20xx e successive), scrivi <code>sterenn-nvidia</code> invece di <code>sterenn</code>. Se Secure Boot è attivo, esegui prima <code>ujust enroll-secure-boot-key</code>."
-
 msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves about once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
 msgstr "Dopo il riavvio, Sterenn OS attiva da solo il controllo della firma dei suoi aggiornamenti. I tuoi account mantengono i loro file e, se arrivi dal desktop GNOME, le password salvate dalle loro app. <code>stable</code> avanza circa una volta a settimana. Passa a <code>testing</code> per avere ogni build giornaliera, o a <code>dev</code> per ogni modifica appena viene integrata."
 
@@ -385,8 +382,8 @@ msgstr "La pagina di <a href=\"docs/troubleshooting/\">risoluzione dei problemi<
 msgid "Install · Sterenn OS"
 msgstr "Installare · Sterenn OS"
 
-msgid "Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it, NVIDIA."
-msgstr "Installare Sterenn OS passo passo: chiavetta USB, menu di avvio, accanto a Windows o al suo posto, NVIDIA."
+msgid "Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it."
+msgstr "Installare Sterenn OS passo passo: chiavetta USB, menu di avvio, accanto a Windows o al suo posto."
 
 msgid "Install Sterenn OS, step by step"
 msgstr "Installare Sterenn OS passo passo"
@@ -510,47 +507,17 @@ msgstr "Il programma di installazione chiede anche il tuo nome e una password: f
 msgid "Sterenn OS then starts by default. To start Windows, use the key of step 4 and pick <em>Windows Boot Manager</em>."
 msgstr "Poi Sterenn OS parte per impostazione predefinita. Per avviare Windows, usa il tasto del passo 4 e scegli <em>Windows Boot Manager</em>."
 
-msgid "NVIDIA card: a blue screen at the first restart"
-msgstr "Scheda NVIDIA: una schermata blu al primo riavvio"
-
-msgid "A GTX 16xx, an RTX 20xx or a newer card gets NVIDIA’s own driver during the installation. An older one uses the open source driver: there is nothing to do."
-msgstr "Una GTX&nbsp;16xx, una RTX&nbsp;20xx o una scheda più recente riceve il driver di NVIDIA durante l’installazione. Una più vecchia usa il driver open source: non c’è niente da fare."
-
-msgid "The blue screen is normal and appears only once, when Secure Boot is on: it lets the NVIDIA driver load. Use the arrow keys and <kbd>Enter</kbd>. The password is <code>sterennos</code> (the keyboard may be in QWERTY)."
-msgstr "La schermata blu è normale e compare una sola volta, con Secure Boot attivo: permette di caricare il driver NVIDIA. Usa le frecce e <kbd>Invio</kbd>. La password è <code>sterennos</code> (la tastiera può essere in QWERTY inglese)."
-
-msgid "Enroll key from disk"
-msgstr "Enroll key from disk"
-
-msgid "1. <em>Enroll MOK</em>"
-msgstr "1. <em>Enroll MOK</em>"
-
-msgid "Continue"
-msgstr "Continue"
-
-msgid "2. <em>Continue</em>"
-msgstr "2. <em>Continue</em>"
-
 msgid "Yes"
 msgstr "Yes"
-
-msgid "3. <em>Yes</em>"
-msgstr "3. <em>Yes</em>"
-
-msgid "Reboot"
-msgstr "Reboot"
-
-msgid "4. <code>sterennos</code>, then <em>Reboot</em>"
-msgstr "4. <code>sterennos</code>, poi <em>Reboot</em>"
-
-msgid "Missed it? The desktop still starts, without the NVIDIA driver. Open <strong>Control Center → NVIDIA driver</strong>, click <em>Allow</em>, then restart."
-msgstr "Saltata? Il desktop parte comunque, senza il driver NVIDIA. Apri il <strong>Centro di controllo → Driver NVIDIA</strong>, clicca su <em>Consenti</em> e riavvia."
 
 msgid "Welcome"
 msgstr "Benvenuti"
 
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Dopo il riavvio, accedi con l’account appena creato. Si apre poi il tour, che ti aiuta a sistemare tutto."
+
+msgid "With an NVIDIA card, the tour also offers NVIDIA’s own driver. <a href=\"../docs/devices/#nvidia\">Which cards, and how</a>."
+msgstr "Con una scheda NVIDIA, il tour propone anche il driver di NVIDIA. <a href=\"../docs/devices/#nvidia\">Quali schede e come</a>."
 
 msgid "The first start also downloads the apps, about 2.3 GB: a connection without a data limit is best."
 msgstr "Il primo avvio scarica anche le app, circa 2,3 GB: meglio una connessione senza limite di dati."
@@ -783,8 +750,8 @@ msgstr "Si scaricano in background e si applicano al riavvio successivo. Ogni ve
 msgid "Ready to use"
 msgstr "Pronto all’uso"
 
-msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and an NVIDIA edition with its driver."
-msgstr "Firefox, Thunderbird e le app di tutti i giorni, i codec, la stampa e la scansione, e un’edizione NVIDIA con il suo driver."
+msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and NVIDIA’s own driver on offer."
+msgstr "Firefox, Thunderbird e le app di tutti i giorni, i codec, la stampa e la scansione, e il driver di NVIDIA se lo vuoi."
 
 msgid "The apps that come with it"
 msgstr "Le app incluse"

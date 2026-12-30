@@ -1456,7 +1456,7 @@ picture { display: contents; }
 }
 
 /* The words under a picture, the same on every page */
-:is(.shot, .mok, .reason) figcaption,
+:is(.shot, .reason) figcaption,
 .gallery figcaption p {
   color: var(--muted);
   font-size: var(--fs-sm);
@@ -1720,25 +1720,6 @@ html:not(.js) .copy { display: none; }
   .table td::before { content: attr(data-label); color: var(--text); font-weight: 600; }
 }
 .here { color: var(--ok); font-weight: 500; }
-
-.mok {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.mok figure { margin: 0; }
-
-.mok svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  font: 12px var(--mono);
-}
-
-.mok figcaption { margin-top: 4px; }
 
 /* Why, Apps, Screenshots and Install: the title on the grid of the page,
    on the left */

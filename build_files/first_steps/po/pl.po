@@ -252,8 +252,8 @@ msgstr "{}: sterownik jest już w systemie."
 msgid "{}: the NVIDIA driver is ready."
 msgstr "{}: sterownik NVIDIA jest gotowy."
 
-msgid "{}: the installer adds NVIDIA’s own driver."
-msgstr "{}: instalator doda sterownik firmy NVIDIA."
+msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver."
+msgstr "{}. Do gier przejdź po instalacji na edycję NVIDIA: jedno kliknięcie w Centrum sterowania → Sterownik NVIDIA."
 
 msgid "{}: no driver, the picture may be slow."
 msgstr "{}: brak sterownika, obraz może działać wolno."

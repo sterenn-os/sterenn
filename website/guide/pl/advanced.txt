@@ -119,7 +119,7 @@ ujust toggle-tpm2
 ```
 
 ## Secure Boot i NVIDIA {#secure-boot | Secure Boot}
-Na obrazie NVIDIA z włączonym Secure Boot sterownik ładuje się dopiero, gdy jego klucz zostanie zarejestrowany. **Sterownik NVIDIA** w Centrum sterowania cię poprowadzi. W terminalu uruchom poniższe polecenie i uruchom komputer ponownie: niebieski ekran poprosi o **Enroll MOK**, z hasłem `sterennos` (wpisanym w układzie QWERTY).
+Na obrazie NVIDIA z włączonym Secure Boot sterownik ładuje się dopiero, gdy jego klucz zostanie zarejestrowany. **Sterownik NVIDIA** w Centrum sterowania cię poprowadzi. W terminalu uruchom poniższe polecenie i uruchom komputer ponownie: niebieski ekran poprosi o **Enroll MOK**, z hasłem `sterennos`.
 
 ```
 ujust enroll-secure-boot-key

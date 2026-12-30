@@ -310,9 +310,6 @@ msgstr "<strong>Gebruik je al Bluefin, Aurora, Bazzite of Fedora Atomic?</strong
 msgid "Copy"
 msgstr "Kopiëren"
 
-msgid "With an NVIDIA card (GTX 16xx, RTX 20xx and newer), write <code>sterenn-nvidia</code> instead of <code>sterenn</code>. If Secure Boot is on, run <code>ujust enroll-secure-boot-key</code> first."
-msgstr "Met een NVIDIA-kaart (GTX 16xx, RTX 20xx en nieuwer) schrijf je <code>sterenn-nvidia</code> in plaats van <code>sterenn</code>. Als Secure Boot aan staat, voer je eerst <code>ujust enroll-secure-boot-key</code> uit."
-
 msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves about once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
 msgstr "Na de herstart zet Sterenn OS zelf de controle van de handtekening van zijn updates aan. Je accounts houden hun bestanden en, als je van het GNOME-bureaublad komt, de wachtwoorden die hun apps hebben bewaard. <code>stable</code> gaat ongeveer één keer per week vooruit. Stap over op <code>testing</code> voor elke dagelijkse build, of op <code>dev</code> voor elke wijziging zodra ze is samengevoegd."
 
@@ -385,8 +382,8 @@ msgstr "De <a href=\"docs/troubleshooting/\">pagina Problemen oplossen</a> behan
 msgid "Install · Sterenn OS"
 msgstr "Installeren · Sterenn OS"
 
-msgid "Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it, NVIDIA."
-msgstr "Sterenn OS stap voor stap installeren: USB-stick, opstartmenu, naast Windows of in plaats ervan, NVIDIA."
+msgid "Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it."
+msgstr "Sterenn OS stap voor stap installeren: USB-stick, opstartmenu, naast Windows of in plaats ervan."
 
 msgid "Install Sterenn OS, step by step"
 msgstr "Sterenn OS installeren, stap voor stap"
@@ -510,47 +507,17 @@ msgstr "Het installatieprogramma vraagt ook je naam en een wachtwoord: daarmee w
 msgid "Sterenn OS then starts by default. To start Windows, use the key of step 4 and pick <em>Windows Boot Manager</em>."
 msgstr "Sterenn OS start daarna standaard. Om Windows te starten, gebruik je de toets van stap 4 en kies je <em>Windows Boot Manager</em>."
 
-msgid "NVIDIA card: a blue screen at the first restart"
-msgstr "NVIDIA-kaart: een blauw scherm bij de eerste herstart"
-
-msgid "A GTX 16xx, an RTX 20xx or a newer card gets NVIDIA’s own driver during the installation. An older one uses the open source driver: there is nothing to do."
-msgstr "Een GTX 16xx, een RTX 20xx of een nieuwere kaart krijgt tijdens de installatie het stuurprogramma van NVIDIA. Een oudere gebruikt het opensourcestuurprogramma: er is niets te doen."
-
-msgid "The blue screen is normal and appears only once, when Secure Boot is on: it lets the NVIDIA driver load. Use the arrow keys and <kbd>Enter</kbd>. The password is <code>sterennos</code> (the keyboard may be in QWERTY)."
-msgstr "Het blauwe scherm is normaal en verschijnt maar één keer, als Secure Boot aan staat: zo kan het NVIDIA-stuurprogramma laden. Gebruik de pijltoetsen en <kbd>Enter</kbd>. Het wachtwoord is <code>sterennos</code> (het toetsenbord staat misschien in QWERTY)."
-
-msgid "Enroll key from disk"
-msgstr "Enroll key from disk"
-
-msgid "1. <em>Enroll MOK</em>"
-msgstr "1. <em>Enroll MOK</em>"
-
-msgid "Continue"
-msgstr "Continue"
-
-msgid "2. <em>Continue</em>"
-msgstr "2. <em>Continue</em>"
-
 msgid "Yes"
 msgstr "Yes"
-
-msgid "3. <em>Yes</em>"
-msgstr "3. <em>Yes</em>"
-
-msgid "Reboot"
-msgstr "Reboot"
-
-msgid "4. <code>sterennos</code>, then <em>Reboot</em>"
-msgstr "4. <code>sterennos</code>, dan <em>Reboot</em>"
-
-msgid "Missed it? The desktop still starts, without the NVIDIA driver. Open <strong>Control Center → NVIDIA driver</strong>, click <em>Allow</em>, then restart."
-msgstr "Gemist? Het bureaublad start toch, zonder het NVIDIA-stuurprogramma. Open <strong>Bedieningspaneel → NVIDIA-stuurprogramma</strong>, klik op <em>Toestaan</em> en herstart."
 
 msgid "Welcome"
 msgstr "Welkom"
 
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Meld je na de herstart aan met het account dat je net hebt gemaakt. De rondleiding opent dan en helpt je alles in te stellen."
+
+msgid "With an NVIDIA card, the tour also offers NVIDIA’s own driver. <a href=\"../docs/devices/#nvidia\">Which cards, and how</a>."
+msgstr "Met een kaart van NVIDIA biedt de rondleiding ook het eigen stuurprogramma van NVIDIA aan. <a href=\"../docs/devices/#nvidia\">Welke kaarten en hoe</a>."
 
 msgid "The first start also downloads the apps, about 2.3 GB: a connection without a data limit is best."
 msgstr "De eerste start downloadt ook de apps, ongeveer 2,3 GB: een verbinding zonder datalimiet is het beste."
@@ -783,8 +750,8 @@ msgstr "Ze worden op de achtergrond gedownload en bij de volgende herstart toege
 msgid "Ready to use"
 msgstr "Klaar voor gebruik"
 
-msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and an NVIDIA edition with its driver."
-msgstr "Firefox, Thunderbird en apps voor elke dag, codecs, printen en scannen, en een NVIDIA-editie met het stuurprogramma."
+msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and NVIDIA’s own driver on offer."
+msgstr "Firefox, Thunderbird en apps voor elke dag, codecs, printen en scannen, en het eigen stuurprogramma van NVIDIA als je wilt."
 
 msgid "The apps that come with it"
 msgstr "De meegeleverde apps"

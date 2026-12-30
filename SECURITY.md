@@ -3,7 +3,7 @@
 ## Supported versions
 
 Only the current images get security fixes: `ghcr.io/sterenn-os/sterenn`
-and `ghcr.io/sterenn-os/sterenn-nvidia`, tags `stable`, `testing` (also
+and `sterenn-nvidia`, the same one with NVIDIA's driver, tags `stable`, `testing` (also
 `latest`) and `dev`. `ujust update` (or the automatic updates) moves an
 installed system to the current image of its tag. Dated tags are not updated:
 `ujust switch-channel stable` leaves one.
@@ -25,7 +25,7 @@ Fedora fix usually reaches `stable` 4 to 11 days after Fedora ships it. The
 maintainer can also promote a newer build sooner, once it passed its tests. A
 failed build or promotion makes it later: a weekly check opens an issue when `stable` is more
 than 15 days old. A daily check lists the security fixes of Fedora and of the
-crates in our programs that `stable` and `testing` lack, in both editions (the
+crates in our programs that `stable` and `testing` lack, for both images (the
 crates that COSMIC takes from git are not looked up). It opens an issue when
 `stable` has lacked one of Fedora's for 12 days, when an important
 one is already in `testing`, which can then be promoted to `stable` sooner,
