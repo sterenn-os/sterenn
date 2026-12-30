@@ -188,13 +188,3 @@ runs:
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
         verify: ${{ inputs.verify }}
-
-    - name: Helper stage uwelcome
-      if: inputs.only == '' || inputs.only == 'uwelcome'
-      uses: ./.github/actions/helper-stage
-      with:
-        stage: uwelcome
-        key: ${{ steps.keys.outputs.uwelcome }}
-        dir: ${{ inputs.dir }}
-        lookup-only: ${{ inputs.lookup-only }}
-        verify: ${{ inputs.verify }}

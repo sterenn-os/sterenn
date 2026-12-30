@@ -199,8 +199,8 @@
   // repository, release recorded in build_files/cursor_theme/bibata.sh),
   // Starship and the Nerd Font symbols at a pinned release in
   // build_files/30-packages.sh, COSMIC's theme bundles at a pinned commit in
-  // build_files/20-cosmic.sh, uupd and uwelcome at a pinned release in their
-  // build.sh, image-builder at a pinned release in
+  // build_files/20-cosmic.sh, uupd at a pinned release in its build.sh,
+  // image-builder at a pinned release in
   // .github/workflows/build-live-iso.yml, Renovate (config validator) at a
   // pinned version and OpenSSF Scorecard at a pinned digest in
   // .github/workflows/lint.yml, chunkah at a pinned digest
@@ -257,7 +257,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^build_files/(uupd|uwelcome)/build\\.sh$/"],
+      "managerFilePatterns": ["/^build_files/uupd/build\\.sh$/"],
       "matchStrings": [
         "[A-Z]+_REPO=\"https://github\\.com/(?<depName>[^\"]+)\\.git\"\\s+[A-Z]+_VERSION=\"(?<currentValue>[^\"]+)\"\\s+[A-Z]+_COMMIT=\"(?<currentDigest>[0-9a-f]{40})\""
       ],

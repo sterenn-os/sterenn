@@ -398,20 +398,32 @@ msgstr "Configurações de rede"
 msgid "NVIDIA graphics card"
 msgstr "Placa de vídeo NVIDIA"
 
-msgid "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart."
-msgstr "A edição NVIDIA tem o driver dela: cerca de 2 GB para baixar, ativa a partir da próxima reinicialização."
+msgid "NVIDIA’s own driver is available"
+msgstr "O driver da NVIDIA está disponível"
 
-msgid "Switch"
-msgstr "Trocar"
+msgid "Faster for games and 3D. About 2 GB to download."
+msgstr "Mais rápido em jogos e 3D. Cerca de 2 GB para baixar."
+
+msgid "NVIDIA’s driver starts at the next restart"
+msgstr "O driver da NVIDIA inicia na próxima reinicialização"
+
+msgid "A blue screen asks for your OK first."
+msgstr "Uma tela azul pede antes a sua permissão."
+
+msgid "It is downloaded and ready."
+msgstr "Ele está baixado e pronto."
+
+msgid "Show the steps"
+msgstr "Ver os passos"
+
+msgid "Install"
+msgstr "Instalar"
 
 msgid "Downloading the NVIDIA edition… This can take a while."
 msgstr "Baixando a edição NVIDIA… Isso pode levar um tempo."
 
 msgid "The NVIDIA edition starts at the next restart."
 msgstr "A edição NVIDIA inicia na próxima reinicialização."
-
-msgid "At the restart, a blue screen asks to enroll a key: choose Enroll MOK, Continue, Yes, then type the password sterennos (the keyboard is QWERTY there)."
-msgstr "Na reinicialização, uma tela azul pede para registrar uma chave: escolha Enroll MOK, Continue, Yes e digite a senha sterennos (lá o teclado é QWERTY)."
 
 msgid "Firmware updates are available"
 msgstr "Há atualizações de firmware disponíveis"

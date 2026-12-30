@@ -395,20 +395,32 @@ msgstr "Netwerkinstellingen"
 msgid "NVIDIA graphics card"
 msgstr "NVIDIA-videokaart"
 
-msgid "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart."
-msgstr "De NVIDIA-editie heeft het stuurprogramma: ongeveer 2 GB om te downloaden, actief vanaf de volgende herstart."
+msgid "NVIDIA’s own driver is available"
+msgstr "Het stuurprogramma van NVIDIA is beschikbaar"
 
-msgid "Switch"
-msgstr "Overstappen"
+msgid "Faster for games and 3D. About 2 GB to download."
+msgstr "Sneller in games en 3D. Ongeveer 2 GB downloaden."
+
+msgid "NVIDIA’s driver starts at the next restart"
+msgstr "Het NVIDIA-stuurprogramma start bij de volgende herstart"
+
+msgid "A blue screen asks for your OK first."
+msgstr "Een blauw scherm vraagt eerst om je akkoord."
+
+msgid "It is downloaded and ready."
+msgstr "Het is gedownload en klaar."
+
+msgid "Show the steps"
+msgstr "Stappen tonen"
+
+msgid "Install"
+msgstr "Installeren"
 
 msgid "Downloading the NVIDIA edition… This can take a while."
 msgstr "De NVIDIA-editie downloaden… Dit kan even duren."
 
 msgid "The NVIDIA edition starts at the next restart."
 msgstr "De NVIDIA-editie start bij de volgende herstart."
-
-msgid "At the restart, a blue screen asks to enroll a key: choose Enroll MOK, Continue, Yes, then type the password sterennos (the keyboard is QWERTY there)."
-msgstr "Bij de herstart vraagt een blauw scherm om een sleutel in te schrijven: kies Enroll MOK, Continue, Yes en typ dan het wachtwoord sterennos (het toetsenbord is daar QWERTY)."
 
 msgid "Firmware updates are available"
 msgstr "Er zijn firmware-updates beschikbaar"

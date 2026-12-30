@@ -4,6 +4,7 @@ use super::*;
 use cosmic::iced::keyboard::{Modifiers, key::Named};
 use cosmic::iced::{Point, Rectangle, Size};
 use press_check::nothing_goes_wrong;
+use sterenn_apps::host::Host;
 use use_check::{Person, gives, on_a_new_account};
 
 #[test]
@@ -167,6 +168,76 @@ fn the_tiles_say_what_asks_for_a_password() {
         tom.clicks("Later");
         tom.sees("Set up");
         tom.sees("A padlock marks what asks for Léa’s password.");
+    });
+}
+
+const OFFER: &str = "NVIDIA’s own driver is available";
+
+fn an_nvidia_card(host: &Host) {
+    let card = "/sys/bus/pci/devices/0000:01:00.0";
+    for (file, value) in [
+        ("vendor", "0x10de"),
+        ("class", "0x030000"),
+        ("device", "0x2786"),
+    ] {
+        host.write(&format!("{card}/{file}"), value);
+    }
+}
+
+/// NVIDIA's driver is offered to an administrator on the first page, in both
+/// layouts, until "No thanks", which holds for the next window
+#[test]
+fn nvidias_driver_is_offered_until_no_thanks() {
+    let test = "use_tests::nvidias_driver_is_offered_until_no_thanks";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(host, "id", "echo lea wheel");
+        an_nvidia_card(host);
+        let opens = || Person::<App>::opens(tools_start::Start::default(), SIZE);
+        let mut lea = opens();
+        lea.sees(OFFER);
+        lea.sees("No thanks");
+        // The tiles: their header has a warning first, the theme's tile the
+        // offer, then the header too
+        lea.clicks("Tiles");
+        lea.sees(OFFER);
+        assert!(!lea.shows("No thanks"));
+        lea.clicks("Later");
+        lea.clicks("Later");
+        lea.sees("No thanks");
+        lea.clicks("No thanks");
+        lea.sees("You will find it in Your computer.");
+        let later =
+            system::xdg("XDG_STATE_HOME", ".local/state").join("sterenn/toolbox-later.json");
+        let turned_down = || std::fs::read_to_string(&later).is_ok_and(|it| it.contains("offer"));
+        lea.until(|_| turned_down());
+        lea.clicks("Menu");
+        drop(lea);
+        let mut lea = opens();
+        lea.sees("Set up");
+        assert!(!lea.shows(OFFER));
+        // (its page keeps it)
+        lea.clicks_field();
+        lea.types("nvidia");
+        lea.presses(Named::Enter);
+        lea.sees(OFFER);
+        lea.sees("Use it");
+    });
+}
+
+/// Not to a standard account, which cannot install it
+#[test]
+fn nvidias_driver_is_not_offered_to_a_standard_account() {
+    let test = "use_tests::nvidias_driver_is_not_offered_to_a_standard_account";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(host, "id", "echo tom");
+        an_nvidia_card(host);
+        let mut tom = Person::<App>::opens(tools_start::Start::default(), SIZE);
+        tom.sees("Set up");
+        assert!(!tom.shows(OFFER));
     });
 }
 

@@ -144,9 +144,9 @@ pub struct Ended {
     pub stopped: bool,
 }
 
-/// Runs the tool on a link to its end: each JSON line it prints goes to `line`, the
-/// rest is kept for the end. `stop` is asked three times a second, and the
-/// run stops after `seconds` whatever it does
+/// Runs the tool on a link to its end: each JSON line it prints goes to
+/// `line`, the rest is kept for the end. `stop` is asked three times a
+/// second, and the run stops after `seconds` whatever it does
 pub fn drive(
     sandbox: &Sandbox,
     link: &str,
@@ -403,14 +403,46 @@ const ARG0: u32 = 16;
 #[cfg(target_arch = "x86_64")]
 mod calls {
     pub const ARCH: u32 = 0xc000_003e;
-    pub const SOCKET: u32 = 41;
-    pub const CLONE: u32 = 56;
-    pub const CLONE3: u32 = 435;
+    pub const SOCKET: i64 = libc::SYS_socket;
+    pub const CLONE: i64 = libc::SYS_clone;
+    pub const CLONE3: i64 = libc::SYS_clone3;
     /// Refused outright: namespaces and mounts, tracing, the kernel's
-    /// keys, eBPF and its events, modules, kexec, io_uring
-    pub const REFUSED: &[u32] = &[
-        272, 308, 165, 166, 155, 161, 101, 310, 311, 250, 248, 249, 321, 298, 323, 246, 320, 175,
-        313, 176, 428, 429, 430, 431, 432, 433, 442, 425, 426, 427, 103, 163, 169,
+    /// keys, eBPF, performance events, page faults, kexec, modules, io_uring,
+    /// the kernel's messages, accounting and restarts
+    pub const REFUSED: &[i64] = &[
+        libc::SYS_unshare,
+        libc::SYS_setns,
+        libc::SYS_mount,
+        libc::SYS_umount2,
+        libc::SYS_pivot_root,
+        libc::SYS_chroot,
+        libc::SYS_ptrace,
+        libc::SYS_process_vm_readv,
+        libc::SYS_process_vm_writev,
+        libc::SYS_keyctl,
+        libc::SYS_add_key,
+        libc::SYS_request_key,
+        libc::SYS_bpf,
+        libc::SYS_perf_event_open,
+        libc::SYS_userfaultfd,
+        libc::SYS_kexec_load,
+        libc::SYS_kexec_file_load,
+        libc::SYS_init_module,
+        libc::SYS_finit_module,
+        libc::SYS_delete_module,
+        libc::SYS_open_tree,
+        libc::SYS_move_mount,
+        libc::SYS_fsopen,
+        libc::SYS_fsconfig,
+        libc::SYS_fsmount,
+        libc::SYS_fspick,
+        libc::SYS_mount_setattr,
+        libc::SYS_io_uring_setup,
+        libc::SYS_io_uring_enter,
+        libc::SYS_io_uring_register,
+        libc::SYS_syslog,
+        libc::SYS_acct,
+        libc::SYS_reboot,
     ];
 }
 
@@ -444,13 +476,13 @@ pub fn filter() -> Option<Vec<u8>> {
         op(RETURN, 0, 0, KILL),
     ];
     for call in calls::REFUSED {
-        program.push(op(JUMP_IF, 0, 1, *call));
+        program.push(op(JUMP_IF, 0, 1, *call as u32));
         program.push(op(RETURN, 0, 0, ERRNO | libc::EPERM as u32));
     }
-    program.push(op(JUMP_IF, 0, 1, calls::CLONE3));
+    program.push(op(JUMP_IF, 0, 1, calls::CLONE3 as u32));
     program.push(op(RETURN, 0, 0, ERRNO | libc::ENOSYS as u32));
     program.extend([
-        op(JUMP_IF, 0, 5, calls::SOCKET),
+        op(JUMP_IF, 0, 5, calls::SOCKET as u32),
         op(LOAD, 0, 0, ARG0),
         op(JUMP_IF, 2, 0, AF_INET),
         op(JUMP_IF, 1, 0, AF_INET6),
@@ -458,7 +490,7 @@ pub fn filter() -> Option<Vec<u8>> {
         op(RETURN, 0, 0, ALLOW),
     ]);
     program.extend([
-        op(JUMP_IF, 0, 4, calls::CLONE),
+        op(JUMP_IF, 0, 4, calls::CLONE as u32),
         op(LOAD, 0, 0, ARG0),
         op(JUMP_BITS, 0, 1, CLONE_NEW),
         op(RETURN, 0, 0, ERRNO | libc::EPERM as u32),

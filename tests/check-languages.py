@@ -31,7 +31,7 @@ FILES = [
     "build_files/first_steps/po/downloads/{code}.po",
     "build_files/first_steps/po/boot/{code}.po",
     "build_files/downloads_extension/_locales/{code}/messages.json",
-    "system_files/usr/share/sterenn/tips/{code}.txt",
+    "system_files/usr/share/sterenn/welcome/{code}.txt",
     "website/i18n/{site}.po",
     "website/guide/{site}",
 ]
@@ -42,7 +42,6 @@ LINES = [
     ("build_files/first_steps/src/family_folder.rs", r'Some\("{short}"\) => "'),
     ("build_files/filemanager/patch.py", r'Some\("{short}"\) => "'),
     ("system_files/usr/libexec/sterenn-games-folder", r"^\s*{short}\*\) name="),
-    ("system_files/usr/bin/sterenn-tips", r"^\s*{short}\*\) docs="),
     ("system_files/usr/bin/sterenn-docs", r"^\s*{short}\*\) folder="),
     ("tests/check-scripts.sh", r'^docs "{site}/" '),
     ("build_files/store/patch.py", r'^append\("i18n/{cosmic}(?:-\w+)?/cosmic_store\.ftl"'),

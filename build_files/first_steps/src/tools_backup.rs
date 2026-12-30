@@ -9,6 +9,7 @@ use super::*;
 use crate::i18n::tr_n;
 use std::collections::BTreeMap;
 use std::time::Duration;
+use sterenn_apps::accounts;
 use sterenn_apps::backup_status::{
     self as status, Backup, Config, FAMILY, Family, State, backup_files::OTHERS,
 };
@@ -834,12 +835,12 @@ fn people() -> Vec<Person> {
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
         .unwrap_or_default();
-    status::backup_files::people(&passwd)
+    accounts::people(&passwd)
         .into_iter()
-        .map(|(login, ..)| Person {
-            name: system::first_name_of(&login),
-            picture: crate::tools_account::picture(&login, style::PICTURE),
-            login,
+        .map(|account| Person {
+            name: system::first_name_of(&account.user),
+            picture: crate::tools_account::picture(&account.user, style::PICTURE),
+            login: account.user,
         })
         .collect()
 }

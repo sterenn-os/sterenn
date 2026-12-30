@@ -89,23 +89,6 @@ pub const NVIDIA_SWITCH: Steps = &[
     ),
 ];
 
-/// NVIDIA: the driver waits for its key (Secure Boot). The blue screen's
-/// words are in English on every computer (MokManager).
-pub const NVIDIA_KEY: Steps = &[
-    (
-        "Click “Allow”, then restart",
-        "Your password is asked first.",
-    ),
-    (
-        "On the blue screen, choose Enroll MOK",
-        "Then Continue and Yes. The keyboard may be in QWERTY.",
-    ),
-    (
-        "Type sterennos, then choose Reboot",
-        "The driver loads from then on. This is asked only once.",
-    ),
-];
-
 /// NVIDIA: the NVIDIA edition, its driver in use
 pub const NVIDIA_IN_USE: Steps = &[
     (
@@ -171,7 +154,6 @@ pub fn texts() -> Vec<&'static str> {
         BATTERY,
         FONTS,
         NVIDIA_SWITCH,
-        NVIDIA_KEY,
         NVIDIA_IN_USE,
         TABLET,
         TABLET_DRIVER,
@@ -253,7 +235,6 @@ mod tests {
             BATTERY,
             FONTS,
             NVIDIA_SWITCH,
-            NVIDIA_KEY,
             NVIDIA_IN_USE,
             TABLET,
             TABLET_DRIVER,

@@ -645,7 +645,7 @@ step. The usual causes:
 | Image build: "No NVIDIA modules yet for the kernel …" (a warning) | Fedora has a kernel that Universal Blue has not built NVIDIA's modules for yet: `sterenn-nvidia` takes the one before | Nothing for some days. After that, the "Upstreams that stopped moving" issue names it (see "An upstream that stopped" below) |
 | Image build: "NVIDIA's driver does not start at the card …" | A new version of NVIDIA's driver no longer supports its oldest cards, or takes older ones | Write the smallest `devid` without a `legacybranch` of `/usr/share/doc/nvidia-driver/supported-gpus.json` in `system_files/usr/share/sterenn/nvidia-oldest-card` and in the test of `edition.rs`. Change "GTX 16" wherever it is written: Tools, its translations, the guide, the website and `README.md`. People whose card left the list get the open driver at the next start: say so in the release note |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
-| "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
+| "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the apps and their translations (`grep -rn "About 2 GB to download" build_files/first_steps/src`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text, or an assistant's private link in the last two | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author. On a branch of the coding assistant, a commit that does not name it (`Co-Authored-By:`) | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work"). For the assistant's line, `git commit --amend`. A person's own commit goes on a branch of another name |
@@ -1366,7 +1366,7 @@ change, so an update only downloads the layers that did:
   caches made by the installs) form a component of their own, in one small
   layer.
 - `60-initramfs.sh` builds the initramfs without the build's version, so the
-  same packages give the same 250 MB file.
+  same packages give the same 215 MB file.
 
 Measured on published images: a build that added one rpm downloads about
 590 MB instead of 2.4 GB, and two builds with only our own changes differ by

@@ -44,15 +44,16 @@ fn month_days(path: &Path) -> Vec<Day> {
         .collect()
 }
 
-/// Puts days in the history (the service, once a day: the days of the
-/// time used file, which keeps only a week), each in its month's file, and
-/// removes the months older than HISTORY_MONTHS before `today`'s. Not when
-/// `today` is more than a month after the days put in: the clock may be
-/// wrong, and nothing is removed until a day of `today`'s month is put in.
-/// A day already there is replaced, so this can be done again. `readers`: the
-/// administrators' group, the only one that reads it (a child reads
-/// neither another child's history nor its own, which only the parent's
-/// window shows).
+/// Puts days in the history, each in its month's file. The service does it
+/// once a day with the time used file, which keeps only a week. A day
+/// already there is replaced, so this can be done again.
+///
+/// Then removes the months older than HISTORY_MONTHS before `today`'s,
+/// unless `today` is two calendar months or more after the days put in: the
+/// clock may be wrong. They go later, when the days put in are recent again.
+///
+/// `readers` is the administrators' group, the only one that reads the
+/// history. A child reads none, not even its own.
 pub fn archive(user: &str, days: &[Day], today: &str, readers: Option<u32>) -> std::io::Result<()> {
     archive_in(&history_dir(user), days, today, readers)
 }

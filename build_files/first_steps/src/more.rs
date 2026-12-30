@@ -40,7 +40,8 @@ pub use name_view::{NameMessage, TEXTS as NAME_TEXTS};
 // What the rows show, read from the computer
 #[path = "more_state.rs"]
 mod state;
-use state::{DriverKey, Present, State, read_state};
+use crate::system::DriverKey;
+use state::{Present, State, read_state};
 // Every change a button makes
 #[path = "more_jobs.rs"]
 mod jobs;
@@ -126,9 +127,15 @@ pub const TEXTS: &[&str] = &[
     "The NVIDIA edition starts at the next restart.",
     "Secure Boot does not let it load yet.",
     "Allow",
-    "Allowed at the next restart",
-    "Follow the steps below on the blue screen.",
-    "Linux’s own driver works with this card.",
+    "NVIDIA’s own driver is available",
+    "Downloading the NVIDIA edition…",
+    "Faster for games and 3D. About 2 GB to download.",
+    "NVIDIA’s driver starts at the next restart",
+    "A blue screen asks for your OK first.",
+    "It is downloaded and ready.",
+    "On the blue screen",
+    "Each time: the down arrow, then Enter. For the password, type sterennos, then Enter: nothing shows as you type.",
+    "The computer then offers to restart (Reboot): Enter. Take a photo of this page with your phone, it is not there during the restart.",
     "No NVIDIA graphics card in this computer: its open driver is already the right one.",
     "The right one for this card: NVIDIA’s own starts at the GTX 16 series.",
     "Storage",
@@ -944,16 +951,7 @@ impl Page {
             }
             // (what it holds: the theme can be seen anyway)
             Part::Look => Summary::Unknown,
-            Part::Nvidia => match (state.nvidia, state.driver_key) {
-                (Some(NvidiaCard::InUse), Some(DriverKey::Missing)) => {
-                    Summary::Warns(tr("Its driver waits for your OK.").to_owned())
-                }
-                (Some(NvidiaCard::Offered), _) => {
-                    Summary::Says(tr("The open driver is in use.").to_owned())
-                }
-                // Nothing to do: no row (the search still finds its page)
-                (Some(NvidiaCard::InUse | NvidiaCard::Older) | None, _) => Summary::Hidden,
-            },
+            Part::Nvidia => self.nvidia_summary(state),
             Part::Fonts => Summary::Says(
                 tr(if state.fonts {
                     "Installed."

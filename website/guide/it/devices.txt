@@ -67,7 +67,7 @@ Spazi e accenti diventano ciò che una rete accetta: *Portatile di Léa* diventa
 Con una scheda NVIDIA (GTX 16xx, RTX 20xx e successive), i giochi e le app di grafica funzionano meglio con il driver di NVIDIA: il tour e il Centro di controllo lo propongono dopo l'installazione. Per una scheda più vecchia il driver libero è quello giusto: non c'è niente da fare.
 
 Per aggiungerlo:
-1. Apri il **Centro di controllo**, poi **Driver NVIDIA** in **Il tuo computer**, e fai clic su **Usala**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.
+1. Apri il **Centro di controllo**, poi **Driver NVIDIA** in **Il tuo computer**, e fai clic su **Usalo**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.
 2. Riavvia quando è pronta.
 3. Se il computer usa Secure Boot, una schermata blu chiede poi di consentire il driver: scegli **Enroll MOK**, poi **Continue** e **Yes**, scrivi `sterennos` e scegli **Reboot**.
 

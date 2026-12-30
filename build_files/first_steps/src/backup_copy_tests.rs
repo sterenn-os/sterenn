@@ -7,13 +7,15 @@ use super::*;
 fn games_caches_and_machines_are_left_out() {
     let home = Path::new("/var/home/lea");
     let out = excluded(home);
-    let left_out = |path: &str| out.iter().any(|pattern| matches(pattern, Path::new(path)));
+    let left_out = |path: &str| out.iter().any(|pattern| matches(pattern, path));
     assert!(left_out("/var/home/lea/.cache"));
     assert!(left_out("/var/home/lea/.var/app/org.mozilla.firefox/cache"));
     assert!(left_out("/var/home/lea/vm/windows.qcow2"));
     assert!(!left_out("/var/home/lea/Documents"));
     assert!(!left_out("/var/home/lea/.var/app/org.mozilla.firefox/data"));
     assert!(!left_out("/var/home/lea/Pictures/cache"));
+    // (an old home kept in this one)
+    assert!(!left_out("/var/home/lea/old/var/home/lea/.cache"));
     // Steam: the games and Steam itself go, the saves and settings stay
     assert!(left_out(
         "/var/home/lea/.local/share/Steam/steamapps/common"

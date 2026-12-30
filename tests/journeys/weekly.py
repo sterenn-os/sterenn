@@ -309,7 +309,11 @@ def nvidia_edition(person):
     screen.click(t("Switch"))
     person.gives_password(f"{OURS}.updates.manage", t("NVIDIA driver"))
     waits_for_the_download(person, "sterenn-nvidia:stable")
+    # (the page then shows the blue screens to come)
+    screen.see(t("A blue screen asks for your OK first."))
     screen.shot("nvidia-downloaded")
+    # (beside their pictures, the search is read less well)
+    screen.click(t("The essentials"))
     tool(person, t("Update"))
     restarts_from_there(person, "nvidia", lambda: allows_the_driver(person))
     if not computer.version()[0].endswith("/sterenn-nvidia:stable"):

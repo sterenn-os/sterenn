@@ -81,6 +81,9 @@ pub enum Summary {
     Unknown,
     Hidden,
     Says(String),
+    /// Something new for the person to take or leave: said on the first
+    /// page as well, without the warning color
+    Offers(String),
     Warns(String),
     Working(String),
     Pending,

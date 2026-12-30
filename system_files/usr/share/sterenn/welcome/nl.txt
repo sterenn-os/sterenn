@@ -1,3 +1,10 @@
+Welkom bij Sterenn OS
+Handleiding en hulp
+Alle opdrachten
+Dit bericht verbergen
+Tip:
+Update klaar: herstart om hem te installeren.
+
 **Heeft een update iets kapotgemaakt?** Open het **Bedieningspaneel**, dan **Bijwerken**, en klik op **Ernaar teruggaan**: de versie die je verlaat, wordt niet opnieuw geïnstalleerd.
 Updates worden op de achtergrond geïnstalleerd. Voer `ujust update` uit om meteen bij te werken.
 Installeer apps uit de **COSMIC Store**: Flathub en COSMIC-apps.
@@ -9,6 +16,4 @@ Een pakket van een andere distributie nodig? `distrobox create` draait Ubuntu, A
 Is de stijl van Sterenn OS weg? `ujust reset-cosmic-theme` zet hem terug.
 `ujust install-cli-tools` voegt handige programma’s voor de terminal toe.
 Wissel tussen het donkere en het lichte thema met `ujust toggle-dark-mode`.
-De handleiding van Sterenn OS staat online: [documentatie](@DOCS@)
 **Een bug gevonden?** `ujust report-bug` opent een bugmelding waarin de systeemgegevens al zijn ingevuld.
-Zet dit welkomstbericht uit met `uwelcome toggle`.

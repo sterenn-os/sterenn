@@ -8,18 +8,20 @@ use std::path::PathBuf;
 
 /// The child's file, under its home folder
 pub const STATE: &str = ".local/state/sterenn/missions.json";
-/// The most bytes read of it: a few hundred are written
+/// The largest one read, in bytes: a few hundred are written
 pub const MOST: u64 = 16 * 1024;
 
-/// A constellation of the missions: the edition's star, its name, and its
-/// missions' ids and titles, in their order (missions_data.rs has the rest
-/// of what the child reads), and what the child's page in Parental controls
-/// says of one star lit and of more: a sentence per constellation, so that
-/// each language can put the name in its own words
+/// A constellation of the missions
 pub struct Figure {
+    /// The edition's star
     pub star: &'static str,
     pub name: &'static str,
+    /// The missions' ids and titles, in their order. The rest of what the
+    /// child reads is in missions_data.rs
     pub missions: &'static [(&'static str, &'static str)],
+    /// What the child's page in Parental controls says of one star lit,
+    /// then of more. Each constellation has its own sentences, so that each
+    /// language can put the name in its own words
     pub lit: [&'static str; 2],
 }
 

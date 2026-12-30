@@ -77,6 +77,7 @@ on:
       - 'tests/helpers/**'
       - 'tests/shell-mutants.*'
       - 'tests/check-scripts.sh'
+      - 'tests/check-welcome.py'
       - 'tests/check-start-watch.sh'
       - 'tests/check-update-versions.sh'
       - 'tests/check-release-steps.py'
