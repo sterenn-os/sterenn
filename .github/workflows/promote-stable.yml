@@ -6,7 +6,7 @@
 # (docs/maintaining.md, "Recall a stable").
 #
 # sterenn and sterenn-nvidia move together, once each one passed an update
-# test and its install from the live ISO, and sterenn the journeys of a
+# test, and sterenn its install from the live ISO and the journeys of a
 # family (journeys.yml). The tags are copied by digest, so the signature made
 # by build.yml stays valid. Then the tested ISO goes online, the release notes
 # are written and the website follows.
@@ -363,7 +363,7 @@ jobs:
   # machines as from a USB stick, before stable moves: people install with
   # it. Published below once stable has moved. With a tag given by hand, it
   # is only tested: its provenance would not name that tag, which chose the
-  # images inside. build-live-iso.yml then builds the one to publish.
+  # image inside. build-live-iso.yml then builds the one to publish.
   iso:
     name: Live ISO
     needs: pick

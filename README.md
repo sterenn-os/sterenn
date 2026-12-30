@@ -60,8 +60,8 @@ can promote a newer build sooner, after the same tests.
 `ujust switch-channel testing` (or `dev`) to get changes sooner.
 
 **NVIDIA graphics cards** (GTX 16xx, RTX 20xx and newer): use the
-`sterenn-nvidia` image, which ships NVIDIA's driver. The installer
-chooses it by itself. From an installed system:
+`sterenn-nvidia` image, which ships NVIDIA's driver. After the
+installation, First steps and Control Center offer it, or in a terminal:
 
 ```bash
 ujust enroll-secure-boot-key   # only if Secure Boot is on

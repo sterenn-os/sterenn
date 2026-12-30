@@ -19,11 +19,6 @@ RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=.,target=/app \
     && FOLLOW_TAG="${FOLLOW_TAG}" EMBEDDED_TAG="${EMBEDDED_TAG}" /app/configure_live_iso.sh \
     && dnf clean all
 
-# An image from before this file: a recall can go back to one
-RUN --mount=type=bind,from=repository,source=system_files/usr/share/sterenn,target=/app \
-    [ -e /usr/share/sterenn/nvidia-oldest-card ] \
-    || install -Dm 0644 /app/nvidia-oldest-card /usr/share/sterenn/nvidia-oldest-card
-
 COPY container/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
 RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=container,target=/app \
     /app/boot-files.sh

@@ -8,7 +8,6 @@
 #     installer's layout. With 4 GB of memory and 2 processors
 #   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone, the
 #     clock in local time, the ISO on a USB stick and "Basic Graphics Mode"
-#   NVIDIA=1: a card like NVIDIA's, the installer must choose its edition
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -246,16 +245,6 @@ bootloader --append="console=tty0 console=ttyS0,115200${WINDOWS:+ nomodeset}"
 # graphical installer a person uses boots it to the login screen
 xconfig --startxonboot
 poweroff
-
-# NVIDIA edition: the test cannot answer the blue screen that asks to enroll
-# the driver's Secure Boot key at the first boot, so withdraw the request,
-# once noted for the checks.
-%post --nochroot
-logs="\${ANA_INSTALL_PATH:-/mnt/sysroot}/var/log/anaconda"
-mkdir -p "\${logs}"
-mokutil --test-key /etc/pki/akmods/certs/akmods-ublue.der > "\${logs}/driver-key.txt" 2>&1 || :
-mokutil --revoke-import 2>/dev/null || :
-%end
 EOF
 # The installer shortcut runs liveinst, which restarts as root and starts
 # Anaconda's graphical interface in the live user's session, with
@@ -270,21 +259,6 @@ unset WAYLAND_DISPLAY DISPLAY
 anaconda-cleanup anaconda || true
 exec dbus-run-session -- anaconda --cmdline --kickstart=/root/ks.cfg
 EOF
-# The computer's devices as they are, and one more with NVIDIA=1: the oldest
-# card that its driver supports
-edition="$(vm /usr/libexec/sterenn-live-edition)" || error "sterenn-live-edition failed"
-[[ -z "${edition}" ]] || error "The installer would choose the NVIDIA edition without its card"
-if [[ -n "${NVIDIA:-}" ]]; then
-    vm 'set -e
-        card=/run/test-devices/0000:7f:00.0
-        mkdir -p "${card}"
-        for device in /sys/bus/pci/devices/*; do ln -s "$(readlink -f "${device}")" /run/test-devices/; done
-        echo 0x10de > "${card}/vendor"
-        echo 0x030000 > "${card}/class"
-        cp /usr/share/sterenn/nvidia-oldest-card "${card}/device"
-        mount --bind /run/test-devices /sys/bus/pci/devices'
-    [[ "$(vm /usr/libexec/sterenn-live-edition)" == -nvidia ]] || error "The installer does not see the NVIDIA card"
-fi
 vm 'cat > /root/ks.cfg' < "${WORK}/ks.cfg"
 vm 'cat > /root/install.sh && chmod +x /root/install.sh' < "${WORK}/install.sh"
 
@@ -414,12 +388,6 @@ vm 'tar -cz -C /tmp/anaconda-logs .' | tar -xz -C "${OUT}/anaconda" 2>/dev/null 
 # btrfs layout, no network spoke...), matched on VARIANT_ID in os-release
 grep -q "The 'sterenn' profile is detected" "${OUT}"/anaconda/anaconda.log 2>/dev/null \
     || error "The installer did not use the Sterenn OS profile: $(grep -ho "The '[^']*' profile is detected" "${OUT}"/anaconda/anaconda.log 2>/dev/null || echo 'anaconda.log missing')"
-# The driver's key waits for the blue screen with the NVIDIA edition only
-key="$(cat "${OUT}/anaconda/driver-key.txt" 2>/dev/null || true)"
-case "${NVIDIA:+nvidia} ${key}" in
-    "nvidia "*"already in the enrollment request"* | " "*"is not enrolled"*) ;;
-    *) error "The installer left the key of NVIDIA's driver in the wrong state${NVIDIA:+ for its edition}: ${key:-unknown}" ;;
-esac
 if vm 'findmnt -n -o SOURCE /run/rootfsbase' >/dev/null 2>&1; then
     fail "The live ISO booted again instead of the installed system"
 fi

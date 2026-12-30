@@ -953,7 +953,6 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-live-start` (`iso_files/live/`) | greetd's first session, in the live session | The language screen (`sterenn-tour --live-start`), then the desktop in the language chosen. The desktop in the system's language when the screen fails |
 | `sterenn-live-restart` (`iso_files/live/`) | The language screen opened from the welcome, through pkexec | Ends the trial session and runs greetd's first session again, in the new language |
 | `sterenn-live-keyboard` (`iso_files/live/`) | The `%pre` of the installer's `interactive-defaults.ks` | The keyboard chosen in the live session, as a kickstart line, for the installer |
-| `sterenn-live-edition` (`iso_files/live/`) | The `%pre` of the installer's `interactive-defaults.ks` | Which image the installer installs: `sterenn-nvidia` for a card that NVIDIA's driver supports, `sterenn` otherwise |
 | `50-sterenn-live.rules` (`iso_files/live/`, polkit) | The live session | The live user sets the language and keyboard, restarts the session, installs apps and starts the installer without a password prompt |
 
 The lint (`tests/lint.sh`) fails when one of `system_files/`'s units or

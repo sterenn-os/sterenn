@@ -1,25 +1,23 @@
 ---
 # Live ISO: boots into a COSMIC live session, from which the Anaconda installer
-# installs one of the two images in the ISO (no download needed): sterenn, or
-# sterenn-nvidia for an NVIDIA card. Built with osbuild's image-builder
-# (iso_files/container/build.sh).
-# It is then installed in virtual machines, once for each image
-# (tests/vm-iso-install-test.sh), and only published for download if both
-# installed systems start cleanly.
+# installs the sterenn image that the ISO holds (no download needed). Built
+# with osbuild's image-builder (iso_files/container/build.sh).
+# It is then installed in virtual machines (tests/vm-iso-install-test.sh),
+# and only published for download if the installed systems start cleanly.
 name: Build live ISO
 
 on:
-  # Run by hand on main: the ISO of the current stable images, published once
-  # tested. On another branch: that of the testing images, tested only.
+  # Run by hand on main: the ISO of the current stable image, published once
+  # tested. On another branch: that of the testing image, tested only.
   workflow_dispatch:
-  # promote-stable.yml, before stable moves: the ISO of the images about to be
+  # promote-stable.yml, before stable moves: the ISO of the image about to be
   # promoted, tested only. That workflow publishes it once stable has moved,
   # so the ISO always installs the current stable image, with its live
   # session as that image's commit has it.
   workflow_call:
     inputs:
       image_tag:
-        description: "Tag of the images put in the ISO (installed systems still follow stable)"
+        description: "Tag of the image put in the ISO (installed systems still follow stable)"
         type: string
         required: true
       attest:
@@ -41,7 +39,7 @@ env:
   # Installed systems follow this tag: stable from main, testing from a pull
   # request or another branch, which publish nothing
   FOLLOW_TAG: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing' }}
-  # The images put in the ISO: the followed tag's, or promote-stable.yml's
+  # The image put in the ISO: the followed tag's, or promote-stable.yml's
   IMAGE_TAG: ${{ inputs.image_tag || (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing') }}
   # output of build.yml, keep in sync
   IMAGE_NAME: "${{ github.event.repository.name }}"
@@ -60,33 +58,6 @@ concurrency:
 permissions: {}
 
 jobs:
-  # The images to install from the ISO, which always holds both: only sterenn
-  # for pull requests that do not touch NVIDIA, and those of Renovate, which
-  # move image-builder or the actions here.
-  images:
-    name: Pick the images
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      suffixes: ${{ steps.images.outputs.suffixes }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/actions
-
-      - name: Pick the images
-        id: images
-        uses: ./.github/actions/pr-images
-        with:
-          renovate: standard
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   build:
     name: Build live ISO
     runs-on: ubuntu-26.04
@@ -95,7 +66,7 @@ jobs:
       contents: read
       packages: read
     outputs:
-      images: ${{ steps.images.outputs.list }}
+      image: ${{ steps.image.outputs.image }}
 
     steps:
       - name: Install cosign
@@ -113,29 +84,22 @@ jobs:
         with:
           persist-credentials: false
 
-      # The images put in the ISO are signed with our key (cosign.pub): their
-      # digests checked here, and pulled by digest
-      - name: Get the images
-        id: images
+      # The image put in the ISO is signed with our key (cosign.pub): its digest
+      # checked here, and pulled by digest
+      - name: Get the image
+        id: image
         run: |
           set -euo pipefail
-          standard="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}"
-          for image in "${standard}" "${standard}-nvidia"; do
-            digest="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${image}:${IMAGE_TAG}")"
-            .github/scripts/retry.sh cosign verify --key cosign.pub "${image}@${digest}" >/dev/null
-            .github/scripts/retry.sh sudo podman pull --quiet "${image}@${digest}"
-            sudo podman tag "${image}@${digest}" "${image}:${IMAGE_TAG}"
-            version="$(sudo podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "${image}@${digest}")"
-            echo "${image}@${digest} ${version}" | tee -a images.txt
-          done
-          # Both are of one build: they share their layers, and move together.
-          # Between the two, a pull request's run fails too: start it again
-          [[ "$(cut -d ' ' -f 2 images.txt | sort -u | wc -l)" == 1 ]] \
-            || { echo "::error::The two images are not of the same version: run this again once both are published"; exit 1; }
+          name="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}"
+          digest="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${name}:${IMAGE_TAG}")"
+          image="${name}@${digest}"
+          .github/scripts/retry.sh cosign verify --key cosign.pub "${image}" >/dev/null
+          .github/scripts/retry.sh sudo podman pull --quiet "${image}"
+          sudo podman tag "${image}" "${name}:${IMAGE_TAG}"
           {
-            echo "list=$(cut -d ' ' -f 1 images.txt | paste -sd ' ')"
-            echo "version=${version}"
-          } >> "${GITHUB_OUTPUT}"
+            echo "image=${image}"
+            echo "version=$(sudo podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "${image}")"
+          } | tee -a "${GITHUB_OUTPUT}"
 
       # The live session's own files as the image's commit has them, so the
       # live session matches the system it installs (main's may already
@@ -145,25 +109,24 @@ jobs:
       - name: Live session files of the image
         if: env.FOLLOW_TAG == 'stable'
         env:
-          IMAGES: ${{ steps.images.outputs.list }}
+          IMAGE: ${{ steps.image.outputs.image }}
         run: |
           set -euo pipefail
-          image="${IMAGES%% *}"
-          revision="$(.github/scripts/read-image.sh "${image}" org.opencontainers.image.revision)"
+          revision="$(.github/scripts/read-image.sh "${IMAGE}" org.opencontainers.image.revision)"
           if [[ ! "${revision}" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::${image} has no revision label: its live session files are unknown"
+            echo "::error::${IMAGE} has no revision label: its live session files are unknown"
             exit 1
           fi
           .github/scripts/retry.sh git fetch --quiet --depth 1 origin "${revision}"
           if ! git cat-file -e FETCH_HEAD:iso_files/container/build.sh 2>/dev/null; then
-            echo "::notice::${image} is older than this way to build the ISO: main's live session files"
+            echo "::notice::${IMAGE} is older than this way to build the ISO: main's live session files"
             exit 0
           fi
           rm -rf iso_files
           git checkout --quiet FETCH_HEAD -- iso_files
           rm -rf iso_files/container
           git checkout --quiet HEAD -- iso_files/container
-          echo "Live session files of ${image} (${revision:0:7})"
+          echo "Live session files of ${IMAGE} (${revision:0:7})"
 
       # Ubuntu's AppArmor profile for bubblewrap also applies inside
       # containers, and refuses the mounts of image-builder's stages
@@ -172,19 +135,17 @@ jobs:
 
       - name: Build ISO
         env:
-          IMAGES: ${{ steps.images.outputs.list }}
-          VERSION: ${{ steps.images.outputs.version }}
+          IMAGE: ${{ steps.image.outputs.image }}
+          VERSION: ${{ steps.image.outputs.version }}
         run: |
           set -euo pipefail
           .github/scripts/retry.sh sudo podman pull --quiet "${IMAGE_BUILDER}"
-          standard="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}"
           sudo env FOLLOW_TAG="${FOLLOW_TAG}" IMAGE_BUILDER="${IMAGE_BUILDER}" \
-            iso_files/container/build.sh "${standard}:${IMAGE_TAG}" "${standard}-nvidia:${IMAGE_TAG}" \
-            "output/${ISO_NAME}.iso"
+            iso_files/container/build.sh "${IMAGE%@*}:${IMAGE_TAG}" "output/${ISO_NAME}.iso"
           sudo chown -R "$(id -u):$(id -g)" output
           # For the install test: the version that must start
           echo "${VERSION}" > "output/${ISO_NAME}.version"
-          echo "\`${ISO_NAME}.iso\` holds \`${IMAGES// /\` and \`}\`" >> "${GITHUB_STEP_SUMMARY}"
+          echo "\`${ISO_NAME}.iso\` holds \`${IMAGE}\`" >> "${GITHUB_STEP_SUMMARY}"
 
       # The ISO's checksum, for the attest job (runs from the default branch)
       - name: Checksum for the provenance
@@ -209,18 +170,17 @@ jobs:
           retention-days: 7
           overwrite: true
 
-      # What the ISO holds (SPDX): the packages of its images and what its live
+      # What the ISO holds (SPDX): the packages of its image and what its live
       # session adds. For the attest-sbom job, which signs it. Not for an
       # ISO that is only tested: a recall does not wait for it.
       - name: Write the SBOM
         if: "!inputs.image_tag || inputs.attest"
         env:
-          IMAGES: ${{ steps.images.outputs.list }}
+          IMAGE: ${{ steps.image.outputs.image }}
         run: |
           set -euo pipefail
           mkdir -p iso-sbom
-          read -ra images <<< "${IMAGES}"
-          python3 -I .github/scripts/iso-sbom.py "output/${ISO_NAME}.iso" "iso-sbom/${ISO_NAME}.iso.spdx.json" "${images[@]}"
+          python3 -I .github/scripts/iso-sbom.py "output/${ISO_NAME}.iso" "${IMAGE}" "iso-sbom/${ISO_NAME}.iso.spdx.json"
 
       - name: Upload the SBOM
         if: "!inputs.image_tag || inputs.attest"
@@ -233,7 +193,7 @@ jobs:
           overwrite: true
 
       # Also uploaded on pull requests, so that the ISO can be tested before
-      # merging. Kept a week: the published ISO is on R2 (about 6 GB)
+      # merging. Kept a week: the published ISO is on R2 (about 5 GB)
       - name: Upload ISO to Job Artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -340,12 +300,12 @@ jobs:
 
   # Installs the ISO in a virtual machine, as a person would from a USB stick,
   # boots the installed system and checks it (tests/vm-iso-install-test.sh).
-  # Once for each edition: with a card that looks like NVIDIA's, the installer
-  # must choose the NVIDIA one. The public download is only replaced by an ISO
-  # that passed.
+  # Twice: on an encrypted disk, its passphrase typed at start, and beside a
+  # Windows disk, from a USB stick. The public download is only replaced by an
+  # ISO that passed both.
   install_test:
-    name: Install test${{ matrix.image_suffix && format(' ({0})', matrix.image_suffix) || '' }}
-    needs: [images, build]
+    name: Install test (${{ matrix.disk }})
+    needs: build
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
@@ -353,9 +313,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image_suffix: ${{ fromJSON(needs.images.outputs.suffixes) }}
-    env:
-      EDITION: ${{ github.event.repository.name }}${{ matrix.image_suffix && format('-{0}', matrix.image_suffix) || '' }}
+        disk: [encrypted, windows]
 
     steps:
       - name: Maximize build space
@@ -384,17 +342,11 @@ jobs:
         id: install-test
         timeout-minutes: 120
         env:
-          # The virtual machine has no NVIDIA GPU for these to work with
-          EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
-          # One of the two installs on an encrypted disk, the passphrase typed
-          # at start: the one every pull request of the ISO runs. The other
-          # has Windows on a second disk, and starts from a USB stick.
-          ENCRYPT: ${{ matrix.image_suffix != 'nvidia' && '1' || '' }}
-          WINDOWS: ${{ matrix.image_suffix == 'nvidia' && '1' || '' }}
-          NVIDIA: ${{ matrix.image_suffix == 'nvidia' && '1' || '' }}
+          ENCRYPT: ${{ matrix.disk == 'encrypted' && '1' || '' }}
+          WINDOWS: ${{ matrix.disk == 'windows' && '1' || '' }}
         run: |
           # The image installed systems follow
-          follow="${IMAGE_REGISTRY,,}/${EDITION,,}:${FOLLOW_TAG}"
+          follow="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${FOLLOW_TAG}"
           EXPECTED_VERSION="$(< "output/${ISO_NAME}.version")"
           export EXPECTED_VERSION
           tests/vm-iso-install-test.sh "output/${ISO_NAME}.iso" "${follow}" "${RUNNER_TEMP}/iso-install-test"
@@ -404,11 +356,11 @@ jobs:
         uses: ./.github/actions/vm-test-results
         with:
           dir: ${{ runner.temp }}/iso-install-test
-          name: iso-install-test-${{ env.EDITION }}
-          title: Live ISO install of ${{ env.EDITION }}
+          name: iso-install-test-${{ matrix.disk }}
+          title: Live ISO install (${{ matrix.disk }})
 
   # Public download for the website (.github/scripts/upload-iso.sh): the ISO,
-  # once attested and installed in both editions. Runs by hand on the default
+  # once attested and installed. Runs by hand on the default
   # branch only: pull requests do not publish, and promote-stable.yml
   # publishes its ISO itself once stable has moved. In a
   # job of its own: the signing key and the R2 keys (the "release"
@@ -450,10 +402,8 @@ jobs:
 
       - name: Check that stable is still the version of the ISO
         env:
-          IMAGES: ${{ needs.build.outputs.images }}
-        run: |
-          read -ra images <<< "${IMAGES}"
-          .github/scripts/still-stable.sh "${images[@]}"
+          IMAGE: ${{ needs.build.outputs.image }}
+        run: .github/scripts/still-stable.sh "${IMAGE}"
 
       - name: Upload ISO to Cloudflare R2
         env:
@@ -527,7 +477,7 @@ jobs:
   # own run)
   report:
     name: Report the result
-    needs: [images, build, attest, attest-sbom, install_test, publish, release-files]
+    needs: [build, attest, attest-sbom, install_test, publish, release-files]
     if: always() && github.event_name != 'pull_request' && !inputs.image_tag
     runs-on: ubuntu-26.04
     timeout-minutes: 10

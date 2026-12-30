@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Writes the SBOM (SPDX) of the live ISO: the signed SBOMs of the images it
-can install, what they share listed once, and what the finished ISO holds
-beside them:
+"""Writes the SBOM (SPDX) of a live ISO: the signed SBOM of the image it
+installs, and what the finished ISO holds beside that image:
 
-- the RPM packages of its live session that the images lack, or have in
+- the RPM packages of its live session that the image lacks, or has in
   another version.
 - its Flatpak apps and their runtimes.
 - its boot loader, as its own files name it (their SBAT section).
 
-Usage: iso-sbom.py <file.iso> <output.spdx.json> <image>@<digest>...
+Usage: iso-sbom.py <file.iso> <image>@<digest> <output.spdx.json>
        iso-sbom.py --self-test
 Needs sudo, to mount the ISO read-only, and cosign. IMAGE_BUILDER
 names the tool that built the ISO (<image>:<version>@<digest>).
@@ -131,60 +130,15 @@ def relation(one, kind, other):
     return {"spdxElementId": one, "relationshipType": kind, "relatedSpdxElement": other}
 
 
-def described(sbom, image):
-    """The id of the image that its SBOM describes, which gets its address"""
-    [root] = [each["relatedSpdxElement"] for each in sbom["relationships"] if each["relationshipType"] == "DESCRIBES"]
-    [package] = [each for each in sbom["packages"] if each["SPDXID"] == root]
-    package["externalRefs"] = [{"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl",
-                                "referenceLocator": image_address(*image.split("@"))}]
-    return root
-
-
-def together(sboms):
-    """The SBOMs of several images as one: a package that two of them hold is
-    listed once, and each image keeps its relations to it"""
-    whole, known, used = sboms[0], {}, set()
-    packages, relations, licenses = [], {}, {}
-    for sbom in sboms:
-        ids = {"SPDXRef-DOCUMENT": "SPDXRef-DOCUMENT"}
-        for package in sbom["packages"]:
-            same = json.dumps({key: value for key, value in package.items() if key != "SPDXID"}, sort_keys=True)
-            if same not in known:
-                name, number = package["SPDXID"], 2
-                while name in used:
-                    name, number = f"{package['SPDXID']}-{number}", number + 1
-                used.add(name)
-                known[same] = name
-                packages.append(package | {"SPDXID": name})
-            ids[package["SPDXID"]] = known[same]
-        for each in sbom["relationships"]:
-            # (those to a file that the SBOM does not list go: sbom_additions.valid)
-            if {each["spdxElementId"], each["relatedSpdxElement"]} <= ids.keys():
-                moved = each | {"spdxElementId": ids[each["spdxElementId"]], "relatedSpdxElement": ids[each["relatedSpdxElement"]]}
-                relations[json.dumps(moved, sort_keys=True)] = moved
-        for each in sbom.get("hasExtractedLicensingInfos", []):
-            licenses.setdefault(each["licenseId"], each)
-    return whole | {"packages": packages, "relationships": list(relations.values()),
-                    "hasExtractedLicensingInfos": list(licenses.values())}
-
-
-def document(sboms, iso, checksum, images, rows, apps, loaders):
-    """The SBOM of the ISO, from those of its images, and the names of what
-    it adds"""
-    for sbom, image in zip(sboms, images, strict=True):
-        described(sbom, image)
-    sbom = together(sboms)
-    roots = [each["relatedSpdxElement"] for each in sbom["relationships"] if each["relationshipType"] == "DESCRIBES"]
-    versions = {each["versionInfo"] for each in sbom["packages"] if each["SPDXID"] in roots}
-    if len(roots) != len(images) or len(versions) != 1:
-        sys.exit(f"Not one version of {len(images)} images: {roots}, {versions}")
+def document(sbom, iso, checksum, image, rows, apps, loaders):
+    """The SBOM of the ISO, from the image's, and the names of what it adds"""
     known, distro = rpms_of(sbom)
     ours = [row for row in rows if (row["NAME"], f"{row['VERSION']}-{row['RELEASE']}", row["ARCH"]) not in known]
     if INSTALLER not in {row["NAME"] for row in ours}:
         sys.exit(f"{INSTALLER} is not among the packages that the live session adds")
     # Far too many: the two lists do not write the same package the same way
     if len(ours) > len(rows) / 2:
-        sys.exit(f"{len(ours)} of the live session's {len(rows)} packages are not in the images' SBOMs")
+        sys.exit(f"{len(ours)} of the live session's {len(rows)} packages are not in the image's SBOM")
     if not apps or not loaders:
         sys.exit(f"No {'boot loader' if apps else 'Flatpak app'} found in {iso}")
 
@@ -195,10 +149,15 @@ def document(sboms, iso, checksum, images, rows, apps, loaders):
     for package in added:
         package["SPDXID"] = package["SPDXID"].replace("Sterenn", "Live")
 
+    # The image itself, which the SBOM describes, with its address
+    [root] = [each["relatedSpdxElement"] for each in sbom["relationships"] if each["relationshipType"] == "DESCRIBES"]
+    [described] = [each for each in sbom["packages"] if each["SPDXID"] == root]
+    described["externalRefs"] = [{"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl",
+                                  "referenceLocator": image_address(*image.split("@"))}]
     whole = {
         "SPDXID": "SPDXRef-ISO",
         "name": iso,
-        "versionInfo": versions.pop(),
+        "versionInfo": described["versionInfo"],
         "supplier": "Organization: Sterenn OS",
         "downloadLocation": f"https://download.sterenn-os.org/{iso}",
         "checksums": [{"algorithm": "SHA256", "checksumValue": checksum}],
@@ -208,8 +167,7 @@ def document(sboms, iso, checksum, images, rows, apps, loaders):
         "licenseDeclared": "NOASSERTION",
         "copyrightText": "NOASSERTION",
     }
-    relations = [relation("SPDXRef-DOCUMENT", "DESCRIBES", "SPDXRef-ISO")]
-    relations += [relation("SPDXRef-ISO", "CONTAINS", root) for root in roots]
+    relations = [relation("SPDXRef-DOCUMENT", "DESCRIBES", "SPDXRef-ISO"), relation("SPDXRef-ISO", "CONTAINS", root)]
     relations += [relation("SPDXRef-ISO", "CONTAINS", package["SPDXID"]) for package in added[:-1]]
     relations.append(relation(added[-1]["SPDXID"], "BUILD_TOOL_OF", "SPDXRef-ISO"))
     creation = sbom["creationInfo"]
@@ -261,8 +219,8 @@ def image_sbom(image):
 def main():
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
-    iso, output, images = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
-    sboms = [image_sbom(image) for image in images]
+    iso, image, output = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+    sbom = image_sbom(image)
     with iso.open("rb") as file:
         checksum = hashlib.file_digest(file, "sha256").hexdigest()
     with mounted(iso) as (disc, live):
@@ -274,10 +232,10 @@ def main():
         # Only root can read these files
         loaders = boot_loader(subprocess.run(["sudo", "cat", file], stdout=subprocess.PIPE, check=True).stdout
                               for file in (disc / "EFI/BOOT").iterdir() if file.suffix.lower() == ".efi")
-    whole, added = document(sboms, iso.name, checksum, images, installed(listed), apps, loaders)
+    whole, added = document(sbom, iso.name, checksum, image, installed(listed), apps, loaders)
     output.write_text(json.dumps(whole, separators=(",", ":")), encoding="utf-8")
     size = output.stat().st_size
-    print(f"{output.name}: {len(whole['packages'])} packages, {size / 1e6:.1f} MB. Beside {' and '.join(images)}:")
+    print(f"{output.name}: {len(whole['packages'])} packages, {size / 1e6:.1f} MB. Beside {image}:")
     print("\n".join(f"  {package['name']} {package['versionInfo']}" for package in added))
     if size > MAX_BYTES:
         sys.exit(f"{output.name} is over the {MAX_BYTES / 1e6:.0f} MB that GitHub attests")
@@ -331,19 +289,8 @@ def self_test():
     assert [app[2:] for app in apps] == [("146.0.1", "0a" * 32), ("25.08", "0a" * 32)], apps
     assert loaders == [("grub2", "2.12-40.fc45"), ("shim", "15.8-3")], loaders
 
-    # The other edition: a package more, one under an id that the first image
-    # gives to something else, the rest the same
-    other = json.loads(json.dumps(base))
-    other["packages"][2] = listed(2, "pkg:cargo/zbus@5.1.0")
-    other["packages"][3]["name"] = "ghcr.io/sterenn-os/sterenn-nvidia"
-    other["packages"].append(listed(3, address("nvidia-driver", "620.85-1.fc45", "upstream=nvidia-driver-620.85-1.fc45")))
-    for sbom in (base, other):
-        sbom["relationships"] += [relation("SPDXRef-Root", "CONTAINS", each["SPDXID"]) for each in sbom["packages"]
-                                  if each["SPDXID"] != "SPDXRef-Root"]
-
     def made(rows, some_apps=apps, some_loaders=loaders):
-        return document(json.loads(json.dumps([base, other])), "a.iso", "ab" * 32,
-                        ["ghcr.io/sterenn-os/sterenn@sha256:cd", "ghcr.io/sterenn-os/sterenn-nvidia@sha256:ef"],
+        return document(json.loads(json.dumps(base)), "a.iso", "ab" * 32, "ghcr.io/sterenn-os/sterenn@sha256:cd",
                         rows, some_apps, some_loaders)
     whole, added = made(same + new)
     names = [package["name"] for package in added]
@@ -354,16 +301,7 @@ def self_test():
     assert added[1]["versionInfo"] == "2:1.15-2.fc45", added[1]
     # What it adds is written as the image's packages are
     assert {(INSTALLER, "45.23-1.fc45", "x86_64")} < rpms_of(whole)[0], rpms_of(whole)
-    assert len({package["SPDXID"] for package in whole["packages"]}) == len(whole["packages"]) == 15
-    # Each edition with its own packages, and those of both
-    by_id = {package["SPDXID"]: package for package in whole["packages"]}
-    held = {by_id[root]["name"].rsplit("/", 1)[1]: {
-        purls(by_id[each["relatedSpdxElement"]])[0].split("?")[0] for each in whole["relationships"]
-        if each["relationshipType"] == "CONTAINS" and each["spdxElementId"] == root}
-        for root in by_id if by_id[root]["name"].startswith("ghcr.io/")}
-    shared = {"pkg:rpm/fedora/libstdc%2B%2B@16.2.1-3.fc45", "pkg:rpm/fedora/openssl-libs@4.0.3-1.fc45"}
-    assert held == {"sterenn": shared | {"pkg:cargo/serde@1.0.230"}, "sterenn-nvidia": shared | {
-        "pkg:cargo/zbus@5.1.0", "pkg:rpm/fedora/nvidia-driver@620.85-1.fc45"}}, held
+    assert len({package["SPDXID"] for package in whole["packages"]}) == len(whole["packages"]) == 12
     assert [each["relatedSpdxElement"] for each in whole["relationships"] if each["relationshipType"] == "DESCRIBES"] == ["SPDXRef-ISO"]
     assert "SPDXRef-File-usr-bin-a" not in json.dumps(whole["relationships"])
     assert whole["packages"][0]["checksums"][0]["checksumValue"] == "ab" * 32 and whole["hasExtractedLicensingInfos"]
@@ -376,7 +314,7 @@ def self_test():
         except SystemExit:
             continue
         raise AssertionError(f"accepted: {what}")
-    print(f"iso-sbom: {len(names)} pieces beside the images")
+    print(f"iso-sbom: {len(names)} pieces beside the image")
 
 
 if __name__ == "__main__":

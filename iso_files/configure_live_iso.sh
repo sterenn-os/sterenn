@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Turns the Sterenn OS image into a live session with the Anaconda installer
 # (iso_files/container/Containerfile). It runs in the live image only. The
-# installed system is one of the two unmodified ghcr.io images in the ISO.
+# installed system is the unmodified ghcr.io image in the ISO.
 # /app: the iso_files folder. FOLLOW_TAG: the tag that installed systems
-# follow. EMBEDDED_TAG: that of the images in the ISO, the same except when
+# follow. EMBEDDED_TAG: that of the image in the ISO, the same except when
 # promote-stable.yml tests a version before stable moves to it.
 # Adapted from projectbluefin/iso (iso_files/configure_iso_anaconda.sh).
 
@@ -218,22 +218,14 @@ if [[ "${live_start}" != start-cosmic ]]; then
     grep -q '"io.github.sterenn_os.Tools"' "${DOCK}"
 fi
 
-# Install one of the two images in the ISO (no download needed): the NVIDIA
-# edition for a card that its driver supports, sterenn otherwise. A %pre
-# writes the line, read by the include right after it.
-install -D -m 0755 /app/live/sterenn-live-edition.sh /usr/libexec/sterenn-live-edition
+# Install the image embedded in the ISO (no download needed), then point the
+# deployment at the registry so that `bootc upgrade` pulls updates from GHCR.
 mkdir -p /usr/share/anaconda/post-scripts
 tee -a /usr/share/anaconda/interactive-defaults.ks <<EOF
-%pre
-edition="\$(/usr/libexec/sterenn-live-edition)" || edition=""
-echo "ostreecontainer --url=$IMAGE_REF\${edition}:$EMBEDDED_TAG --transport=containers-storage --no-signature-verification" \\
-    > /tmp/sterenn-installer-image.ks
-%end
-%include /tmp/sterenn-installer-image.ks
+ostreecontainer --url=$IMAGE_REF:$EMBEDDED_TAG --transport=containers-storage --no-signature-verification
 %include /usr/share/anaconda/post-scripts/install-configure-upgrade.ks
 %include /usr/share/anaconda/post-scripts/disable-fedora-flatpak.ks
 %include /usr/share/anaconda/post-scripts/install-flatpaks.ks
-%include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
 EOF
 
 # The installer starts with the keyboard chosen on the language screen: it
@@ -280,13 +272,9 @@ fi
 %end
 EOF
 
-# The installed system then follows its image in the registry, so that
-# `bootc upgrade` pulls updates from GHCR. It says itself which one it is.
 tee /usr/share/anaconda/post-scripts/install-configure-upgrade.ks <<EOF
 %post --erroronfail
-set -eu
-name="\$(jq -er '."image-name"' /usr/share/ublue-os/image-info.json)"
-bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry "${IMAGE_REF%/*}/\${name}:$FOLLOW_TAG"
+bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $IMAGE_REF:$FOLLOW_TAG
 %end
 EOF
 
@@ -310,41 +298,6 @@ ls "${target}/var/lib/flatpak/app"
 %end
 %post
 restorecon -R /var/lib/flatpak || :
-%end
-EOF
-
-# NVIDIA edition: queue the Universal Blue akmods key (it signs the NVIDIA
-# modules) for enrollment. With Secure Boot on, the firmware's MOK manager asks
-# to confirm it on the first reboot (password "sterennos", the same as
-# `ujust enroll-secure-boot-key`). With Secure Boot off, nothing is queued
-# and no blue screen shows up. The password is not a secret: it only
-# confirms, once, at the machine itself, that the key was queued on purpose.
-tee /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks <<'EOF'
-%post --erroronfail --nochroot
-set -eu
-readonly ENROLLMENT_PASSWORD="sterennos"
-readonly SECUREBOOT_KEY="/etc/pki/akmods/certs/akmods-ublue.der"
-if ! grep -q '"image-name": "sterenn-nvidia"' "${ANA_INSTALL_PATH:-/mnt/sysroot}/usr/share/ublue-os/image-info.json"; then
-    echo "Not the NVIDIA edition. Skipping key enrollment."
-    exit 0
-fi
-if [[ ! -d /sys/firmware/efi ]]; then
-    echo "EFI mode not detected. Skipping key enrollment."
-    exit 0
-fi
-# Secure Boot off: the driver loads without the key, so do not show the
-# blue screen for nothing (`ujust enroll-secure-boot-key` before turning
-# Secure Boot on)
-if ! mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then
-    echo "Secure Boot is off. Skipping key enrollment."
-    exit 0
-fi
-if [[ ! -f "${SECUREBOOT_KEY}" ]]; then
-    echo "Secure Boot key not found: ${SECUREBOOT_KEY}"
-    exit 0
-fi
-mokutil --timeout -1 || :
-echo -e "${ENROLLMENT_PASSWORD}\n${ENROLLMENT_PASSWORD}" | mokutil --import "${SECUREBOOT_KEY}" || :
 %end
 EOF
 

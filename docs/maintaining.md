@@ -86,8 +86,9 @@ Before `stable` moves, for each image:
   (`tests/vm-family.sh`), and three children's parental rules (web filter,
   apps validated by a parent, screen time, bedtime) must still apply after the
   update and after going back.
-- The live ISO is built from the new images. The installer installs this one
-  from it in a virtual machine, which must then start.
+
+The live ISO is built from the new `sterenn` image, installed in virtual
+machines with the installer and started.
 
 A family's journeys (`journeys.yml`) also run on `sterenn`, in English and in
 French: a first login, a child's account and its day, a backup and so on, by
@@ -286,21 +287,20 @@ build or the tests is not listed. The Full Changelog link covers it.
 
 ## Live ISO
 
-One ISO holds both images, `sterenn` and `sterenn-nvidia`. They share most of
-their layers. The live session is `sterenn`'s. The installer installs
-`sterenn-nvidia` when the computer has a card that NVIDIA's driver supports
-(`sterenn-live-edition`), and `sterenn` otherwise.
+The ISO starts a live session of `sterenn`, and its installer installs that
+image. On a computer with a card that NVIDIA's driver supports, the tour and
+Control Center then offer to move to `sterenn-nvidia`.
 
 `build-live-iso.yml` builds it with osbuild's image-builder, from
 `iso_files/container/` and with the live session files (`iso_files/`) of the
-commit the images were built from, then installs it in virtual machines, once
-for each image. `promote-stable.yml` runs it on the images about to become
-`stable` and uploads the ISO to Cloudflare R2 once `stable` has moved.
+commit the image was built from, then installs it in two virtual machines.
+`promote-stable.yml` runs it on the image about to become `stable` and
+uploads the ISO to Cloudflare R2 once `stable` has moved.
 
 - **By hand on `main`**, it rebuilds the ISO of the current `stable` and
-  puts it online if both installed systems start.
+  puts it online if the installed systems start.
 - **By hand on another branch**, made from `main`, it puts the `testing`
-  images in the ISO, with the branch's `iso_files/`, installs it the same
+  image in the ISO, with the branch's `iso_files/`, installs it the same
   way and publishes nothing. It stays for a week in the run's artifacts, to
   try it on a computer: `gh workflow run build-live-iso.yml --ref <branch>`.
 - The bucket must stay under **10 GB**, R2's free tier. Over 9.5 GB, the
@@ -309,8 +309,8 @@ for each image. `promote-stable.yml` runs it on the images about to become
 - The release of each `stable` holds the signed checksum, the build
   provenance and the SBOM of its ISO (`.github/scripts/release-files.sh`).
   They stay there once a newer ISO has replaced the one online.
-- The ISO's SBOM (`.github/scripts/iso-sbom.py`) joins the signed ones of its
-  two images with what is read from the finished ISO: the packages its live
+- The ISO's SBOM (`.github/scripts/iso-sbom.py`) is the signed one of the image
+  it installs, with what is read from the finished ISO: the packages its live
   session adds, its Flatpak apps and its boot loader. The build fails when one
   of them is not found there. To check that an ISO is the one an SBOM
   was written for:
@@ -329,13 +329,10 @@ for each image. `promote-stable.yml` runs it on the images about to become
   `R2_BUCKET`, run this workflow by hand, then run the website workflow.
   Once the website links to the new bucket, delete the old one within a few
   days: the 10 GB free tier counts every bucket of the account.
-- image-builder takes a single image to install, so `build.sh` adds the
-  second one to the manifest that it writes. It stops when a new version of
-  image-builder writes that manifest in another way. Its new versions are major
-  ones: Renovate proposes them, a person merges them.
+- New versions of image-builder are major ones: Renovate proposes them, a
+  person merges them.
 - **To go back** to an ISO of each image, made with the tool used before:
-  revert the pull request "ISO: Build one ISO for both editions with
-  image-builder", which holds the publishing and the website too.
+  revert the pull request "ISO: Build one ISO with image-builder", which holds the publishing and the website too.
 - **A version from before the single ISO** has a website with a second
   download, for NVIDIA, whose file is gone. After a recall to one, that button
   fails until the next promotion: deploy the website by hand from a branch
