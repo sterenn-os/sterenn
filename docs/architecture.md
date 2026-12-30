@@ -611,7 +611,9 @@ and on Chrome): a failed download starts again by itself while the browser
 can resume it. A large file goes to the engine as soon as the browser
 knows its size and the engine checked that the site gives it the same file
 in parts, then the browser drops its own copy (a file the engine already
-has on its way goes on there, once). Every download of the browser shows
+has on its way goes on there, once). The extension offers the files of
+100 MB and more, and the engine leaves to the browser those under the
+minimum size chosen in the window. Every download of the browser shows
 in the list (`downloads_browsers.rs`). The extension reaches no page and
 sends no cookie. It speaks native messaging to `sterenn-downloads-relay`,
 which Sterenn OS puts in the browser's own folder at login with its card,

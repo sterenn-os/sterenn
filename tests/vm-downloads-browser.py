@@ -4,13 +4,13 @@ machine as the test user, once Firefox (Flatpak) ran once: Firefox starts
 headless on a profile of its own with the Sterenn Download Manager
 extension (the signed one its policies install, removable as the theme and
 uBlock, or one packed from the sources for the session), and downloads from
-a web server of the machine a small file (its line shows: the relay reached
+a web server of the machine: a small file (its line shows: the relay reached
 the engine from Firefox's sandbox), a file cut on the way (the extension
-resumes it), a large file (the engine takes it over: it arrives whole and
-once) and, with "Private windows too" on, a file from a private window (it
-shows, then leaves no trace). The extension's button counts the large file
-and opens the Downloads window, once however often it is pressed. Prints
-"all arrived", else what went wrong.
+resumes it), a large file under the minimum size chosen (it stays in
+Firefox), a large file (the engine takes it over, whole and once) and one
+from a private window, let in (it shows, then leaves no trace). The button
+counts the large file and opens one Downloads window. Prints "all arrived",
+else what went wrong.
 
 Usage: vm-downloads-browser.py EXTENSION.xpi|installed [FIREFOX COMMAND...]
        (installed: the policies' own, Firefox's Flatpak by default)
@@ -46,9 +46,10 @@ MIB = 2**20
 BLOCK = os.urandom(MIB)
 SMALL = "sterenn-browser-small.dat"
 AGAIN = "sterenn-browser-again.dat"
+KEPT = "sterenn-browser-kept.iso"
 LARGE = "sterenn-browser-large.iso"
 PRIVATE = "sterenn-browser-private.dat"
-SIZES = {SMALL: MIB, AGAIN: 20 * MIB, LARGE: 150 * MIB, PRIVATE: 20 * MIB}
+SIZES = {SMALL: MIB, AGAIN: 20 * MIB, KEPT: 150 * MIB, LARGE: 150 * MIB, PRIVATE: 20 * MIB}
 # The server's paths: anything else is not found
 PATHS = {"/" + name: name for name in SIZES}
 # Bytes a second on each connection: Firefox slower than the engine, so
@@ -483,6 +484,7 @@ def check(extension, command, port, log):
         if shown.get("area") != "nav-bar" or shown.get("off"):
             raise Failed("the extension's button is not on in the toolbar: %s" % shown)
         counted(marionette, "", 15, "Nothing downloads")
+        stays(visit)
         # Large: the engine takes it over, and the button counts it
         visit(LARGE)
         counted(marionette, "1", 60, "The engine downloads the large file")
@@ -519,6 +521,28 @@ def check(extension, command, port, log):
 
 def browsers(snapshot):
     return {browser.get("id"): browser for browser in snapshot.get("browsers", [])}
+
+
+def stays(visit):
+    """A large file under the minimum size chosen: Firefox downloads it"""
+
+    def line(state):
+        return next((item for item in state.get("items", []) if item.get("name") == KEPT), None)
+
+    def under_way(state):
+        item = line(state)
+        return item if item and item.get("got", 0) > 2 * BROWSER_PACE else None
+
+    ask({"do": "set", "minimum": 500_000_000})
+    try:
+        visit(KEPT)
+        item = watch(under_way, 60, "The file under the minimum size does not download")
+        if item.get("mirror") is not True:
+            raise Failed("the engine took a file under the minimum size: %s" % item)
+        ask({"do": "stop", "id": item["id"]})
+        watch(lambda state: not line(state), 30, "The file under the minimum size did not stop")
+    finally:
+        ask({"do": "set", "minimum": 100_000_000})
 
 
 def private_window(marionette, visit):

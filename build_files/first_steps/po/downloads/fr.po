@@ -142,7 +142,7 @@ msgid "Search"
 msgstr "Rechercher"
 
 msgid "Nothing found for “{}”."
-msgstr "Rien trouvé pour « {} »."
+msgstr "Aucun résultat pour « {} »."
 
 msgid "Their name or their site contains “{}”."
 msgstr "Leur nom ou leur site contient « {} »."
@@ -163,7 +163,7 @@ msgid "Starting…"
 msgstr "Démarrage…"
 
 msgid "This link has expired. Paste a new link from its site: it resumes from here."
-msgstr "Ce lien a expiré. Collez un nouveau lien venu de son site : le téléchargement reprendra d’ici."
+msgstr "Ce lien a expiré. Collez un nouveau lien du même site : le téléchargement reprendra où il en était."
 
 msgid "Not enough room on this computer: {} missing."
 msgstr "Pas assez de place sur cet ordinateur : il manque {}."
@@ -181,7 +181,7 @@ msgid "The connection to this site could not be checked: nothing was downloaded.
 msgstr "La connexion à ce site n’a pas pu être vérifiée : rien n’a été téléchargé."
 
 msgid "The site kept failing. Try again later."
-msgstr "Le site n’a pas cessé d’échouer. Réessayez plus tard."
+msgstr "Le site ne répond pas correctement. Réessayez plus tard."
 
 msgid "The file could not be written in your Downloads folder."
 msgstr "Le fichier n’a pas pu être écrit dans votre dossier Téléchargements."
@@ -193,7 +193,7 @@ msgid "The download stopped. Try again."
 msgstr "Le téléchargement s’est arrêté. Réessayez."
 
 msgid "No longer where it arrived"
-msgstr "N’est plus là où il est arrivé"
+msgstr "Introuvable dans son dossier"
 
 msgid "Pause"
 msgstr "Mettre en pause"
@@ -253,7 +253,7 @@ msgid "Technical details"
 msgstr "Détails techniques"
 
 msgid "Parts at once"
-msgstr "Parties à la fois"
+msgstr "Parties simultanées"
 
 msgid "Resumes after a cut"
 msgstr "Reprend après une coupure"
@@ -283,7 +283,7 @@ msgid "While a file is downloading."
 msgstr "Pendant un téléchargement."
 
 msgid "How files are handled"
-msgstr "Comment les fichiers sont traités"
+msgstr "Internet et mise en veille"
 
 msgid "The list"
 msgstr "La liste"
@@ -298,7 +298,7 @@ msgid "Clear the list…"
 msgstr "Vider la liste…"
 
 msgid "How downloads are handled."
-msgstr "Comment les téléchargements sont traités."
+msgstr "Les réglages de vos téléchargements."
 
 msgid "How files get here"
 msgstr "Comment les fichiers arrivent ici"
@@ -310,7 +310,7 @@ msgid "A link from elsewhere"
 msgstr "Un lien venu d’ailleurs"
 
 msgid "Use Add links…, or paste or drop one here."
-msgstr "« Ajouter des liens… », ou un lien collé ou déposé ici."
+msgstr "Collez-le ou glissez-le ici, ou passez par « Ajouter des liens… »."
 
 msgid "A cut no longer loses a download"
 msgstr "Une coupure ne fait plus perdre un téléchargement"
@@ -325,7 +325,7 @@ msgid "Over 100 MB, often faster. Two large files at a time."
 msgstr "Au-delà de 100 Mo, souvent plus rapide. Deux gros fichiers à la fois."
 
 msgid "Found by kind, by day, by name"
-msgstr "Retrouvés par type, par jour, par nom"
+msgstr "Faciles à retrouver, par type, par jour ou par nom"
 
 msgid "The menu sorts them by kind. Search by name or site."
 msgstr "Le menu les range par type. Cherchez un nom ou un site."
@@ -349,7 +349,7 @@ msgid "{} free"
 msgstr "{} libres"
 
 msgid "Starts once the connection to the site is back: {}"
-msgstr "Commencera au retour de la connexion au site : {}"
+msgstr "Commencera dès que le site répondra : {}"
 
 msgid "And {} more link left aside."
 msgid_plural "And {} more links left aside."
@@ -380,7 +380,7 @@ msgid "Stop and delete this download?"
 msgstr "Arrêter et supprimer ce téléchargement ?"
 
 msgid "What arrived of “{}” is deleted. To come back to it later, use Pause instead."
-msgstr "Ce qui est arrivé de « {} » est supprimé. Pour y revenir plus tard, mettez plutôt en pause."
+msgstr "La partie déjà reçue de « {} » sera supprimée. Pour continuer plus tard, mettez plutôt en pause."
 
 msgid "Stop and delete"
 msgstr "Arrêter et supprimer"
@@ -502,7 +502,7 @@ msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr "Choisissez un dossier de votre dossier personnel ou d’un de vos disques."
 
 msgid "{} is not found: files go to Downloads for now."
-msgstr "{} introuvable : Téléchargements sert pour l’instant."
+msgstr "{} introuvable : les fichiers vont dans Téléchargements."
 
 msgid "Choose where downloads go"
 msgstr "Choisir où vont les téléchargements"
@@ -537,8 +537,11 @@ msgstr "À ouvrir une fois"
 msgid "Download large files here"
 msgstr "Télécharger ici les gros fichiers"
 
-msgid "Over 100 MB. They resume after a cut."
-msgstr "Au-delà de 100 Mo. Ils reprennent après une coupure."
+msgid "They resume after a cut."
+msgstr "Ils reprennent après une coupure."
+
+msgid "Minimum size"
+msgstr "Taille minimale"
 
 msgid "Not connected"
 msgstr "Non connecté"
@@ -553,10 +556,10 @@ msgid "For private windows, allow the extension in the Extensions page of {}."
 msgstr "Pour les fenêtres privées, autorisez l’extension dans la page Extensions de {}."
 
 msgid "Private browsing too"
-msgstr "Aussi la navigation privée"
+msgstr "En navigation privée aussi"
 
-msgid "Nothing of it stays in the list."
-msgstr "Rien n’en reste dans la liste."
+msgid "These downloads leave the list once finished."
+msgstr "Ces téléchargements quittent la liste une fois terminés."
 
 msgid "{}, private window"
 msgstr "{}, fenêtre privée"
@@ -760,7 +763,7 @@ msgid "Your computer also sends them pieces while it downloads."
 msgstr "Votre ordinateur leur en envoie aussi des morceaux pendant le téléchargement."
 
 msgid "Only download what you have the right to."
-msgstr "Ne téléchargez que ce que vous avez le droit d’avoir."
+msgstr "Ne téléchargez que ce que vous avez le droit de télécharger."
 
 msgid "Everything: {} file"
 msgid_plural "Everything: {} files"
@@ -817,7 +820,7 @@ msgid "Also send torrent pieces"
 msgstr "Envoyer aussi des morceaux de torrent"
 
 msgid "Only while a torrent downloads."
-msgstr "Seulement pendant qu’un torrent se télécharge."
+msgstr "Seulement pendant le téléchargement d’un torrent."
 
 msgid "Sending to others: {}"
 msgstr "Envoi aux autres : {}"

@@ -537,8 +537,11 @@ msgstr "Abra-o uma vez"
 msgid "Download large files here"
 msgstr "Baixar aqui os arquivos grandes"
 
-msgid "Over 100 MB. They resume after a cut."
-msgstr "Acima de 100 MB. Continuam após uma queda."
+msgid "They resume after a cut."
+msgstr "Continuam após uma queda."
+
+msgid "Minimum size"
+msgstr "Tamanho mínimo"
 
 msgid "Not connected"
 msgstr "Não conectado"
@@ -555,8 +558,8 @@ msgstr "Para as janelas privadas, permita a extensão na página Extensões de {
 msgid "Private browsing too"
 msgstr "Também a navegação privada"
 
-msgid "Nothing of it stays in the list."
-msgstr "Nada fica na lista."
+msgid "These downloads leave the list once finished."
+msgstr "Estes downloads saem da lista ao terminar."
 
 msgid "{}, private window"
 msgstr "{}, janela privada"

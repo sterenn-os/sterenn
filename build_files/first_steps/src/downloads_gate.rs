@@ -11,7 +11,7 @@
 // the engine's lines and back. Nothing is added to the browser's sandbox,
 // but its own ~/.mozilla for Zen and Floorp (keep_mozilla).
 
-use crate::same_account;
+use crate::{MOST_LINE, same_account};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::Shutdown;
@@ -21,8 +21,6 @@ use std::path::{Path, PathBuf};
 use sterenn_core::downloads_browser_list::{self as browsers, Browser, Family};
 use sterenn_core::downloads_list as list;
 
-/// A browser's message, at most (the engine's own limit)
-const MOST_MESSAGE: u32 = 256 * 1024;
 /// The relay, as the image has it
 const RELAY: &str = "/usr/libexec/sterenn-downloads-relay";
 
@@ -99,7 +97,7 @@ pub fn read_message(from: &mut impl Read) -> Option<Value> {
     let mut length = [0u8; 4];
     from.read_exact(&mut length).ok()?;
     let length = u32::from_ne_bytes(length);
-    if length > MOST_MESSAGE {
+    if u64::from(length) > MOST_LINE {
         return None;
     }
     let mut body = vec![0u8; length as usize];
@@ -295,7 +293,7 @@ mod tests {
         let message = read_message(&mut framed.as_slice()).unwrap();
         assert_eq!(message["type"], "hello");
         // Too long, not an object, cut short: the gate closes
-        let mut long = (MOST_MESSAGE + 1).to_ne_bytes().to_vec();
+        let mut long = (MOST_LINE as u32 + 1).to_ne_bytes().to_vec();
         long.extend(std::iter::repeat_n(b' ', 8));
         assert!(read_message(&mut long.as_slice()).is_none());
         let mut array = Vec::new();

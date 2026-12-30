@@ -144,10 +144,17 @@ fn settings_default() {
     settings.send = true;
     settings.tell_start = false;
     settings.ask = true;
+    settings.minimum = 1_000_000_000;
     assert_eq!(Settings::from_json(&settings.to_json()), settings);
     assert!(Settings::default().tell_start && Settings::default().tell_arrival);
     assert!(!Settings::default().send && !Settings::default().torrents);
     assert_eq!(Settings::from_json(&json!({"quality": "sound"})).quality, 1);
+    // From 100 MB, also when the list has a size that is not offered
+    assert_eq!(Settings::default().minimum, 100_000_000);
+    for minimum in [json!(0), json!(250_000_000), json!("1 GB"), json!(null)] {
+        let kept = json!({ "minimum": minimum });
+        assert_eq!(Settings::from_json(&kept), Settings::default());
+    }
 }
 
 /// The host's calls once `count` have come: a program started without
