@@ -16,8 +16,9 @@ LEFT_OUT = {"apt", "dpkg", "makepkg", "snap"}
 # For these, the data has the names of macOS alone: gnu-sed adds gsed there,
 # and sed on Linux
 LEFT_OUT |= {"findutils", "gnu-indent", "gnu-sed", "gnu-time", "gnu-units", "grep", "make"}
-# A database tool: offered alone, it would hide the AI assistant of that name
-LEFT_OUT |= {"goose"}
+# Not offered alone: this formula is a database tool, and an AI assistant has
+# the same command
+SHARED = {"goose"}
 # A formula "keg only" for one of these reasons is so on macOS alone
 MACOS_REASONS = {":provided_by_macos", ":shadowed_by_macos"}
 MOST = 3
@@ -39,5 +40,5 @@ for formula in json.load(sys.stdin):
             commands[command].add(formula["name"])
 
 for command, formulas in sorted(commands.items()):
-    offered = [command] if command in formulas else sorted(formulas)[:MOST]
+    offered = [command] if command in formulas - SHARED else sorted(formulas)[:MOST]
     print(command, *offered)

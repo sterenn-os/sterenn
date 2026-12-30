@@ -69,7 +69,7 @@ LIST = """a-b dash
 a.b dot
 found apart-on-macos
 free free-on-linux
-goose assistant
+goose assistant goose
 many four one three
 ncdu ncdu
 needy needy
@@ -184,7 +184,8 @@ with tempfile.TemporaryDirectory() as made:
             ("it", {"LC_ALL": "", "LC_MESSAGES": "it_IT", "LANG": "fr_FR.UTF-8"}),
             ("es", {"LC_ALL": "es_ES.UTF-8", "LC_MESSAGES": "it_IT.UTF-8"}),
             ("nl", {"LANGUAGE": "ja:nl:fr", "LC_ALL": "de_DE.UTF-8"}),
-            ("en", {"LANGUAGE": "en_GB:fr", "LC_ALL": "de_DE.UTF-8"})):
+            ("en", {"LANGUAGE": "en_GB:fr", "LC_ALL": "de_DE.UTF-8"}),
+            ("en", {"LANGUAGE": "C", "LC_ALL": "de_DE.UTF-8"}), ("en", {"LANGUAGE": "ja", "LC_ALL": "de_DE.UTF-8"})):
         want = (TEXTS / f"{language}.txt").read_text().splitlines()[0].replace("{command}", "ncdu")
         check(want in terminal.ESCAPES.sub("", said("ncdu", **variables)), f"{variables}: not in {language}")
 

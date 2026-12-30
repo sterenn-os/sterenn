@@ -1935,6 +1935,12 @@ print("status", os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' ${start} "$
             || { echo "The message about ${missing} is not right with ${start}: ${said}"; exit 1; }
     done
 done
+# zsh finds its functions once /etc/zshrc has left Homebrew's out, in either way
+# of counting in arrays
+for option in +o -o; do
+    timeout 60 env HOME=/tmp/typed setpriv --reuid=nobody --clear-groups \
+        zsh "${option}" ksharrays -ic 'autoload +X zmv' < /dev/null
+done
 rm -r /tmp/typed
 
 # How exposed our system services are (systemd-analyze security, from 0.0,
