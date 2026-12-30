@@ -4,6 +4,7 @@
 # - sterenn-switch-user shows the login screen only on a locked session.
 # - sterenn-live-start always reaches the desktop, and sterenn-reset-password
 #   sets a forgotten password only (live session).
+# - sterenn-live-edition gives the NVIDIA edition to the cards it is for.
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
 # - ujust's update recipes go through sterenn-bootc and its helper.
@@ -326,6 +327,32 @@ echo de_DE.UTF-8 > "${T}/live-home/.config/sterenn/live-language"
 run HOME="${T}/live-home" timeout 3 bash "${T}/live-start"
 { [[ "${status}" == 0 ]] && ! grep -q "^cosmic-comp" "${LOG}" \
     && logged "desktop in de_DE.UTF-8"; } && ok || fail "live-start, chosen before: ${output} ($(cat "${LOG}"))"
+
+# --- sterenn-live-edition: the installer's choice for the graphics card -----
+sed "s|/usr/share/sterenn/|${PWD}/system_files&|; s|/sys/bus/pci/devices|${T}/pci|" \
+    iso_files/live/sterenn-live-edition.sh > "${T}/live-edition"
+edition() { # name, the edition, then <vendor>,<class>,<device> of each device
+    local name="$1" wanted="$2" number=0 device
+    shift 2
+    rm -rf "${T}/pci"
+    mkdir "${T}/pci"
+    for device in "$@"; do
+        mkdir "${T}/pci/${number}"
+        IFS=, read -r vendor class id <<< "${device}"
+        echo "${vendor}" > "${T}/pci/${number}/vendor"
+        echo "${class}" > "${T}/pci/${number}/class"
+        echo "${id}" > "${T}/pci/${number}/device"
+        number=$((number + 1))
+    done
+    run bash "${T}/live-edition"
+    [[ "${status}" == 0 && "${output}" == "${wanted}" ]] && ok || fail "live-edition, ${name}: ${status} '${output}'"
+}
+edition "no graphics card" ""
+edition "Intel, with an NVIDIA sound device" "" 0x8086,0x030000,0x3e9b 0x10de,0x040300,0x22bc
+edition "the oldest card supported" -nvidia 0x10de,0x030000,0x1e02
+edition "a laptop with two cards" -nvidia 0x8086,0x030000,0x3e9b 0x10de,0x030200,0x2786
+edition "an older card" "" 0x10de,0x030000,0x1e01
+edition "an older card and a newer one" -nvidia 0x10de,0x030000,0x1b80 0x10de,0x030000,0x2786
 
 # --- sterenn-migrate-defaults: an account moves off a wallpaper taken out ---
 H="${T}/home"

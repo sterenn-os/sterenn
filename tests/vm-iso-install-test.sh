@@ -10,6 +10,8 @@
 #     chosen in the installer. With 4 GB of memory and 2 processors
 #   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone, the
 #     clock in local time, the ISO on a USB stick and "Basic Graphics Mode"
+#   NVIDIA=1: a graphics card that looks like NVIDIA's, for which the installer
+#     must choose the NVIDIA edition
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -45,27 +47,34 @@ pubkey="$(cat "${WORK}/id_ed25519.pub")"
 # credential (QEMU SMBIOS), the live system has no password to log in with.
 log "Preparing a copy of ${ISO##*/} with a serial console and SSH"
 mkdir -p "${WORK}/iso"
-xorriso -osirrox on -indev "${ISO}" -extract /boot/grub/grub.cfg "${WORK}/iso/grub.cfg" 2>/dev/null
-live_args="$(awk '$1 == "linux" { $1 = ""; $2 = ""; print; exit }' "${WORK}/iso/grub.cfg" | xargs)"
+# Its menu, in each place where the ISO has it
+menus=()
+for menu in /boot/grub2/grub.cfg /EFI/BOOT/grub.cfg /EFI/fedora/grub.cfg; do
+    copy="${WORK}/iso/${menu//\//-}"
+    xorriso -osirrox on -indev "${ISO}" -extract "${menu}" "${copy}" 2>/dev/null || true
+    [[ -f "${copy}" ]] || continue
+    chmod u+w "${copy}"
+    sed -i -E -e 's/^set timeout=.*/set timeout=1/' \
+        -e '/^[[:space:]]*linux /{s/ (quiet|rhgb)( |$)/\2/g; s/ (quiet|rhgb)( |$)/\2/g; s/ *$/ console=tty0 console=ttyS0,115200 systemd.wants=sshd.service/}' \
+        "${copy}"
+    grep -q 'systemd.wants=sshd.service' "${copy}" || fail "Could not edit the ISO's ${menu}"
+    menus+=(-map "${copy}" "${menu}")
+done
+menu="${WORK}/iso/-EFI-BOOT-grub.cfg"
+[[ -f "${menu}" ]] || fail "No boot menu in the ISO"
+live_args="$(awk '$1 == "linux" { $1 = ""; $2 = ""; print; exit }' "${menu}" | xargs)"
 [[ "${live_args}" == *root=live:* ]] || fail "No live boot entry in the ISO's grub.cfg"
 echo "Live boot arguments: ${live_args}"
-sed -E -e 's/^set timeout=.*/set timeout=1/' \
-    -e '/^[[:space:]]*linux /{s/ (quiet|rhgb)( |$)/\2/g; s/ (quiet|rhgb)( |$)/\2/g; s/ *$/ console=tty0 console=ttyS0,115200 systemd.wants=sshd.service/}' \
-    "${WORK}/iso/grub.cfg" > "${WORK}/iso/grub-test.cfg"
-grep -q 'systemd.wants=sshd.service' "${WORK}/iso/grub-test.cfg" || fail "Could not edit the ISO's grub.cfg"
 LIVE_ISO="${WORK}/live.iso"
-xorriso -indev "${ISO}" -outdev "${LIVE_ISO}" -boot_image any replay \
-    -map "${WORK}/iso/grub-test.cfg" /boot/grub/grub.cfg \
-    -map "${WORK}/iso/grub-test.cfg" /EFI/BOOT/grub.cfg \
-    -map "${WORK}/iso/grub-test.cfg" /EFI/BOOT/BOOT.conf 2>&1 | grep -vE 'UPDATE :' || true
+xorriso -indev "${ISO}" -outdev "${LIVE_ISO}" -boot_image any replay "${menus[@]}" 2>&1 | grep -vE 'UPDATE :' || true
 # The EFI partition, addressed by its byte offset for mtools
 esp_start="$(sfdisk --json "${LIVE_ISO}" 2>/dev/null | jq -r \
     '.partitiontable.partitions[] | select(.type == "C12A7328-F81F-11D2-BA4B-00A0C93EC93B") | .start' | head -n 1)"
 [[ -n "${esp_start}" ]] || fail "No EFI partition in ${ISO##*/}"
 esp="${LIVE_ISO}@@$(( esp_start * 512 ))"
-for f in grub.cfg BOOT.conf; do
-    if mdir -i "${esp}" "::/EFI/BOOT/${f}" >/dev/null 2>&1; then
-        mcopy -o -i "${esp}" "${WORK}/iso/grub-test.cfg" "::/EFI/BOOT/${f}"
+for folder in BOOT fedora; do
+    if mdir -i "${esp}" "::/EFI/${folder}/grub.cfg" >/dev/null 2>&1; then
+        mcopy -o -i "${esp}" "${menu}" "::/EFI/${folder}/grub.cfg"
     fi
 done
 mcopy -n -i "${esp}" ::/EFI/BOOT/grub.cfg - | grep -q 'systemd.wants=sshd.service' \
@@ -241,7 +250,7 @@ bootloader --append="console=tty0 console=ttyS0,115200${WINDOWS:+ nomodeset}"
 xconfig --startxonboot
 poweroff
 
-# NVIDIA image: the test cannot answer the blue screen that asks to enroll
+# NVIDIA edition: the test cannot answer the blue screen that asks to enroll
 # the driver's Secure Boot key at the first boot, so withdraw the request.
 %post --nochroot
 mokutil --revoke-import 2>/dev/null || :
@@ -260,6 +269,20 @@ unset WAYLAND_DISPLAY DISPLAY
 anaconda-cleanup anaconda || true
 exec dbus-run-session -- anaconda --cmdline --kickstart=/root/ks.cfg
 EOF
+# The computer's devices as they are, and one more with NVIDIA=1: the oldest
+# card that its driver supports
+[[ -z "$(vm /usr/libexec/sterenn-live-edition)" ]] || error "The installer would choose the NVIDIA edition without its card"
+if [[ -n "${NVIDIA:-}" ]]; then
+    vm 'set -e
+        card=/run/test-devices/0000:7f:00.0
+        mkdir -p "${card}"
+        for device in /sys/bus/pci/devices/*; do ln -s "$(readlink -f "${device}")" /run/test-devices/; done
+        echo 0x10de > "${card}/vendor"
+        echo 0x030000 > "${card}/class"
+        cp /usr/share/sterenn/nvidia-oldest-card "${card}/device"
+        mount --bind /run/test-devices /sys/bus/pci/devices'
+    [[ "$(vm /usr/libexec/sterenn-live-edition)" == -nvidia ]] || error "The installer does not see the NVIDIA card"
+fi
 vm 'cat > /root/ks.cfg' < "${WORK}/ks.cfg"
 vm 'cat > /root/install.sh && chmod +x /root/install.sh' < "${WORK}/install.sh"
 

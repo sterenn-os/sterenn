@@ -1,30 +1,20 @@
 #!/usr/bin/env bash
-# Titanoboa post-rootfs hook: turns the Sterenn OS image into a live session
-# with the Anaconda installer. It runs inside the live root filesystem only.
-# The installed system is the unmodified ghcr.io image embedded in the ISO.
+# Turns the Sterenn OS image into a live session with the Anaconda installer
+# (iso_files/container/Containerfile). It runs in the live image only. The
+# installed system is one of the two unmodified ghcr.io images in the ISO.
+# /app: the iso_files folder. FOLLOW_TAG: the tag that installed systems
+# follow. EMBEDDED_TAG: that of the images in the ISO, the same except when
+# promote-stable.yml tests a version before stable moves to it.
 # Adapted from projectbluefin/iso (iso_files/configure_iso_anaconda.sh).
 
 set -eoux pipefail
 
 IMAGE_INFO="$(cat /usr/share/ublue-os/image-info.json)"
-IMAGE_TAG="$(jq -c -r '."image-tag"' <<<"$IMAGE_INFO")"
 IMAGE_REF="$(jq -c -r '."image-ref"' <<<"$IMAGE_INFO")"
 IMAGE_REF="${IMAGE_REF##*:docker://}"
 IMAGE_REF="${IMAGE_REF##ostree-unverified-registry:}"
-IMAGE_FLAVOR="$(jq -c -r '."image-flavor"' <<<"$IMAGE_INFO")"
 IMAGE_NAME="$(jq -c -r '."image-name"' <<<"$IMAGE_INFO")"
-# The tag installed systems follow (stable, or testing for PR test builds),
-# and the tag of the image embedded in the ISO: the same, except for the ISO
-# that promote-stable.yml tests before stable moves (the version about to be
-# promoted). The workflow writes both into the titanoboa checkout, mounted
-# at /app.
-if [[ -s /app/sterenn-image-tag ]]; then
-    IMAGE_TAG="$(< /app/sterenn-image-tag)"
-fi
-EMBEDDED_TAG="${IMAGE_TAG}"
-if [[ -s /app/sterenn-embedded-tag ]]; then
-    EMBEDDED_TAG="$(< /app/sterenn-embedded-tag)"
-fi
+: "${FOLLOW_TAG:?}" "${EMBEDDED_TAG:?}"
 
 ### Live session
 
@@ -56,27 +46,35 @@ else
     rm -f /usr/share/applications/io.github.sterenn_os.Tools.desktop
 fi
 
+# livesys makes the live user at boot. /var/tmp in memory: bootc needs one
+# that is not on the live session's overlay
+sed -i 's/^livesys_session=.*/livesys_session=cosmic/' /etc/sysconfig/livesys
+grep -qx 'livesys_session=cosmic' /etc/sysconfig/livesys
+systemctl enable livesys.service livesys-late.service
+install -D -m 0755 /app/live/livesys-session-extra.sh /var/lib/livesys/livesys-session-extra
+rm -rf /var/tmp
+ln -s ../tmp /var/tmp
+
 # livesys logs the live user in with greetd's initial_session, whose command
 # it sets to cosmic-session. sterenn-live-start (iso_files/live) shows the
 # language screen first, then starts the desktop with start-cosmic, as the
 # login screen does: it sets XDG_CURRENT_DESKTOP=COSMIC (COSMIC's portals,
 # terminal and file manager follow from it) and hands the session's
-# environment to systemd and D-Bus activation. The workflow copies
-# iso_files/live into the titanoboa checkout, mounted at /app.
+# environment to systemd and D-Bus activation.
 LIVESYS_COSMIC=/usr/libexec/livesys/sessions.d/livesys-cosmic
 sed -i "s|^command = \"cosmic-session\"\$|command = \"${live_start}\"|" "${LIVESYS_COSMIC}"
 grep -qx "command = \"${live_start}\"" "${LIVESYS_COSMIC}"
-install -D -m 0755 /app/sterenn-live/sterenn-live-start.sh /usr/libexec/sterenn-live-start
+install -D -m 0755 /app/live/sterenn-live-start.sh /usr/libexec/sterenn-live-start
 # Changing the language later restarts the trial session in it. The live
 # user, who has no password, does that and sets the language, the keyboard
 # and apps without a password prompt (live session only)
-install -D -m 0755 /app/sterenn-live/sterenn-live-restart.sh /usr/libexec/sterenn-live-restart
-install -D -m 0644 /app/sterenn-live/50-sterenn-live.rules /etc/polkit-1/rules.d/50-sterenn-live.rules
+install -D -m 0755 /app/live/sterenn-live-restart.sh /usr/libexec/sterenn-live-restart
+install -D -m 0644 /app/live/50-sterenn-live.rules /etc/polkit-1/rules.d/50-sterenn-live.rules
 
 # The clock's time zone, from the network, and the country for the language
 # screen's first guess
-install -D -m 0755 /app/sterenn-live/sterenn-live-timezone.sh /usr/libexec/sterenn-live-timezone
-install -D -m 0644 /app/sterenn-live/sterenn-live-timezone.service \
+install -D -m 0755 /app/live/sterenn-live-timezone.sh /usr/libexec/sterenn-live-timezone
+install -D -m 0644 /app/live/sterenn-live-timezone.service \
     /usr/lib/systemd/system/sterenn-live-timezone.service
 systemctl enable sterenn-live-timezone.service
 
@@ -132,8 +130,8 @@ for app in "${dock_flatpaks[@]}"; do
 done
 flatpak list --system --columns=application,branch,size
 
-# Profile matched on os-release (ID=fedora, VARIANT_ID=sterenn or
-# sterenn-nvidia, the image name)
+# Profile matched on the live session's os-release (ID=fedora,
+# VARIANT_ID=sterenn, the image name)
 . /etc/os-release
 mkdir -p /etc/anaconda/profile.d
 tee /etc/anaconda/profile.d/sterenn.conf <<EOF
@@ -195,7 +193,7 @@ for entry in "${installer_names[@]}"; do
 done
 grep -qx 'Name\[fr\]=Installer Sterenn OS' /usr/share/applications/liveinst.desktop
 # Sterenn OS icon (branding/icons/build.py) instead of Anaconda's
-install -D -m 0644 /app/sterenn-welcome/sterenn-installer.svg \
+install -D -m 0644 /app/welcome/sterenn-installer.svg \
     /usr/share/icons/hicolor/scalable/apps/sterenn-installer.svg
 sed -i 's/^Icon=.*/Icon=sterenn-installer/' /usr/share/applications/liveinst.desktop
 grep -qx 'Icon=sterenn-installer' /usr/share/applications/liveinst.desktop
@@ -220,25 +218,29 @@ if [[ "${live_start}" != start-cosmic ]]; then
     grep -q '"io.github.sterenn_os.Tools"' "${DOCK}"
 fi
 
-# Install the image embedded in the ISO (no download needed), then point the
-# deployment at the registry so that `bootc upgrade` pulls updates from GHCR.
+# Install one of the two images in the ISO (no download needed): the NVIDIA
+# edition for a card that its driver supports, sterenn otherwise. A %pre
+# writes the line, read by the include right after it.
+install -D -m 0755 /app/live/sterenn-live-edition.sh /usr/libexec/sterenn-live-edition
 mkdir -p /usr/share/anaconda/post-scripts
 tee -a /usr/share/anaconda/interactive-defaults.ks <<EOF
-ostreecontainer --url=$IMAGE_REF:$EMBEDDED_TAG --transport=containers-storage --no-signature-verification
+%pre
+edition="\$(/usr/libexec/sterenn-live-edition)" || edition=""
+echo "ostreecontainer --url=$IMAGE_REF\${edition}:$EMBEDDED_TAG --transport=containers-storage --no-signature-verification" \\
+    > /tmp/sterenn-installer-image.ks
+%end
+%include /tmp/sterenn-installer-image.ks
 %include /usr/share/anaconda/post-scripts/install-configure-upgrade.ks
 %include /usr/share/anaconda/post-scripts/disable-fedora-flatpak.ks
 %include /usr/share/anaconda/post-scripts/install-flatpaks.ks
+%include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
 EOF
-if [[ "${IMAGE_FLAVOR}" == nvidia* ]]; then
-    echo '%include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks' \
-        >> /usr/share/anaconda/interactive-defaults.ks
-fi
 
 # The installer starts with the keyboard chosen on the language screen: it
 # reads a live session's layout from GNOME's settings only, so a %pre writes
 # it as a kickstart line (sterenn-live-keyboard). Its language comes with
 # the live user's environment (sterenn-live-start).
-install -D -m 0755 /app/sterenn-live/sterenn-live-keyboard.sh /usr/libexec/sterenn-live-keyboard
+install -D -m 0755 /app/live/sterenn-live-keyboard.sh /usr/libexec/sterenn-live-keyboard
 
 # The installer starts on the live session's time zone: the one
 # sterenn-live-timezone found (above) or one chosen in COSMIC Settings. Still
@@ -278,9 +280,13 @@ fi
 %end
 EOF
 
+# The installed system then follows its image in the registry, so that
+# `bootc upgrade` pulls updates from GHCR. It says itself which one it is.
 tee /usr/share/anaconda/post-scripts/install-configure-upgrade.ks <<EOF
 %post --erroronfail
-bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $IMAGE_REF:$IMAGE_TAG
+set -eu
+name="\$(jq -er '."image-name"' /usr/share/ublue-os/image-info.json)"
+bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry "${IMAGE_REF%/*}/\${name}:$FOLLOW_TAG"
 %end
 EOF
 
@@ -307,7 +313,7 @@ restorecon -R /var/lib/flatpak || :
 %end
 EOF
 
-# NVIDIA image: queue the Universal Blue akmods key (it signs the NVIDIA
+# NVIDIA edition: queue the Universal Blue akmods key (it signs the NVIDIA
 # modules) for enrollment. With Secure Boot on, the firmware's MOK manager asks
 # to confirm it on the first reboot (password "sterennos", the same as
 # `ujust enroll-secure-boot-key`). With Secure Boot off, nothing is queued
@@ -318,6 +324,10 @@ tee /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks <<'EOF'
 set -eu
 readonly ENROLLMENT_PASSWORD="sterennos"
 readonly SECUREBOOT_KEY="/etc/pki/akmods/certs/akmods-ublue.der"
+if ! grep -q '"image-name": "sterenn-nvidia"' "${ANA_INSTALL_PATH:-/mnt/sysroot}/usr/share/ublue-os/image-info.json"; then
+    echo "Not the NVIDIA edition. Skipping key enrollment."
+    exit 0
+fi
 if [[ ! -d /sys/firmware/efi ]]; then
     echo "EFI mode not detected. Skipping key enrollment."
     exit 0
@@ -345,19 +355,17 @@ EOF
 # installer. It is the image's libcosmic tour (/usr/libexec/sterenn-tour
 # --live), like the installed system's first steps, so both look like
 # COSMIC's own first-run assistant.
-# The workflow copies iso_files/welcome into the titanoboa checkout, mounted
-# at /app: its launcher and icons.
 test -x /usr/libexec/sterenn-tour
 for desktop in \
     /usr/share/applications/io.github.sterenn_os.Welcome.desktop \
     /etc/xdg/autostart/io.github.sterenn_os.Welcome.desktop; do
-    install -D -m 0644 /app/sterenn-welcome/io.github.sterenn_os.Welcome.desktop "${desktop}"
+    install -D -m 0644 /app/welcome/io.github.sterenn_os.Welcome.desktop "${desktop}"
 done
-install -D -m 0644 /app/sterenn-welcome/sterenn-welcome.svg \
+install -D -m 0644 /app/welcome/sterenn-welcome.svg \
     /usr/share/icons/hicolor/scalable/apps/sterenn-welcome.svg
 # A new password for an installed system's account (the guide's "forgot your
 # password", family.txt)
-install -D -m 0755 /app/sterenn-welcome/sterenn-reset-password /usr/bin/sterenn-reset-password
+install -D -m 0755 /app/welcome/sterenn-reset-password /usr/bin/sterenn-reset-password
 gtk-update-icon-cache --force /usr/share/icons/hicolor || :
 # The installed system's first steps tour (updates, rollback, ujust...) is not
 # for the live session either: the welcome tour above takes its place.
