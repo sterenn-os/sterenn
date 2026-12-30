@@ -71,12 +71,14 @@ I modelli, Goose e llmman hanno la licenza Apache 2.0. linux-mcp-server ha le li
 </dl>
 
 ## Strumenti da riga di comando: Homebrew {#homebrew | Homebrew}
-Gli strumenti da riga di comando si installano nella tua cartella home con Homebrew:
+Gli strumenti da riga di comando si installano con Homebrew:
 
 ```
 brew search ripgrep
 brew install ripgrep
 ```
+
+Quando manca un comando e Homebrew lo offre, il terminale mostra la riga da digitare. Homebrew appartiene al primo account del computer, che aggiunge gli strumenti anche per gli altri.
 
 ## Pacchetti di altre distribuzioni: Distrobox {#distrobox | Distrobox}
 Un pacchetto che esiste solo per un'altra distribuzione funziona in un container che condivide la tua cartella home. **DistroShelf** li crea con una finestra, oppure in un terminale:

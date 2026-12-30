@@ -71,12 +71,14 @@ Die Modelle, Goose und llmman stehen unter der Lizenz Apache 2.0. linux-mcp-serv
 </dl>
 
 ## Kommandozeilen-Werkzeuge: Homebrew {#homebrew | Homebrew}
-Kommandozeilen-Werkzeuge installieren Sie mit Homebrew in Ihren persönlichen Ordner:
+Kommandozeilen-Werkzeuge installieren Sie mit Homebrew:
 
 ```
 brew search ripgrep
 brew install ripgrep
 ```
+
+Fehlt ein Befehl, den Homebrew anbietet, zeigt das Terminal die passende Zeile an. Homebrew gehört dem ersten Konto des Computers, das die Werkzeuge auch für die anderen hinzufügt.
 
 ## Pakete anderer Distributionen: Distrobox {#distrobox | Distrobox}
 Ein Paket, das es nur für eine andere Distribution gibt, läuft in einem Container, der Ihren persönlichen Ordner teilt. **DistroShelf** legt sie mit einem Fenster an, oder im Terminal:

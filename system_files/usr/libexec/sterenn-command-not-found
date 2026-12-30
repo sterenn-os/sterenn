@@ -1,0 +1,63 @@
+#!/usr/bin/bash
+# Says how to add a missing command that Homebrew or our developer tools have.
+# The shells call it (/etc/profile.d/sterenn-command-not-found.sh, fish's
+# vendor_functions.d). With nothing to offer, it says nothing and ends with 1:
+# the shell then prints its usual message. It only reads files of the
+# computer: a typing mistake waits for nothing.
+#
+# Usage: sterenn-command-not-found COMMAND
+#
+# The texts are in /usr/share/sterenn/command-not-found, one file per language:
+# for the account that Homebrew belongs to, with one line to type, then with
+# several to choose from. Then the same two for the other accounts.
+set -euo pipefail
+
+command="${1:-}"
+brew="${STERENN_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}/bin/brew"
+share="${BASH_SOURCE[0]%/*}/../share/sterenn"
+[[ -t 2 && "${command}" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ && -e "${brew}" ]] || exit 1
+# With a PATH that lacks the system's folders, every command is missing
+type -P grep stat >/dev/null || exit 1
+
+case "${command}" in
+    code | codium | docker | docker-compose | zed) lines=("ujust install-dev-tools") ;;
+    *)
+        # (homebrew_commands.py wrote it: a command, then its formulas)
+        found="$(LC_ALL=C grep -m 1 "^${command//./\\.} " "${share}/homebrew-commands.txt")" || exit 1
+        read -r -a formulas <<< "${found#* }"
+        lines=("${formulas[@]/#/brew install }") ;;
+esac
+
+# Nothing for a child whose applications are validated: parental controls
+# stop the programs that Homebrew installs (parental_policy.rs)
+rules="/var/lib/sterenn/parental-rules/$(id -un).json"
+if [[ -e "${rules}" ]] && ! HOME=/ jq -e '.apps.enabled != true' "${rules}" >/dev/null 2>&1; then
+    exit 1
+fi
+
+# Only the account that Homebrew belongs to installs with it. The others can
+# run what it installed
+owner="$(stat -Lc %u "${brew}")"
+text=0
+if (( owner != EUID )); then
+    IFS=: read -r login _ _ _ name _ < <(getent passwd "${owner}")
+    name="${name%%,*}"
+    text=2
+fi
+(( ${#lines[@]} == 1 )) || text=$(( text + 1 ))
+
+# shellcheck source=system_files/usr/share/sterenn/terminal-texts.sh
+source "${share}/terminal-texts.sh"
+texts_file "${share}/command-not-found"
+mapfile -t texts < "${file}"
+bold="" blue="" reset=""
+if has_colors 2; then
+    bold=$'\e[1m' blue=$'\e[1;34m' reset=$'\e[0m'
+fi
+said="${texts[text]/\{command\}/"${bold}${command}${reset}"}"
+said="${said/\{account\}/"${bold}${name:-${login:-}}${reset}"}"
+{
+    printf '\n  %s\n' "${said}"
+    printf "    ${blue}%s${reset}\n" "${lines[@]}"
+    echo
+} >&2

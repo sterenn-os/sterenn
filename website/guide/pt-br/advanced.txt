@@ -71,12 +71,14 @@ O `ujust` roda os atalhos que vêm com o sistema. Digite `ujust` para listar tod
 </dl>
 
 ## Ferramentas de linha de comando: Homebrew {#homebrew | Homebrew}
-As ferramentas de linha de comando se instalam na sua pasta pessoal com o Homebrew:
+As ferramentas de linha de comando se instalam com o Homebrew:
 
 ```
 brew search ripgrep
 brew install ripgrep
 ```
+
+Quando falta um comando que o Homebrew oferece, o terminal mostra a linha a digitar. O Homebrew pertence à primeira conta do computador, que adiciona as ferramentas também para as outras.
 
 ## Pacotes de outras distribuições: Distrobox {#distrobox | Distrobox}
 Um pacote que só existe para outra distribuição roda num contêiner que compartilha sua pasta pessoal. O **DistroShelf** cria os contêineres com uma janela, ou no terminal:

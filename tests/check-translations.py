@@ -471,8 +471,9 @@ for file in sorted(system_files):
         if STRAIGHT_APOSTROPHE.search(text):
             print(f"{file.relative_to(ROOT)}: straight apostrophe, use ’: {text!r}")
             errors += 1
-# The terminal's welcome message, in every language
-for texts in sorted((ROOT / "system_files/usr/share/sterenn/welcome").glob("*.txt")):
+# The terminal's messages (the welcome, a missing command), in every language
+SHARE = ROOT / "system_files/usr/share/sterenn"
+for texts in sorted([*SHARE.glob("welcome/*.txt"), *SHARE.glob("command-not-found/*.txt")]):
     for number, line in enumerate(texts.read_text().splitlines(), 1):
         if texts.stem != "en" and STRAIGHT_APOSTROPHE.search(line):
             print(f"{texts.relative_to(ROOT)}:{number}: straight apostrophe, use ’")

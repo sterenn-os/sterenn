@@ -1,0 +1,4 @@
+Program {command} nie jest zainstalowany. Aby go dodać:
+Program {command} nie jest zainstalowany. Aby go dodać, do wyboru:
+Program {command} nie jest zainstalowany. Może go dodać konto {account}:
+Program {command} nie jest zainstalowany. Może go dodać konto {account}, do wyboru:
