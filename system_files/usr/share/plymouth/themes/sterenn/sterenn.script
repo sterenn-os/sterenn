@@ -49,8 +49,8 @@ rate = 50;      # pictures a second
 percent = 0;    # of an update
 login = 0;      # the login screen comes next
 asking = 0;     # a password or a question is on the screen
-asked = "";     # the last one
-again = 0;      # it came back after an answer
+tried[0] = 0;   # the questions that had an answer
+again = 0;      # the one on the screen is one of them
 layout = "";    # of the keyboard
 note = "";      # the message on the screen
 scenes = 0;     # one for each size of screen
@@ -330,8 +330,8 @@ fun question_words(question) {
 fun ask(question, text, bullets) {
   if (!asking) {
     global.asking = 1;
-    global.again = asked != "" && question == asked;
-    global.asked = question;
+    global.again = tried[question] == 1;
+    global.tried[question] = 1;
     for (n = 0; n < scenes; n++) draw(scene[n], -1, 0);
     tell();
   }

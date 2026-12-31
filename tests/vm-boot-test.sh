@@ -4,7 +4,7 @@
 # system starts cleanly, with the first-boot apps and the login screen. Then
 # logs in a test user, takes the screenshots of the desktop (desktop_tour in
 # vm-lib.sh), runs the user's ujust recipes and checks that no COSMIC program
-# crashed.
+# crashed. Last, unlocks an encrypted disk on the boot screen.
 #
 # Usage: tests/vm-boot-test.sh <image> <output dir>
 #   <image> must be in the root (sudo) podman storage.

@@ -569,7 +569,8 @@ boot_screen_checks() {
     truncate -s 32M "${WORK}/locked.raw"
     printf sterenn2026 | sudo podman run --rm -i --security-opt label=type:unconfined_t \
         -v "${WORK}:/output" "${IMAGE}" cryptsetup luksFormat -q --uuid "${uuid}" \
-        --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /output/locked.raw -
+        --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /output/locked.raw - \
+        || { echo "::error::Could not make an encrypted disk"; return 1; }
     vm "mount -o remount,rw /boot \
         && sed -i '/^options /s/\$/ rd.luks.uuid=${uuid} plymouth.ignore-serial-consoles/' /boot/loader/entries/*.conf
         systemctl poweroff" || true
@@ -582,6 +583,8 @@ boot_screen_checks() {
     monitor "sendkey ret"
     sleep 3
     boot_screen_shows passphrase boot-screen-refused || return 1
+    ! cmp -s "${OUT}/boot-screen-passphrase.png" "${OUT}/boot-screen-refused.png" \
+        || { echo "::error::The boot screen does not say that a passphrase is refused"; return 1; }
     type_text sterenn2026
     monitor "sendkey ret"
     boot_screen_shows star boot-screen-star || return 1
