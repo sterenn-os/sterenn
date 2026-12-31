@@ -1,0 +1,366 @@
+# The boot screen. The release's star lights up, its constellation draws
+# itself, its chart spreads around it, then its wallpaper fades in: the one
+# the login screen shows next. When the computer stops, the constellation
+# goes back to its star. Stars that glow say that the computer works on.
+# The pictures and their places are for a 2560x1440 screen
+# (branding/plymouth/build.py) and cover the others.
+
+# Polaris's places
+stars = 7;
+lines = 7;
+star[0].x = 288; star[0].y = 145;
+star[1].x = 659; star[1].y = 504;
+star[2].x = 844; star[2].y = 611;
+star[3].x = 1073; star[3].y = 602;
+star[4].x = 1115; star[4].y = 723;
+star[5].x = 1273; star[5].y = 505;
+star[6].x = 1353; star[6].y = 628;
+line[0].x = 614; line[0].y = 472; line[0].star = 1; line[0].left = 0; line[0].up = 0;
+line[1].x = 748; line[1].y = 594; line[1].star = 2; line[1].left = 0; line[1].up = 0;
+line[2].x = 933; line[2].y = 691; line[2].star = 3; line[2].left = 0; line[2].up = 1;
+line[3].x = 1162; line[3].y = 594; line[3].star = 5; line[3].left = 0; line[3].up = 1;
+line[4].x = 1363; line[4].y = 594; line[4].star = 6; line[4].left = 0; line[4].up = 0;
+line[5].x = 1205; line[5].y = 718; line[5].star = 4; line[5].left = 1; line[5].up = 0;
+line[6].x = 1162; line[6].y = 691; line[6].star = 3; line[6].left = 1; line[6].up = 1;
+# end of places
+
+# Seconds
+START = 0.6;            # the first line, once the star is there
+STEP = 0.22;            # from one line to the next
+EACH = 0.4;             # for one line
+SKY = START + lines * STEP + 0.2;  # the wallpaper
+END = SKY + 1.1;
+# The chart, in tiles: only the ones that light up are drawn again
+COLUMNS = 8;
+ROWS = 5;
+
+mode = Plymouth.GetMode();
+TITLES["updates"] = "Installing updates";
+TITLES["system-upgrade"] = "Upgrading the system";
+TITLES["firmware-upgrade"] = "Updating the firmware";
+TITLES["system-reset"] = "Resetting the system";
+title = TITLES[mode];
+leaving = mode == "shutdown" || mode == "reboot";
+
+now = 0;        # seconds of the animation
+due = 0;        # where it should be by the daemon's clock
+since = -1;     # the last time of that clock
+rate = 50;      # pictures a second
+done = 0;       # of an update, from 0 to 1
+login = 0;      # the login screen comes next
+asking = 0;     # a password or a question is on the screen
+layout = "";    # of the keyboard
+note = "";      # the message on the screen
+scenes = 0;     # one for each size of screen
+aside = Sprite();
+ask_lock = Sprite();
+ask_entry = Sprite();
+ask_typed = Sprite();
+ask_question = Sprite();
+ask_keyboard = Sprite();
+ask_layout = Sprite();
+ask_caps = Sprite();
+
+fun ease(t) {
+  t = Math.Clamp(t, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+fun words(text, points) {
+  return Image.Text(text, 0.93, 0.95, 1, 1, "Sans " + Math.Int(points * size()), "center");
+}
+
+fun show(sprite, image, x, y, z) {
+  sprite.SetImage(image);
+  sprite.SetPosition(Math.Int(x), Math.Int(y), z);
+  sprite.SetOpacity(1);
+}
+
+# A picture of the theme, on a screen's scene
+fun picture(at, name, x, y, z) {
+  image = Image(name + ".png");
+  if (at.scale != 1) image = image.Scale(Math.Int(image.GetWidth() * at.scale), Math.Int(image.GetHeight() * at.scale));
+  part.image = image;
+  part.x = Math.Int(at.left + x * at.scale);
+  part.y = Math.Int(at.top + y * at.scale);
+  part.width = image.GetWidth();
+  part.height = image.GetHeight();
+  part.sprite = Sprite();
+  part.sprite.SetPosition(part.x, part.y, z);
+  part.sprite.SetOpacity(0);
+  return part;
+}
+
+fun new_star(at, i) {
+  one = picture(at, "star" + i, star[i].x, star[i].y, 3);
+  one.sprite.SetImage(one.image);
+  one.at = 0.1;
+  # The glow is smaller, as it is drawn again and again
+  one.glow = Sprite(one.image.Scale(Math.Int(one.width * 0.6), Math.Int(one.height * 0.6)));
+  one.glow.SetPosition(one.x + Math.Int(one.width * 0.2), one.y + Math.Int(one.height * 0.2), 20);
+  one.glow.SetOpacity(0);
+  at.star[i] = one;
+}
+
+# What the screens of one size show, beside what the others show. The first
+# star comes alone, so that it does not wait for the large pictures.
+fun new_scene(x, width, height) {
+  new.x = x;
+  new.width = width;
+  new.height = height;
+  new.scale = Math.Max(width / 2560, height / 1440);
+  new.left = x + (width - 2560 * new.scale) / 2;
+  new.top = (height - 1440 * new.scale) / 2;
+  new.note = Sprite();
+  new.stars = 0;
+  new_star(new, 0);
+  return new;
+}
+
+fun fill(at) {
+  at.stars = stars;
+  for (i = 1; i < stars; i++) new_star(at, i);
+  for (i = lines - 1; i >= 0; i--) {
+    at.line[i] = picture(at, "line" + i, line[i].x, line[i].y, 2);
+    # A star lights up when the first line gets there (the first star is lit)
+    if (line[i].star) at.star[line[i].star].at = START + i * STEP + EACH - 0.12;
+  }
+  if (title) return;
+  chart = picture(at, "chart", 0, 0, 1);
+  for (i = 0; i < COLUMNS * ROWS; i++) {
+    column = i % COLUMNS;
+    row = Math.Int(i / COLUMNS);
+    left = Math.Int(chart.width * column / COLUMNS);
+    top = Math.Int(chart.height * row / ROWS);
+    width = Math.Int(chart.width * (column + 1) / COLUMNS) - left;
+    height = Math.Int(chart.height * (row + 1) / ROWS) - top;
+    tile = Sprite(chart.image.Crop(left, top, width, height));
+    tile.SetPosition(chart.x + left, chart.y + top, 1);
+    tile.SetOpacity(0);
+    at.tile[i].sprite = tile;
+    x = chart.x + left + width / 2 - at.star[0].x - at.star[0].width / 2;
+    y = chart.y + top + height / 2 - at.star[0].y - at.star[0].height / 2;
+    at.tile[i].at = START + 0.1 + Math.Sqrt(x * x + y * y) / chart.width * 1.7;
+  }
+  if (leaving) return;
+  at.sky = picture(at, "wallpaper", 0, 0, 10);
+  at.sky.sprite.SetImage(at.sky.image);
+}
+
+# A scene as it is t seconds after its start. Its stars glow one after
+# another for as long as it waits. Under the whole wallpaper, nothing is drawn.
+fun draw(at, t, waited) {
+  bare = !at.sky || t < END;
+  at.star[0].sprite.SetOpacity(bare * ease((t - at.star[0].at) / 0.5));
+  if (!at.stars) return;
+  for (i = 0; i < stars; i++) {
+    lit = ease((t - at.star[i].at) / 0.5);
+    at.star[i].sprite.SetOpacity(bare * lit);
+    turn = Math.Max(waited - at.star[i].at / 2, 0) / 3;
+    at.star[i].glow.SetOpacity(lit * Math.Int(11 - 11 * Math.Cos(turn * Math.Pi * 2)) / 23);
+  }
+  for (i = 0; i < lines; i++) {
+    drawn = ease((t - START - i * STEP) / EACH);
+    one = at.line[i];
+    one.sprite.SetOpacity(bare && drawn > 0);
+    if (drawn > 0 && drawn != one.drawn) {
+      one.drawn = drawn;
+      width = Math.Clamp(Math.Int(one.width * drawn), 6, one.width);
+      height = Math.Clamp(Math.Int(one.height * drawn), 6, one.height);
+      x = line[i].left * (one.width - width);
+      y = line[i].up * (one.height - height);
+      one.sprite.SetImage(one.image.Crop(x, y, width, height));
+      one.sprite.SetPosition(one.x + x, one.y + y, 2);
+    }
+  }
+  if (title) return;
+  for (i = 0; i < COLUMNS * ROWS; i++) at.tile[i].sprite.SetOpacity(bare * ease((t - at.tile[i].at) / 0.5));
+  if (at.sky) at.sky.sprite.SetOpacity(ease((t - SKY) / (END - SKY)));
+}
+
+# Each screen looks at the scene of its size
+fun look() {
+  x = 0;
+  for (i = 0; i < scenes; i++) x += scene[i].width;
+  for (i = 0; Window.GetWidth(i); i++) {
+    width = Window.GetWidth(i);
+    height = Window.GetHeight(i);
+    n = 0;
+    while (n < scenes && (scene[n].width != width || scene[n].height != height)) n++;
+    if (n == scenes) {
+      global.scene[n] = new_scene(x, width, height);
+      global.scenes = n + 1;
+      x += width;
+      tell();
+    }
+    Window.SetX(i, scene[n].x);
+    Window.SetY(i, 0);
+  }
+}
+
+fun refresh() {
+  if (asking) {
+    ask_caps.SetOpacity(Plymouth.GetCapslockState());
+    return;
+  }
+  look();
+  global.now = Math.Clamp(now + 1 / rate, due, due + 0.04);
+  t = now;
+  waited = now - END;
+  if (leaving) {
+    t = Math.Max(SKY - now * 2, START);
+    waited = now - (SKY - START) / 2;
+  }
+  if (title) {
+    t = START + done * (SKY - START);
+    waited = now;
+  }
+  if (login) {
+    t = END;
+    waited = 0;
+  }
+  for (n = 0; n < scenes; n++) {
+    if (t >= START && !scene[n].stars) fill(scene[n]);
+    draw(scene[n], t, waited);
+  }
+  # Half the pictures are enough for the whole wallpaper, and for the glow
+  if (t >= SKY || waited > 0) global.rate = 25;
+  else global.rate = 50;
+  Plymouth.SetRefreshRate(rate);
+}
+Plymouth.SetRefreshFunction(refresh);
+
+# The daemon's clock, 30 times a second. A moment without a picture (the
+# graphics driver that starts, a picture that loads) makes the animation wait,
+# not jump.
+fun clock(seconds, progress) {
+  if (since >= 0 && !asking) global.due += Math.Clamp(seconds - since, 0, 0.1);
+  global.since = seconds;
+}
+Plymouth.SetBootProgressFunction(clock);
+
+# The size of texts and of the password's pictures
+fun size() {
+  return Math.Max(1, Window.GetHeight() / 1080);
+}
+
+# The message at the bottom: of each scene, or of what all the screens show
+fun tell() {
+  text = note;
+  if (title) text = title + "\nDo not turn off your computer";
+  image = words(text, 12);
+  y = 0.9 * Window.GetHeight() - image.GetHeight() / 2;
+  for (n = 0; n < scenes; n++) {
+    at = scene[n];
+    show(at.note, image, at.x + (at.width - image.GetWidth()) / 2, 0.9 * at.height - image.GetHeight() / 2, 21);
+    at.note.SetOpacity(text != "" && !asking);
+  }
+  show(aside, image, (Window.GetWidth() - image.GetWidth()) / 2, y, 21);
+  aside.SetOpacity(text != "" && asking);
+}
+
+# One of the messages is the keyboard's layout, for the password box
+# (systemd-ask-password-plymouth.service.d). As a message, it is kept until
+# the boot screen has a screen to show on.
+fun message(text) {
+  said = String(text);
+  if (said.SubString(0, 17) == "Keyboard layout: ") {
+    global.layout = said.SubString(17, said.Length());
+    return;
+  }
+  global.note = text;
+  tell();
+}
+Plymouth.SetDisplayMessageFunction(message);
+
+fun forget(text) {
+  if (text == note) message("");
+}
+Plymouth.SetHideMessageFunction(forget);
+
+fun progress(percent) {
+  global.done = Math.Clamp(percent / 100, 0, 1);
+}
+Plymouth.SetSystemUpdateFunction(progress);
+
+# A password or a question, with the pictures of Fedora's boot screen. It is in
+# the middle of what all the screens show, whatever their sizes: Plymouth
+# puts them back there at each key.
+fun dialog_picture(name) {
+  image = Image(name + ".png");
+  return image.Scale(Math.Int(image.GetWidth() * size()), Math.Int(image.GetHeight() * size()));
+}
+
+fun ask(question, text, bullets) {
+  if (!asking) {
+    global.asking = 1;
+    for (n = 0; n < scenes; n++) draw(scene[n], -1, 0);
+    tell();
+  }
+  middle = Window.GetWidth() / 2;
+  lock = dialog_picture("lock");
+  entry = dialog_picture("entry");
+  high = entry.GetHeight();
+  x = middle - (lock.GetWidth() + entry.GetWidth()) / 2;
+  y = (Window.GetHeight() - high) * 0.382;
+  show(ask_lock, lock, x, y + (high - lock.GetHeight()) / 2, 30);
+  x += lock.GetWidth();
+  show(ask_entry, entry, x, y, 30);
+  if (bullets > 0) {
+    typed = dialog_picture("bullet");
+    most = Math.Int(entry.GetWidth() / typed.GetWidth()) - 2;
+    typed = typed.Tile(typed.GetWidth() * Math.Min(bullets, most), typed.GetHeight());
+  }
+  else typed = words(text, 12);
+  show(ask_typed, typed, x + 10 * size(), y + (high - typed.GetHeight()) / 2, 31);
+  question = words(question, 12);
+  y += high + 10 * size();
+  show(ask_question, question, middle - question.GetWidth() / 2, y, 30);
+  # The keyboard's layout and Caps Lock
+  y += question.GetHeight() + 32 * size();
+  keyboard = dialog_picture("keyboard");
+  name = words(layout, 12);
+  x = middle - (keyboard.GetWidth() + name.GetWidth()) / 2;
+  show(ask_keyboard, keyboard, x, y - keyboard.GetHeight() / 2, 30);
+  ask_keyboard.SetOpacity(layout != "");
+  show(ask_layout, name, x + keyboard.GetWidth() + 6 * size(), y - name.GetHeight() / 2, 30);
+  caps = dialog_picture("capslock");
+  show(ask_caps, caps, middle + entry.GetWidth() / 2 - caps.GetWidth(), y - caps.GetHeight() / 2, 30);
+  ask_caps.SetOpacity(Plymouth.GetCapslockState());
+}
+
+fun password(question, bullets) {
+  ask(question, "", bullets);
+}
+Plymouth.SetDisplayPasswordFunction(password);
+
+fun question(question, text) {
+  ask(question, text, 0);
+}
+Plymouth.SetDisplayQuestionFunction(question);
+
+# After the answer, the sky lights up from its star
+fun normal() {
+  if (!asking) return;
+  global.asking = 0;
+  if (now < END) {
+    global.now = 0;
+    global.due = 0;
+  }
+  ask_lock.SetOpacity(0);
+  ask_entry.SetOpacity(0);
+  ask_typed.SetOpacity(0);
+  ask_question.SetOpacity(0);
+  ask_keyboard.SetOpacity(0);
+  ask_layout.SetOpacity(0);
+  ask_caps.SetOpacity(0);
+  tell();
+}
+Plymouth.SetDisplayNormalFunction(normal);
+
+# The login screen comes next (cosmic-greeter.service.d): the wallpaper is
+# there at once
+fun status(text) {
+  if (text == "sterenn-login") global.login = 1;
+}
+Plymouth.SetUpdateStatusFunction(status);

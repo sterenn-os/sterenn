@@ -512,6 +512,7 @@ Each release also brings its own star, before its pull request merges:
   Fedora release without one).
 - Its wallpaper: draw it with `branding/wallpaper/release.py` (see
   "Release wallpapers" in `branding/README.md`).
+- Its boot screen: `uv run branding/plymouth/build.py`.
 - Its constellation for Explorer's missions: a `Constellation` with the
   release's star and its missions in
   `build_files/first_steps/src/missions_data.rs`, added to `ALL`, and its

@@ -373,19 +373,19 @@ grep -qE '^VARIANT_ID=sterenn(-nvidia)?$' /usr/lib/os-release
 grep -qx 'DEFAULT_HOSTNAME="sterenn"' /usr/lib/os-release
 nm_config="$(NetworkManager --print-config 2>/dev/null)"
 grep -qx 'hostname-mode=none' <<< "${nm_config}"
-# Boot screen (Plymouth): Sterenn OS theme by default, with our logo images,
-# the blue spinner and Fedora's other images, and included in the initramfs
+# Boot screen (Plymouth): our theme by default, with every picture that
+# sterenn.script loads. The initramfs has the same files (below).
 test "$(plymouth-set-default-theme)" = sterenn
+grep -qx 'DeviceScale=1' /etc/plymouth/plymouthd.conf
 PLYMOUTH_THEME=/usr/share/plymouth/themes/sterenn
-grep -qx "ImageDir=${PLYMOUTH_THEME}" "${PLYMOUTH_THEME}/sterenn.plymouth"
-grep -qx 'ModuleName=two-step' "${PLYMOUTH_THEME}/sterenn.plymouth"
-grep -qx 'UseFirmwareBackground=true' "${PLYMOUTH_THEME}/sterenn.plymouth"
-for image in watermark.png bgrt-fallback.png; do
-    cmp "/ctx/system_files/sterenn/usr/share/plymouth/themes/sterenn/${image}" "${PLYMOUTH_THEME}/${image}"
-done
-compgen -G "${PLYMOUTH_THEME}/throbber-*.png" >/dev/null
-test -e "${PLYMOUTH_THEME}/lock.png"
-test -e "${PLYMOUTH_THEME}/entry.png"
+for file in "/ctx/system_files/sterenn${PLYMOUTH_THEME}"/*; do cmp "${file}" "${PLYMOUTH_THEME}/${file##*/}"; done
+stars="$(sed -n 's/^stars = \([0-9]*\);$/\1/p' "${PLYMOUTH_THEME}/sterenn.script")"
+lines="$(sed -n 's/^lines = \([0-9]*\);$/\1/p' "${PLYMOUTH_THEME}/sterenn.script")"
+boot_screen=(/usr/lib64/plymouth/script.so "${PLYMOUTH_THEME}"/sterenn.{plymouth,script}
+    "${PLYMOUTH_THEME}"/{chart,wallpaper,lock,entry,bullet,keyboard,capslock}.png)
+for (( i = 0; i < stars; i++ )); do boot_screen+=("${PLYMOUTH_THEME}/star${i}.png"); done
+for (( i = 0; i < lines; i++ )); do boot_screen+=("${PLYMOUTH_THEME}/line${i}.png"); done
+for file in "${boot_screen[@]}"; do test -s "${file}"; done
 # Clean graphical boot: systemd status lines hidden, GRUB menu hidden after a
 # good boot (needs bootupd's static GRUB configuration and Fedora's
 # boot-success flag)
@@ -456,8 +456,11 @@ diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
 diff <(printf '%s\n' "${wanted[@]}" | sort -u) \
     <(cd "${unpacked}" && find usr/lib/firmware/nvidia -path '*/gsp/gsp-*.bin.xz' -type f -printf '/%p\n' | sort)
 rm -r "${unpacked}"
-grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt
-grep -q 'plymouth/themes/sterenn/sterenn.plymouth' /tmp/initramfs.txt
+# The boot screen's files, and the keyboard's layout beside its password
+for file in "${boot_screen[@]}" \
+    /usr/lib/systemd/system/systemd-ask-password-plymouth.service.d/10-sterenn-keyboard.conf; do
+    grep -q " ${file#/}$" /tmp/initramfs.txt || { echo "Not in the initramfs: ${file}"; exit 1; }
+done
 # TPM2 disk unlock (`ujust toggle-tpm2`): the recipe, our checks, the script
 # that they run next, and TPM2 support in the initramfs (systemd-cryptsetup token)
 grep -q '^toggle-tpm2:' /usr/share/ublue-os/just/shared.just
@@ -1562,8 +1565,10 @@ grep -q '"org.freedesktop.login1.power-off-multiple-sessions"' \
 # quit and clear the screen (20-cosmic.sh, cosmic-greeter.service.d)
 if grep -q 'plymouth-quit-wait' /usr/lib/systemd/system/cosmic-greeter.service; then exit 1; fi
 grep -q '^After=' /usr/lib/systemd/system/cosmic-greeter.service
-grep -qx 'ExecStartPost=-/usr/bin/plymouth quit --retain-splash' \
-    /usr/lib/systemd/system/cosmic-greeter.service.d/10-sterenn-boot-screen.conf
+greeter_dropin=/usr/lib/systemd/system/cosmic-greeter.service.d/10-sterenn-boot-screen.conf
+grep -qF 'plymouth update --status=sterenn-login' "${greeter_dropin}"
+grep -qF 'text == "sterenn-login"' "${PLYMOUTH_THEME}/sterenn.script"
+grep -qx 'ExecStartPost=-/usr/bin/plymouth quit --retain-splash' "${greeter_dropin}"
 
 # Panel applets: our rebuild, with "Switch user" in the power menu
 # (build_files/applets/build.sh). Every applet is a link to that one program

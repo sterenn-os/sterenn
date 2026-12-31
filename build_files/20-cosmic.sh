@@ -280,23 +280,20 @@ while IFS= read -r source; do
     fi
 done < <(grep -rhoE 'Path\("/usr/share/backgrounds/[^"]+"\)' /usr/share/cosmic | sed 's|^Path("||; s|")$||' | sort -u)
 
-# Sterenn OS boot screen: Fedora's BGRT theme (the PC maker's logo from the
-# firmware, so the boot stays flicker-free) with our images. When the firmware
-# has no logo (virtual machines, some PCs), the Sterenn OS mark is shown in
-# its place (bgrt-fallback.png). The spinner is tinted blue and the Sterenn OS
-# logo replaces Fedora's at the bottom (watermark.png). The other images
-# (password prompt...) are Fedora's spinner ones. The background stays black
-# to match the firmware screen. The initramfs is regenerated in 60-initramfs.sh.
+# Sterenn OS boot screen (sterenn.script says what it shows): our theme, with
+# the pictures of the password box from Fedora's, and the default wallpaper in
+# a format and a size that Plymouth reads fast. DeviceScale: the theme fits
+# its pictures to each screen itself. The initramfs is regenerated in
+# 60-initramfs.sh.
 PLYMOUTH_THEME=/usr/share/plymouth/themes/sterenn
-for image in /usr/share/plymouth/themes/spinner/*.png; do
-    [[ -e "${PLYMOUTH_THEME}/$(basename "${image}")" ]] || cp -a "${image}" "${PLYMOUTH_THEME}/"
+for image in lock entry bullet keyboard capslock; do
+    cp -a "/usr/share/plymouth/themes/spinner/${image}.png" "${PLYMOUTH_THEME}/"
 done
-sed -e 's|^Name=.*|Name=Sterenn OS|' \
-    -e 's|^Description=.*|Description=Sterenn OS boot screen, based on the BGRT theme|' \
-    -e "s|^ImageDir=.*|ImageDir=${PLYMOUTH_THEME}|" \
-    /usr/share/plymouth/themes/bgrt/bgrt.plymouth > "${PLYMOUTH_THEME}/sterenn.plymouth"
-cat "${PLYMOUTH_THEME}/sterenn.plymouth"
+ffmpeg -nostdin -v error -i "$(sed -n 's|^ *source: Path("\(.*\)"),$|\1|p' /usr/share/cosmic/com.system76.CosmicBackground/v1/all)" \
+    -vf scale=2560:1440:flags=lanczos+accurate_rnd+full_chroma_int,format=rgb24 \
+    -compression_level 9 -pred mixed -bitexact "${PLYMOUTH_THEME}/wallpaper.png"
 plymouth-set-default-theme sterenn
+sed -i '/^\[Daemon\]/a DeviceScale=1' /etc/plymouth/plymouthd.conf
 # The login screen takes over from the boot screen without a black screen
 # (drop-in cosmic-greeter.service.d/10-sterenn-boot-screen.conf): it must
 # no longer wait for Plymouth to quit. A drop-in cannot remove an ordering,

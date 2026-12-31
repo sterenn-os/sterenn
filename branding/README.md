@@ -26,8 +26,7 @@ default wallpaper and the boot screen show.
 - `logo/sterenn-logo-horizontal-dark.svg` / `-light.svg`: mark + wordmark,
   for dark and light backgrounds
 - `logo/sterenn-os-logo-horizontal-dark.svg`: mark + "Sterenn OS", for dark
-  backgrounds. Its text alone is the name on the boot screen and in the
-  release wallpapers' corner
+  backgrounds. Its text alone is the name in the release wallpapers' corner
 - `logo/sterenn-os-name-dark.svg`: "Sterenn OS" alone, its box fitted to the
   letters, beside the mark in the website's header and footer
 - `logo/sterenn-favicon.svg`: the website's tab icon, the mark in its colors
@@ -39,26 +38,29 @@ default wallpaper and the boot screen show.
   Sterenn Download Manager extension, 48, 96 and 128 px, and its toolbar
   button, 16 and 32 px
 
+Regenerate the SVGs with `uv run logo/build.py`.
+
 ## Boot screen
 
 The `Sterenn OS` Plymouth theme, in
-`system_files/usr/share/plymouth/themes/sterenn/`. It is Fedora's BGRT
-theme (the PC maker's logo from the firmware, for a flicker-free boot) with
-our images:
+`system_files/usr/share/plymouth/themes/sterenn/`. The release's star lights
+up, its constellation draws itself, the wallpaper's circles and small stars
+spread around it, then the wallpaper itself fades in: the login screen shows
+the same one next, so nothing moves between the two. When the computer stops,
+the constellation goes back to its star. An update draws it as it goes on.
 
-- `bgrt-fallback.png`: the mark at 192x192, shown in the middle when the
-  firmware has no logo (virtual machines, some PCs)
-- `watermark.png`: "Sterenn OS" alone, 70 px high, at the bottom (the
-  middle of the screen already shows the mark when the PC has no logo)
+- `sterenn.script`: what the screen shows, in Plymouth's
+  [script language](https://www.freedesktop.org/wiki/Software/Plymouth/Scripts/),
+  with the password box of an encrypted disk
+- `star*.png`, `line*.png`, `chart.png`: the constellation and its chart, for
+  a 2560x1440 screen. `uv run plymouth/build.py` draws them where the release's
+  wallpaper has them and writes their places in `sterenn.script`. A new
+  release needs only that
+- `wallpaper.png` (the release's wallpaper) and the pictures of the password
+  box (Fedora's) are added during the build (`build_files/20-cosmic.sh`)
 
-Regenerate both with `node plymouth/render.js` (Playwright).
-- the spinner: Fedora's frames tinted with the logo blues at build time
-  (`build_files/plymouth/tint.py`)
-
-The theme file itself is generated from Fedora's `bgrt.plymouth` during the
-build (`build_files/20-cosmic.sh`), so it follows Fedora's settings.
-
-Regenerate the SVGs with `uv run logo/build.py`.
+The computer can draw nothing but plain pictures at that time, without its
+graphics card: check that a change stays smooth on a 4K screen.
 
 ## Wallpaper
 
@@ -389,7 +391,6 @@ draw its pictures:
 | Firefox and Thunderbird icons (`icons/mozilla/firefox.svg`, `icons/mozilla/thunderbird.svg`) | `browser/branding/official/content/about-logo.svg` of [Firefox](https://github.com/mozilla-firefox/firefox) and `mail/branding/thunderbird/content/about-logo.svg` of [Thunderbird](https://github.com/thunderbird/thunderbird-desktop), unchanged | MPL-2.0. Firefox and Thunderbird are trademarks of the Mozilla Foundation, used under its [trademark guidelines](https://www.mozilla.org/foundation/trademarks/) to show the real apps |
 | Icon theme base | [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), recolored | No license file in the upstream repository (the author's other themes are GPL-3.0) |
 | Cursor theme | [Bibata](https://github.com/ful1e5/Bibata_Cursor), recolored | GPL-3.0 (its LICENSE ships with the theme) |
-| Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |
 | Symbols font (icons of fastfetch and the prompt) | [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) "Symbols Only" release (`build_files/30-packages.sh`) | As its LICENSE, installed in `/usr/share/licenses/nerd-fonts-symbols` |
 | Shell prompt | [Starship](https://github.com/starship/starship) release binary (`build_files/30-packages.sh`) | ISC (its LICENSE installed in `/usr/share/licenses/starship`) |
 | Update tool | [uupd](https://github.com/ublue-os/uupd), built from source (`build_files/uupd/build.sh`) | Apache-2.0 (its license and its Go modules' installed in `/usr/share/licenses/uupd`) |

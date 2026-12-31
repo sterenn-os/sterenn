@@ -20,8 +20,8 @@ SHARE = HERE.parents[1] / "system_files/usr/share"
 WORDS = json.loads((HERE / "glyphs.json").read_text())
 # Letters sized so that the "l" is 54 units high, like the mark's 92 unit
 # disc beside them. The baseline sits at y 73, so the letters span y 19 to 73
-# (wallpaper/logo_mark.py and plymouth/render.js rely on this layout, and on
-# the text starting at x 118)
+# (wallpaper/logo_mark.py relies on this layout, and on the text starting at
+# x 118)
 ASCENDER, BASELINE, TEXT_X = 54.0, 73.0, 118
 
 
@@ -91,7 +91,7 @@ for path in (HERE, SHARE / "icons/hicolor/symbolic/apps"):
         svg("-50 -50 100 100", mark.svg("#bebebe", mark.GAP_SMALL)))
 (HERE / "sterenn-logo-horizontal-dark.svg").write_text(horizontal("#e6f3ff", mark.COLORS))
 (HERE / "sterenn-logo-horizontal-light.svg").write_text(horizontal("#0b2a8a", mark.COLORS_LIGHT))
-# Mark + "Sterenn OS", for the default wallpaper and the boot screen
+# Mark + "Sterenn OS", for the default wallpaper
 (HERE / "sterenn-os-logo-horizontal-dark.svg").write_text(
     horizontal("#e6f3ff", mark.COLORS, "Sterenn OS"))
 # For the website: "Sterenn OS" alone, beside the mark in the header and the

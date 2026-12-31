@@ -117,7 +117,7 @@ build $target_image=image_name $tag=default_tag $version="":
 
 # Helper stages of Containerfile.helpers, in build order
 helper-stages:
-    @echo theme tour greeter compositor store filemanager applets osd plymouth icons cursors uupd
+    @echo theme tour greeter compositor store filemanager applets osd icons cursors uupd
 
 # Build helper stages of Containerfile.helpers (all of them, or the ones
 # given) and write the output of each one to <dest>/<stage>, used by `just
@@ -167,16 +167,15 @@ helpers-keys:
 
     base_tag="$(just fedora-version)"
     fedora="registry.fedoraproject.org/fedora:${base_tag}"
-    # Fedora packages: source packages rebuilt, Plymouth spinner recolored, Go,
-    # whose library is part of the programs it builds, and cosmic-settings for
-    # the COSMIC version. Tried 3 times: a registry or mirror that fails once
-    # must not stop the build.
+    # Fedora packages: source packages rebuilt, Go, whose library is part of
+    # the programs it builds, and cosmic-settings for the COSMIC version. Tried
+    # 3 times: a registry or mirror that fails once must not stop the build.
     query() {
         podman run --rm --pull=newer "${fedora}" \
             dnf5 -q repoquery --enablerepo=fedora-source --enablerepo=updates-source \
             --latest-limit=1 --queryformat '%{full_nevra}\n' \
             cosmic-applets cosmic-comp cosmic-files cosmic-greeter cosmic-osd cosmic-settings cosmic-store \
-            golang plymouth-theme-spinner
+            golang
     }
     for try in 1 2 3; do
         packages="$(query | sort)" && [[ -n "${packages}" ]] && break
@@ -246,9 +245,6 @@ helpers-keys:
                 osd)
                     files build_files/osd
                     package cosmic-osd ;;
-                plymouth)
-                    files build_files/plymouth
-                    package plymouth-theme-spinner ;;
                 icons)
                     files build_files/icon_theme/tela.sh ;;
                 cursors)

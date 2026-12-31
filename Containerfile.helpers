@@ -197,15 +197,6 @@ RUN /osd/build.sh
 FROM scratch AS osd
 COPY --from=osd-build /out /
 
-# Boot screen spinner frames, tinted with the logo blue
-# (see build_files/plymouth/tint.py)
-FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS plymouth-build
-COPY build_files/plymouth /plymouth
-RUN dnf5 -y install plymouth-theme-spinner python3-pillow \
-    && python3 /plymouth/tint.py /usr/share/plymouth/themes/spinner /out
-FROM scratch AS plymouth
-COPY --from=plymouth-build /out /
-
 # Tela circle icons, recolored with the logo blue
 # (see build_files/icon_theme/tela.sh)
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS icons-build
