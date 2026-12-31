@@ -269,7 +269,8 @@ jobs:
         if: ${{ !cancelled() && steps.changed.outputs.theme == 'true' }}
         run: python3 branding/firefox-theme/build.py --check system_files/usr/share/sterenn/firefox/sterenn-theme.xpi
 
-      # Each launcher's symbol, drawn at 640 px: its ink and its longer side
+      # Each launcher's subject, drawn at 640 px: how much of the disk it
+      # covers and its longer side
       # (branding/icons/build.py)
       - name: Fullness of the icons
         if: ${{ !cancelled() && steps.changed.outputs.icons == 'true' }}

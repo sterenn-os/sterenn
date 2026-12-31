@@ -14,6 +14,7 @@ Tela. Every other icon still comes from Tela.
 Usage: python3 build.py  (rewrites build_files/icon_theme/layer/)
        python3 build.py --check  (the launchers' files match this script and
        keep the fullness rule: needs rsvg-convert and python3 with pillow)
+Our launchers' icons are drawn in launchers.py.
 """
 import math
 import os
@@ -23,8 +24,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "logo"))
+sys.path[:0] = [str(HERE), str(HERE.parent / "logo")]
 import mark  # noqa: E402
+from launchers import INSTALLER, LAUNCHERS, svg  # noqa: E402
 
 REPO = HERE.parent.parent
 LAYER = REPO / "build_files" / "icon_theme" / "layer"
@@ -87,11 +89,6 @@ GLYPHS = {
     "package": stroke("M0 -9l8 4v10l-8 4-8-4v-10zM-8 -5l8 4 8-4M0 -1v10", 2),
     "unknown": stroke("M-4 -4a4 4 0 1 1 6 3.5c-1.5 1-2 2-2 3.5", 2.4) + dot(0, 8, 1.6),
 }
-
-
-def svg(body, defs=""):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
-            f"<defs>{defs}</defs>{body}</svg>\n")
 
 
 def glyph(name, x, y, scale, color):
@@ -248,13 +245,6 @@ def tela_app(body, color="#4f8dff"):
     return svg(circle + body, defs)
 
 
-def emblem(cx, cy, r, color):
-    """The logo mark in one color (with the wider gaps of one-color marks),
-    centered on (cx, cy) with radius r."""
-    return (f'<g transform="translate({cx} {cy}) scale({r / mark.R:.4f})">'
-            + mark.svg(color, mark.GAP_SMALL) + "</g>")
-
-
 def tile(x, y, size, opacity=None, radius=1.6):
     alpha = f' opacity="{opacity}"' if opacity else ""
     return f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="{radius}" fill="#fff"{alpha}/>'
@@ -278,17 +268,6 @@ LAUNCHER = tela_app(
     '<circle cx="34" cy="34" r="7.5" fill="none" stroke="#fff" stroke-width="3.6"/>'
     '<path d="M39.6 39.6l7.4 7.4" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/>'
 )
-
-
-def store(color):
-    """The first steps tour's store: a white shopping bag with the logo mark."""
-    return tela_app(
-        '<path d="M25 24v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-        '<path d="M18.5 24h27a1.5 1.5 0 0 1 1.5 1.6l-1.4 19.6a3 3 0 0 1-3 2.8H21.4a3 3 0 0 1-3-2.8L17 25.6'
-        'a1.5 1.5 0 0 1 1.5-1.6z" fill="#fff"/>'
-        + emblem(32, 36, 7.5, color),
-        color,
-    )
 
 
 # COSMIC Store: a shop front that fills the whole disk, as the Files folder
@@ -331,9 +310,6 @@ STORE = svg(
     f'<stop offset="0" stop-color="{STORE_FRONT[0]}"/><stop offset=".5" stop-color="{STORE_FRONT[1]}"/>'
     f'<stop offset="1" stop-color="{STORE_FRONT[2]}"/></linearGradient>',
 )
-# The tour's apps page keeps the white bag, in the accent, as every page icon
-# there is blue.
-TOUR_STORE = store("#4f8dff")
 # The settings: two sliders
 SETTINGS = tela_app(
     '<rect x="16" y="21" width="32" height="4" rx="2" fill="#fff" opacity=".45"/>'
@@ -344,140 +320,9 @@ SETTINGS = tela_app(
     SETTINGS_COLOR,
 )
 
-# The Documentation launcher: an open book with the logo mark
-DOCS = tela_app(
-    '<path d="M32 22c-4.5-3.5-10-4.5-15-4.5v24c5 0 10.5 1 15 4.5z" fill="#fff" opacity=".75"/>'
-    '<path d="M32 22c4.5-3.5 10-4.5 15-4.5v24c-5 0-10.5 1-15 4.5z" fill="#fff"/>'
-    '<path d="M21 25.5c2.7 .3 5.2 .9 7.5 1.8M21 30.5c2.7 .3 5.2 .9 7.5 1.8M21 35.5c2.7 .3 5.2 .9 7.5 1.8" '
-    'stroke="#4f8dff" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
-    + emblem(39.5, 31, 5.5, "#4f8dff")
-)
-
-# The live ISO installer: an arrow going down into a tray
-INSTALLER = tela_app(
-    '<path d="M17 36v6a4 4 0 0 0 4 4h22a4 4 0 0 0 4-4v-6" fill="none" stroke="#fff" stroke-opacity=".45" '
-    'stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
-    '<rect x="29.5" y="15" width="5" height="17" rx="2.5" fill="#fff"/>'
-    '<path d="M22.5 28.5a2.2 2.2 0 0 1 3.1-3.1L32 31.8l6.4-6.4a2.2 2.2 0 0 1 3.1 3.1l-8 8a2.1 2.1 0 0 1-3 0z" fill="#fff"/>')
-
-# The welcome tour (live ISO) and first steps tour (installed system): a rocket
-WELCOME = tela_app(
-    '<g transform="translate(32 32) rotate(45) scale(1.05)">'
-    '<path d="M-7.5 1L-13 7.5V13L-7.5 9.5zM7.5 1L13 7.5V13L7.5 9.5z" fill="#fff" opacity=".45"/>'
-    '<path d="M-4 11.5h8C4 15 2 18 0 20.5C-2 18 -4 15 -4 11.5z" fill="#fff" opacity=".45"/>'
-    '<path d="M0 -17C6 -12 7.5 -5 7.5 2V9h-15V2C-7.5 -5 -6 -12 0 -17z" fill="#fff"/>'
-    '<circle cx="0" cy="-3" r="3.6" fill="#4f8dff"/></g>'
-)
-
-
-def circle_arrow(r, start, end, opacity=None, head=6.2, width=5):
-    """A clockwise arc around the center, from angle start to end (degrees,
-    counterclockwise from the right), ending in an arrowhead."""
-    def at(angle, radius=r):
-        a = math.radians(angle)
-        return 32 + radius * math.cos(a), 32 - radius * math.sin(a)
-    (x0, y0), (x1, y1) = at(start), at(end)
-    a = math.radians(end)
-    tip = (x1 + math.sin(a) * head * 1.05, y1 + math.cos(a) * head * 1.05)
-    (bx1, by1), (bx2, by2) = at(end, r + head), at(end, r - head)
-    alpha = f' opacity="{opacity}"' if opacity else ""
-    return (f'<g{alpha}><path d="M{x0:.2f} {y0:.2f}A{r} {r} 0 0 1 {x1:.2f} {y1:.2f}" fill="none" '
-            f'stroke="#fff" stroke-width="{width}" stroke-linecap="round"/>'
-            f'<path d="M{tip[0]:.2f} {tip[1]:.2f}L{bx1:.2f} {by1:.2f}L{bx2:.2f} {by2:.2f}z" fill="#fff" '
-            'stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>')
-
-
-# The System Update launcher and the tour's updates page: two circling arrows,
-# the lower one translucent
-UPDATE = tela_app(circle_arrow(13.5, 165, 40, width=5.6) + circle_arrow(13.5, 345, 220, ".45", width=5.6))
-
 # Control Center, the way into everything Sterenn OS adds (first in the
 # dock): the logo mark, as big as the disks of the other app icons
 TOOLS = svg(f'<g transform="translate(32 32) scale({27 / mark.R:.4f})">{mark.svg()}</g>')
-
-# The first steps tour's commands page: a prompt in a terminal window
-COMMANDS = tela_app(
-    '<rect x="15" y="18" width="34" height="28" rx="4" fill="none" stroke="#fff" stroke-opacity=".45" '
-    'stroke-width="3.5"/>'
-    '<path d="M22.5 26.5l5.5 5-5.5 5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" '
-    'stroke-linejoin="round"/>'
-    '<rect x="31" y="35" width="11" height="3.6" rx="1.8" fill="#fff"/>'
-)
-# The tour's tiling page: three windows side by side
-TILING = tela_app(
-    '<rect x="16" y="17" width="15" height="30" rx="2.5" fill="#fff"/>'
-    '<rect x="33" y="17" width="15" height="14" rx="2.5" fill="#fff" opacity=".45"/>'
-    '<rect x="33" y="33" width="15" height="14" rx="2.5" fill="#fff" opacity=".45"/>'
-)
-
-# Our launchers' icons, in the same style as the dock buttons. Their symbol
-# covers 11 to 28 % of the disk and its longer side spans 52 to 66 % of the
-# disk (but the planet of Downloads, an edge across it), so that none of the
-# group looks fuller than the others. `build.py --check` measures each one
-# (INK, SPAN) and refuses one outside the rule.
-def scaled(body, k, cx=32, cy=32.5):
-    """A symbol drawn larger, brought down to k of its size around cx, cy"""
-    return f'<g transform="translate({cx} {cy}) scale({k}) translate({-cx} {-cy})">{body}</g>'
-
-
-# Keyboard shortcuts: a keyboard
-TOUR_KEYBOARD = tela_app(scaled(
-    '<rect x="12" y="20" width="40" height="25" rx="4" fill="#fff"/>'
-    + "".join(f'<rect x="{16 + i * 6.6:.1f}" y="24" width="5" height="5" rx="1.2" fill="#4f8dff" opacity=".55"/>'
-              for i in range(5))
-    + "".join(f'<rect x="{19.3 + i * 6.6:.1f}" y="30.5" width="5" height="5" rx="1.2" fill="#4f8dff" opacity=".55"/>'
-              for i in range(4))
-    + '<rect x="22" y="37.5" width="20" height="4" rx="1.2" fill="#4f8dff"/>', 0.85))
-# Your phone: a phone, its screen in the accent
-PHONE = tela_app(
-    '<rect x="22" y="14.5" width="20" height="35" rx="4.6" fill="#fff"/>'
-    '<rect x="25" y="18.6" width="14" height="24.4" rx="1.6" fill="#4f8dff"/>'
-    '<rect x="29.2" y="45" width="5.6" height="2.2" rx="1.1" fill="#4f8dff"/>'
-)
-# Family board: a speech bubble with two lines of a note
-BOARD = tela_app(scaled(
-    '<path d="M21 18.5h22a4.6 4.6 0 0 1 4.6 4.6v14.8a4.6 4.6 0 0 1-4.6 4.6H31.5l-7 6v-6H21'
-    'a4.6 4.6 0 0 1-4.6-4.6V23.1a4.6 4.6 0 0 1 4.6-4.6z" fill="#fff"/>'
-    '<rect x="22.4" y="25.6" width="19.2" height="2.6" rx="1.3" fill="#4f8dff"/>'
-    '<rect x="22.4" y="32" width="12.8" height="2.6" rx="1.3" fill="#4f8dff"/>', 0.93))
-# Tonight's sky: a crescent Moon and two stars
-def sparkle(x, y, r):
-    return (f'<path d="M{x} {y - r}Q{x} {y} {x + r} {y}Q{x} {y} {x} {y + r}Q{x} {y} {x - r} {y}'
-            f'Q{x} {y} {x} {y - r}z" fill="#fff"/>')
-
-
-SKY = tela_app(
-    '<mask id="crescent"><circle cx="28" cy="34" r="13" fill="#fff"/>'
-    '<circle cx="34.5" cy="29" r="11" fill="#000"/></mask>'
-    '<circle cx="28" cy="34" r="13" fill="#fff" mask="url(#crescent)"/>'
-    + sparkle(41.5, 21, 6.5) + sparkle(46, 34.5, 3.6)
-)
-# Explorer's missions: a star lit, joined by a line to the next ones, still
-# faint, as the missions' sky map draws a constellation
-MISSIONS = tela_app(
-    '<path d="M29 35L42.5 23.5L47 15" fill="none" stroke="#fff" stroke-width="1.6"'
-    ' stroke-linecap="round" opacity=".45"/>'
-    '<circle cx="42.5" cy="23.5" r="2.6" fill="#fff" opacity=".45"/>'
-    '<circle cx="47" cy="15" r="2" fill="#fff" opacity=".45"/>'
-    '<path d="M29 21.5L32.3 30.5L41.8 30.8L34.3 36.7L36.9 45.9L29 40.6L21.1 45.9L23.7 36.7'
-    'L16.2 30.8L25.7 30.5z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>'
-)
-# Capsule of the day: a picture in its frame, a ringed planet and a star
-CAPSULE = tela_app(
-    '<rect x="14.5" y="18" width="35" height="28" rx="4" fill="#fff"/>'
-    '<rect x="18" y="21.5" width="28" height="21" rx="1.6" fill="#4f8dff"/>'
-    '<circle cx="29" cy="33" r="5.2" fill="#fff"/>'
-    '<ellipse cx="29" cy="33" rx="9" ry="2.6" transform="rotate(-18 29 33)" fill="none"'
-    ' stroke="#fff" stroke-width="1.5" opacity=".6"/>'
-    + sparkle(40.5, 26.5, 3.4)
-)
-# Parental controls: a grown-up (translucent) and a child
-PARENTAL = tela_app(
-    '<g fill="#fff" opacity=".45"><circle cx="25" cy="19.5" r="6"/>'
-    '<path d="M14.5 44v-6.5a10.5 10.5 0 0 1 21 0V44z"/></g>'
-    '<g fill="#fff"><circle cx="40" cy="28.5" r="4.6"/>'
-    '<path d="M32.2 46v-4.4a7.8 7.8 0 0 1 15.6 0V46z"/></g>'
-)
 
 # Control Center's own symbols, in one color (the app tints it), the
 # translucent parts kept translucent, drawn like the rows' symbols below:
@@ -554,51 +399,6 @@ SKY_SYMBOLIC = {
         'M9.4 8.6a1.6 1.6 0 0 0 0 3.2a1.6 1.6 0 0 0 0-3.2z" fill="#fff" fill-rule="evenodd"/>'),
 }
 
-
-# Icon -> names (the desktop entries of the dock buttons and of the apps
-# they open). The first name gets the file, the others are links to it.
-# Sterenn OS's own launchers that deal with files (Bring your things, the
-# phone transfer) and the first steps tour: a white folder on the accent
-# disk, its back panel with the tab in translucent white
-TOUR_FILES = tela_app(
-    '<path d="M16.5 21.5a2.3 2.3 0 0 1 2.3-2.3h8l3.2 3.2h15.2a2.3 2.3 0 0 1 2.3 2.3v17.6a2.3 2.3 0 0 1'
-    '-2.3 2.3h-26.4a2.3 2.3 0 0 1-2.3-2.3z" fill="#fff" opacity=".45"/>'
-    '<path d="M16.5 30.3a2.3 2.3 0 0 1 2.3-2.3h26.4a2.3 2.3 0 0 1 2.3 2.3v12a2.3 2.3 0 0 1'
-    '-2.3 2.3h-26.4a2.3 2.3 0 0 1-2.3-2.3z" fill="#fff"/>'
-)
-
-# Downloads: a white arrow landing on a planet, whose translucent curve
-# fills the bottom of the disk (a circle of radius 31 around 36, 70.5, cut
-# by a circle of radius 23.5 around the middle)
-DOWNLOADS = tela_app(
-    '<path d="M14.74 47.94A31 31 0 0 1 52.17 44.05A23.5 23.5 0 0 1 14.74 47.94z" fill="#fff" opacity=".45"/>'
-    '<rect x="28.6" y="11.5" width="6.8" height="18.2" rx="2.2" fill="#fff"/>'
-    '<path d="M21.2 26.1h21.6a1.4 1.4 0 0 1 1 2.4l-10.8 10.6a1.4 1.4 0 0 1-2 0'
-    'l-10.8-10.6a1.4 1.4 0 0 1 1-2.4z" fill="#fff"/>'
-)
-
-# The fullness rule of LAUNCHERS (see above): ink and longer side, in % of
-# the disk. Downloads' planet runs across the disk
-INK = (11, 28)
-SPAN = (52, 66)
-SPAN_EXCEPT = {"sterenn-downloads"}
-
-# (not Control Center's, sterenn-tools: the logo mark fills its disk)
-LAUNCHERS = {
-    "sterenn-welcome": WELCOME,
-    "sterenn-docs": DOCS,
-    "sterenn-update": UPDATE,
-    "sterenn-tour-store": TOUR_STORE,
-    "sterenn-tour-keyboard": TOUR_KEYBOARD,
-    "sterenn-tour-files": TOUR_FILES,
-    "sterenn-phone": PHONE,
-    "sterenn-parental-controls": PARENTAL,
-    "sterenn-board": BOARD,
-    "sterenn-sky": SKY,
-    "sterenn-missions": MISSIONS,
-    "sterenn-capsule": CAPSULE,
-    "sterenn-downloads": DOWNLOADS,
-}
 
 # COSMIC Files: the folder fills the whole disk, as Tela's terminal and text
 # editor icons do. From the top: a deeper cap above the folder, with the
@@ -685,6 +485,9 @@ def mozilla_logo(name):
     return svg(f"<!-- {notice} -->"
                f'<g transform="translate(32 32) scale({26 / radius:.5f}) translate({-x} {-y})">{logo}</g>')
 
+
+# Icon -> names (the desktop entries of the dock buttons and of the apps
+# they open). The first name gets the file, the others are links to it.
 DOCK = {
     "applications": (APPLICATIONS, ["com.system76.CosmicPanelAppButton", "com.system76.CosmicAppLibrary"]),
     "workspaces": (WORKSPACES, ["com.system76.CosmicPanelWorkspacesButton", "com.system76.CosmicWorkspaces",
@@ -693,14 +496,9 @@ DOCK = {
     "store": (STORE, ["com.system76.CosmicStore"]),
     "settings": (SETTINGS, ["com.system76.CosmicSettings"]),
     "files": (FILES, ["com.system76.CosmicFiles"]),
-    # Tela's update icon, which the first steps tour shows on its updates page
-    "update": (UPDATE, ["system-software-update"]),
-    # Tela's help icon, which the first steps tour shows on its last page
-    "help": (DOCS, ["help-browser"]),
-    # The icons the tour shows on its commands and tiling pages. Only these
-    # names, which nothing else installed uses: the terminal app keeps its icon.
-    "commands": (COMMANDS, ["org.gnome.Terminal"]),
-    "tiling": (TILING, ["cs-tiling"]),
+    # Tela's names for an update and for help, which other apps show too
+    "update": (LAUNCHERS["sterenn-update"], ["system-software-update"]),
+    "help": (LAUNCHERS["sterenn-docs"], ["help-browser"]),
 }
 
 # Session action symbolic icons, 16x16, in Tela's symbolic gray. They are
@@ -802,8 +600,8 @@ def main():
         for alias in names[1:]:
             os.symlink(f"{names[0]}.svg", mimetypes / f"{alias}.svg")
 
-    (APPS / "sterenn-welcome.svg").write_text(WELCOME)
-    # Also the icon of the installed system's first steps tour
+    # The live ISO's welcome tour wears the icon of the first steps tour
+    (APPS / "sterenn-welcome.svg").write_text(LAUNCHERS["sterenn-welcome"])
     (HICOLOR_APPS / "sterenn-tools.svg").write_text(TOOLS)
     (HICOLOR_APPS / "sterenn-tools-maintenance-symbolic.svg").write_text(TOOLS_MAINTENANCE)
     (HICOLOR_APPS / "sterenn-tools-transfer-symbolic.svg").write_text(TOOLS_TRANSFER)
@@ -816,12 +614,19 @@ def main():
     (APPS / "sterenn-installer.svg").write_text(INSTALLER)
 
 
+# The fullness rule: how much of its disk an icon's subject covers, and its
+# longer side, in % of the disk, so that none of the group looks emptier or
+# fuller than the others
+COVER = (25, 70)
+SPAN = (75, 95)
+
+
 def fullness(name, icon, size=640):
-    """The symbol's ink (white weighted by how white it is, over the disk's
-    own color) and its longer side, in % of the disk"""
+    """The share of the disk that the subject covers (whatever changes the
+    empty disk clearly, not its shadow), and its longer side"""
     import subprocess
     import tempfile
-    from PIL import Image
+    from PIL import Image, ImageChops
 
     def render(svg_text, out):
         path = Path(out).with_suffix(".svg")
@@ -829,40 +634,29 @@ def fullness(name, icon, size=640):
         subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", out, str(path)], check=True)
         return Image.open(out).convert("RGB")
 
+    empty, subjects = re.subn(r'<g id="subject">.*</g></g>', "</g>", icon)
+    assert subjects == 1, f"{name}: no subject to measure"
     with tempfile.TemporaryDirectory() as tmp:
-        full = render(icon, f"{tmp}/{name}.png")
-        defs, circle = disk("#4f8dff")
-        alone = render(svg(circle, defs), f"{tmp}/disk.png")
-    scale = size / 64
-    centre, radius = 32 * scale, 27 * scale
-    ink = inside = 0.0
-    xs, ys = [], []
-    for y in range(size):
-        for x in range(size):
-            if (x + 0.5 - centre) ** 2 + (y + 0.5 - centre) ** 2 > radius ** 2:
-                continue
-            inside += 1
-            shown, under = full.getpixel((x, y)), alone.getpixel((x, y))
-            white = sum(max(0, min(1, (a - b) / (255 - b))) for a, b in zip(shown, under) if b < 255) / 3
-            ink += white
-            if white > 0.1:
-                xs.append(x)
-                ys.append(y)
-    span = max(max(xs) - min(xs) + 1, max(ys) - min(ys) + 1) / (2 * radius) if xs else 0
-    return 100 * ink / inside, 100 * span
+        changes = ImageChops.difference(render(icon, f"{tmp}/{name}.png"), render(empty, f"{tmp}/disk.png"))
+    red, green, blue = changes.split()
+    subject = ImageChops.lighter(ImageChops.lighter(red, green), blue).point(lambda v: 255 if v > 40 else 0)
+    across = size * 54 / 64
+    left, top, right, bottom = subject.getbbox()
+    cover = subject.histogram()[255] / (math.pi * (across / 2) ** 2)
+    return 100 * cover, 100 * max(right - left, bottom - top) / across
 
 
 def check():
     """The launchers' files are this script's, and keep the fullness rule"""
     errors = 0
-    for name, icon in LAUNCHERS.items():
-        path = HICOLOR_APPS / f"{name}.svg"
+    files = {HICOLOR_APPS / f"{name}.svg": icon for name, icon in LAUNCHERS.items()}
+    for path, icon in {**files, APPS / "sterenn-installer.svg": INSTALLER}.items():
         if not path.exists() or path.read_text() != icon:
             print(f"{path.relative_to(REPO)}: not what build.py writes (run it)")
             errors += 1
-        ink, span = fullness(name, icon)
-        fits = INK[0] <= ink <= INK[1] and (name in SPAN_EXCEPT or SPAN[0] <= span <= SPAN[1])
-        print(f"{name}: ink {ink:.1f} %, longer side {span:.0f} %" + ("" if fits else "  OUTSIDE THE RULE"))
+        cover, span = fullness(path.stem, icon)
+        fits = COVER[0] <= cover <= COVER[1] and SPAN[0] <= span <= SPAN[1]
+        print(f"{path.stem}: covers {cover:.0f} %, longer side {span:.0f} %" + ("" if fits else "  OUTSIDE THE RULE"))
         errors += not fits
     return errors == 0
 

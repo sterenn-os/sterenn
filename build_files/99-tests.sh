@@ -566,9 +566,7 @@ done < <(sed -n '/^\[Default Applications\]/,/^\[/{/^[a-z].*=/p}' /etc/xdg/mimea
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-update.svg
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-tour-store.svg
 test -s /usr/share/icons/sterenn/layer/apps/system-software-update.svg
-for icon in help-browser org.gnome.Terminal cs-tiling; do
-    test -s "/usr/share/icons/sterenn/layer/apps/${icon}.svg"
-done
+test -s /usr/share/icons/sterenn/layer/apps/help-browser.svg
 for remote in flathub cosmic; do
     grep -q '^\[Flatpak Repo\]' "/usr/share/flatpak/remotes.d/${remote}.flatpakrepo"
     flatpak remotes --system --columns=name | grep -qx "${remote}"
@@ -1116,7 +1114,7 @@ test -f /usr/share/icons/hicolor/scalable/apps/sterenn-welcome.svg
 # found in the Sterenn OS icon theme (its layer, Tela) or hicolor
 for icon in sterenn-welcome \
     sterenn-update sterenn-parental-controls sterenn-tools com.system76.CosmicStore \
-    webapp-manager org.mozilla.firefox steam cs-tiling org.gnome.Terminal \
+    webapp-manager org.mozilla.firefox steam \
     sterenn-time-left-symbolic sterenn-more-time-symbolic sterenn-web-filter-symbolic; do
     [[ -n "$(find /usr/share/icons/sterenn /usr/share/icons/Tela-circle-4f8dff \
         /usr/share/icons/hicolor -name "${icon}.svg" -print -quit)" ]] \

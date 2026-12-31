@@ -317,11 +317,12 @@ it, not higher: `fits_check.rs` refuses a page that no longer fits.
 - An app's own icon stands only for that app: in a list of apps, among the
   apps a tour shows, on its launcher. A folder keeps the icon COSMIC Files
   gives it, and a person their picture.
-- Our launchers wear icons of their own (`branding/icons/build.py`),
-  drawn like the dock's buttons: a white symbol on a disc of the accent
-  blue, its less important parts in translucent white, no fuller than the
-  others of the group. The image test refuses a launcher of ours with
-  another icon.
+- Our launchers wear icons of their own (`branding/icons/launchers.py`):
+  an object in relief that fills a disc of the accent blue, in white and
+  the blues of the logo, with one deep part and a touch of its cyan. None
+  looks emptier or fuller than the others of the group, and no two share
+  one drawing. The image test refuses a launcher of ours with another
+  icon.
 - One symbol stands for one thing: a menu entry and the tools of the
   menu's pages each have their own (`tool_list.rs` has the test). A thing
   keeps its symbol wherever it shows: the screen for the display and its
