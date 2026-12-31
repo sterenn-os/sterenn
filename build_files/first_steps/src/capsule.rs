@@ -34,7 +34,7 @@ const CAPSULE: &str = "/usr/libexec/sterenn-capsule";
 const ICON: &str = "sterenn-capsule";
 const APP_ID: &str = "io.github.sterenn_os.Capsule";
 /// The window's default size (docs/interface.md)
-const SIZE: (f32, f32) = (760.0, 760.0);
+const SIZE: (f32, f32) = (760.0, 700.0);
 /// The album's capsules on one page: three rows of four
 pub const PER_PAGE: usize = 12;
 
@@ -336,7 +336,6 @@ impl Application for App {
             cards: Vec::new(),
             toasts: Toasts::new(Message::CloseToast),
         };
-        app.set_header_title(tr("Capsule of the day").to_owned());
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Capsule of the day").to_owned(), id),
             None => Task::none(),

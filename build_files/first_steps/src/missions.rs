@@ -135,8 +135,8 @@ fn now() -> i64 {
         .map_or(0, |now| now.as_secs() as i64)
 }
 
-/// The window's default size, like Tonight's sky (docs/interface.md)
-pub(super) const SIZE: (f32, f32) = (760.0, 760.0);
+/// The window's default size (docs/interface.md)
+pub(super) const SIZE: (f32, f32) = (760.0, 580.0);
 
 fn run() -> i32 {
     // (the missions say du / tu where the tour says Sie / vous)
@@ -533,7 +533,6 @@ impl Application for Missions {
             app.state = state;
         }
         app.redraw();
-        app.set_header_title(tr("Explorer’s missions").to_owned());
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Explorer’s missions").to_owned(), id),
             None => Task::none(),

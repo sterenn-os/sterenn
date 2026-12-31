@@ -114,10 +114,20 @@ impl App {
         action: Option<Element<'a, Message>>,
         content: Element<'a, Message>,
     ) -> Element<'a, Message> {
+        style::page_frame(None, self.first_header(under, action), content)
+    }
+
+    /// The first page's title and what stands under it, the help button at
+    /// its right
+    pub(super) fn first_header<'a>(
+        &'a self,
+        under: Vec<Element<'a, Message>>,
+        action: Option<Element<'a, Message>>,
+    ) -> Element<'a, Message> {
         let guide = Message::Checkup(CheckupMessage::OpenGuide("docs/parental/"));
         let help = style::with_help(action, tr("Help on this app"), guide);
         let title = tr(self.first_title()).to_owned();
-        self.frame_with(app_icon(), title, under, Some(help), content)
+        style::page_header_with(app_icon(), title, under, Some(help))
     }
 
     /// A child's row: today's screen time, a bar, the state of the rules.

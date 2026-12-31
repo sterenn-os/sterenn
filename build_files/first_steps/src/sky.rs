@@ -42,7 +42,7 @@ const SKY: &str = "/usr/libexec/sterenn-sky";
 const ICON: &str = "sterenn-sky";
 const APP_ID: &str = "io.github.sterenn_os.Sky";
 /// The window's default size (docs/interface.md)
-const SIZE: (f32, f32) = (760.0, 760.0);
+const SIZE: (f32, f32) = (760.0, 650.0);
 
 /// The constellation of each Sterenn OS release, its star's
 /// (build_files/release-names)
@@ -648,7 +648,6 @@ impl Application for App {
         if let Some(id) = shown {
             app.show(&id);
         }
-        app.set_header_title(tr("Tonight’s sky").to_owned());
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Tonight’s sky").to_owned(), id),
             None => Task::none(),

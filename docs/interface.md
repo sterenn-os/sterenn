@@ -19,10 +19,12 @@ When a rule does not fit, the rule changes here, for every app at once.
 
 ## The window
 
-- The header bar of Control Center, Parental controls and the shortcuts
-  sheet shows the app's name. Tools also shows, on the left, the account it
-  runs in. The tours, their small windows and More time show their title in
-  the page instead. The quick menu, a launcher, shows only its search field,
+- A window says its name once: as the title of its page. The header bar
+  stays free for the search and a few buttons (Tools also shows, on the
+  left, the account it runs in). The shortcuts sheet, whose page has no
+  title, has its name in the header bar. The window's own title
+  (`set_window_title`: the dock, the workspaces, screen readers) is always
+  set. The quick menu, a launcher, shows only its search field,
   whose words ask the question. It opens with the keyboard in that field:
   the arrows pick an entry, Enter runs it, and so does Space while
   nothing is typed. Typed while the field does not have the keyboard,
@@ -91,7 +93,9 @@ When a rule does not fit, the rule changes here, for every app at once.
 
 ### Window sizes
 
-Few sizes, so that the windows of the product line up:
+Few widths, so that the windows of the product line up. A window opens as
+high as its fullest page in the longest language, with a little room under
+it, not higher: `fits_check.rs` refuses a page that no longer fits.
 
 | Window | Default size |
 | --- | --- |
@@ -101,9 +105,9 @@ Few sizes, so that the windows of the product line up:
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
 | More time and Ask a parent, on a child's screen | 480 × 620 |
 | The family board | 480 × 760, as high as Control Center |
-| Tonight's sky | 760 × 760, as wide as Parental controls |
-| Explorer's missions | 760 × 760, as wide as Parental controls |
-| Capsule of the day | 760 × 760, as wide as Parental controls |
+| Tonight's sky | 760 × 650, as wide as Parental controls |
+| Explorer's missions | 760 × 580, as wide as Parental controls |
+| Capsule of the day | 760 × 700, as wide as Parental controls |
 | Language and keyboard (live session) | 760 × 760, as wide as Parental controls |
 | Downloads | 1000 × 760, as Control Center |
 | The quick menu | 540 × 660 |
@@ -123,6 +127,9 @@ Few sizes, so that the windows of the product line up:
   seldom done that ends something (removing a child's rules) goes in a ⋯
   menu beside it ("More actions", as a download's in the Downloads
   window), so that no tab grows for it. It asks before it acts.
+- A page that has one thing to say and one button (Parental controls on an
+  account that is not a parent's) says it in the middle of the room under
+  its title: `style::page_frame_with_one_thing`.
 - A tour's page keeps cosmic-initial-setup's layout: a centered title,
   the dots of the steps, then its buttons.
 - A tour's last page fits whatever state the computer is in: what is done
@@ -526,6 +533,8 @@ Few sizes, so that the windows of the product line up:
 - A color written in the code rather than taken from the theme.
 - Small text other than `style::caption`, `style::dim_caption` and
   `style::caption_heading` (the keys' boxes and the marks apart).
+- A name in the header bar (`set_header_title`) of a window other than the
+  shortcuts sheet.
 - A title size other than the tour's and the page header's (the figure at
   the foot of a menu is a page header's), and a page title outside
   `style::page_header_with` (centered windows apart).
