@@ -51,6 +51,9 @@ def gradient(name, line, *colors):
 
 def relief(subject, defs="", disc=DAY):
     """The subject on its lit disc, which cuts what reaches past its edge"""
+    for name, colors in ("white", (WHITE, PALE)), ("deep", (DEEP, NAVY)):
+        if f"url(#{name})" in subject:
+            defs = gradient(name, DOWN, *colors) + defs
     return svg(
         '<g clip-path="url(#disc)"><rect width="64" height="64" fill="url(#fill)"/>'
         f'<rect width="64" height="64" fill="url(#sheen)"/><g id="subject">{subject}</g></g>'
@@ -61,7 +64,7 @@ def relief(subject, defs="", disc=DAY):
         + "</radialGradient>"
         + gradient("rim", (.15, .05, .85, .95),
                    (0, WHITE, .42), (.45, WHITE, 0), (.6, NAVY, 0), (1, NAVY, .32))
-        + gradient("white", DOWN, WHITE, PALE) + gradient("deep", DOWN, DEEP, NAVY) + defs)
+        + defs)
 
 
 # A soft shadow, in layers from the widest to the narrowest: how far each one

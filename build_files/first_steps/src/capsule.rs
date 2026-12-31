@@ -34,7 +34,7 @@ const CAPSULE: &str = "/usr/libexec/sterenn-capsule";
 const ICON: &str = "sterenn-capsule";
 const APP_ID: &str = "io.github.sterenn_os.Capsule";
 /// The window's default size (docs/interface.md)
-const SIZE: (f32, f32) = (760.0, 700.0);
+const SIZE: (f32, f32) = (760.0, 740.0);
 /// The album's capsules on one page: three rows of four
 pub const PER_PAGE: usize = 12;
 
@@ -484,7 +484,8 @@ mod tests {
     }
 
     /// At the default size, in every language: today's capsule, the album
-    /// with every capsule received, an older capsule, and Settings
+    /// with every capsule received, each older capsule on a day whose name is
+    /// long, and Settings
     #[test]
     fn everything_fits() {
         fits_check::each_language("tests::everything_fits", || {
@@ -499,9 +500,15 @@ mod tests {
             fits_check::look_first(&mut wrong, &app, SIZE, "Today's capsule");
             let _ = app.update(Message::Page(Page::Album));
             fits_check::look(&mut wrong, &app, SIZE, "Album");
-            app.shown = 0;
             app.page = Page::Capsule;
-            fits_check::look(&mut wrong, &app, SIZE, "An older capsule");
+            for at in 0..all - 1 {
+                app.shown = at;
+                app.days[at] = "2026-09-30".to_owned();
+                let mut lines = Vec::new();
+                fits_check::look(&mut lines, &app, SIZE, "An older capsule");
+                let slug = capsule_data::all()[at].slug;
+                wrong.extend(lines.iter().map(|line| format!("{slug}: {line}")));
+            }
             app.settings = true;
             fits_check::look_first(&mut wrong, &app, SIZE, "Settings");
             wrong

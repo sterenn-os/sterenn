@@ -88,7 +88,7 @@ const ACCESSIBILITY: &str = "Screen reader: Super + Alt + S\nZoom: Super + = and
 /// as wide as one another, as high as their content.
 const TOUR_SIZE: (f32, f32) = (900.0, 720.0);
 const OPEN_SIZE: (f32, f32) = (680.0, 380.0);
-const BELONGINGS_SIZE: (f32, f32) = (680.0, 530.0);
+const BELONGINGS_SIZE: (f32, f32) = (680.0, 540.0);
 const SHORTCUTS_SIZE: (f32, f32) = (1120.0, 680.0);
 
 #[derive(Clone, Debug, PartialEq)]

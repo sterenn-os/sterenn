@@ -42,7 +42,7 @@ const SKY: &str = "/usr/libexec/sterenn-sky";
 const ICON: &str = "sterenn-sky";
 const APP_ID: &str = "io.github.sterenn_os.Sky";
 /// The window's default size (docs/interface.md)
-const SIZE: (f32, f32) = (760.0, 650.0);
+const SIZE: (f32, f32) = (760.0, 690.0);
 
 /// The constellation of each Sterenn OS release, its star's
 /// (build_files/release-names)
@@ -836,7 +836,8 @@ mod fits_tests {
     use super::*;
 
     /// The row of every sight on the evenings of a year, seen from the north
-    /// and from the south: each wording once
+    /// and from the south: each wording once, with room for one more line, as
+    /// the wider button of the sight that is shown can push its caption
     fn a_year(app: &mut App, wrong: &mut Vec<String>) {
         let from = app.day;
         let mut met = std::collections::HashSet::new();
@@ -854,7 +855,7 @@ mod fits_tests {
                 let new: Vec<_> = sky_sights::SIGHTS.iter().filter(new).collect();
                 for rows in new.chunks(3) {
                     app.rows = rows.to_vec();
-                    fits_check::look_first(wrong, app, SIZE, "Another evening");
+                    fits_check::look_first(wrong, app, (SIZE.0, SIZE.1 - 20.0), "Another evening");
                 }
             }
         }
@@ -862,12 +863,21 @@ mod fits_tests {
 
     /// At the default size, in every language: each view of tonight's sky,
     /// a sight, each part of a full notebook, and Settings. Always the same
-    /// evening, for the same answer whatever the date
+    /// evening and the same town, for the same answer whatever the computer's
+    /// date and time zone: a long name, and as many lines of constellations as
+    /// the notebook ever has (25 to 27 between 41 degrees north and 22 south)
     #[test]
     fn everything_fits() {
         fits_check::each_language("fits_tests::everything_fits", || {
             i18n::init(&i18n::SKY);
             let (mut app, _) = App::init(Core::default(), None);
+            let town = sky_data::towns().search("Las Palmas de Gran Canaria")[0];
+            app.here = Here {
+                lat: town.lat,
+                lon: town.lon,
+                offset: 0,
+            };
+            app.town = town.name().to_owned();
             app.evening_of(1_798_135_200); // 2026-12-24, 18:00 UTC
             let mut wrong = Vec::new();
             let views: Vec<_> = app.views.iter().collect();

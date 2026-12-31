@@ -91,8 +91,8 @@ for path in sorted(SRC.glob("*.rs")):
     if name not in TICK_OK:
         for match in re.finditer(r'"object-select-symbolic"', source):
             fail(path, source, match.start(), "a tick of a state is style::mark, style::done_icon or style::done_tick")
-    # The pictures drawn like the dock's buttons are our launchers' icons:
-    # a row starts with a symbol, on a disc where it is ours
+    # A row starts with a symbol, on a disc where it is ours: the pictures are
+    # for the launchers
     for match in re.finditer(r'"sterenn-tour-[a-z-]+"', source):
         fail(path, source, match.start(), "a row starts with a symbol (style::icon_disc), not a launcher's icon")
     # The name of a window is its page's title, not said twice. The shortcuts

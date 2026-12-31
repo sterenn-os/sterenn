@@ -247,7 +247,7 @@ jobs:
           }
           changed font 'branding/prompt-font/|branding/logo/|system_files/usr/share/fonts/sterenn/'
           changed theme 'branding/firefox-theme/|system_files/usr/share/sterenn/firefox/'
-          changed icons 'branding/icons/|branding/logo/|system_files/usr/share/icons/hicolor/scalable/apps/sterenn-'
+          changed icons 'branding/icons/|branding/logo/|system_files/usr/share/icons/hicolor/scalable/apps/sterenn-|iso_files/welcome/sterenn-'
           changed avatars 'branding/avatars/|system_files/usr/share/pixmaps/faces/|\.github/playwright/'
 
       - name: Checkout

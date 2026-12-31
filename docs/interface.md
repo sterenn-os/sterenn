@@ -19,10 +19,11 @@ When a rule does not fit, the rule changes here, for every app at once.
 
 ## The window
 
-- A window says its name once: as the title of its page. The header bar
-  stays free for the search and a few buttons (Tools also shows, on the
-  left, the account it runs in). The shortcuts sheet, whose page has no
-  title, has its name in the header bar. The window's own title
+- A window says its name once: as the title of its page, or not at all where
+  each page has a title of its own (Control Center). The header bar stays
+  free for the search and a few buttons (Tools also shows, on the left, the
+  account it runs in). The shortcuts sheet, whose page has no title, has its
+  name in the header bar. The window's own title
   (`set_window_title`: the dock, the workspaces, screen readers) is always
   set. The quick menu, a launcher, shows only its search field,
   whose words ask the question. It opens with the keyboard in that field:
@@ -105,9 +106,9 @@ it, not higher: `fits_check.rs` refuses a page that no longer fits.
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
 | More time and Ask a parent, on a child's screen | 480 × 620 |
 | The family board | 480 × 760, as high as Control Center |
-| Tonight's sky | 760 × 650, as wide as Parental controls |
-| Explorer's missions | 760 × 580, as wide as Parental controls |
-| Capsule of the day | 760 × 700, as wide as Parental controls |
+| Tonight's sky | 760 × 690, as wide as Parental controls |
+| Explorer's missions | 760 × 620, as wide as Parental controls |
+| Capsule of the day | 760 × 740, as wide as Parental controls |
 | Language and keyboard (live session) | 760 × 760, as wide as Parental controls |
 | Downloads | 1000 × 760, as Control Center |
 | The quick menu | 540 × 660 |
