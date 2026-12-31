@@ -559,10 +559,12 @@ EOF_BOOT
     return 1
 }
 
-# The boot screen, as on a computer without a serial console (with one,
-# Plymouth writes text): the passphrase of an encrypted disk, refused then
-# right, then the release's star. The disk is one more, made for this. Restarts
-# the virtual machine. Returns 1 if the screen did not show one of them.
+# The boot screen, as on an installed computer. The installer adds "rhgb quiet"
+# there, not when it runs on a serial console, as in vm-iso-install-test.sh.
+# Without "rhgb", or with a serial console, Plymouth writes text. The passphrase
+# of an encrypted disk, refused then right, then the release's star. The disk is
+# one more, made for this. Restarts the virtual machine. Returns 1 if the screen
+# did not show one of them.
 boot_screen_checks() {
     log "The boot screen, with the passphrase of an encrypted disk"
     local uuid=11111111-2222-3333-4444-555555555555
@@ -572,7 +574,7 @@ boot_screen_checks() {
         --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /output/locked.raw - \
         || { echo "::error::Could not make an encrypted disk"; return 1; }
     vm "mount -o remount,rw /boot \
-        && sed -i '/^options /s/\$/ rd.luks.uuid=${uuid} plymouth.ignore-serial-consoles/' /boot/loader/entries/*.conf
+        && sed -i '/^options /s/\$/ rd.luks.uuid=${uuid} rhgb quiet plymouth.ignore-serial-consoles/' /boot/loader/entries/*.conf
         systemctl poweroff" || true
     for _ in $(seq 60); do vm_running || break; sleep 2; done
     # shellcheck disable=SC2054 # QEMU options are comma-separated
