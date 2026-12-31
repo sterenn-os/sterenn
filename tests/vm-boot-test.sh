@@ -405,8 +405,9 @@ fi
 # /var after the test's use: a session, a few apps, the parental checks
 log "/var after the test: $(vm 'du -sxm /var' 2>/dev/null | cut -f1 || echo '?') MB (${var_size:-?} MB after the first boot)"
 
-# (last: it changes the settings of the next starts)
+# (last: they change the settings of the next starts)
 [[ "${IMAGE}" != *-nvidia* ]] || no_nvidia_driver_checks || errors=1
+boot_screen_checks || errors=1
 
 (( errors == 0 )) || fail "Boot test failed (see the logs and screenshot in the artifacts)"
 log "Boot test passed"

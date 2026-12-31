@@ -381,6 +381,7 @@ PLYMOUTH_THEME=/usr/share/plymouth/themes/sterenn
 for file in "/ctx/system_files/sterenn${PLYMOUTH_THEME}"/*; do cmp "${file}" "${PLYMOUTH_THEME}/${file##*/}"; done
 stars="$(sed -n 's/^stars = \([0-9]*\);$/\1/p' "${PLYMOUTH_THEME}/sterenn.script")"
 lines="$(sed -n 's/^lines = \([0-9]*\);$/\1/p' "${PLYMOUTH_THEME}/sterenn.script")"
+[[ "${stars}" -gt 0 && "${lines}" -gt 0 ]]
 boot_screen=(/usr/lib64/plymouth/script.so "${PLYMOUTH_THEME}"/sterenn.{plymouth,script}
     "${PLYMOUTH_THEME}"/{chart,wallpaper,lock,entry,bullet,keyboard,capslock}.png)
 for (( i = 0; i < stars; i++ )); do boot_screen+=("${PLYMOUTH_THEME}/star${i}.png"); done

@@ -46,12 +46,16 @@ now = 0;        # seconds of the animation
 due = 0;        # where it should be by the daemon's clock
 since = -1;     # the last time of that clock
 rate = 50;      # pictures a second
-done = 0;       # of an update, from 0 to 1
+percent = 0;    # of an update
 login = 0;      # the login screen comes next
 asking = 0;     # a password or a question is on the screen
+asked = "";     # the last one
+again = 0;      # it came back after an answer
 layout = "";    # of the keyboard
 note = "";      # the message on the screen
 scenes = 0;     # one for each size of screen
+screens = 0;
+capslock = mode == "boot";  # Plymouth can tell its state
 aside = Sprite();
 ask_lock = Sprite();
 ask_entry = Sprite();
@@ -109,7 +113,10 @@ fun new_scene(x, width, height) {
   new.width = width;
   new.height = height;
   new.scale = Math.Max(width / 2560, height / 1440);
-  new.left = x + (width - 2560 * new.scale) / 2;
+  new.left = (width - 2560 * new.scale) / 2;
+  # Where no wallpaper follows, a narrow screen keeps the first star too
+  if (title || leaving) new.left = Math.Max(new.left, -star[0].x * new.scale);
+  new.left += x;
   new.top = (height - 1440 * new.scale) / 2;
   new.note = Sprite();
   new.stars = 0;
@@ -178,19 +185,17 @@ fun draw(at, t, waited) {
   if (at.sky) at.sky.sprite.SetOpacity(ease((t - SKY) / (END - SKY)));
 }
 
-# Each screen looks at the scene of its size
+# Each screen looks at the scene of its size. The scenes are far apart, as
+# their pictures are larger than a screen of another shape.
 fun look() {
-  x = 0;
-  for (i = 0; i < scenes; i++) x += scene[i].width;
   for (i = 0; Window.GetWidth(i); i++) {
     width = Window.GetWidth(i);
     height = Window.GetHeight(i);
     n = 0;
     while (n < scenes && (scene[n].width != width || scene[n].height != height)) n++;
     if (n == scenes) {
-      global.scene[n] = new_scene(x, width, height);
+      global.scene[n] = new_scene(n * 20000, width, height);
       global.scenes = n + 1;
-      x += width;
       tell();
     }
     Window.SetX(i, scene[n].x);
@@ -200,7 +205,7 @@ fun look() {
 
 fun refresh() {
   if (asking) {
-    ask_caps.SetOpacity(Plymouth.GetCapslockState());
+    show_caps();
     return;
   }
   look();
@@ -212,7 +217,7 @@ fun refresh() {
     waited = now - (SKY - START) / 2;
   }
   if (title) {
-    t = START + done * (SKY - START);
+    t = START + percent / 100 * (SKY - START);
     waited = now;
   }
   if (login) {
@@ -241,13 +246,13 @@ Plymouth.SetBootProgressFunction(clock);
 
 # The size of texts and of the password's pictures
 fun size() {
-  return Math.Max(1, Window.GetHeight() / 1080);
+  return Math.Max(1, Math.Min(Window.GetWidth() / 1920, Window.GetHeight() / 1080));
 }
 
 # The message at the bottom: of each scene, or of what all the screens show
 fun tell() {
   text = note;
-  if (title) text = title + "\nDo not turn off your computer";
+  if (title) text = title + " " + percent + "%\nDo not turn off your computer";
   image = words(text, 12);
   y = 0.9 * Window.GetHeight() - image.GetHeight() / 2;
   for (n = 0; n < scenes; n++) {
@@ -278,8 +283,10 @@ fun forget(text) {
 }
 Plymouth.SetHideMessageFunction(forget);
 
-fun progress(percent) {
-  global.done = Math.Clamp(percent / 100, 0, 1);
+fun progress(reached) {
+  if (reached == percent) return;
+  global.percent = reached;
+  tell();
 }
 Plymouth.SetSystemUpdateFunction(progress);
 
@@ -291,9 +298,40 @@ fun dialog_picture(name) {
   return image.Scale(Math.Int(image.GetWidth() * size()), Math.Int(image.GetHeight() * size()));
 }
 
+# Plymouth knows only the first keyboard, which goes away with a graphics
+# driver that another one replaces, or when the mode changes. Asking for its
+# Caps Lock then could stop the boot screen.
+fun screens_changed() {
+  n = 0;
+  while (Window.GetWidth(n)) n++;
+  if (n < screens) global.capslock = 0;
+  global.screens = n;
+}
+screens_changed();
+Plymouth.SetDisplayHotplugFunction(screens_changed);
+
+fun show_caps() {
+  ask_caps.SetOpacity(capslock && Plymouth.GetCapslockState());
+}
+
+# The question, on two lines when it is wider than the screen: the second one
+# starts at the "(" of "Please enter passphrase for disk Data (luks-...)"
+fun question_words(question) {
+  if (again) question = "That did not work. Try again.\n" + question;
+  image = words(question, 12);
+  if (image.GetWidth() < Window.GetWidth()) return image;
+  question = String(question);
+  for (i = 1; i < question.Length(); i++) {
+    if (question.CharAt(i) == "(") return words(question.SubString(0, i - 1) + "\n" + question.SubString(i, question.Length()), 12);
+  }
+  return image;
+}
+
 fun ask(question, text, bullets) {
   if (!asking) {
     global.asking = 1;
+    global.again = asked != "" && question == asked;
+    global.asked = question;
     for (n = 0; n < scenes; n++) draw(scene[n], -1, 0);
     tell();
   }
@@ -308,12 +346,14 @@ fun ask(question, text, bullets) {
   show(ask_entry, entry, x, y, 30);
   if (bullets > 0) {
     typed = dialog_picture("bullet");
-    most = Math.Int(entry.GetWidth() / typed.GetWidth()) - 2;
-    typed = typed.Tile(typed.GetWidth() * Math.Min(bullets, most), typed.GetHeight());
+    typed = typed.Tile(typed.GetWidth() * bullets, typed.GetHeight());
   }
   else typed = words(text, 12);
+  # The end of a long answer
+  room = Math.Int(entry.GetWidth() - 20 * size());
+  if (typed.GetWidth() > room) typed = typed.Crop(typed.GetWidth() - room, 0, room, typed.GetHeight());
   show(ask_typed, typed, x + 10 * size(), y + (high - typed.GetHeight()) / 2, 31);
-  question = words(question, 12);
+  question = question_words(question);
   y += high + 10 * size();
   show(ask_question, question, middle - question.GetWidth() / 2, y, 30);
   # The keyboard's layout and Caps Lock
@@ -326,7 +366,7 @@ fun ask(question, text, bullets) {
   show(ask_layout, name, x + keyboard.GetWidth() + 6 * size(), y - name.GetHeight() / 2, 30);
   caps = dialog_picture("capslock");
   show(ask_caps, caps, middle + entry.GetWidth() / 2 - caps.GetWidth(), y - caps.GetHeight() / 2, 30);
-  ask_caps.SetOpacity(Plymouth.GetCapslockState());
+  show_caps();
 }
 
 fun password(question, bullets) {
