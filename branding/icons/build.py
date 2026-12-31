@@ -7,7 +7,7 @@
 - apps: the COSMIC dock buttons, our launchers and tours, the apps that
   Tela has no icon for (OFFERED) and Mozilla's logos at the size of the
   disks, so that the app lists look alike. Control Center wears the logo mark.
-- actions: the power menu's suspend and restart icons, like Tela's shutdown.
+- actions: the power menu's suspend, restart and shutdown icons, on one ring.
 
 The icon theme (build_files/icon_theme/compose.py) puts them in front of
 Tela. Every other icon still comes from Tela.
@@ -501,17 +501,34 @@ DOCK = {
     "help": (LAUNCHERS["sterenn-docs"], ["help-browser"]),
 }
 
-# Session action symbolic icons, 16x16, in Tela's symbolic gray. They are
-# drawn with strokes, then outlined into plain fills: GTK recolors symbolic
-# icons by forcing their fill, which would fill an unoutlined stroke.
+def open_ring(start, end):
+    """A 2 px ring, 14 px wide, that covers the clockwise angles from start to
+    end (0 at the top), with straight ends."""
+    def point(radius, angle):
+        turn = math.radians(angle)
+        return f"{8 + radius * math.sin(turn):.2f},{9 - radius * math.cos(turn):.2f}"
+
+    return (f"M{point(7, start)} A7,7 0 1 1 {point(7, end)} L{point(5, end)} "
+            f"A5,5 0 1 0 {point(5, start)} Z")
+
+
+def letter_z(x, y, width, height, bar):
+    """A capital Z with straight ends: its box and the height of its bars."""
+    slant = 1.3 * bar
+    return (f"M{x},{y} h{width} v{bar} L{x + slant:.2f},{y + height - bar:.2f} H{x + width:.2f} v{bar} h{-width} "
+            f"v{-bar} L{x + width - slant:.2f},{y + bar:.2f} H{x} Z")
+
+
+# Session action symbolic icons, 16x16, in Tela's symbolic gray. Plain fills
+# only: GTK recolors symbolic icons by forcing their fill, which would fill a
+# stroke. Their parts must not overlap (evenodd).
 # (names, path). The first name gets the file, the others are links to it.
 ACTIONS = [
-    # A crescent moon
-    (["system-suspend-symbolic"],
-     "M7.31,2.04 C6.12,4.03 6.45,6.57 8.11,8.18 C9.77,9.8 12.32,10.06 14.28,8.82 C14,12.13 11.2,14.66 7.88,14.6 C4.56,14.54 1.86,11.91 1.71,8.59 C1.55,5.27 4,2.4 7.31,2.04 Z"),
-    # An open ring with a clockwise arrowhead, like the shutdown ring
-    (["system-reboot-symbolic", "system-restart-symbolic"],
-     "M14.07,6.17 Q16.18,10.68 12.46,14 Q8.74,17.31 4.5,14.71 Q0.25,12.11 1.52,7.29 Q2.65,3.02 6.69,2.4 L6.63,0.84 Q6.63,0.71 6.7,0.6 Q6.8,0.47 6.96,0.44 Q7.12,0.41 7.26,0.5 L10.74,2.88 Q10.8,2.91 10.83,2.96 Q10.94,3.09 10.92,3.26 Q10.9,3.42 10.77,3.52 L7.46,6.14 Q7.35,6.22 7.22,6.23 Q7.06,6.23 6.94,6.12 Q6.82,6.01 6.81,5.84 L6.76,4.43 Q4.2,4.98 3.45,7.8 Q2.57,11.18 5.54,13.01 Q8.52,14.83 11.13,12.51 Q13.74,10.18 12.26,7.01 Q12.09,6.64 12.23,6.25 Q12.37,5.86 12.74,5.68 Q13.12,5.51 13.51,5.65 Q13.9,5.79 14.07,6.17 Z"),
+    # The power menu's three icons share one ring, with straight ends like
+    # Tela's log out: two z that leave it, an arrowhead, a bar
+    (["system-suspend-symbolic"], open_ring(80, 370) + letter_z(5.5, 6, 5, 6, 1.5) + letter_z(12, 0, 3.8, 4.4, 1.2)),
+    (["system-reboot-symbolic", "system-restart-symbolic"], open_ring(65, 360) + "M8,0.1 L12.4,3 L8,5.9 Z"),
+    (["system-shutdown-symbolic"], open_ring(45, 315) + "M7,1 h2 v7 h-2 Z"),
     # The password field's button (libcosmic asks for these two names, which
     # COSMIC's own theme draws as eyes, Tela draws a list and a red-eye tool):
     # an eye while the password is hidden, a crossed eye while it shows
