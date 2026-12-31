@@ -57,6 +57,7 @@ const TWO_LINES: &[&str] = &[
     "Set it up again with the same drive and password: the copies already on it are kept.",
     "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
     "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}.",
+    "Ask a parent to allow {} for this mission.",
 ];
 
 /// Whether `words` is one of them, in the language shown

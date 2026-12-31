@@ -568,7 +568,6 @@ impl Application for App {
             folder_refused: false,
             add_folder: None,
         };
-        app.set_header_title(tr("Downloads").to_owned());
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Downloads").to_owned(), id),
             None => Task::none(),

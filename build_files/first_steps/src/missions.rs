@@ -135,8 +135,8 @@ fn now() -> i64 {
         .map_or(0, |now| now.as_secs() as i64)
 }
 
-/// The window's default size, like Tonight's sky (docs/interface.md)
-pub(super) const SIZE: (f32, f32) = (760.0, 760.0);
+/// The window's default size (docs/interface.md)
+pub(super) const SIZE: (f32, f32) = (760.0, 620.0);
 
 fn run() -> i32 {
     // (the missions say du / tu where the tour says Sie / vous)
@@ -533,7 +533,6 @@ impl Application for Missions {
             app.state = state;
         }
         app.redraw();
-        app.set_header_title(tr("Explorer’s missions").to_owned());
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Explorer’s missions").to_owned(), id),
             None => Task::none(),
@@ -731,7 +730,8 @@ mod fits_tests {
     use crate::fits_check;
 
     /// At the default size, in every language: the missions' home, then
-    /// each mission, its hint shown
+    /// each mission, its hint shown, then the home of a child without Files,
+    /// and each page once every mission is done
     #[test]
     fn everything_fits() {
         fits_check::each_language("missions::fits_tests::everything_fits", || {
@@ -750,6 +750,22 @@ mod fits_tests {
                     SIZE,
                     &format!("Mission {}, its hint", at + 1),
                 );
+            }
+            app.page = Page::Home;
+            let missions = app.constellation.missions;
+            app.blocked = missions.iter().map(|m| m.app.map(|_| "Files")).collect();
+            fits_check::look_first(&mut wrong, &app, SIZE, "Missions without Files");
+            app.blocked.fill(None);
+            app.sky = true;
+            for at in 0..missions.len() {
+                let id = app.id(at).to_owned();
+                app.state.done.insert(id, 1_798_135_200);
+            }
+            fits_check::look_first(&mut wrong, &app, SIZE, "Missions, all done");
+            for at in 0..missions.len() {
+                app.page = Page::Mission(at);
+                let what = format!("Mission {}, done", at + 1);
+                fits_check::look(&mut wrong, &app, SIZE, &what);
             }
             wrong
         });

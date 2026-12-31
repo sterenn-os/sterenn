@@ -6,8 +6,9 @@ Logo units: the disc is centered on (0, 0) with radius R, y pointing down
 each band boundary is an arc and every shape is exact (no masks or clips):
 the marks render the same in browsers, librsvg and the prompt font.
 
-Used by build.py (the SVGs), ../prompt-font/build.py (the logo glyph) and
-../icons/build.py (the small emblem on the store bag and the book).
+Used by build.py (the SVGs), ../prompt-font/build.py (the logo glyph),
+../icons/build.py (Control Center's icon) and ../icons/launchers.py (the
+planet on the bag and in the arrows of Updates).
 """
 import math
 

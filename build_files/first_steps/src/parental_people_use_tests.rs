@@ -211,6 +211,39 @@ fn a_child_who_insists_is_answered_each_time() {
     });
 }
 
+/// Tom opens his parents' window on his account: it says one thing, its name
+/// once, and the password window he closes leaves it as it was
+#[test]
+fn a_child_finds_the_parents_window_locked() {
+    let test = "people_use_tests::a_child_finds_the_parents_window_locked";
+    on_a_new_account(test, |host| {
+        sterenn_apps::system::show_as_admin(false);
+        use_check::gives_all(host);
+        i18n::init(&i18n::PARENTAL);
+        gives(host, "pkexec", "exit 126");
+        let mut tom = Person::<App>::opens(PARENT, SIZE);
+        let texts = tom.texts();
+        let names = texts.iter().filter(|text| *text == "Parental controls");
+        assert_eq!(names.count(), 1, "{texts:?}");
+        // In the middle, a few pixels apart for the page's scrollbar
+        let (what, button) = (tom.sees("For parents only"), tom.sees("Unlock…"));
+        let middle = what.at.center().x;
+        assert!((middle - SIZE.0 / 2.0).abs() < 5.0, "{middle}");
+        assert!(what.at.y > 300.0 && button.at.y < SIZE.1 - 200.0);
+        for tries in 1..=2 {
+            tom.clicks("Unlock…");
+            tom.until(|_| lines(host, "/calls") >= tries);
+            tom.sees("For parents only");
+        }
+        assert!(
+            host.calls()
+                .iter()
+                .any(|call| call.starts_with("pkexec ") && call.ends_with(" read"))
+        );
+        assert!(!tom.shows("Add…"));
+    });
+}
+
 /// Léa adds her first child: she forgets the password, goes back to change
 /// the name, closes the system's password window, and starts again
 #[test]
