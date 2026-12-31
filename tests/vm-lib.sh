@@ -528,6 +528,73 @@ no_nvidia_driver_checks() {
     screenshot no-nvidia-driver
 }
 
+# Usage: boot_screen_shows <passphrase|star> <name>
+#   Waits for it, 2 minutes at most: the gray field of a passphrase, or the
+#   release's star, both on black. The star has its wallpaper 2 seconds later,
+#   so the screen is read again and again. Keeps the screenshot. Returns 1
+#   without it.
+boot_screen_shows() {
+    local deadline=$((SECONDS + 120))
+    while (( SECONDS < deadline )); do
+        screenshot "$2"
+        python3 -I - "$1" "${OUT}/$2.png" \
+            "${TESTS_DIR}/../system_files/usr/share/plymouth/themes/sterenn" <<'EOF_BOOT' && return
+import re
+import sys
+from pathlib import Path
+from PIL import Image
+
+what, shot, theme = sys.argv[1], Image.open(sys.argv[2]).convert("RGB"), Path(sys.argv[3])
+if shot.size != (1920, 1080) or max(shot.getpixel((1800, 1000))) > 16:
+    sys.exit(1)
+if what == "passphrase":
+    sys.exit(not all(45 < channel < 75 for channel in shot.getpixel((1000, 416))))
+# (its place is for a 2560x1440 screen, branding/plymouth/build.py)
+left, top = map(int, re.search(r"star\[0\]\.x = (\d+); star\[0\]\.y = (\d+);", (theme / "sterenn.script").read_text()).groups())
+half = Image.open(theme / "star0.png").width / 2
+sys.exit(min(shot.getpixel((int((left + half) * .75), int((top + half) * .75)))) < 200)
+EOF_BOOT
+    done
+    echo "::error::The boot screen did not show the $1 ($2)"
+    return 1
+}
+
+# The boot screen, as on an installed computer. The installer adds "rhgb quiet"
+# there, not when it runs on a serial console, as in vm-iso-install-test.sh.
+# Without "rhgb", or with a serial console, Plymouth writes text. The passphrase
+# of an encrypted disk, refused then right, then the release's star. The disk is
+# one more, made for this. Restarts the virtual machine. Returns 1 if the screen
+# did not show one of them.
+boot_screen_checks() {
+    log "The boot screen, with the passphrase of an encrypted disk"
+    local uuid=11111111-2222-3333-4444-555555555555
+    truncate -s 32M "${WORK}/locked.raw"
+    printf sterenn2026 | sudo podman run --rm -i --security-opt label=type:unconfined_t \
+        -v "${WORK}:/output" "${IMAGE}" cryptsetup luksFormat -q --uuid "${uuid}" \
+        --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /output/locked.raw - \
+        || { echo "::error::Could not make an encrypted disk"; return 1; }
+    vm "mount -o remount,rw /boot \
+        && sed -i '/^options /s/\$/ rd.luks.uuid=${uuid} rhgb quiet plymouth.ignore-serial-consoles/' /boot/loader/entries/*.conf
+        systemctl poweroff" || true
+    for _ in $(seq 60); do vm_running || break; sleep 2; done
+    # shellcheck disable=SC2054 # QEMU options are comma-separated
+    VM_EXTRA_ARGS+=(-drive file="${WORK}/locked.raw",format=raw,if=virtio)
+    VM_SERIAL=serial-boot-screen.log vm_start
+    boot_screen_shows passphrase boot-screen-passphrase || return 1
+    type_text wrong
+    monitor "sendkey ret"
+    sleep 3
+    boot_screen_shows passphrase boot-screen-refused || return 1
+    ! cmp -s "${OUT}/boot-screen-passphrase.png" "${OUT}/boot-screen-refused.png" \
+        || { echo "::error::The boot screen does not say that a passphrase is refused"; return 1; }
+    type_text sterenn2026
+    monitor "sendkey ret"
+    boot_screen_shows star boot-screen-star || return 1
+    vm_wait_ssh no-ssh-boot-screen
+    wait_for 120 "test -e /dev/mapper/luks-${uuid} && pgrep -x cosmic-greeter" \
+        || { echo "::error::No login screen after the boot screen"; return 1; }
+}
+
 # Usage: vm_check_tuning <label>
 #   System tuning that only shows on a booted system (see the "System tuning"
 #   checks of build_files/99-tests.sh for what is in the image). Returns 1 if

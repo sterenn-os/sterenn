@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Sterenn OS
+Description=The release's star and its constellation light up, then its wallpaper
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/sterenn
+ScriptFile=/usr/share/plymouth/themes/sterenn/sterenn.script

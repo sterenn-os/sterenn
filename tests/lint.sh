@@ -124,6 +124,10 @@ for file in system_files/usr/share/cosmic/com.system76.CosmicBackground{,.Dark,.
         exit 1
     fi
 done
+if ! grep -qx "# ${release^}'s places" system_files/usr/share/plymouth/themes/sterenn/sterenn.script; then
+    echo "The boot screen shows another release's constellation: run branding/plymouth/build.py"
+    exit 1
+fi
 
 # A source file stays short enough to be read in one go: past 1,000 lines, a
 # part of it moves to a file of its own (as tools.rs did with tool_list.rs

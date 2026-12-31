@@ -306,6 +306,7 @@ packages+=(
     generic-logos # (or Fedora's own come, licensed for Fedora's images alone)
     kmscon-freetype
     plymouth
+    plymouth-plugin-script # (our boot screen's)
     plymouth-system-theme
     systemd-oomd-defaults
     uresourced

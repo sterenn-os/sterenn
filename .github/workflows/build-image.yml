@@ -319,8 +319,8 @@ jobs:
           EXTRA_IGNORED_UNITS: ${{ inputs.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
           # The desktop tour and the checks after it run once for a change.
           # Only the rest (start, units, Secure Boot, kernel arguments,
-          # first-boot apps, login, crashes, and for sterenn-nvidia a card
-          # that its driver does not take):
+          # first-boot apps, login, crashes, the boot screen, and for
+          # sterenn-nvidia a card that its driver does not take):
           # - For sterenn-nvidia, which adds a driver to the same system and
           #   is built from the same commit.
           # - After a merge (dev): the pull request had the full test, and
