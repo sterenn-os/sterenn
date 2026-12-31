@@ -207,11 +207,31 @@ fn a_full_disk_is_tidied() {
             "[Flatpak Preinstall org.gnome.Loupe]\n[Flatpak Preinstall org.gnome.baobab]\n",
         );
         let mut lea = on(Tool::Repair);
-        lea.sees("One of them was removed. Put it back?");
+        lea.sees("One of them is missing. Put it back?");
         lea.presses_named("Repair");
         lea.sees("All of them are installed.");
         let install = "flatpak install --system --noninteractive -y flathub org.gnome.Loupe";
         assert!(host.calls().contains(&install.to_owned()));
+        drop(lea);
+
+        // The first start installs them once the internet is there: nothing to
+        // repair any more, and the page follows
+        gives(host, "flatpak", "echo org.gnome.baobab");
+        let mut lea = on(Tool::Repair);
+        lea.sees("One of them is missing. Put it back?");
+        gives(host, "systemctl", "echo activating");
+        lea.until(|lea| lea.shows("They come by themselves in a few minutes."));
+        assert!(!lea.shows("Repair puts it back in one click."));
+        let mut tom = use_check::Person::<App>::opens(tools_start::Start::default(), SIZE);
+        tom.sees("Update");
+        assert!(!tom.shows("An app that comes with Sterenn OS is missing"));
+        gives(
+            host,
+            "flatpak",
+            "printf 'org.gnome.Loupe\\norg.gnome.baobab\\n'",
+        );
+        gives(host, "systemctl", "echo active");
+        lea.until(|lea| lea.shows("All of them are installed."));
     });
 }
 

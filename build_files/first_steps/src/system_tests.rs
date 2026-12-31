@@ -361,10 +361,16 @@ fn apps_and_the_computer() {
         "[Flatpak Preinstall org.c.App]\n",
     );
     assert_eq!(preinstall_apps(), ["org.c.App"]);
-    host.program("systemctl", "echo activating");
-    assert!(preinstall_running());
-    host.program("systemctl", "echo active");
-    assert!(!preinstall_running());
+    // (the store's catalog, then the apps)
+    for (states, running) in [
+        ("activating inactive", true),
+        ("inactive activating", true),
+        ("inactive active", false),
+        ("failed failed", false),
+    ] {
+        host.program("systemctl", &format!("printf '%s\\n' {states}; exit 3"));
+        assert_eq!(preinstall_running(), running, "{states}");
+    }
     // The driver's key: asked for with Secure Boot on only, until it is
     // enrolled (some versions of mokutil then end with a failure). One that
     // the blue screen did not take is missing again, not queued.

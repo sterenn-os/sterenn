@@ -917,6 +917,7 @@ section that describes it.
 | `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history. Every account reaches that port, so it answers only who has the key of this login (`$XDG_RUNTIME_DIR/sterenn-ai/key`). It does not start, and the key changes, while another account's program listens there |
 | `sterenn-appimage-update.timer` (user) | Daily | Updates the AppImages added with Gear Lever |
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
+| `NetworkManager/dispatcher.d/90-sterenn-first-apps` | When the internet comes after the start, once | Runs the services of the catalog and of the first-boot apps again: without the internet, both end with nothing done |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote left by another image, or gives it the lowest priority when an app comes from it |
 | `sterenn-nvidia-flatpak-gl.service` | At boot (NVIDIA image) | The Flatpak NVIDIA GL extensions matching the driver |
 | `85-sterenn-nouveau.rules` (udev) | When the computer finds an NVIDIA card (NVIDIA image) | The open driver (nouveau) for a card that NVIDIA's own leaves without one: older than those it supports, or its key not allowed yet with Secure Boot on |
@@ -963,7 +964,7 @@ Variables the programs read, for the tests and the screenshots:
 
 | Variable | Read by | What |
 | --- | --- | --- |
-| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `developer-tools`, `games`, `offline`, `backup`, `phone`, `rename` or `tiles` |
+| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `games`, `offline`, `backup`, `phone`, `rename` or `tiles` |
 | `STERENN_PARENTAL_PREVIEW` | Parental controls, `--more-time` | The code (`code`) or the password (`password`) step at once |
 | `STERENN_UPDATES_STATUS_JSON`, `STERENN_UPDATES_FOUND_JSON` | Tools (`updates_status.rs`) | Files read in place of `bootc status --json` and of the version the last check found |
 | `STERENN_OS_RELEASE` | The apps (`edition.rs`) | A file read in place of `/usr/lib/os-release` |

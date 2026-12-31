@@ -147,7 +147,7 @@ fn look_at(wrong: &mut Vec<String>, app: &App, tool: Tool, what: &str) {
     }
 }
 
-/// The disk space, the trash and the apps, `missing` of them removed
+/// The disk space, the trash and the apps, all but `missing` of them there
 fn housekeeping(missing: usize) -> maintenance::State {
     maintenance::State {
         disk: Some(maintenance::Disk {
@@ -156,6 +156,7 @@ fn housekeeping(missing: usize) -> maintenance::State {
             free: 214_000_000_000,
         }),
         missing: vec!["org.example.App".to_owned(); missing],
+        coming: false,
         trash: 1_400_000_000,
         trash_auto: true,
         disk_warning: true,
@@ -199,7 +200,7 @@ fn essentials(wrong: &mut Vec<String>) {
 }
 
 /// Free up space on an almost full disk and while it works, Repair with
-/// apps to put back
+/// apps to put back or still coming, then Help with this computer
 fn cleaning_up_and_repairing(wrong: &mut Vec<String>) {
     use maintenance::Message as Do;
     let mut app = opened_on(Some(Tool::Space));
@@ -229,6 +230,13 @@ fn cleaning_up_and_repairing(wrong: &mut Vec<String>) {
     let _ = app.update(Message::Maintenance(Do::State(housekeeping(3))));
     let _ = app.update(Message::Maintenance(Do::Reinstall));
     look_at(wrong, &app, Tool::Repair, "putting back");
+    let coming = maintenance::State {
+        coming: true,
+        ..housekeeping(3)
+    };
+    let mut app = opened_on(Some(Tool::Repair));
+    let _ = app.update(Message::Maintenance(Do::State(coming)));
+    look_at(wrong, &app, Tool::Repair, "first start");
     // Help with this computer: RustDesk there or not, then open
     for (what, installed, running) in [("not installed", false, false), ("open", true, true)] {
         let mut app = opened_on(Some(Tool::RemoteHelp));

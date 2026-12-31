@@ -107,20 +107,16 @@ fn alert_captions_fit() {
         ("Other disks tells which one, and why.", "", "Open"),
         ("A drawing tablet is not recognized", "", "Open"),
         ("OpenTabletDriver may know it.", "", "Open"),
+        ("An app that comes with Sterenn OS is missing", "", "Repair"),
         (
-            "An app that comes with Sterenn OS was removed",
-            "",
-            "Repair",
-        ),
-        (
-            "{} apps that come with Sterenn OS were removed",
+            "{} apps that come with Sterenn OS are missing",
             "12",
             "Repair",
         ),
         ("Repair puts them back in one click.", "", "Repair"),
         ("Repair puts it back in one click.", "", "Repair"),
         (
-            "{} app that comes with Sterenn OS was removed",
+            "{} app that comes with Sterenn OS is missing",
             "1",
             "Repair",
         ),

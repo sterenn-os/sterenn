@@ -43,6 +43,47 @@ impl<T: Tour> App<T> {
         (done < self.preinstall.len()).then_some((done, self.preinstall.len()))
     }
 
+    /// Without the internet when it was last looked at (the Wi-Fi is often
+    /// chosen after the first start)
+    fn offline(&self) -> bool {
+        (self.computer.as_ref()).is_some_and(|computer| computer.online == Some(false))
+    }
+
+    /// Apps install, or are about to
+    fn apps_come(&self) -> bool {
+        self.preinstall_progress().is_some()
+            || matches!(self.install, Install::Running { .. })
+            || self.looks > 0
+    }
+
+    /// Whether something here changes by itself, and is looked at again every
+    /// few seconds (Message::Tick)
+    pub(super) fn looks_again(&self) -> bool {
+        self.offline() || self.apps_come()
+    }
+
+    pub(super) fn look_again(&mut self) -> Task<Message> {
+        let online = self
+            .offline()
+            .then(|| blocking(network::online, Message::Online));
+        let apps = self.apps_come().then(check_apps);
+        self.looks = self.looks.saturating_sub(1);
+        Task::batch(online.into_iter().chain(apps))
+    }
+
+    /// The internet comes, and the first-boot apps soon after: they are
+    /// looked for during a minute
+    pub(super) fn went_online(&mut self, online: Option<bool>) -> Task<Message> {
+        if online != Some(true) {
+            return Task::none();
+        }
+        if let Some(computer) = &mut self.computer {
+            computer.online = online;
+        }
+        self.looks = 20;
+        check_apps()
+    }
+
     pub(super) fn tool_installed(&self, i: usize, tool: &DevTool) -> bool {
         match tool.kind {
             ToolKind::Flatpak(app) => self.installed.contains(app),

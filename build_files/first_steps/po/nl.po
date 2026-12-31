@@ -850,6 +850,9 @@ msgstr "De server antwoordt niet. Probeer het over een paar minuten opnieuw."
 msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Er ging onverwacht iets mis. Er is niets gewijzigd."
 
+msgid "This app is not installed yet. On a new computer, it comes by itself in a few minutes, once online. Otherwise, Repair in Control Center puts it back."
+msgstr "Deze app is nog niet geïnstalleerd. Op een nieuwe computer komt hij binnen enkele minuten vanzelf, zodra die online is. Anders zet ‘Herstellen’ in het Bedieningspaneel hem terug."
+
 msgid "Try again"
 msgstr "Opnieuw"
 

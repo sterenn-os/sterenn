@@ -417,7 +417,7 @@ impl Page {
                     Message::OpenKdeConnect,
                 );
             }
-            Message::OpenLocalSend if localsend_installed() => {
+            Message::OpenLocalSend if crate::system::app_installed(LOCALSEND) => {
                 return self.launch(
                     "flatpak",
                     &["run", LOCALSEND],
@@ -892,16 +892,6 @@ fn turned_off() -> bool {
         .ok()
         .and_then(|user| sterenn_apps::parental_rules::Rules::load(&user))
         .is_some_and(|rules| !rules.phone)
-}
-
-fn localsend_installed() -> bool {
-    let user = crate::system::xdg("XDG_DATA_HOME", ".local/share")
-        .join("flatpak/app")
-        .join(LOCALSEND);
-    std::path::Path::new("/var/lib/flatpak/app")
-        .join(LOCALSEND)
-        .exists()
-        || user.exists()
 }
 
 /// A phone linked and there, for the image's screenshots

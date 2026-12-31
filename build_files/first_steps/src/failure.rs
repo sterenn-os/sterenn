@@ -13,6 +13,7 @@
 use crate::after_close;
 use crate::i18n::{tr, without_context};
 use crate::process::{spawn, spawn_with};
+use crate::system;
 use crate::units::size;
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
@@ -34,6 +35,7 @@ pub const TEXTS: &[&str] = &[
     "The disk is full ({} free). Free up space with Control Center, then try again.",
     "The server does not answer. Try again in a few minutes.",
     "Something unexpected went wrong. Nothing was changed.",
+    NOT_INSTALLED,
     "Try again",
     "Network settings",
     "Report the problem",
@@ -43,6 +45,9 @@ pub const TEXTS: &[&str] = &[
     "Cancel",
     "Close",
 ];
+
+/// The first apps of a new computer come while the person already uses it
+const NOT_INSTALLED: &str = "This app is not installed yet. On a new computer, it comes by itself in a few minutes, once online. Otherwise, Repair in Control Center puts it back.";
 
 /// The texts above that speak to the person, as a window that says du / tu
 /// says them where its catalog says Sie / vous elsewhere (Explorer's
@@ -255,7 +260,15 @@ async fn started_within(program: &str, args: Vec<String>, watch: Duration) -> Op
         Ok(Ok(status)) if status.success() => None,
         Ok(Ok(status)) => {
             eprintln!("{program} {args:?}: {status}\n{said}");
-            Some(local(&format!("{said}\n{program}: {status}")))
+            let mut failure = local(&format!("{said}\n{program}: {status}"));
+            if let [run, app, ..] = args.as_slice()
+                && (program, run.as_str()) == ("flatpak", "run")
+                && !system::app_installed(app)
+                && system::preinstall_apps().contains(app)
+            {
+                failure.cause = Cause::Known(tr(NOT_INSTALLED).to_owned());
+            }
+            Some(failure)
         }
         Ok(Err(error)) => {
             eprintln!("{program}: {error}");
@@ -469,6 +482,10 @@ pub fn step_back<J: Clone>(cards: &mut Vec<Card<J>>) {
 
 impl<J: Clone> Card<J> {
     pub fn new(title: &str, failure: Failure, job: J) -> Self {
+        // (in the journal too: the tests of the whole system look for it, in
+        // each window that opens. Nothing of what the card says: it can name
+        // a file or a site, and administrators read every account's journal)
+        eprintln!("An error card shows");
         Card {
             title: title.to_owned(),
             failure,
@@ -799,8 +816,6 @@ mod tests {
         });
     }
 
-    /// What needs no network is never blamed on the connection or on a
-    /// server, whatever the error says
     /// The familiar texts are the card's own, with their context
     #[test]
     fn familiar_texts_are_the_card_s() {
@@ -812,6 +827,8 @@ mod tests {
         assert_eq!(said("Close"), "Close");
     }
 
+    /// What needs no network is never blamed on the connection or on a
+    /// server, whatever the error says
     #[test]
     fn local_failures_never_blame_the_network() {
         for error in [

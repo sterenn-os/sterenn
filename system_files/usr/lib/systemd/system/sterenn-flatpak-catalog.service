@@ -6,7 +6,8 @@ Description=Download the app catalog of Flathub and the COSMIC remote
 # or downloaded the whole catalog itself before showing anything. Fetched once
 # before the first-boot apps, so the Store is ready by the first login.
 # flatpak-appstream-refresh.timer keeps it up to date after that. Runs again
-# at the next boot while the catalog is missing (offline at first boot).
+# while the catalog is missing: when the internet comes after the start
+# (NetworkManager/dispatcher.d/90-sterenn-first-apps), or at the next boot.
 After=network-online.target flatpak-nuke-fedora.service
 Wants=network-online.target
 Before=flatpak-preinstall.service

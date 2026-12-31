@@ -528,6 +528,17 @@ pub fn installed_apps() -> BTreeSet<String> {
         .unwrap_or_default()
 }
 
+/// Whether a flatpak app is there, for everyone or for this account: from its
+/// folders alone, as a window asks while it is drawn
+pub fn app_installed(app: &str) -> bool {
+    [
+        host::file("/var/lib/flatpak/app"),
+        xdg("XDG_DATA_HOME", ".local/share").join("flatpak/app"),
+    ]
+    .iter()
+    .any(|apps| apps.join(app).is_dir())
+}
+
 /// The apps installed at the first boot ([Flatpak Preinstall <id>] sections)
 pub fn preinstall_apps() -> Vec<String> {
     preinstall_in(&host::file(PREINSTALL_DIR))
@@ -562,18 +573,22 @@ fn preinstall_in(dir: &Path) -> Vec<String> {
     apps
 }
 
-/// The first-boot installation is still running
+/// The first-boot installation is still running: the store's catalog, then
+/// the apps
 pub fn preinstall_running() -> bool {
     host::program("systemctl")
-        .args(["is-active", "flatpak-preinstall.service"])
+        .args([
+            "is-active",
+            "sterenn-flatpak-catalog.service",
+            "flatpak-preinstall.service",
+        ])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
         .output()
         .is_ok_and(|output| {
-            matches!(
-                String::from_utf8_lossy(&output.stdout).trim(),
-                "activating" | "reloading"
-            )
+            String::from_utf8_lossy(&output.stdout)
+                .lines()
+                .any(|state| state.trim() == "activating")
         })
 }
 

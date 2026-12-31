@@ -295,8 +295,8 @@ pub struct Page {
     /// The category whose list is shown in place of the tiles, the apps
     /// ticked in each list, the list being applied
     open: Option<usize>,
-    /// A list to open once the state is read (screenshot test)
-    preview_list: Option<usize>,
+    /// Games to open once the state is read (screenshot test)
+    preview_games: bool,
     chosen: Vec<BTreeSet<usize>>,
     applying: Option<usize>,
     /// What did not work, until the window takes it for its dialog
@@ -372,11 +372,7 @@ impl Page {
             chosen: vec![BTreeSet::new(); CATEGORIES.len()],
             applying: None,
             failed: None,
-            preview_list: if crate::common::preview("games") {
-                Some(GAMES)
-            } else {
-                crate::common::preview("developer-tools").then_some(DEVELOPMENT)
-            },
+            preview_games: crate::common::preview("games"),
             saving: false,
             restore: None,
             restored: None,
@@ -442,18 +438,16 @@ impl Page {
                 if first && self.open.is_some() {
                     let _ = self.update(Message::ListOpen(self.open));
                 }
-                if let Some(list) = self.preview_list.take() {
-                    let open = self.update(Message::ListOpen(Some(list)));
-                    // The guide's picture of Games: Steam and Heroic just
-                    // ticked, Apply ready
-                    if list == GAMES {
-                        let picked = CATEGORIES[GAMES]
-                            .tools()
-                            .enumerate()
-                            .filter(|(_, tool)| matches!(tool.name, "Steam" | "Heroic"))
-                            .map(|(i, _)| i);
-                        self.chosen[GAMES].extend(picked);
-                    }
+                // The guide's picture of Games: Steam and Heroic just
+                // ticked, Apply ready
+                if std::mem::take(&mut self.preview_games) {
+                    let open = self.update(Message::ListOpen(Some(GAMES)));
+                    let picked = CATEGORIES[GAMES]
+                        .tools()
+                        .enumerate()
+                        .filter(|(_, tool)| matches!(tool.name, "Steam" | "Heroic"))
+                        .map(|(i, _)| i);
+                    self.chosen[GAMES].extend(picked);
                     return open;
                 }
             }

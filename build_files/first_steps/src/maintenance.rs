@@ -1,7 +1,7 @@
 // "Free up space" in Control Center and what goes with it: how full the
 // disk is, "Clean up" (/usr/libexec/sterenn-clean, the script of `ujust
 // clean-system`), the trash, the apps that come with Sterenn OS when some
-// were removed, and firmware updates (GNOME Firmware).
+// are missing, and firmware updates (GNOME Firmware).
 
 use crate::after_close;
 use crate::common::{
@@ -13,11 +13,12 @@ use crate::housekeeping;
 use crate::i18n::{tr, tr_n};
 use crate::units::size;
 use cosmic::app::Task;
-use cosmic::iced::{Alignment, Length};
+use cosmic::iced::{Alignment, Length, Subscription};
 use cosmic::widget::{self, settings, text};
 use cosmic::{Element, cosmic_theme, theme};
 use std::collections::BTreeSet;
 use std::process::{Command, Stdio};
+use std::time::Duration;
 
 const CLEAN: &str = "/usr/libexec/sterenn-clean";
 const DISK_USAGE: &str = "org.gnome.baobab";
@@ -25,6 +26,8 @@ const FIRMWARE: &str = "org.gnome.Firmware";
 /// What Clean up and the device updates do, in a terminal
 const CLEAN_COMMAND: &str = "ujust clean-system";
 const FIRMWARE_COMMAND: &str = "ujust update-firmware";
+/// How often the first start is looked at, while apps are missing
+const EVERY: Duration = Duration::from_secs(5);
 
 pub const TEXTS: &[&str] = &[
     "Disk space",
@@ -51,11 +54,12 @@ pub const TEXTS: &[&str] = &[
     "When less than 10% is free.",
     "Apps that come with Sterenn OS",
     "All of them are installed.",
-    "One of them was removed. Put it back?",
-    "{} of them was removed. Put it back?",
-    "{} of them were removed. Put them back?",
+    "One of them is missing. Put it back?",
+    "{} of them is missing. Put it back?",
+    "{} of them are missing. Put them back?",
     "Repair",
     "Installing…",
+    "They come by themselves in a few minutes.",
     "The apps are back.",
     "Device updates",
     "From their makers: BIOS, SSD, dock…",
@@ -75,6 +79,8 @@ pub struct State {
     pub disk: Option<Disk>,
     /// Apps of the first boot that are not installed (ids)
     pub missing: Vec<String>,
+    /// ... which it still installs
+    pub coming: bool,
     /// Bytes in the trash
     pub trash: u64,
     pub trash_auto: bool,
@@ -123,6 +129,8 @@ impl Busy {
 #[derive(Clone, Debug)]
 pub enum Message {
     State(State),
+    /// Whether the first start installs its apps now
+    Coming(bool),
     /// The state read since what was under way ended
     Reread(State),
     CleanUp,
@@ -199,7 +207,7 @@ fn freed(before: Option<u64>, after: Option<u64>) -> Option<u64> {
     (freed >= 10_000_000).then_some(freed)
 }
 
-/// What flatpak is asked to put the removed apps back, for everyone
+/// What flatpak is asked to put the missing apps back, for everyone
 fn reinstall_args(missing: &[String]) -> Vec<String> {
     ["install", "--system", "--noninteractive", "-y", "flathub"]
         .into_iter()
@@ -226,13 +234,18 @@ fn installed() -> BTreeSet<String> {
 }
 
 pub fn read_state() -> State {
+    // (before the apps: a first start that ends in between is read again, by
+    // Page::subscription)
+    let running = crate::system::preinstall_running();
     let installed = installed();
+    let missing: Vec<String> = crate::system::preinstall_apps()
+        .into_iter()
+        .filter(|id| !installed.contains(id))
+        .collect();
     State {
         disk: disk(),
-        missing: crate::system::preinstall_apps()
-            .into_iter()
-            .filter(|id| !installed.contains(id))
-            .collect(),
+        coming: running && !missing.is_empty(),
+        missing,
         trash: housekeeping::trash_size(),
         trash_auto: housekeeping::trash_auto(),
         disk_warning: housekeeping::disk_warning(),
@@ -249,6 +262,7 @@ fn refresh(message: fn(State) -> Message) -> Task<Message> {
                 .unwrap_or_else(|_| State {
                     disk: None,
                     missing: Vec::new(),
+                    coming: false,
                     trash: 0,
                     trash_auto: true,
                     disk_warning: true,
@@ -298,6 +312,15 @@ impl Page {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::State(state) => self.state = Some(state),
+            Message::Coming(coming) => {
+                if self
+                    .state
+                    .as_ref()
+                    .is_some_and(|state| state.coming != coming)
+                {
+                    return refresh(Message::State);
+                }
+            }
             Message::Reread(state) => {
                 self.state = Some(state);
                 self.busy = None;
@@ -433,9 +456,23 @@ impl Page {
         self.has_firmware().then_some(FIRMWARE_COMMAND)
     }
 
-    /// How many of the apps that come with Sterenn OS were removed
+    /// How many of the apps that come with Sterenn OS are missing (none while
+    /// the first start still installs them)
     pub fn missing(&self) -> usize {
-        self.state.as_ref().map_or(0, |state| state.missing.len())
+        self.state
+            .as_ref()
+            .filter(|state| !state.coming)
+            .map_or(0, |state| state.missing.len())
+    }
+
+    /// While apps are missing: the first start may begin to install them
+    /// once the internet is there, then ends
+    pub fn subscription(&self) -> Option<Subscription<Message>> {
+        let missing = |state: &State| !state.missing.is_empty();
+        self.state.as_ref().is_some_and(missing).then(|| {
+            let coming = crate::system::preinstall_running;
+            crate::common::changes(EVERY, coming).map(Message::Coming)
+        })
     }
 
     /// Free up space's row on The essentials (tools_menu.rs): Clean up (None
@@ -648,7 +685,7 @@ impl Page {
     }
 
     /// The apps that come with Sterenn OS, and the button that puts back
-    /// the ones removed
+    /// the missing ones
     fn apps(&self, state: &State) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
             space_xxs, space_s, ..
@@ -657,13 +694,15 @@ impl Page {
         // Apps that come with Sterenn OS
         let caption = if state.missing.is_empty() {
             tr("All of them are installed.").to_owned()
+        } else if state.coming {
+            tr("They come by themselves in a few minutes.").to_owned()
         } else {
             match state.missing.len() {
-                1 => tr("One of them was removed. Put it back?").to_owned(),
+                1 => tr("One of them is missing. Put it back?").to_owned(),
                 count => fill(
                     tr_n(
-                        "{} of them was removed. Put it back?",
-                        "{} of them were removed. Put them back?",
+                        "{} of them is missing. Put it back?",
+                        "{} of them are missing. Put them back?",
                         count as u64,
                     ),
                     &count.to_string(),
@@ -676,12 +715,14 @@ impl Page {
         let mut apps_row = vec![
             standing_icon(if state.missing.is_empty() {
                 Standing::Good
+            } else if state.coming {
+                Standing::Plain("folder-download-symbolic")
             } else {
                 Standing::Warns
             }),
             label(tr("Apps that come with Sterenn OS"), caption),
         ];
-        if self.busy == Some(Busy::Reinstalling) {
+        if self.busy == Some(Busy::Reinstalling) || state.coming {
             apps_row.push(
                 widget::row::with_capacity(2)
                     .spacing(space_xxs)
@@ -782,7 +823,7 @@ mod tests {
     }
 
     #[test]
-    fn removed_apps_come_back_from_flathub_for_everyone() {
+    fn missing_apps_come_back_from_flathub_for_everyone() {
         let missing = [
             "org.mozilla.firefox".to_owned(),
             "org.gnome.Calculator".to_owned(),

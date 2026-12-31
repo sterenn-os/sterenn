@@ -213,20 +213,23 @@ msgstr ""
 msgid "All of them are installed."
 msgstr ""
 
-msgid "One of them was removed. Put it back?"
+msgid "One of them is missing. Put it back?"
 msgstr ""
 
-msgid "{} of them was removed. Put it back?"
-msgid_plural "{} of them were removed. Put them back?"
+msgid "{} of them is missing. Put it back?"
+msgid_plural "{} of them are missing. Put them back?"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{} app removed. Put it back?"
-msgid_plural "{} apps removed. Put them back?"
+msgid "{} app missing. Put it back?"
+msgid_plural "{} apps missing. Put them back?"
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "Installing…"
+msgstr ""
+
+msgid "They come by themselves in a few minutes."
 msgstr ""
 
 msgid "The apps are back."
@@ -541,6 +544,9 @@ msgid "Report the problem"
 msgstr ""
 
 msgid "Something unexpected went wrong. Nothing was changed."
+msgstr ""
+
+msgid "This app is not installed yet. On a new computer, it comes by itself in a few minutes, once online. Otherwise, Repair in Control Center puts it back."
 msgstr ""
 
 msgid "Technical details"
@@ -1544,11 +1550,11 @@ msgstr ""
 msgid "Open Update to see why."
 msgstr ""
 
-msgid "An app that comes with Sterenn OS was removed"
+msgid "An app that comes with Sterenn OS is missing"
 msgstr ""
 
-msgid "{} app that comes with Sterenn OS was removed"
-msgid_plural "{} apps that come with Sterenn OS were removed"
+msgid "{} app that comes with Sterenn OS is missing"
+msgid_plural "{} apps that come with Sterenn OS are missing"
 msgstr[0] ""
 msgstr[1] ""
 
