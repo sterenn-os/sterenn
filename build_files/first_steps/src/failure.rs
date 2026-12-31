@@ -483,9 +483,9 @@ pub fn step_back<J: Clone>(cards: &mut Vec<Card<J>>) {
 impl<J: Clone> Card<J> {
     pub fn new(title: &str, failure: Failure, job: J) -> Self {
         // (in the journal too: the tests of the whole system look for it, in
-        // each window that opens. Not the details, which can name a file or
-        // a site: administrators read the journal of every account)
-        eprintln!("Did not work: {title}");
+        // each window that opens. Nothing of what the card says: it can name
+        // a file or a site, and administrators read every account's journal)
+        eprintln!("An error card shows");
         Card {
             title: title.to_owned(),
             failure,

@@ -778,10 +778,11 @@ window_open() {
 }
 
 # Usage: error_cards <program>
-#   The error cards ("... did not work") of one of our programs since
-#   demo_start (failure.rs writes them on its error output)
+#   The windows of one of our programs that show an error card ("... did not
+#   work") since demo_start, by their command (failure.rs)
 error_cards() {
-    vm "journalctl -b --no-pager -o cat -t ${1##*/} --after-cursor='${OPENED_AT}' | grep '^Did not work: '" || true
+    vm "journalctl -b --no-pager -o json --output-fields=MESSAGE,_CMDLINE -t ${1##*/} --after-cursor='${OPENED_AT}'" \
+        | jq -r 'select(.MESSAGE == "An error card shows") | ._CMDLINE // "a window"' || true
 }
 
 # Usage: app_shown <program> [watched]
