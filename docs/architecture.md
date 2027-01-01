@@ -867,6 +867,12 @@ USB ids. Many boards carry a common USB to serial chip (CP210x, CH340,
 FT232, PL2303), so the serial port of another device with one of these chips
 opens to the apps too. Other serial devices stay closed.
 
+The same goes for the direct way to a device (`hidraw`), which websites and
+programs use to set up a keyboard or read a game controller: it opens to the
+person at the computer for the devices that a rule names, and stays closed
+for the others. `70-viia.rules` names the keyboards of Keychron and of the
+Framework Laptop 16, and only the USB interface that sets them up.
+
 ## External interfaces
 
 What a person, a program or another computer can use in a release, with the

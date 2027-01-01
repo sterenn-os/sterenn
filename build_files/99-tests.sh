@@ -967,6 +967,12 @@ done
 if grep -E '^[^#]*MODE *:?= *"[0-7]*[1-7]"' "${our_rules[@]}" | grep -v idProduct; then
     echo "A udev rule opens more than one device to every account"; exit 1
 fi
+# The direct way to a device (hidraw), from any package: only for those that
+# the rule names, by their maker or by a mark of udev's for their kind
+if grep -E '^[^#]*hidraw' "${rules}"/*.rules | grep -E 'TAG *\+?= *"uaccess"|MODE *:?= *"[0-7]*[1-7]"' \
+    | grep -vE 'idVendor|KERNELS|ID_(USB_)?VENDOR_ID|ENV\{ID_[A-Z0-9_]+\}=="1"'; then
+    echo "A udev rule opens hidraw without naming a device"; exit 1
+fi
 # Arduino, ESP32 and similar boards (70-sterenn-boards.rules): the kernel's
 # drivers of their serial ports
 for driver in cdc_acm ch341 cp210x ftdi_sio pl2303; do

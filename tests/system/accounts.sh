@@ -27,6 +27,42 @@ rights_compare() {
     python3 -I "${SYSTEM}/rights.py" compare "${OUT}/$1"
 }
 
+# Usage: who_opens <device>: root, and the accounts that may read it or write
+#   to it, on one line
+who_opens() {
+    vm "for name in root ${DEMO_USER} sam lea; do
+            ! runuser -u \${name} -- sh -c 'test -r $1 || test -w $1' || echo \${name}
+        done" | xargs
+}
+
+# Usage: keyboard_checks: nobody has the direct way (hidraw) to the keys of a
+#   USB keyboard, the person at the computer (Léa here) neither, even for the
+#   makers of 70-viia.rules
+keyboard_checks() {
+    local node who rules=/etc/udev/rules.d/70-viia.rules
+    # Usage: rules_with <sed's expression>: the rules changed to fit QEMU's
+    #   keyboard, whose maker is 0627 and its only interface 0
+    rules_with() {
+        vm "sed '$1' /usr/lib/udev/rules.d/70-viia.rules > ${rules} && udevadm control --reload \
+            && udevadm trigger --settle ${node}" || problem "the keyboards' rules could not be changed"
+    }
+    qmp '{"execute":"device_add","arguments":{"driver":"usb-kbd","id":"keyboard","bus":"xhci.0"}}'
+    wait_for 30 "grep -qs 'USB Keyboard' /sys/class/hidraw/*/device/uevent && udevadm settle" \
+        || { problem "the USB keyboard did not show up"; return 0; }
+    node="/dev/$(vm "grep -ls 'USB Keyboard' /sys/class/hidraw/*/device/uevent" | head -n 1 | cut -d/ -f5)"
+    who="$(who_opens "${node}")"
+    [[ "${who}" == root ]] || problem "a USB keyboard is open to: ${who}"
+    rules_with 's/3434/0627/'
+    who="$(who_opens "${node}")"
+    [[ "${who}" == root ]] || problem "the keys of a keyboard that a rule names are open to: ${who}"
+    # (the test has to see an open one, and this is how the others open)
+    rules_with 's/3434/0627/; s/"01"/"00"/'
+    who="$(who_opens "${node}")"
+    [[ "${who}" == "root lea" ]] || problem "the interface that a rule names is open to: ${who}"
+    vm "rm ${rules} && udevadm control --reload" || true
+    qmp '{"execute":"device_del","arguments":{"id":"keyboard"}}'
+}
+
 # Usage: account_goes: the files of a deleted account and what its programs
 #   wrote in its journal, the next account does not read, with the same number.
 #   The others' journals and the system's stay
@@ -61,6 +97,9 @@ account_goes() {
         || problem "the system's journal went with the deleted account's"
 }
 
+# shellcheck disable=SC2034 # Read by vm_start
+before_start() { VM_EXTRA_ARGS=(-device "qemu-xhci,id=xhci"); }
+
 part_run() {
     local plants
     accounts_add
@@ -92,6 +131,8 @@ PLANTS
     for plant in timedate1.set-time /etc/planted /var/lib/planted /home/demo "'video'"; do
         grep -qF -- "${plant}" <<< "${plants}" || problem "the test does not see a planted fault: ${plant}"
     done
+    log "A USB keyboard"
+    keyboard_checks
     log "What a deleted account leaves"
     account_goes
 }

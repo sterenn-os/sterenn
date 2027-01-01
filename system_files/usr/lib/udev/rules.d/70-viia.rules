@@ -1,12 +1,13 @@
-# Keychron keyboard hardware enablement
+# From projectbluefin/common, changed (build_files/copied-files.txt): for the
+# keyboards of Keychron and of the Framework Laptop 16 alone.
 # Created on https://github.com/ublue-os/config/pull/153
 # Written by https://github.com/atimeofday
 #
-# This rule matches every hidraw node (keyboards, mice, touchpads, FIDO keys),
-# so it must not widen the mode: the uaccess tag grants the active seat user
-# an ACL, which is all usevia.app needs. A world-accessible mode would let any
-# other uid read raw keystrokes or drive security keys (#1503).
-#
-# The file must sort before systemd's 73-seat-late.rules, which runs the
-# uaccess builtin for nodes tagged "uaccess"; a tag added later is ignored.
-KERNEL=="hidraw*", SUBSYSTEM=="hidraw", TAG+="uaccess", TAG+="udev-acl"
+# The person at the computer may set up these keyboards in a browser
+# (launcher.keychron.com, keyboard.frame.work, usevia.app), through the USB
+# interface for that, not the one of the keys: 1 with their firmware (QMK), 3
+# on Keychron's receiver (d030). Its mice and other receivers, d0.. too, are
+# left out. The file sorts before systemd's 73-seat-late.rules, which gives
+# that person the nodes tagged "uaccess".
+KERNEL=="hidraw*", ENV{ID_USB_VENDOR_ID}=="3434|32ac", ENV{ID_USB_MODEL_ID}!="d0*", ENV{ID_USB_INTERFACE_NUM}=="01", TAG+="uaccess"
+KERNEL=="hidraw*", ENV{ID_USB_VENDOR_ID}=="3434", ENV{ID_USB_MODEL_ID}=="d030", ENV{ID_USB_INTERFACE_NUM}=="03", TAG+="uaccess"
