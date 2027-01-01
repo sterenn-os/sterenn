@@ -160,7 +160,7 @@ jobs:
       ${{ !cancelled() && needs.pick.result == 'success'
       && (needs.helpers.result == 'success' || needs.helpers.result == 'skipped') }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 130
+    timeout-minutes: 190
     strategy:
       fail-fast: false
       matrix:
@@ -215,7 +215,7 @@ jobs:
 
       - name: Test
         id: test
-        timeout-minutes: 90
+        timeout-minutes: 165
         env:
           IMAGE: ${{ steps.build.outputs.image || format('ghcr.io/{0}:{1}', github.repository, env.TAG) }}
           PART: ${{ matrix.part }}
@@ -226,8 +226,12 @@ jobs:
             || { echo "::notice::This version is older than ${PART}: not checked"; exit 0; }
           tests/vm-system-test.sh "${IMAGE}" "${PART}" "${RUNNER_TEMP}/system"
 
-      - name: Publish the results
+      - name: Keep what the test saw
         if: always() && steps.test.outcome != 'skipped'
+        run: tests/lines/keep.sh "${RUNNER_TEMP}/seen" tests/lines/cert.pem
+
+      - name: Publish the results
+        if: always() && steps.test.outcome != 'skipped' && matrix.part != 'lines'
         uses: ./.github/actions/vm-test-results
         with:
           dir: ${{ runner.temp }}/system

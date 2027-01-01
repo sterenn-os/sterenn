@@ -114,7 +114,7 @@ vm_start() {
         -drive if=pflash,format=raw,readonly=on,file="${ovmf_code}" \
         -drive if=pflash,format="${format}",file="${vars}" \
         -drive file="${disk}",format="${format}",if=virtio \
-        -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 \
+        -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22${VM_RESTRICT:+,restrict=on} \
         -device virtio-net-pci,netdev=net0 \
         -device "${VM_GPU:-virtio-vga},xres=1920,yres=1080" \
         -display "${VM_DISPLAY:-none}" \
