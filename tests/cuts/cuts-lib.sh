@@ -20,14 +20,16 @@ fast_disks() {
 }
 
 # As vm_install, with the partitions of the installer: an EFI partition, /boot
-# in ext4, which GRUB reads without its journal, and the rest in btrfs
+# in ext4, which GRUB reads without its journal, and the rest in btrfs. (the
+# last one is for the start of older PCs: bootc installs both here)
 vm_install() {
     local image="$1" target="$2" loop top="${WORK}/target" deploy
     fast_disks
     top="${WORK}/target"
     ssh-keygen -q -t ed25519 -N '' -f "${WORK}/id_ed25519"
     truncate -s 40G "${WORK}/disk.raw"
-    printf '%s\n' 'label: gpt' 'size=600M, type=uefi, name=EFI' 'size=2G, type=linux' 'type=linux' \
+    printf '%s\n' 'label: gpt' 'size=600M, type=uefi, name=EFI' 'size=2G, type=linux' \
+        'size=37G, type=linux' 'size=1M, type=21686148-6449-6E6F-744E-656564454649' \
         | sfdisk -q "${WORK}/disk.raw"
     loop="$(sudo losetup -fP --show "${WORK}/disk.raw")"
     sudo udevadm settle
