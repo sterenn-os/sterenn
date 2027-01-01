@@ -160,7 +160,7 @@ jobs:
       ${{ !cancelled() && needs.pick.result == 'success'
       && (needs.helpers.result == 'success' || needs.helpers.result == 'skipped') }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 130
+    timeout-minutes: 200
     strategy:
       fail-fast: false
       matrix:
@@ -205,6 +205,13 @@ jobs:
           .github/scripts/apt-install.sh --no-install-recommends
           cups-ipp-utils qemu-system-modules-opengl libegl1 libgl1-mesa-dri
 
+      # File systems whose copies take no room, and GRUB's reading of a disk
+      - name: Prepare the power cuts
+        if: startsWith(matrix.part, 'cuts-')
+        run: >-
+          .github/scripts/apt-install.sh --no-install-recommends
+          btrfs-progs dosfstools exfatprogs fdisk fuse3 grub-common ntfs-3g xfsprogs
+
       # (the installer's part starts from the published ISO)
       - name: Build the image
         id: build
@@ -215,7 +222,7 @@ jobs:
 
       - name: Test
         id: test
-        timeout-minutes: 90
+        timeout-minutes: 175
         env:
           IMAGE: ${{ steps.build.outputs.image || format('ghcr.io/{0}:{1}', github.repository, env.TAG) }}
           PART: ${{ matrix.part }}
