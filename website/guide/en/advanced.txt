@@ -78,7 +78,7 @@ brew search ripgrep
 brew install ripgrep
 ```
 
-When a command is missing and Homebrew has it, the terminal shows the line to type. Homebrew belongs to the first account of the computer, which adds the tools for the others too.
+When a command is missing and Homebrew has it, the terminal shows the line to type. Homebrew belongs to the first account of the computer, which adds the tools for the others too, except when it is a child's.
 
 ## Packages from other distributions: Distrobox {#distrobox | Distrobox}
 A package that only exists for another distribution runs in a container that shares your home folder. **DistroShelf** creates them with a window, or in a terminal:

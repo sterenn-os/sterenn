@@ -63,6 +63,29 @@ keyboard_checks() {
     qmp '{"execute":"device_del","arguments":{"id":"keyboard"}}'
 }
 
+# Usage: homebrew_checks: Homebrew of a child (Tom's here) is for him alone,
+#   and for all again once he is no child
+homebrew_checks() {
+    local who rules=/var/lib/sterenn/parental-rules/tom.json everybody="${DEMO_USER} sam lea tom"
+    # The accounts whose terminal has it, then root's and sudo, on one line
+    with_brew() {
+        vm "for name in ${everybody}; do
+                ! runuser -l \${name} -c 'brew --version' >/dev/null 2>&1 || echo \${name}
+            done
+            ! runuser -l root -c 'command -v brew' >/dev/null || echo root
+            ! sudo sh -c 'command -v brew' >/dev/null || echo sudo" | xargs
+    }
+    vm "chown -R tom: /var/home/linuxbrew" || problem "Homebrew could not be given to the child"
+    who="$(with_brew)"
+    [[ "${who}" == "${everybody} root sudo" ]] || problem "Homebrew runs for: ${who}, and not for all"
+    vm "jq -c . ${rules} | /usr/libexec/sterenn-parental-helper set tom" >/dev/null || problem "the child's rules could not be set"
+    who="$(with_brew)"
+    [[ "${who}" == tom ]] || problem "a child's Homebrew runs for: ${who}"
+    vm "/usr/libexec/sterenn-parental-helper remove tom" || problem "the child's rules could not be removed"
+    who="$(with_brew)"
+    [[ "${who}" == "${everybody} root sudo" ]] || problem "Homebrew, no longer a child's, runs for: ${who}"
+}
+
 # Usage: account_goes: the files of a deleted account and what its programs
 #   wrote in its journal, the next account does not read, with the same number.
 #   The others' journals and the system's stay
@@ -131,8 +154,9 @@ PLANTS
     for plant in timedate1.set-time /etc/planted /var/lib/planted /home/demo "'video'"; do
         grep -qF -- "${plant}" <<< "${plants}" || problem "the test does not see a planted fault: ${plant}"
     done
-    log "A USB keyboard"
+    log "A USB keyboard, and a child's Homebrew"
     keyboard_checks
+    homebrew_checks
     log "What a deleted account leaves"
     account_goes
 }

@@ -742,7 +742,7 @@ pub fn notes<'a, M: 'static>(notes: &[&str]) -> Element<'a, M> {
 
 /// Why this account cannot install Homebrew's tools
 pub fn no_brew() -> &'static str {
-    if std::path::Path::new(devtools::BREW).exists() {
+    if devtools::brew_is_there() {
         NOT_OUR_BREW
     } else {
         NO_BREW

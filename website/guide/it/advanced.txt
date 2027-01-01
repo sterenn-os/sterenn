@@ -78,7 +78,7 @@ brew search ripgrep
 brew install ripgrep
 ```
 
-Quando manca un comando e Homebrew lo offre, il terminale mostra la riga da digitare. Homebrew appartiene al primo account del computer, che aggiunge gli strumenti anche per gli altri.
+Quando manca un comando e Homebrew lo offre, il terminale mostra la riga da digitare. Homebrew appartiene al primo account del computer, che aggiunge gli strumenti anche per gli altri, tranne se è quello di un bambino.
 
 ## Pacchetti di altre distribuzioni: Distrobox {#distrobox | Distrobox}
 Un pacchetto che esiste solo per un'altra distribuzione funziona in un container che condivide la tua cartella home. **DistroShelf** li crea con una finestra, oppure in un terminale:

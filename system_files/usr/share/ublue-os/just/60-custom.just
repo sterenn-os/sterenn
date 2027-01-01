@@ -491,7 +491,7 @@ _dev-tools action:
             exit 0
         fi
         if [[ "${#formulas[@]}" -gt 0 || "${#casks[@]}" -gt 0 || "${lima}" -eq 1 ]] && ! command -v brew >/dev/null; then
-            echo "Homebrew is not set up yet: wait a few minutes after the first start, then try again." >&2
+            echo "This account has no Homebrew. On a new computer, wait a few minutes after the first start, then try again." >&2
             exit 1
         fi
         failed=0

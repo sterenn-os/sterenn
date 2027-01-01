@@ -14,6 +14,8 @@ STATE_DIR=/var/lib/sterenn/parental-controls
 LINK_DIR=/var/lib/sterenn/family-link
 LOCK=/run/sterenn-parental-rules.lock
 KEYS=/usr/libexec/sterenn-family-keys
+HOMEBREW=/home/linuxbrew
+SUDOERS=/etc/sudoers
 # The apps for children a new account can get (KIDS_APPS in
 # build_files/first_steps/src/parental_kids.rs)
 KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.tuxtype
@@ -40,7 +42,8 @@ Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
                 standard input (build_files/first_steps/src/parental_rules.rs).
                 On the second line, the rules they were made from: only what
                 changed between the two is written, over the rules as they
-                are now. Prints the rules written
+                are now. Prints the rules written. Homebrew, when it is this
+                account's, is closed to the other accounts
   add-child <user> <full name> [<picture>]
                 create an account without administrator rights, with the
                 password on the first line of the standard input and its
@@ -50,7 +53,7 @@ Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
   remove <user> the account is no longer a child's: its rules and what the
                 service kept about it (screen time, more time, sites
                 refused) are erased; the account, its files and its
-                applications stay
+                applications stay, its Homebrew is open to all again
   install-apps <app id>...
                 install apps for children from Flathub (only those of
                 KIDS_APPS), with the password just typed for add-child, which
@@ -329,6 +332,27 @@ write_rules() {
     usermod -aG sterenn-children "${user}"
     [[ -z "${lock:-}" ]] || exec {lock}>&-
     systemctl start sterenn-parental-controls.service
+    homebrew close "${user}"
+}
+
+# Every account runs the programs of Homebrew (etc/profile.d/brew.sh), which
+# belongs to the first one (brew-setup.service). A child's are for that child
+# alone: the folder around them is root's then, closed to the others, sudo
+# looks for no program there, and root's shells leave it out
+# (build_files/10-system-files.sh). Nothing to do when Homebrew is another
+# account's
+homebrew() { # close or open, <user>
+    local uid
+    uid="$(id -u "$2" 2>/dev/null)" || return 0
+    grep -qx "${uid}" <<<"$(stat -c %u "${HOMEBREW}" "${HOMEBREW}/.linuxbrew" 2>/dev/null)" || return 0
+    if [[ "$1" == close ]]; then
+        chown root: "${HOMEBREW}" && setfacl --set "u::rwx,u:$2:rx,g::---,o::---" "${HOMEBREW}" \
+            && sed -nE "/^Defaults\s+secure_path/s|:${HOMEBREW}/[^:\"]*||gp" "${SUDOERS}" \
+                | install -m 0440 /dev/stdin "${SUDOERS}.d/sterenn-homebrew"
+    else
+        setfacl -b "${HOMEBREW}" && chmod 0755 "${HOMEBREW}" && chown "$2:" "${HOMEBREW}" \
+            && rm -f "${SUDOERS}.d/sterenn-homebrew"
+    fi || warn "Homebrew belongs to $2: could not $1 it for the other accounts"
 }
 
 # add-child stopped after it created the account (an EXIT trap): the account
@@ -421,6 +445,7 @@ case "${1:-} $#" in
         if id -nG "$2" 2>/dev/null | tr ' ' '\n' | grep -qx sterenn-children; then
             gpasswd -d "$2" sterenn-children >/dev/null
         fi
+        homebrew open "$2"
         ;;
     "install-apps "*)
         (( $# >= 2 )) || usage

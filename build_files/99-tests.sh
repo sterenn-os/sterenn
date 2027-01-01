@@ -1979,7 +1979,21 @@ for option in +o -o; do
     timeout 60 env HOME=/tmp/typed setpriv --reuid=nobody --clear-groups \
         zsh "${option}" ksharrays -ic 'autoload +X zmv' < /dev/null
 done
-rm -r /tmp/typed
+# Root's shells run Homebrew, but not a child's: its folder is root's then
+# (sterenn-parental-helper)
+install -d /var/home/linuxbrew/.linuxbrew/bin
+printf '%s\n' '#!/bin/sh' 'touch /tmp/typed/ran' | install /dev/stdin /var/home/linuxbrew/.linuxbrew/bin/brew
+for owner in nobody root; do
+    chown "${owner}" /var/home/linuxbrew
+    for start in "bash -lc" "bash -lic" "zsh -ic" "fish -ic"; do
+        rm -f /tmp/typed/ran
+        timeout 60 env -i HOME=/tmp/typed PATH=/usr/bin TERM=dumb ${start} true < /dev/null
+        [[ -e /tmp/typed/ran ]] && runs=nobody || runs=root
+        [[ "${runs}" == "${owner}" ]] || { echo "Root's ${start}, with Homebrew of ${owner}, is not right"; exit 1; }
+    done
+done
+rm -r /tmp/typed /var/home/linuxbrew
+rmdir --ignore-fail-on-non-empty /var/home
 
 # How exposed our system services are (systemd-analyze security, from 0.0,
 # the most confined, to 10.0): none may get worse than its score below, so
