@@ -81,6 +81,8 @@ writes_noted() {
     qmp '{"execute":"blockdev-add","arguments":{"driver":"file","filename":"'"${WORK}/writes.log"'","node-name":"log"}}'
     qmp '{"execute":"blockdev-add","arguments":{"driver":"blklogwrites","node-name":"noted","file":"sys","log":"log","log-sector-size":512}}'
     qmp '{"execute":"qom-set","arguments":{"path":"/machine/peripheral/sysdisk","property":"drive","value":"noted"}}'
+    python3 -I "${CUTS}/ticks.py" "${WORK}/writes.log" "${WORK}/ticks" &
+    TICKS=$!
     qmp '{"execute":"cont"}'
     : > "${WORK}/moments"
     moment start
@@ -111,6 +113,7 @@ machine_off() {
 
 # Whether the log holds every write
 writes_whole() {
+    kill "${TICKS}"
     python3 -I "${CUTS}/writes.py" whole "${WORK}/writes.log" || fail "The log of the writes is not whole"
     cat "${WORK}/moments"
     df -h "${WORK}" / | sed 's/^/room: /'
@@ -138,7 +141,10 @@ after_cut() (
             echo "== ${name} (cut at $2, seed $3): DOES NOT START"
             tail -c 1500 "${OUT}/serial.log" | tr -cd '[:print:]\n' | tail -n 15
             monitor "screendump ${OUT}/screen.png -f png"
+            sleep 2
+            tesseract "${OUT}/screen.png" - 2>/dev/null | grep . | head -n 12 | sed 's/^/screen: /'
             machine_off
+            boot_opened "${name}"
             exit 0
         fi
         sleep 3
@@ -148,6 +154,22 @@ after_cut() (
     machine_off
     rm -rf "${WORK}"
 )
+
+# The same disk once Linux opened /boot, as a start from the installation USB
+# stick does when the partition is opened in Files: its journal is read there
+boot_opened() {
+    local loop
+    loop="$(sudo losetup -fP --show "${WORK}/disk.raw")"
+    sudo udevadm settle
+    mkdir -p "${WORK}/open"
+    sudo mount "${loop}p2" "${WORK}/open" && ls -l "${WORK}/open" | grep loader
+    sudo umount "${WORK}/open"
+    sudo losetup -d "${loop}"
+    vm_start >/dev/null
+    wait_ssh_quietly && echo "$1: starts once /boot was opened by Linux, $(vm_status | jq -r '.status.booted.image.version')" \
+        || echo "$1: does not start once /boot was opened by Linux either"
+    machine_off
+}
 
 # The parents' machine lives in vm-lib.sh's variables: the cuts side by side,
 # so many at a time. Usage: after_cuts <how many> <function> < lines "<name> <entry> <seed or none>"

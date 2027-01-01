@@ -11,12 +11,22 @@ import re
 import sys
 
 
+# (a kernel in full when --whole is asked, else 64 pieces of it)
+WHOLE = "--whole" in sys.argv
+
+
 def digest(path):
     found = hashlib.sha256()
     try:
+        size = os.path.getsize(path)
         with open(path, "rb") as file:
-            while block := file.read(1 << 20):
-                found.update(block)
+            if WHOLE or size < 1 << 20:
+                while block := file.read(1 << 20):
+                    found.update(block)
+            else:
+                for piece in range(64):
+                    file.seek((size - 4096) * piece // 63)
+                    found.update(file.read(4096))
     except OSError as error:
         return f"unreadable ({error.strerror})"
     return found.hexdigest()[:12]

@@ -25,7 +25,8 @@ facts() {
     vm "timeout 20 runuser -u ${DEMO_USER} -- podman images -q 2>&1 | wc -l | sed 's/^/images: /'"
     # The same again goes through
     vm 'timeout 400 /usr/libexec/sterenn-tools-helper clean 2>&1 | tail -n 2; echo "made room again: $?"
-        timeout 600 flatpak update --system --noninteractive -y 2>&1 | tail -n 2; echo "updated again: $?"'
+        timeout 600 flatpak update --system --noninteractive -y 2>&1 | grep -iE "error|fail" | cut -c1-300
+        timeout 600 flatpak update --system --noninteractive -y 2>&1 | grep -iE "error|fail" | sed "s/^/a second time: /" | cut -c1-300'
     machine_apps
 }
 

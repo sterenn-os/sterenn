@@ -39,7 +39,7 @@ part_run() {
     machine_off
     writes_whole
     first="$(entry_at update-asked)" stopped="$(entry_at update-stopped)"
-    python3 -I "${CUTS}/sweep.py" "${WORK}/writes.log" "${WORK}/base.raw" "${WORK}" "${first}" "${stopped}" 4 \
+    python3 -I "${CUTS}/sweep.py" "${WORK}/writes.log" "${WORK}/base.raw" "${WORK}" "${first}" "${stopped}" 3 60 "${WORK}/ticks" \
         | tee "${OUT}/sweep" | grep -v '^start'
     {
         sed -n 's/^start //p' "${OUT}/sweep" | head -n 24

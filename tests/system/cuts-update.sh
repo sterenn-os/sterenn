@@ -28,7 +28,7 @@ part_run() {
     writes_noted
     restarts update
     boot_names_right || problem "wrong names in the boot menu"
-    moment back-asked
+    moment back-clicked
     vm '/usr/libexec/sterenn-updates-helper rollback' || problem "Go back is refused"
     moment back-noted
     restarts back
@@ -37,14 +37,14 @@ part_run() {
 
     log "What GRUB finds after a cut at each moment"
     first="$(entry_at update-asked)" last="$(entry_at back-settled)"
-    python3 -I "${CUTS}/sweep.py" "${WORK}/writes.log" "${WORK}/base.raw" "${WORK}" "${first}" "${last}" 2 \
+    python3 -I "${CUTS}/sweep.py" "${WORK}/writes.log" "${WORK}/base.raw" "${WORK}" "${first}" "${last}" 2 60 "${WORK}/ticks" \
         | tee "${OUT}/sweep" | grep -v '^start'
     log "Machines started after a cut"
     {
-        sed -n 's/^start //p' "${OUT}/sweep" | head -n 24
+        sed -n 's/^start //p' "${OUT}/sweep" | head -n 30
         spread stop "${first}" "$(entry_at update-stopped)" 5
         spread first-start "$(entry_at update-stopped)" "$(entry_at update-settled)" 7
-        spread back "$(entry_at back-asked)" "$(entry_at back-stopped)" 4
+        spread back "$(entry_at back-clicked)" "$(entry_at back-stopped)" 4
         spread back-start "$(entry_at back-stopped)" "${last}" 3
     } > "${WORK}/cuts"
     after_cuts 2 facts < "${WORK}/cuts"
