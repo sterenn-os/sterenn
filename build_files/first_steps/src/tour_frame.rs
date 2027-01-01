@@ -162,10 +162,11 @@ impl<T: Tour> App<T> {
                     .center_x(Length::Fill),
             );
         }
-        let content = content
-            .apply(widget::scrollable)
-            .apply(widget::container)
-            .height(Length::Fill);
+        let content: Element<'_, Message> = match &self.opening {
+            Some(opening) => opening.view(),
+            None => widget::scrollable(content).into(),
+        };
+        let content = content.apply(widget::container).height(Length::Fill);
 
         let page_view = widget::column::with_capacity(11)
             // (as much room above the title as under it: the page's text

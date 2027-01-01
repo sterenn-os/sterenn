@@ -1,8 +1,35 @@
-// The tours' small windows, each opened by its own launcher or by a file:
-// what a downloaded .exe, .msi, .deb or .rpm opens (sterenn-tour --open),
-// "Send without a cable" and "Bring your things".
+// The application ID of each window, and the tours' small windows, each
+// opened by its own launcher or by a file: what a downloaded .exe, .msi,
+// .deb or .rpm opens (sterenn-tour --open), "Send without a cable" and
+// "Bring your things".
 
 use super::*;
+
+/// Application ID of each window: the name of its launcher (.desktop file),
+/// which gives the window its name and icon in the dock
+pub(super) trait Tour: 'static {
+    const APP_ID: &'static str;
+}
+pub(super) struct FirstStepsTour;
+impl Tour for FirstStepsTour {
+    const APP_ID: &'static str = "io.github.sterenn_os.FirstSteps";
+}
+pub(super) struct LiveTour;
+impl Tour for LiveTour {
+    const APP_ID: &'static str = "io.github.sterenn_os.Welcome";
+}
+pub(super) struct OpenDialog;
+impl Tour for OpenDialog {
+    const APP_ID: &'static str = "io.github.sterenn_os.OpenPackage";
+}
+pub(super) struct BelongingsDialog;
+impl Tour for BelongingsDialog {
+    const APP_ID: &'static str = "io.github.sterenn_os.Belongings";
+}
+pub(super) struct ShortcutsApp;
+impl Tour for ShortcutsApp {
+    const APP_ID: &'static str = "io.github.sterenn_os.Shortcuts";
+}
 
 /// Runs Windows programs
 const BOTTLES: &str = "com.usebottles.bottles";

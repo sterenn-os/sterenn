@@ -20,6 +20,11 @@ pub use crate::one_of::{at_least, one_of};
 mod pictures;
 pub use pictures::*;
 
+// The frame of a page, and a window's buttons under its content
+#[path = "style_pages.rs"]
+mod pages;
+pub use pages::*;
+
 // A state on an icon's corner, and the tick of "all right"
 #[path = "style_marks.rs"]
 mod marks;
@@ -576,60 +581,6 @@ impl Tabs for widget::segmented_button::SingleSelectModel {
     }
 }
 
-/// A small window's content above its buttons, both centered and at most
-/// `width` wide: on a small screen or a large scale the content scrolls and
-/// the buttons stay in sight below it
-pub fn above_buttons<'a, M: 'static>(
-    content: impl Into<cosmic::Element<'a, M>>,
-    buttons: impl Into<cosmic::Element<'a, M>>,
-    width: f32,
-) -> cosmic::Element<'a, M> {
-    let content = widget::scrollable(at_most(width, content));
-    widget::column::with_capacity(2)
-        .push(content.height(cosmic::iced::Length::Fill))
-        .push(at_most(width, buttons))
-        .into()
-}
-
-/// `element` at most `width` wide, in the middle of the window
-fn at_most<'a, M: 'a>(
-    width: f32,
-    element: impl Into<cosmic::Element<'a, M>>,
-) -> widget::Container<'a, M, cosmic::Theme> {
-    widget::container(element)
-        .max_width(width)
-        .apply(widget::container)
-        .center_x(cosmic::iced::Length::Fill)
-}
-
-/// The same, the content in the middle of the space above the buttons
-/// while it fits (the window of More time and its steps): it scrolls, from
-/// the top, only once it does not
-pub fn centered_above_buttons<'a, M: 'static>(
-    content: impl Into<cosmic::Element<'a, M>>,
-    buttons: impl Into<cosmic::Element<'a, M>>,
-    width: f32,
-) -> cosmic::Element<'a, M> {
-    use cosmic::iced::Length;
-    let fit = |element: cosmic::Element<'a, M>| {
-        widget::container(element)
-            .max_width(width)
-            .apply(widget::container)
-            .center_x(Length::Fill)
-    };
-    // As high as the content, at most the room there is: the spaces
-    // around it share what is left
-    let middle = widget::column::with_capacity(3)
-        .push(widget::space::vertical().height(Length::Fill))
-        .push(widget::scrollable(fit(content.into())))
-        .push(widget::space::vertical().height(Length::Fill))
-        .height(Length::Fill);
-    widget::column::with_capacity(2)
-        .push(middle)
-        .push(fit(buttons.into()))
-        .into()
-}
-
 /// The ground of a picked tile or day: its own ground with a fifth of the
 /// accent color, so that a pick never looks like the keyboard focus (a
 /// ring). White words keep more than 4.5:1 on it in the dark theme.
@@ -726,69 +677,6 @@ pub fn list_row_style() -> theme::Button {
         hovered: Box::new(|focused, theme| style(theme, true, focused)),
         pressed: Box::new(|focused, theme| style(theme, true, focused)),
     }
-}
-
-/// The way up (up_link) above a page's title, apart from it: the link
-/// leads out of the page, the title starts it
-pub fn below_up_link<'a, M: 'a>(
-    up: cosmic::Element<'a, M>,
-    title: cosmic::Element<'a, M>,
-) -> cosmic::Element<'a, M> {
-    widget::column::with_capacity(2)
-        .spacing(theme::spacing().space_s)
-        .push(up)
-        .push(title)
-        .into()
-}
-
-/// The page of a small app (Tonight's sky, Capsule of the day, Explorer's
-/// missions, Parental controls): its title, under the link back up when
-/// there is one, then its content, 640 px wide and centered, scrolled as one
-/// page. Little room under the content, for all of it to show on a 1080p
-/// screen
-pub fn page_frame<'a, M: 'a>(
-    up: Option<cosmic::Element<'a, M>>,
-    header: cosmic::Element<'a, M>,
-    content: cosmic::Element<'a, M>,
-) -> cosmic::Element<'a, M> {
-    let cosmic::cosmic_theme::Spacing {
-        space_xxs, space_m, ..
-    } = theme::spacing();
-    let top = match up {
-        Some(up) => below_up_link(up, header),
-        None => widget::column::with_capacity(2)
-            .push(widget::space::vertical().height(space_xxs))
-            .push(header)
-            .into(),
-    };
-    widget::column::with_capacity(4)
-        .push(top)
-        .push(widget::space::vertical().height(space_m))
-        .push(content)
-        .push(widget::space::vertical().height(space_xxs))
-        .max_width(640.0)
-        .width(640.0)
-        .apply(widget::container)
-        .center_x(cosmic::iced::Length::Fill)
-        .apply(widget::scrollable)
-        .id(widget::Id::new(crate::page_keys::PAGE))
-        .into()
-}
-
-/// The same, with the page's buttons always in sight under it, as in
-/// `above_buttons`
-pub fn page_frame_above<'a, M: 'a>(
-    up: Option<cosmic::Element<'a, M>>,
-    header: cosmic::Element<'a, M>,
-    content: cosmic::Element<'a, M>,
-    buttons: cosmic::Element<'a, M>,
-) -> cosmic::Element<'a, M> {
-    let page = widget::container(page_frame(up, header, content));
-    let space_s = theme::spacing().space_s;
-    widget::column::with_capacity(2)
-        .push(page.height(cosmic::iced::Length::Fill))
-        .push(at_most(640.0, buttons).padding([space_s, 0]))
-        .into()
 }
 
 /// What screen readers say for a choice: its name, and whether it is the

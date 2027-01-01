@@ -57,6 +57,7 @@ const TWO_LINES: &[&str] = &[
     "Set it up again with the same drive and password: the copies already on it are kept.",
     "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
     "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}.",
+    "Ask a parent to allow {} for this mission.",
 ];
 
 /// Whether `words` is one of them, in the language shown
@@ -440,11 +441,7 @@ fn laid_out<'a, M: 'a>(
     let language = std::env::var(CHILD).unwrap_or_default();
     let light = language == LIGHT;
     if let Some(file) = picture(what) {
-        let theme = if light {
-            cosmic::Theme::light()
-        } else {
-            cosmic::Theme::dark()
-        };
+        let theme = theme();
         let color = theme.cosmic().on_bg_color().into();
         let style = Style {
             icon_color: color,
@@ -465,6 +462,15 @@ fn laid_out<'a, M: 'a>(
         find.wrong.extend(found);
     }
     find
+}
+
+/// The theme of the pictures in this process's language
+pub fn theme() -> cosmic::Theme {
+    if std::env::var(CHILD).is_ok_and(|language| language == LIGHT) {
+        cosmic::Theme::light()
+    } else {
+        cosmic::Theme::dark()
+    }
 }
 
 /// Where the picture of the screen `what` goes, if someone wants it:

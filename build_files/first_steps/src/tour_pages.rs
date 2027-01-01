@@ -527,7 +527,7 @@ pub(super) fn pages(
     child: Option<&Child>,
 ) -> Vec<Page> {
     match mode {
-        Mode::FirstSteps => {
+        Mode::FirstSteps | Mode::FirstLogin => {
             if let Some(child) = child {
                 return tour_child::pages(child);
             }

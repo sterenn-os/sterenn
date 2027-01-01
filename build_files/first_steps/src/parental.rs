@@ -528,11 +528,6 @@ impl Application for App {
             Some(id) => app.set_window_title(tr(app.first_title()).to_owned(), id),
             None => Task::none(),
         };
-        // The app's name in the header bar, as in Tools (the child's small
-        // window has only its close button)
-        if matches!(app.mode, Mode::Parent { .. }) {
-            app.set_header_title(tr("Parental controls").to_owned());
-        }
         let apps = match (&app.page, &app.mode) {
             (Page::Child(_) | Page::Apps(_), _) => load_apps(),
             // Opened to add a child: its page, as from the button

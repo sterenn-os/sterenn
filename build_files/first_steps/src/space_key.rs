@@ -5,9 +5,9 @@
 // button too (docs/interface.md). COSMIC's own buttons of the header bar
 // (close, minimize) keep Enter only. Ctrl + Z, too, unless a field has the
 // keyboard: what a toast's Undo button does (toasts.rs). It leaves out the
-// second press of a double click that would fall on something else
-// (double_click.rs). In a dialog, Tab, Enter and Space are
-// never for the page behind.
+// presses that would fall on something else than what they were for
+// (double_click.rs). In a dialog, Tab, Enter and Space are never for the
+// page behind.
 
 use crate::double_click;
 use cosmic::iced::core::keyboard::{self, Key, Location, key};

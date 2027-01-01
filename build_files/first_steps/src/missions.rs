@@ -12,13 +12,14 @@
 
 use crate::failure::{self, Card, CardAction, CardMessage, Failed};
 use crate::i18n::{tr, tr_n};
+use crate::motion::{self, Moment};
 use checks::{Places, State};
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, window};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use data::{Constellation, Place};
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::parental_rules::Rules;
 
@@ -135,8 +136,8 @@ fn now() -> i64 {
         .map_or(0, |now| now.as_secs() as i64)
 }
 
-/// The window's default size, like Tonight's sky (docs/interface.md)
-pub(super) const SIZE: (f32, f32) = (760.0, 760.0);
+/// The window's default size (docs/interface.md)
+pub(super) const SIZE: (f32, f32) = (760.0, 620.0);
 
 fn run() -> i32 {
     // (the missions say du / tu where the tour says Sie / vous)
@@ -303,6 +304,8 @@ pub enum Message {
     Tick,
     /// What the look found: the mission, done, its mark
     Checked(usize, bool, Option<String>),
+    /// The next picture of the star that lights up
+    Frame(Instant),
     Close,
     Sky,
     Back,
@@ -315,6 +318,14 @@ pub enum Message {
     Save,
 }
 
+/// The star just lit, in its dialog
+pub(crate) struct Lit {
+    /// Its mission
+    pub(crate) star: usize,
+    /// While it lights up
+    pub(crate) moment: Option<Moment>,
+}
+
 pub struct Missions {
     core: Core,
     pub(crate) constellation: &'static Constellation,
@@ -323,14 +334,11 @@ pub struct Missions {
     pub(crate) page: Page,
     /// The hint of the mission shown
     pub(crate) hint: bool,
-    /// The star just lit: its mission
-    pub(crate) lit: Option<usize>,
+    pub(crate) lit: Option<Lit>,
     /// For each mission, the application a parent did not allow (its name)
     pub(crate) blocked: Vec<Option<&'static str>>,
     /// Tonight's sky is there, and allowed
     pub(crate) sky: bool,
-    /// The figure, on the home page and in the dialog
-    pub(crate) figure: (cosmic::widget::svg::Handle, cosmic::widget::svg::Handle),
     checking: bool,
     cards: Vec<Card<Message>>,
 }
@@ -356,14 +364,25 @@ impl Missions {
             .find(|at| !self.is_done(*at) && self.blocked[*at].is_none())
     }
 
-    fn redraw(&mut self) {
-        let lit: Vec<bool> = (0..self.constellation.missions.len())
+    /// Each star, lit or not
+    pub(crate) fn lit_stars(&self) -> Vec<bool> {
+        (0..self.constellation.missions.len())
             .map(|at| self.is_done(at))
-            .collect();
-        self.figure = (
-            view::figure(self.constellation, &lit, 216.0, 300.0),
-            view::figure(self.constellation, &lit, 216.0, 260.0),
-        );
+            .collect()
+    }
+
+    /// The dialog of a star just lit
+    fn light(&mut self, star: usize) {
+        let moment = Moment::new(view::lasts(&self.lit_stars()));
+        self.lit = Some(Lit { star, moment });
+    }
+
+    /// Whether a star lights up now. It waits, unlit, while the child is in
+    /// another window, as most missions ask
+    fn lighting(&self) -> bool {
+        let moment = self.lit.as_ref().and_then(|lit| lit.moment);
+        self.cards.is_empty()
+            && moment.is_some_and(|it| it.started() || self.core.focused_window().is_some())
     }
 
     /// The missions' progress kept. A card when it could not be (once)
@@ -384,17 +403,14 @@ impl Missions {
     }
 
     /// The stars the child's tour lit meanwhile (done_in_tour), kept when
-    /// this window writes the file. True when there are new ones
-    fn merge_done(&mut self) -> bool {
-        let mut new = false;
+    /// this window writes the file
+    fn merge_done(&mut self) {
         for (id, when) in State::load().done {
             if !self.state.done.contains_key(&id) {
                 self.state.marks.remove(&id);
                 self.state.done.insert(id, when);
-                new = true;
             }
         }
-        new
     }
 
     fn open(&mut self, at: usize) -> Task<Message> {
@@ -453,13 +469,16 @@ impl Missions {
     }
 
     fn checked(&mut self, at: usize, done: bool, mark: Option<String>) {
+        // (the tour lit it while this look was under way)
+        if self.is_done(at) {
+            return;
+        }
         let id = self.id(at);
         if done {
             self.state.done.insert(id.to_owned(), now());
             self.state.marks.remove(id);
             self.save();
-            self.redraw();
-            self.lit = Some(at);
+            self.light(at);
         } else if let Some(mark) = mark
             && self.state.marks.get(id) != Some(&mark)
         {
@@ -510,7 +529,6 @@ impl Application for Missions {
             .collect();
         let sky = Path::new(SKY).is_file() && !refused(SKY_ID);
         let mut state = State::load();
-        let empty = cosmic::widget::svg::Handle::from_memory(Vec::new());
         let mut app = Missions {
             core,
             constellation,
@@ -521,7 +539,6 @@ impl Application for Missions {
             lit: None,
             blocked,
             sky,
-            figure: (empty.clone(), empty),
             checking: false,
             cards: Vec::new(),
         };
@@ -532,8 +549,6 @@ impl Application for Missions {
         } else {
             app.state = state;
         }
-        app.redraw();
-        app.set_header_title(tr("Explorer’s missions").to_owned());
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Explorer’s missions").to_owned(), id),
             None => Task::none(),
@@ -570,17 +585,14 @@ impl Application for Missions {
             Message::Tick => {
                 // Back from the tour, its stars shine here too (the
                 // mission shown: lit as if seen here)
-                if self.merge_done() {
-                    self.redraw();
-                    if let Page::Mission(at) = self.page
-                        && self.is_done(at)
-                    {
-                        self.lit = Some(at);
-                    }
-                }
+                let was_done = matches!(self.page, Page::Mission(at) if self.is_done(at));
+                self.merge_done();
                 let Page::Mission(at) = self.page else {
                     return Task::none();
                 };
+                if !was_done && self.is_done(at) {
+                    self.light(at);
+                }
                 if self.checking || self.is_done(at) {
                     return Task::none();
                 }
@@ -602,6 +614,11 @@ impl Application for Missions {
             Message::Checked(at, done, mark) => {
                 self.checking = false;
                 self.checked(at, done, mark);
+            }
+            Message::Frame(now) => {
+                if let Some(lit) = &mut self.lit {
+                    lit.moment.take_if(|moment| !moment.goes_on(now));
+                }
             }
             Message::Close => self.lit = None,
             Message::Sky => {
@@ -657,6 +674,9 @@ impl Application for Missions {
         if looking {
             all.push(cosmic::iced::time::every(EVERY).map(|_| Message::Tick));
         }
+        if self.lighting() {
+            all.push(motion::frames().map(Message::Frame));
+        }
         Subscription::batch(all)
     }
 
@@ -671,7 +691,7 @@ impl Application for Missions {
     fn dialog(&self) -> Option<Element<'_, Message>> {
         let dialog = match self.cards.first() {
             Some(card) => Some(card.dialog(Message::Card)),
-            None => self.lit.map(|at| view::lit_dialog(self, at)),
+            None => self.lit.as_ref().map(|lit| view::lit_dialog(self, lit)),
         };
         dialog.map(sterenn_apps::space_key::in_dialog)
     }
@@ -726,12 +746,108 @@ mod tests {
 }
 
 #[cfg(test)]
+mod star_tests {
+    use super::*;
+    use crate::use_check::{Person, gives, gives_all, on_a_new_account};
+    use std::sync::atomic::Ordering;
+
+    /// A child does a mission in another window: its star waits for them,
+    /// lights up once they are back, and holds nothing back meanwhile
+    #[test]
+    fn a_star_waits_for_the_child() {
+        on_a_new_account("missions::star_tests::a_star_waits_for_the_child", |host| {
+            gives_all(host);
+            gives(host, "id", "echo lea");
+            crate::i18n::init(&crate::i18n::TOUR);
+            motion::PLAYS.store(true, Ordering::Relaxed);
+            let mut lea = Person::<Missions>::opens((), SIZE);
+            let at = |lea: &Person<Missions>| {
+                let lit = lea.window.app.lit.as_ref().expect("a star");
+                lit.moment.map(|moment| moment.at())
+            };
+            let start = Instant::now();
+            let frame = |milliseconds| Message::Frame(start + Duration::from_millis(milliseconds));
+            lea.is_answered(Message::Page(Page::Mission(3)));
+            lea.is_in_front(false);
+            lea.is_answered(Message::Checked(3, true, None));
+            lea.sees("A star lights up");
+            let waits = lea.pixels();
+            let listens = lea.listens();
+            assert!(!lea.window.app.lighting());
+            lea.is_in_front(true);
+            assert_eq!(lea.listens(), listens + 1);
+            assert_eq!(at(&lea), Some(0.0));
+            lea.is_answered(frame(0));
+            assert!(lea.pixels() == waits);
+            lea.is_answered(frame(500));
+            assert_eq!(at(&lea), Some(0.5));
+            let plays = lea.pixels();
+            // (a look that was under way: its star does not start again)
+            lea.is_answered(Message::Checked(3, true, None));
+            assert_eq!(at(&lea), Some(0.5));
+            // (once started, it goes on)
+            lea.is_in_front(false);
+            lea.is_answered(frame(1_350));
+            assert_eq!(at(&lea), Some(1.35));
+            assert_eq!(lea.listens(), listens + 1);
+            lea.is_answered(frame(1_360));
+            assert_eq!(at(&lea), None);
+            assert_eq!(lea.listens(), listens);
+            let shines = lea.pixels();
+            assert!(plays != waits && shines != waits && shines != plays);
+
+            // The dialog's buttons and Escape answer while the next one plays
+            lea.is_in_front(true);
+            let aways = [
+                |lea: &mut Person<Missions>| lea.clicks("Close"),
+                |lea: &mut Person<Missions>| {
+                    lea.presses(cosmic::iced::keyboard::key::Named::Escape)
+                },
+                |lea: &mut Person<Missions>| lea.clicks("Next mission"),
+            ];
+            for (star, away) in [2, 4, 5].into_iter().zip(aways) {
+                lea.is_answered(Message::Page(Page::Mission(star)));
+                lea.is_answered(Message::Checked(star, true, None));
+                lea.is_answered(frame(2_000));
+                lea.is_answered(frame(2_100));
+                assert!(lea.window.app.lighting());
+                away(&mut lea);
+                assert!(lea.window.app.lit.is_none());
+                assert!(!lea.window.app.lighting());
+            }
+
+            // Another star, lit in the tour meanwhile: nothing to say of the
+            // mission shown, done before
+            lea.is_answered(Message::Page(Page::Mission(3)));
+            done_in_tour(data::Check::Picture);
+            lea.is_answered(Message::Tick);
+            assert!(lea.window.app.is_done(0));
+            assert!(lea.window.app.lit.is_none());
+
+            // The mission shown, done in the tour: its star lights up here,
+            // after the card of something that did not work
+            lea.is_answered(Message::Page(Page::Mission(1)));
+            done_in_tour(data::Check::Wallpaper);
+            let wrong = Failed::new("Missions", failure::local("gone"), Message::Back);
+            lea.is_answered(Message::Failed(Box::new(wrong)));
+            lea.is_answered(Message::Tick);
+            let lit = lea.window.app.lit.as_ref().map(|lit| lit.star);
+            assert_eq!(lit, Some(1));
+            assert!(!lea.window.app.lighting());
+            lea.presses(cosmic::iced::keyboard::key::Named::Escape);
+            assert!(lea.window.app.lighting());
+        });
+    }
+}
+
+#[cfg(test)]
 mod fits_tests {
     use super::*;
     use crate::fits_check;
 
     /// At the default size, in every language: the missions' home, then
-    /// each mission, its hint shown
+    /// each mission, its hint shown, then the home of a child without Files,
+    /// and each page once every mission is done
     #[test]
     fn everything_fits() {
         fits_check::each_language("missions::fits_tests::everything_fits", || {
@@ -750,6 +866,30 @@ mod fits_tests {
                     SIZE,
                     &format!("Mission {}, its hint", at + 1),
                 );
+            }
+            app.page = Page::Home;
+            let missions = app.constellation.missions;
+            app.blocked = missions.iter().map(|m| m.app.map(|_| "Files")).collect();
+            fits_check::look_first(&mut wrong, &app, SIZE, "Missions without Files");
+            app.blocked.fill(None);
+            app.sky = true;
+            for at in 0..missions.len() {
+                let id = app.id(at).to_owned();
+                app.state.done.insert(id, 1_798_135_200);
+            }
+            fits_check::look_first(&mut wrong, &app, SIZE, "Missions, all done");
+            // The dialog of the last star, while it lights up
+            app.page = Page::Mission(missions.len() - 1);
+            app.lit = Some(Lit {
+                star: missions.len() - 1,
+                moment: Some(Moment::sample(2.0, 0.7)),
+            });
+            fits_check::look_first(&mut wrong, &app, SIZE, "A star lights up");
+            app.lit = None;
+            for at in 0..missions.len() {
+                app.page = Page::Mission(at);
+                let what = format!("Mission {}, done", at + 1);
+                fits_check::look(&mut wrong, &app, SIZE, &what);
             }
             wrong
         });

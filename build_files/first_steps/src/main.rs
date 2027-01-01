@@ -21,7 +21,7 @@ use cosmic::widget::{self, settings, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
@@ -31,11 +31,13 @@ use sterenn_apps::{
     i18n, layout, process, space_key, style, system, toggle, units, web_apps,
 };
 
+mod figures;
 #[cfg(test)]
 mod fits_check;
 mod live_locale;
 mod live_start;
 mod missions;
+mod motion;
 #[cfg(test)]
 mod press_check;
 mod readiness;
@@ -46,6 +48,7 @@ mod tour_desktop;
 mod tour_frame;
 mod tour_keys;
 mod tour_live;
+mod tour_opening;
 mod tour_pages;
 mod tour_view;
 mod tour_windows;
@@ -65,6 +68,7 @@ use tour_apps::*;
 use tour_child::Child;
 use tour_frame::*;
 use tour_keys::*;
+use tour_opening::Opening;
 use tour_pages::*;
 use tour_view::*;
 use tour_windows::*;
@@ -88,12 +92,14 @@ const ACCESSIBILITY: &str = "Screen reader: Super + Alt + S\nZoom: Super + = and
 /// as wide as one another, as high as their content.
 const TOUR_SIZE: (f32, f32) = (900.0, 720.0);
 const OPEN_SIZE: (f32, f32) = (680.0, 380.0);
-const BELONGINGS_SIZE: (f32, f32) = (680.0, 660.0);
+const BELONGINGS_SIZE: (f32, f32) = (680.0, 540.0);
 const SHORTCUTS_SIZE: (f32, f32) = (1120.0, 680.0);
 
 #[derive(Clone, Debug, PartialEq)]
 enum Mode {
     FirstSteps,
+    /// The same, opened by themselves. They go on as FirstSteps
+    FirstLogin,
     Live,
     Open(PathBuf),
     Shortcuts,
@@ -165,7 +171,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         // process runs, so that the sign-in notices see one or the other)
         Some("--first-login") => {
             system::tour_forget(PENDING);
-            cosmic::app::run::<App<FirstStepsTour>>(tour, Mode::FirstSteps)?;
+            cosmic::app::run::<App<FirstStepsTour>>(tour, Mode::FirstLogin)?;
         }
         _ => cosmic::app::run::<App<FirstStepsTour>>(tour, Mode::FirstSteps)?,
     }
@@ -186,6 +192,9 @@ enum Message {
     Turn(isize),
     /// Enter: what the suggested button at the bottom does
     Enter,
+    /// The next picture of the opening, and a click or a key that ends it
+    Frame(Instant),
+    Skip,
     /// Page Up, Page Down, Tab...: move the page
     Keys(sterenn_apps::page_keys::PageKey),
     /// A button that starts a program or opens a page: the words of its
@@ -258,32 +267,6 @@ enum Message {
     Open(&'static str, &'static str, Vec<String>),
 }
 
-/// Application ID of each window: the name of its launcher (.desktop file),
-/// which gives the window its name and icon in the dock
-trait Tour: 'static {
-    const APP_ID: &'static str;
-}
-struct FirstStepsTour;
-impl Tour for FirstStepsTour {
-    const APP_ID: &'static str = "io.github.sterenn_os.FirstSteps";
-}
-struct LiveTour;
-impl Tour for LiveTour {
-    const APP_ID: &'static str = "io.github.sterenn_os.Welcome";
-}
-struct OpenDialog;
-impl Tour for OpenDialog {
-    const APP_ID: &'static str = "io.github.sterenn_os.OpenPackage";
-}
-struct BelongingsDialog;
-impl Tour for BelongingsDialog {
-    const APP_ID: &'static str = "io.github.sterenn_os.Belongings";
-}
-struct ShortcutsApp;
-impl Tour for ShortcutsApp {
-    const APP_ID: &'static str = "io.github.sterenn_os.Shortcuts";
-}
-
 struct App<T: Tour> {
     tour: std::marker::PhantomData<T>,
     core: Core,
@@ -298,6 +281,8 @@ struct App<T: Tour> {
     child: Option<Child>,
     pages: Vec<Page>,
     page_i: usize,
+    /// In place of the first page's content, while it plays
+    opening: Option<Opening>,
     toasts: Toasts<Message>,
     /// Welcome illustration, or the logo when it is missing
     welcome: Option<widget::svg::Handle>,
@@ -481,6 +466,10 @@ impl<T: Tour> Application for App<T> {
     }
 
     fn init(mut core: Core, mode: Mode) -> (Self, Task<Message>) {
+        let (mode, opening) = match mode {
+            Mode::FirstLogin => (Mode::FirstSteps, Opening::new()),
+            mode => (mode, None),
+        };
         if mode != Mode::Shortcuts {
             core.window.show_headerbar = false;
         }
@@ -515,6 +504,7 @@ impl<T: Tour> Application for App<T> {
             experienced,
             child,
             page_i: 0,
+            opening,
             toasts: Toasts::new(Message::CloseToast),
             welcome: [HERO, LOGO]
                 .into_iter()
@@ -559,13 +549,13 @@ impl<T: Tour> Application for App<T> {
         };
         let title = match &mode {
             Mode::Live => tr("Welcome to Sterenn OS").to_owned(),
-            Mode::FirstSteps => tr("First steps").to_owned(),
+            Mode::FirstSteps | Mode::FirstLogin => tr("First steps").to_owned(),
             Mode::Shortcuts => tr("Keyboard shortcuts").to_owned(),
             Mode::Belongings => tr("Bring your things").to_owned(),
             Mode::Open(file) => fill(tr("“{}” does not install here"), &short_name(file)),
         };
-        // The sheet's header bar (it has one, for its close button) shows
-        // its name, as in Tools and Parental controls
+        // The sheet has no title in its page: its name is in the header
+        // bar, beside its close button
         if mode == Mode::Shortcuts {
             app.set_header_title(title.clone());
         }
@@ -611,6 +601,7 @@ impl<T: Tour> Application for App<T> {
                 let two_away = page_i > self.page_i && double_click::is_second();
                 if page_i < self.pages.len() && !two_away {
                     self.page_i = page_i;
+                    self.opening = None;
                 }
             }
             // Under the dialog of something that did not work, the pages
@@ -627,13 +618,22 @@ impl<T: Tour> Application for App<T> {
                     && page_i < self.pages.len()
                 {
                     self.page_i = page_i;
+                    self.opening = None;
                 }
             }
             // (Not under the dialog of something that did not work)
             Message::Enter if !self.cards.is_empty() => {}
             Message::Keys(key) => return sterenn_apps::page_keys::scroll(key, Message::Keys),
+            Message::Frame(now) => {
+                if self.opening.as_mut().is_some_and(|it| !it.goes_on(now)) {
+                    self.end_opening();
+                }
+            }
+            Message::Skip => self.end_opening(),
             Message::Enter => {
-                if let Some(message) = self.next_message() {
+                if !self.is_for_opening()
+                    && let Some(message) = self.next_message()
+                {
                     return self.update(message);
                 }
             }
@@ -915,6 +915,9 @@ impl<T: Tour> Application for App<T> {
             failure::step_back(&mut self.cards);
             return Task::none();
         }
+        if self.is_for_opening() {
+            return Task::none();
+        }
         if self.sub.is_some() {
             return self.update(Message::Sub(None));
         }
@@ -962,6 +965,9 @@ impl<T: Tour> Application for App<T> {
         if self.preinstall_progress().is_some() || matches!(self.install, Install::Running { .. }) {
             all.push(cosmic::iced::time::every(Duration::from_secs(3)).map(|_| Message::Tick));
         }
+        if self.opening.is_some() {
+            all.push(Opening::subscription());
+        }
         Subscription::batch(all)
     }
 
@@ -976,7 +982,7 @@ impl<T: Tour> Application for App<T> {
             Mode::Open(file) => self.open_view(file),
             Mode::Shortcuts => self.shortcuts_view(),
             Mode::Belongings => self.belongings_view(),
-            Mode::FirstSteps | Mode::Live => self.page_view(),
+            Mode::FirstSteps | Mode::FirstLogin | Mode::Live => self.page_view(),
         };
         sterenn_apps::space_key::like_enter(page)
     }

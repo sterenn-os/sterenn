@@ -18,6 +18,12 @@ fn everything_fits() {
         let mut wrong = Vec::new();
         let (mut tour, _) = App::<FirstStepsTour>::init(Core::default(), Mode::FirstSteps);
         tour.display_read = true;
+        // Its opening, in place of the first page's content
+        for (at, what) in [(1.3, "Tour, its opening"), (2.1, "Tour, its opening drawn")] {
+            tour.opening = Some(Opening::sample(at, &fits_check::theme()));
+            fits_check::look_first(&mut wrong, &tour, TOUR_SIZE, what);
+        }
+        tour.opening = None;
         let origins = [
             None,
             Some(Origin::Windows),

@@ -817,8 +817,6 @@ impl Application for App {
         if app.tiles.shown() {
             app.show_menu(false);
         }
-        // Its name in the header bar too, as in the dock and the launcher
-        app.set_header_title(tr("Control Center").to_owned());
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Control Center").to_owned(), id),
             None => Task::none(),

@@ -303,7 +303,6 @@ impl App {
     /// The window of an account that is not a parent's, until a parent's
     /// password
     pub(super) fn locked_page(&self) -> Element<'_, Message> {
-        let space_s = theme::spacing().space_s;
         // Whose password, by name when one person is the administrator, as
         // in Tools
         let whose = match system::admin_names() {
@@ -314,23 +313,14 @@ impl App {
         if !self.busy {
             unlock = unlock.on_press(Message::Access(AccessMessage::Unlock));
         }
-        let card = style::status_card(
-            widget::row::with_capacity(3)
-                .spacing(space_s)
-                .align_y(Alignment::Center)
-                .push(style::symbol("changes-prevent-symbolic", 24))
-                .push(
-                    widget::column::with_capacity(2)
-                        .push(style::row_title(tr("For parents only").to_owned()))
-                        .push(style::dim_caption(whose).wrapping(Wrapping::Word))
-                        .width(Length::Fill),
-                )
-                .push(unlock),
-            false,
-            f32::INFINITY,
-        );
         let what = style::dim_caption(tr("Each child’s screen time, bedtime, websites and apps."))
             .wrapping(Wrapping::Word);
-        self.first_frame(vec![what.into()], None, card)
+        style::page_frame_with_one_thing(
+            self.first_header(vec![what.into()], None),
+            "changes-prevent-symbolic",
+            tr("For parents only"),
+            whose,
+            unlock,
+        )
     }
 }

@@ -133,7 +133,11 @@ release (even Fedora number) takes a star of the spring and summer sky, an
 October one a star of the autumn and winter sky, the best known names first. A
 constellation comes back no sooner than 3 years later, with another of its
 stars in the middle, so that the wallpapers keep changing. A new release name
-needs its constellation in `wallpaper/stars.py` (lint checks it). A new Fedora
+needs its constellation in `wallpaper/stars.py` (lint checks it). The first
+steps tour draws the same figures (`tour_opening.rs`), from
+`build_files/first_steps/res/release-figures.json`, which
+`uv run wallpaper/release.py --figures` prints: write it again after any change
+to `wallpaper/stars.py` or to the way a figure lies. A new Fedora
 release in the Containerfile needs its wallpaper rendered and set as the
 default (`wallpaper/build.sh`, then the three `com.system76.CosmicBackground*`
 defaults, `Containerfile.helpers` and the `Justfile`, which lint checks too).
@@ -258,13 +262,14 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
   whose symbol and folded corner take the color of the type (documents blue,
   spreadsheets green, archives amber...). Language-specific icons (Python,
   Rust...) stay Tela's.
-- the live ISO's welcome tour and installer (`iso_files/welcome/*.svg`): the
-  mark on a night-blue disk
-- our launchers' icons (`system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg`),
-  in the style of the dock buttons: an accent disk, white symbols, the less
-  important parts in translucent white. So that none looks fuller than the
-  others, a symbol covers 11 to 28% of the disk and its longer side spans
-  52 to 66% of it (but the planet of Downloads, an edge across the disk).
+- our launchers' icons (`system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg`)
+  and those of the live ISO's welcome tour and installer
+  (`iso_files/welcome/*.svg`), drawn in `icons/launchers.py`: an object in
+  relief that fills an accent disk. White where the light falls (from the top
+  left), the blues of the logo for the rest, one deep part and a touch of the
+  logo's cyan. A shadow is made of translucent layers, never of an SVG blur.
+  So that none looks emptier or fuller than the others, the object covers 25
+  to 70% of the disk and its longer side spans 75 to 95% of it.
   `python3 branding/icons/build.py --check` measures each icon and refuses
   one outside the rule (the lint runs it when the icons change). Control
   Center's is the logo mark itself, which fills its disk.

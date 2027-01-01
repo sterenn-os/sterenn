@@ -102,12 +102,17 @@ if grep -v '^#' build_files/release-names | grep -vxE '[0-9]+ [A-Z][a-z]+'; then
     exit 1
 fi
 # Every release's star has its constellation for its wallpaper
-# (branding/wallpaper/stars.py), and the image's release has its wallpaper
+# (branding/wallpaper/stars.py) and for the first steps (release.py
+# --figures), and the image's release has its wallpaper
 # (release.py), the default one: COSMIC's, for both themes, and the login
 # screen's
 while read -r _ name; do
     if ! grep -q "^    \"${name}\": ($" branding/wallpaper/stars.py; then
         echo "branding/wallpaper/stars.py: add the stars of ${name}'s constellation"
+        exit 1
+    fi
+    if ! grep -q "^  \"${name}\": " build_files/first_steps/res/release-figures.json; then
+        echo "release-figures.json: ${name}'s constellation is missing, run branding/wallpaper/release.py --figures"
         exit 1
     fi
 done < <(grep -v '^#' build_files/release-names)

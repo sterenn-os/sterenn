@@ -172,7 +172,7 @@ sizes, the way back, the errors, the texts.
 
 | Command | Window |
 | --- | --- |
-| `sterenn-tour` | "First steps", opened once at a new account's first login. A child's account gets three pages of its own: its picture, its rules, its apps (`tour_child.rs`) |
+| `sterenn-tour` | "First steps", opened once at a new account's first login. That time, the release's constellation draws itself before the first page comes (`tour_opening.rs`). A child's account gets three pages of its own: its picture, its rules, its apps (`tour_child.rs`) |
 | `sterenn-tour --live` | The live ISO's welcome: the language and the display, whether the computer is ready, things to try, the button that starts the installer (`tour_live.rs`) |
 | `sterenn-tour --live-start` | The live ISO's language screen, the only window of a compositor of its own before the desktop starts: the language, the keyboard, accessibility (`live_start.rs`, `live_locale.rs`). With `--window`, the same in a window, from the welcome's Change |
 | `sterenn-tour --open FILE` | What a downloaded `.exe`, `.msi`, `.deb` or `.rpm` opens: why it does not install, and a search in COSMIC Store |
