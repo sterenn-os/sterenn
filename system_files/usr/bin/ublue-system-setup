@@ -1,6 +1,7 @@
 #!/usr/bin/bash
+# From projectbluefin/common, changed (build_files/copied-files.txt)
 # Thin wrapper: the dispatcher itself lives in hookrunner.sh so that
-# ublue-system-setup, ublue-user-setup and ublue-privileged-setup cannot drift.
+# ublue-system-setup and ublue-user-setup cannot drift.
 
 HOOKRUNNER="${HOOKRUNNER:-/usr/lib/ublue/setup-services/hookrunner.sh}"
 # shellcheck source=/dev/null

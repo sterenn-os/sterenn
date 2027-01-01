@@ -854,10 +854,6 @@ has the whole list, tried once a week):
 - An administrator (the `wheel` group) runs
   `sudo /usr/libexec/sterenn-bootc upgrade`, for `ujust update`
   (`/etc/sudoers.d/001-bootc`). It installs only what the daily update would.
-- An administrator runs `ublue-privileged-setup`
-  (`20-privileged-user-setup.rules`), as the first login does. Its one hook,
-  `10-tailscale.sh`, runs once and makes that account Tailscale's operator:
-  `tailscale` then needs no `sudo`.
 
 Arduino, ESP32 and similar boards need neither a password nor the `dialout`
 group: a udev rule (`70-sterenn-boards.rules`) gives the person at the

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # From projectbluefin/common, changed (build_files/copied-files.txt)
 #
-# Runs the setup hooks, for /usr/bin/ublue-system-setup, ublue-user-setup and
-# ublue-privileged-setup, which only say which ones: every file of a folder,
-# in the order of their names. ($HOOKRUNNER: another path to this file, for
-# the tests)
+# Runs the setup hooks, for /usr/bin/ublue-system-setup and ublue-user-setup,
+# which only say which ones: every file of a folder, in the order of their
+# names. ($HOOKRUNNER: another path to this file, for the tests)
 
 # get_config <jq-query> <fallback>
 #

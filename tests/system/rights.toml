@@ -108,8 +108,6 @@
 parent = [
     # Ours: the family's backup
     "io.github.sterenn_os.backup.now", "io.github.sterenn_os.backup.sizes", "io.github.sterenn_os.backup.stop",
-    # Universal Blue's, for the first start
-    "org.ublue.policykit.privileged.user.setup",
     # Fedora's defaults for the group wheel
     "org.freedesktop.Flatpak.app-install", "org.freedesktop.Flatpak.app-uninstall",
     "org.freedesktop.Flatpak.runtime-uninstall", "org.freedesktop.NetworkManager.settings.modify.system",
