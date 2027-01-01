@@ -52,14 +52,24 @@ def back():
     say("LINE back")
 
 
+def drop_inbound(match):
+    """An inbound rule on the line's interface. DHCP and the test's own ssh
+    stay, so the line looks dead to the apps while we keep the controls."""
+    computer.does(
+        f"D={DEV}\nnft -f - <<X\n"
+        "table inet lines {\nchain i {\ntype filter hook input priority -300;\n"
+        f'iifname "$D" udp sport 67 accept\niifname "$D" tcp dport 22 accept\niifname "$D" {match}\n'
+        "}\n}\nX")
+
+
 def silent():
     """Nothing answers any more, the cable stays in"""
-    computer.does(f"D={DEV}; nft -f - <<X\ntable inet lines {{ chain i {{ type filter hook input priority -300; iifname \"$D\" udp sport 67 accept; iifname \"$D\" drop; }} }}\nX")
+    drop_inbound("drop")
     say("LINE silent")
 
 
 def slow(kilobytes):
-    computer.does(f"D={DEV}; nft -f - <<X\ntable inet lines {{ chain i {{ type filter hook input priority -300; iifname \"$D\" limit rate over {kilobytes} kbytes/second burst 60 kbytes drop; }} }}\nX")
+    drop_inbound(f"limit rate over {kilobytes} kbytes/second burst 60 kbytes drop")
     say(f"LINE slow, {kilobytes} kB/s")
 
 
