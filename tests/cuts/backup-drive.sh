@@ -8,14 +8,18 @@ BACKUP_DIR=/var/lib/sterenn/backup
 # Usage: drive_new <format>: a new drive, plugged in from the next start on
 drive_new() {
     FORMAT="$1"
-    truncate -s 12G "${WORK}/drive-${FORMAT}.raw"
+    truncate -s 40G "${WORK}/drive-${FORMAT}.raw"
     drive_args
 }
+# (as slow as a hard disk on USB: what waits in memory is written as it would
+# be there)
 # shellcheck disable=SC2054 # QEMU options are comma-separated
 drive_args() {
     VM_EXTRA_ARGS=(-device qemu-xhci,id=xhci
         -blockdev "driver=file,filename=${WORK}/drive-${FORMAT}.raw,node-name=backupfile"
-        -blockdev driver=raw,file=backupfile,node-name=backup
+        -object throttle-group,id=usbspeed,x-bps-write=45000000,x-bps-read=110000000
+        -blockdev driver=raw,file=backupfile,node-name=backupraw
+        -blockdev driver=throttle,throttle-group=usbspeed,file=backupraw,node-name=backup
         -device usb-storage,id=backup,bus=xhci.0,drive=backup,removable=true)
 }
 drive_name() { vm "lsblk -dnro NAME,TRAN | awk '\$2 == \"usb\" { print \$1; exit }'"; }
@@ -58,22 +62,33 @@ copy_starts() {
         || echo "the copy was not seen at work: $(drive_say)"
 }
 
-# What the next start, or the next time the drive is plugged in, does by
-# itself. Usage: drive_after <what happened> <since when>
-drive_after() {
-    local since="$2" from=${SECONDS} disk mp kind
-    echo "== ${FORMAT}, $1"
-    for (( i = 0; i < 100; i++ )); do
-        drive_state | jq -e --argjson since "${since}" '(.tried // 0) >= $since and (.copying | not)' >/dev/null && break
+# Each change of what the computer says of its copies, until one that ended
+# since then. Usage: drive_watched <since when> <seconds at most>
+drive_watched() {
+    local from=${SECONDS} now before="" state
+    while (( SECONDS - from < $2 )); do
+        state="$(drive_state)"
+        now="$(jq -c '{copying, problem, last, tried, checking}' <<< "${state}"), service $(vm 'systemctl is-active sterenn-backup.service' || true), $(vm "pgrep -a '^restic' | grep -oE ' (backup|forget|prune|unlock|check|cat|snapshots)( .*--prune)?' | head -n 1 | cut -c1-9" || true)"
+        [[ "${now}" == "${before}" ]] || echo "  ${FORMAT}, $(( SECONDS - from )) s: ${now} ($(jq -c '.done / 1048576 | floor' <<< "${state}") MiB)"
+        before="${now}"
+        jq -e --argjson since "$1" '(.tried // 0) >= $since and (.copying | not)' <<< "${state}" >/dev/null && return
         sleep 5
     done
-    echo "${FORMAT}: $(( SECONDS - from )) s later: $(drive_say)"
-    vm "journalctl -b -o cat --no-pager -u sterenn-backup.service | grep -vE '^(Starting|Finished)' | cut -c1-220 | tail -n 12
-        journalctl -b -k -o cat --no-pager | grep -iE 'ntfs|exfat|sd[a-z]' | grep -viE 'attached|write cache|Mode Sense|logical blocks|write protect' | cut -c1-160 | sort | uniq -c | tail -n 8"
+    return 1
+}
+
+# What the next start, or the next time the drive is plugged in, does by
+# itself. Usage: drive_after <what happened> <since when> [<seconds at most>]
+drive_after() {
+    local since="$2" disk
+    echo "== ${FORMAT}, $1"
+    drive_watched "${since}" "${3:-600}" || echo "${FORMAT}: no copy ended since"
+    vm "journalctl -b -o cat --no-pager -u sterenn-backup.service | grep -iE 'error|fail|lock|could not|damag|unable|mount' | cut -c1-200 | tail -n 8
+        journalctl -b -k -o cat --no-pager | grep -E 'ntfs3|exFAT' | cut -c1-160 | sort | uniq -c | tail -n 6" || true
     disk="$(drive_name)"
     drive_state | jq -e '.problem == null' >/dev/null && { drive_copies; return 0; }
     # What Files does with the same drive
-    vm "udisksctl mount -b /dev/${disk}; findmnt -no FSTYPE,OPTIONS /dev/${disk} | cut -c1-120; udisksctl unmount -b /dev/${disk}" 2>&1 | sed 's/^/Files: /'
+    vm "udisksctl mount -b /dev/${disk}; findmnt -no FSTYPE,OPTIONS /dev/${disk} | cut -c1-120; udisksctl unmount -b /dev/${disk}" 2>&1 | sed 's/^/Files: /' || true
     drive_copies
     return 1
 }
@@ -82,8 +97,8 @@ drive_after() {
 drive_copies() {
     local uid newest oldest folder disk
     uid="$(vm "id -u ${DEMO_USER}")"
-    oldest="$(vm "PKEXEC_UID=${uid} timeout 120 ${BACKUP} dates ${DEMO_USER}" | awk 'END { print $2 }')"
-    newest="$(vm "PKEXEC_UID=${uid} timeout 120 ${BACKUP} dates ${DEMO_USER}" | awk 'NR == 1 { print $2 }')"
+    oldest="$(vm "PKEXEC_UID=${uid} timeout 120 ${BACKUP} dates ${DEMO_USER}" | awk 'END { print $2 }')" || true
+    newest="$(vm "PKEXEC_UID=${uid} timeout 120 ${BACKUP} dates ${DEMO_USER}" | awk 'NR == 1 { print $2 }')" || true
     folder="$(vm "PKEXEC_UID=${uid} timeout 120 ${BACKUP} open ${DEMO_USER} ${oldest:-none}" 2>&1)" \
         && vm "cat '${folder}/Documents/first.txt' && cd '${folder}/Documents' && sha256sum first.bin | cut -c1-12 && cut -c1-12 /home/${DEMO_USER}/first.sum" | xargs echo "the oldest copy, ${oldest}, opens:" \
         || echo "${FORMAT}: THE OLDEST COPY DOES NOT OPEN (${oldest:-no dates}): ${folder}"
@@ -92,13 +107,13 @@ drive_copies() {
     disk="$(drive_name)"
     vm "mkdir -p /run/look && mount -o ro /dev/${disk} /run/look 2>&1 && RESTIC_PASSWORD_FILE=${BACKUP_DIR}/password \
             timeout 300 restic check --no-lock --read-data --repo \"\$(ls -d /run/look/*/config | head -n 1 | xargs -d '\n' dirname)\" 2>&1 | tail -n 4
-        umount /run/look" | sed 's/^/check: /'
+        umount /run/look" | sed 's/^/check: /' || true
 }
 
 # The drive repaired, for the next cut (not done by the system)
 drive_repaired() {
     [[ "${FORMAT}" == ntfs ]] || return 0
-    vm "ntfsfix -d /dev/$(drive_name)" 2>&1 | tail -n 2
-    vm "systemctl reset-failed sterenn-backup.service; systemctl start sterenn-backup.service"
+    vm "ntfsfix -d /dev/$(drive_name)" 2>&1 | tail -n 2 || true
+    vm "systemctl reset-failed sterenn-backup.service; timeout 900 systemctl start sterenn-backup.service" || true
     echo "once ntfsfix went over it: $(drive_say)"
 }
