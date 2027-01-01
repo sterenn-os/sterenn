@@ -1,0 +1,151 @@
+bootc-status-updated.path               enabled-runtime disabled
+cups.path                               enabled         enabled
+lvm-devices-import.path                 enabled         enabled
+sterenn-family-folder-rules.path        enabled         enabled
+sterenn-family-folder.path              enabled         enabled
+sterenn-login-pictures.path             enabled         enabled
+accounts-daemon.service                 enabled         enabled
+audit-rules.service                     enabled         enabled
+auditd.service                          enabled         enabled
+authselect-apply-changes.service        enabled         enabled
+avahi-daemon.service                    enabled         enabled
+bluetooth.service                       enabled         enabled
+bootc-sysusers-shadow-sync.service      enabled-runtime disabled
+bootloader-update.service               enabled         enabled
+brew-setup.service                      enabled         enabled
+chronyd.service                         enabled         enabled
+cosmic-greeter.service                  enabled         enabled
+dbus-broker.service                     enabled         enabled
+fips-crypto-policy-overlay.service      enabled         enabled
+firewalld.service                       enabled         enabled
+flatpak-nuke-fedora.service             enabled         enabled
+flatpak-preinstall.service              enabled         enabled
+input-remapper.service                  enabled         enabled
+intel_lpmd.service                      enabled         enabled
+kmsconvt@.service                       enabled         enabled
+lm_sensors.service                      enabled         enabled
+lvm-devices-import.service              enabled         enabled
+lvm2-monitor.service                    enabled         enabled
+mcelog.service                          enabled         enabled
+mdmonitor.service                       enabled         enabled
+ModemManager.service                    enabled         enabled
+NetworkManager-dispatcher.service       enabled         enabled
+NetworkManager-wait-online.service      enabled         enabled
+NetworkManager.service                  enabled         enabled
+ostree-boot-complete.service            enabled-runtime disabled
+ostree-remount.service                  enabled         enabled
+passim.service                          masked          disabled
+qemu-guest-agent.service                enabled         enabled
+rpmdb-rebuild.service                   enabled         enabled
+rtkit-daemon.service                    enabled         enabled
+selinux-autorelabel-mark.service        enabled         enabled
+smartd.service                          enabled         enabled
+sshd.service                            enabled-runtime disabled
+sssd.service                            enabled         enabled
+sterenn-boot-names.service              enabled         enabled
+sterenn-crypto-policies.service         enabled         enabled
+sterenn-disk-room.service               enabled         enabled
+sterenn-family-folder.service           enabled         enabled
+sterenn-flatpak-catalog.service         enabled         enabled
+sterenn-flatpark-off.service            enabled         enabled
+sterenn-login-pictures.service          enabled         enabled
+sterenn-manual-index.service            enabled         enabled
+sterenn-migrate-defaults.service        enabled         enabled
+sterenn-parental-controls.service       enabled         enabled
+sterenn-parental-rules-move.service     enabled         enabled
+sterenn-root-mount-options.service      enabled         enabled
+sterenn-start-watch.service             enabled         enabled
+sterenn-user-defaults.service           enabled         enabled
+switcheroo-control.service              enabled         enabled
+systemd-boot-clear-sysfail.service      enabled         enabled
+systemd-confext.service                 enabled         enabled
+systemd-homed-activate.service          enabled         enabled
+systemd-homed.service                   enabled         enabled
+systemd-network-generator.service       enabled         enabled
+systemd-oomd.service                    enabled         enabled
+systemd-pstore.service                  enabled         enabled
+systemd-remount-fs.service              enabled-runtime disabled
+systemd-resolved.service                enabled         enabled
+systemd-sysext.service                  enabled         enabled
+systemd-tpm2-clear.service              enabled         enabled
+tailscaled.service                      enabled         enabled
+thermald.service                        enabled         enabled
+transmission-daemon.service             masked          disabled
+tuned-ppd.service                       enabled         enabled
+tuned.service                           enabled         enabled
+ublue-system-setup.service              enabled         enabled
+udisks2.service                         enabled         enabled
+upower.service                          enabled         enabled
+uresourced.service                      enabled         enabled
+vboxservice.service                     enabled         enabled
+vgauthd.service                         enabled         enabled
+vmtoolsd.service                        enabled         enabled
+avahi-daemon.socket                     enabled         enabled
+cups.socket                             enabled         enabled
+dbus.socket                             enabled         enabled
+dm-event.socket                         enabled         enabled
+lvm2-lvmpolld.socket                    enabled         enabled
+pcscd.socket                            enabled         enabled
+sssd-kcm.socket                         enabled         enabled
+sterenn-torrent-gate.socket             enabled         enabled
+sterenn-video-tool.socket               enabled         enabled
+systemd-journalctl-metrics.socket       enabled         enabled
+systemd-journald-audit.socket           enabled         enabled
+systemd-mountfsd.socket                 enabled         enabled
+systemd-nsresourced.socket              enabled         enabled
+systemd-oomd.socket                     enabled         enabled
+systemd-report-basic.socket             enabled         enabled
+systemd-report-cgroup.socket            enabled         enabled
+systemd-report-files.socket             enabled         enabled
+systemd-report-sign-plain.socket        enabled         enabled
+systemd-report-sign-tpm2.socket         enabled         enabled
+systemd-report-sign-tsm.socket          enabled         enabled
+systemd-report.socket                   enabled         enabled
+systemd-resolved-monitor.socket         enabled         enabled
+systemd-resolved-varlink.socket         enabled         enabled
+systemd-sysupdate-notify-bootctl.socket enabled         enabled
+systemd-sysupdate-notify-pcrlock.socket enabled         enabled
+systemd-sysupdate-notify-sysext.socket  enabled         enabled
+systemd-userdbd.socket                  enabled         enabled
+bootc-status-updated-onboot.target      enabled-runtime disabled
+machines.target                         enabled         enabled
+nfs-client.target                       enabled         enabled
+reboot.target                           enabled         enabled
+remote-cryptsetup.target                enabled         enabled
+remote-fs.target                        enabled         enabled
+remote-integritysetup.target            enabled         enabled
+remote-veritysetup.target               enabled         enabled
+flatpak-appstream-refresh.timer         enabled         enabled
+fstrim.timer                            enabled         enabled
+fwupd-refresh.timer                     enabled         enabled
+logrotate.timer                         enabled         enabled
+raid-check.timer                        enabled         enabled
+rpm-ostree-countme.timer                enabled         enabled
+sterenn-backup.timer                    enabled         enabled
+sterenn-signed-updates.timer            enabled         enabled
+uupd.timer                              enabled         enabled
+user: sterenn-backup-notice.path            enabled enabled
+user: dbus-broker.service                   enabled enabled
+user: mpris-proxy.service                   enabled enabled
+user: sterenn-downloads-browsers.service    enabled enabled
+user: sterenn-downloads-resume.service      enabled enabled
+user: sterenn-family-folder-session.service enabled enabled
+user: sterenn-games-folder.service          enabled enabled
+user: sterenn-keyring-import.service        enabled enabled
+user: sterenn-opentabletdriver.service      enabled enabled
+user: sterenn-session-watch.service         enabled enabled
+user: systemd-tmpfiles-setup.service        enabled enabled
+user: ublue-user-setup.service              enabled enabled
+user: wireplumber.service                   enabled enabled
+user: xdg-user-dirs.service                 enabled enabled
+user: dbus.socket                           enabled enabled
+user: pipewire-pulse.socket                 enabled enabled
+user: pipewire.socket                       enabled enabled
+user: podman.socket                         enabled enabled
+user: speech-dispatcher.socket              enabled enabled
+user: sterenn-downloads.socket              enabled enabled
+user: grub-boot-success.timer               enabled enabled
+user: podman-auto-update.timer              enabled enabled
+user: sterenn-appimage-update.timer         enabled enabled
+user: sterenn-housekeeping.timer            enabled enabled
+user: systemd-tmpfiles-clean.timer          enabled enabled
