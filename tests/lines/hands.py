@@ -17,7 +17,7 @@ computer = Computer(str(WORK / "id_ed25519"), PORT, screen.qmp)
 t = Words("en")
 person = Person(screen, computer, t)
 BEGAN = time.monotonic()
-DEV = "$(ip -o -4 addr show | awk '/10\\.0\\.3\\./ {print $2}' | head -n 1)"
+DEV = "$(ip -o -4 route show default | awk '{print $5; exit}')"
 
 
 def say(*words):
