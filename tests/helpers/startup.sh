@@ -377,17 +377,6 @@ for failing in boot-names record; do
     { [[ "${status}" != 0 ]] && ran "" "${away}"; } && ok || fail "basic graphics, ${failing} fails: ${output}"
 done
 
-# The first account may use Tailscale without a password
-hook tailscale-hook privileged-setup.hooks.d/10-tailscale.sh
-stub tailscale '[[ " ${FAILING:-} " != *" tailscale "* ]]'
-PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
-{ [[ "${status}" == 0 ]] && ran "^(tailscale|recorded)" "tailscale set --operator=1000
-recorded tailscale privileged 1"; } && ok || fail "tailscale: ${output}"
-FAILING=tailscale PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
-{ [[ "${status}" != 0 ]] && ran "^recorded"; } && ok || fail "tailscale, not running: ${output}"
-DONE="tailscale privileged 1" PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
-{ [[ "${status}" == 0 && ! -s "${LOG}" ]]; } && ok || fail "tailscale, a second time: ${output}"
-
 # --- The hooks of some computers, and what runs the hooks --------------------
 # (their own ways to a test's folder: $SYSROOT, $LIBSETUP, $HOOKRUNNER)
 export SYSROOT="${T}/pc" LIBSETUP="${T}/libsetup.sh"
@@ -508,22 +497,17 @@ dmi sys_vendor "LENOVO"
 dmi chassis_type 10
 asus "another maker"
 
-# What the services and pkexec start: each hook of its folder, in order, even
-# after one that fails
+# What the service starts: each hook of its folder, in order, even after one
+# that fails
 export HOOKRUNNER="${setup}/hookrunner.sh"
 export SETUP_CONFIG_FILE="${T}/setup.json"
-for kind in system privileged; do
-    cp "system_files/usr/bin/ublue-${kind}-setup" "${T}/${kind}-setup"
-    mkdir -p "${T}/${kind} hooks"
-    printf 'echo "%s one $(umask)" >> "${LOG}"\nexit 1\n' "${kind}" > "${T}/${kind} hooks/10-one.sh"
-    printf 'echo "%s two" >> "${LOG}"\n' "${kind}" > "${T}/${kind} hooks/20-two.sh"
-done
-jq -n --arg folder "${T}" '{"system-hooks-directory": "\($folder)/system hooks",
-    "privileged-hooks-directory": "\($folder)/privileged hooks"}' > "${SETUP_CONFIG_FILE}"
+cp system_files/usr/bin/ublue-system-setup "${T}/system-setup"
+mkdir "${T}/system hooks"
+printf 'echo "system one $(umask)" >> "${LOG}"\nexit 1\n' > "${T}/system hooks/10-one.sh"
+printf 'echo "system two" >> "${LOG}"\n' > "${T}/system hooks/20-two.sh"
+jq -n --arg folder "${T}/system hooks" '{"system-hooks-directory": $folder}' > "${SETUP_CONFIG_FILE}"
 (umask 022 && run system-setup && quiet && ran "" "system one 0022
 system two") && ok || fail "system-setup: $(cat "${LOG}")"
-(umask 077 && run privileged-setup && quiet && ran "" "privileged one 0022
-privileged two") && ok || fail "privileged-setup: $(cat "${LOG}")"
 echo '{"system-hooks-directory": "/nowhere"}' > "${SETUP_CONFIG_FILE}"
 run system-setup
 { quiet && ran ""; } && ok || fail "system-setup, no folder: ${output}"

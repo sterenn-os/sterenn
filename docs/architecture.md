@@ -334,6 +334,13 @@ and a parent's password unlocks it (`parental_access.rs`).
 memory (`parental_files.rs`) until it closes, or until it comes back in front
 once polkit no longer remembers the password.
 
+Homebrew belongs to the first account of the computer, and every account runs
+its programs. When that account gets a child's rules,
+`sterenn-parental-helper` closes Homebrew to the other accounts: the folder
+around it is root's, and open to that child. `sudo` and root's shells leave it
+out too. The helper opens Homebrew again when a parent says that the account
+is no longer a child's.
+
 A child with a web filter has browsers without a VPN, unless a parent
 allowed them ("Block browser VPNs", `Rules::blocks_browser_vpns`). The
 browsers' own policies do it (`parental_browsers.rs`): no built-in VPN, no
@@ -835,7 +842,7 @@ administrator's password. Each script accepts only the changes it lists
 | --- | --- | --- |
 | `sterenn-updates-helper` | Update, the NVIDIA page of Tools and of the first steps, `sterenn-start-watch`, `ujust switch-channel` and `ujust toggle-updates` | Go back, the channel, an older version, the NVIDIA edition, automatic updates on or off |
 | `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key, OpenTabletDriver and the ASUS laptop tools for every account |
-| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the answer to a child's request, linking or unlinking another computer and answering its requests, the files shown on an account that is not a parent's |
+| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the answer to a child's request, linking or unlinking another computer and answering its requests, the files shown on an account that is not a parent's, a child's Homebrew closed to the other accounts |
 | `sterenn-parental-extend` | "More time", "Ask a parent" | More time today, or what a child asked for until midnight, asked with a password every time |
 | `sterenn-parental-extend-code` | "More time", "Ask a parent" | The same with the parental code: no password asked, the service checks the code. Also allows what a child asked for, until midnight. `--waits`: when a code, and a password, can be typed again |
 | `sterenn-parental-ask` | "Ask a parent" | A child's request, without a password: the service only takes what it refused that child lately |
@@ -854,10 +861,6 @@ has the whole list, tried once a week):
 - An administrator (the `wheel` group) runs
   `sudo /usr/libexec/sterenn-bootc upgrade`, for `ujust update`
   (`/etc/sudoers.d/001-bootc`). It installs only what the daily update would.
-- An administrator runs `ublue-privileged-setup`
-  (`20-privileged-user-setup.rules`), as the first login does. Its one hook,
-  `10-tailscale.sh`, runs once and makes that account Tailscale's operator:
-  `tailscale` then needs no `sudo`.
 
 Arduino, ESP32 and similar boards need neither a password nor the `dialout`
 group: a udev rule (`70-sterenn-boards.rules`) gives the person at the
@@ -866,6 +869,12 @@ through USB itself (a bootloader, a debug probe), the USB device. It goes by
 USB ids. Many boards carry a common USB to serial chip (CP210x, CH340,
 FT232, PL2303), so the serial port of another device with one of these chips
 opens to the apps too. Other serial devices stay closed.
+
+The same goes for the direct way to a device (`hidraw`), which websites and
+programs use to set up a keyboard or read a game controller: it opens to the
+person at the computer for the devices that a rule names, and stays closed
+for the others. `70-viia.rules` names the keyboards of Keychron and of the
+Framework Laptop 16, and only the USB interface that sets them up.
 
 ## External interfaces
 
@@ -1008,9 +1017,12 @@ version" is also what a change of format may count on.
 | `update-checked`, `flatpark-off-done` | Marks: only their date or their presence counts | The same | The next check, or the next start, makes them again |
 
 `/var/lib/sterenn-video-tool` and `/var/lib/sterenn-torrent` belong to the
-services of Downloads. `/boot/grub2/user.cfg`, the boot menu's password, is
-the only file of ours kept outside `/var` and the home folders. What is in
-`/run/sterenn` goes at each restart. A change of channel, of edition or to an
+services of Downloads. Outside `/var` and the home folders are
+`/boot/grub2/user.cfg`, the boot menu's password,
+`/etc/sudoers.d/sterenn-homebrew`, sudo's path without a child's Homebrew, and
+what Tools adds to `/etc` when asked. Each version has its own `/etc`: after
+"Go back", sudo's path is as it was then, until that child's rules are set
+again. What is in `/run/sterenn` goes at each restart. A change of channel, of edition or to an
 older version moves `update-hold` and `update-dropped` to `/run/sterenn/left`:
 they come back when that is undone before the restart, by a change of channel
 or by "Go back".

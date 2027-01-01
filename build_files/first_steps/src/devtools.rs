@@ -33,6 +33,12 @@ pub fn brew_is_ours() -> bool {
     me.is_some() && owner(&host::file(BREW)) == me
 }
 
+/// Whether Homebrew is set up. A child's is closed to the other accounts, which
+/// cannot look into its folder (sterenn-parental-helper)
+pub fn brew_is_there() -> bool {
+    host::file(BREW).try_exists().unwrap_or(true)
+}
+
 /// Git LFS, which Git only uses once the account's settings name it
 const GIT_LFS: &str = "git-lfs";
 
@@ -304,6 +310,16 @@ mod tests {
             "ublue-os/tap/visual-studio-code-linux"
         );
         assert_eq!(cask_name("font-fira-code", false), "font-fira-code");
+    }
+
+    /// A folder that cannot be looked into (a file here, as tests run as root)
+    /// is no reason to wait for Homebrew
+    #[test]
+    fn tells_a_closed_homebrew_from_none() {
+        let host = host::Host::new("closed-brew");
+        assert!(!brew_is_there());
+        host.write("/home/linuxbrew", "");
+        assert!(brew_is_there());
     }
 
     /// A list saved for another computer names its tools (transfer.rs): a

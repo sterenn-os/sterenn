@@ -120,6 +120,31 @@ rm -r "${T}/rules/bob.damaged"
 UID_ana=1000 INPUT="${T}/input" run sterenn-parental-helper set ana
 { [[ "${status}" == 0 && -e "${T}/rules/ana.json" ]]; } && ok || fail "rules for the first account: ${output}"
 rm "${T}/rules/ana.json"
+# Homebrew is that account's then: once the rules apply, it is closed to the
+# others
+stub chown '[[ "$*" != *linuxbrew || " ${FAILING:-} " != *" homebrew "* ]]'
+mkdir "${T}/linuxbrew" "${T}/sudoers.d"
+printf 'Defaults env_reset\nDefaults\tsecure_path = /usr/bin:%s/bin:%s/sbin:/opt/bin\n' \
+    "${T}/linuxbrew/.linuxbrew" "${T}/linuxbrew/.linuxbrew" > "${T}/sudoers"
+homebrew() { # owner of its folder
+    OWNER="$1" INPUT="${T}/input" run sterenn-parental-helper set bob
+    [[ "${status}" == 0 && "${output}" == "${old}" ]]
+}
+{ homebrew 1001 && [[ "$(grep -vE "^(id|stat) " "${LOG}" | tail -n 3)" == "systemctl start sterenn-parental-controls.service
+chown root: ${T}/linuxbrew
+setfacl --set u::rwx,u:bob:rx,g::---,o::--- ${T}/linuxbrew" ]] \
+    && logged "stat -c %u ${T}/linuxbrew ${T}/linuxbrew/.linuxbrew" \
+    && [[ "$(/usr/bin/stat -c %a "${T}/sudoers.d/sterenn-homebrew")" == 440 \
+        && "$(< "${T}/sudoers.d/sterenn-homebrew")" == $'Defaults\tsecure_path = /usr/bin:/opt/bin' ]] \
+    && rm "${T}/sudoers.d/sterenn-homebrew"; } \
+    && ok || fail "Homebrew of a child: ${output} $(cat "${LOG}")"
+{ homebrew 1000 && ! grep -qE "^(chown|setfacl) .*linuxbrew|^logger" "${LOG}" \
+    && [[ ! -e "${T}/sudoers.d/sterenn-homebrew" ]]; } \
+    && ok || fail "Homebrew of another account: ${output} $(cat "${LOG}")"
+# Said in the journal when it cannot be
+{ FAILING=homebrew homebrew 1001 && ! grep -q "^setfacl.*linuxbrew" "${LOG}" \
+    && grep -q "^logger .*Homebrew belongs to bob: could not close it" "${LOG}"; } \
+    && ok || fail "Homebrew, not closed: ${output} $(cat "${LOG}")"
 # One limit a day and a later bedtime on Friday and Saturday
 printf '%s\n' '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"days":[60,90,120,60,60,2000,-1]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":false}' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
@@ -396,6 +421,18 @@ GROUPS_bob=sterenn-children run sterenn-parental-helper remove bob
 { [[ "${status}" == 0 && ! -e "${T}/rules/bob.json" ]] && logged "sterenn-parental-daemon forget bob" \
     && logged "gpasswd -d bob sterenn-children"; } \
     && ok || fail "remove bob: ${output} ($(tr '\n' ';' < "${LOG}"))"
+# Its Homebrew is open to all again. Said in the journal when it cannot be
+printf '%s\n' "${want}" | tee "${T}/rules/bob.json" > "${T}/rules/ana.json"
+chmod 0700 "${T}/linuxbrew"
+: > "${T}/sudoers.d/sterenn-homebrew"
+OWNER=1001 run sterenn-parental-helper remove bob
+{ [[ "${status}" == 0 && "$(/usr/bin/stat -c %a "${T}/linuxbrew")" == 755 ]] && logged "setfacl -b ${T}/linuxbrew" \
+    && logged "chown bob: ${T}/linuxbrew" && [[ ! -e "${T}/sudoers.d/sterenn-homebrew" ]] \
+    && ! grep -q "^logger" "${LOG}"; } \
+    && ok || fail "remove, with Homebrew: ${output} $(cat "${LOG}")"
+FAILING=homebrew OWNER=1001 UID_ana=1001 run sterenn-parental-helper remove ana
+{ [[ "${status}" == 0 ]] && grep -q "^logger .*Homebrew belongs to ana: could not open it" "${LOG}"; } \
+    && ok || fail "remove, Homebrew not opened: ${output} $(cat "${LOG}")"
 # An account in no group, or deleted since. A change of the rules that does
 # not end is said, as below
 printf '%s\n' "${want}" > "${T}/rules/bob.json"

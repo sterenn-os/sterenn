@@ -560,11 +560,9 @@
 + polkit /usr/share/polkit-1/actions/org.freedesktop.UPower.PowerProfiles.policy # power profiles in the panel (tuned-ppd)
 + polkit /usr/share/polkit-1/actions/org.gtk.vfs.file-operations.policy # files opened as an administrator in COSMIC Files (gvfs's admin backend)
 + polkit /usr/share/polkit-1/actions/org.opensuse.cupspkhelper.mechanism.policy # printers added and set in Settings (cups-pk-helper)
-+ polkit /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy # Universal Blue's first-login hooks (ublue-user-setup)
 + polkit /usr/share/polkit-1/rules.d/10-sterenn-parental.rules # ours (docs/architecture.md)
 + polkit /usr/share/polkit-1/rules.d/11-sterenn-parental-ask-again.rules # ours (docs/architecture.md)
 + polkit /usr/share/polkit-1/rules.d/20-cosmic-initial-setup.rules # COSMIC's first-run assistant (its own account only)
-+ polkit /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules # Universal Blue's first-login hooks, without a password prompt
 + polkit /usr/share/polkit-1/rules.d/20-sterenn-backup.rules # ours (docs/architecture.md)
 + polkit /usr/share/polkit-1/rules.d/20-sterenn-switch-user.rules # ours (docs/architecture.md)
 + polkit /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules # ours (docs/architecture.md)

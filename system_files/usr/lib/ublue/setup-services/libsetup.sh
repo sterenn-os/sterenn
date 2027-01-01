@@ -2,11 +2,11 @@
 # From projectbluefin/common, changed (build_files/copied-files.txt)
 #
 # Which version of each setup hook ran already, for a hook to run once:
-#   version-script-check tailscale user 1 || exit 0
+#   version-script-check dev-containers user 1 || exit 0
 #   ... its work ...
-#   version-script-commit tailscale user 1
+#   version-script-commit dev-containers user 1
 # A hook that fails never gets to the last line, and is tried again the next
-# time. After its name: `user`, `privileged` or `system`, then its version.
+# time. After its name: `user` or `system`, then its version.
 
 SETUP_CHECKER_FILE="${SETUP_CHECKER_FILE:-$HOME/.local/share/ublue/setup_versioning.json}"
 

@@ -8,8 +8,7 @@
 
 # https://github.com/projectbluefin/common (Apache-2.0, as in LICENSE).
 # Also from there, though it no longer has them: ujust's apps.just (commit
-# b7df009), user-setup.hooks.d/12-gnupg.sh and 20-framework.sh. From
-# ublue-os/bluefin (Apache-2.0): privileged-setup.hooks.d/10-tailscale.sh.
+# b7df009), user-setup.hooks.d/12-gnupg.sh and 20-framework.sh.
 e389eb189e5a etc/containers/policy.json
 b4c0de23b2a0 etc/containers/registries.d/quay.io-toolbx-images.yaml
 fcd907f2e40e etc/containers/registries.d/ublue-os.yaml
@@ -27,7 +26,6 @@ be8563715eea etc/zlogin
 59be7597cf77 etc/zshenv
 ab7868fb0e9a etc/zshrc
 d5d9143dd3b9 usr/bin/luks-tpm2-autounlock usr/libexec/ublue-luks-tpm2-autounlock
-83867c49c459 usr/bin/ublue-privileged-setup
 56d331e910d2 usr/bin/ublue-system-setup
 3269aec9a104 usr/bin/ublue-user-setup
 1a5fcaa7fbd8 usr/bin/ujust
@@ -74,8 +72,6 @@ d3496c087667 usr/share/fish/vendor_conf.d/ublue-fastfetch.fish
 1bd4baab55d9 usr/share/fish/vendor_functions.d/fish_prompt.fish
 75bbcf74c6c1 usr/share/flatpak/flatpark.filter
 16964493b6a9 usr/share/flatpak/remotes.d/flatpark.flatpakrepo usr/share/sterenn/flatpak/flatpark.flatpakrepo
-b5dceb454793 usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy
-20af054c0423 usr/share/polkit-1/rules.d/20-privileged-user-setup.rules
 17554ba6c1ec usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules
 5b29c0d708ed usr/share/ublue-os/bling/bash-preexec-rearm.sh
 f36058ac1df9 usr/share/ublue-os/bling/bling.fish

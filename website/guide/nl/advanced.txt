@@ -78,7 +78,7 @@ brew search ripgrep
 brew install ripgrep
 ```
 
-Ontbreekt een opdracht die Homebrew heeft, dan toont de terminal de regel die je moet typen. Homebrew hoort bij het eerste account van de computer, dat de programma’s ook voor de andere toevoegt.
+Ontbreekt een opdracht die Homebrew heeft, dan toont de terminal de regel die je moet typen. Homebrew hoort bij het eerste account van de computer, dat de programma’s ook voor de andere toevoegt, behalve als het van een kind is.
 
 ## Pakketten van andere distributies: Distrobox {#distrobox | Distrobox}
 Een pakket dat alleen voor een andere distributie bestaat, draait in een container die je persoonlijke map deelt. **DistroShelf** maakt ze met een venster, of in een terminal:

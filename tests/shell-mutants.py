@@ -278,7 +278,7 @@ def root_scripts():
         for file in (IMAGE / "usr/share" / folder).rglob("*"):
             if file.is_file():
                 started |= {IMAGE / script for script in re.findall(r"/(usr/(?:libexec|bin)/[\w.-]+)", code_of(file))}
-    for folder in ("lib/systemd/system-generators", "share/ublue-os/system-setup.hooks.d", "share/ublue-os/privileged-setup.hooks.d"):
+    for folder in ("lib/systemd/system-generators", "share/ublue-os/system-setup.hooks.d"):
         started |= set((IMAGE / "usr" / folder).glob("*"))
     scripts, left = set(), started
     while left:

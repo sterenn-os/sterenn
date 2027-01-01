@@ -78,7 +78,7 @@ brew search ripgrep
 brew install ripgrep
 ```
 
-Gdy brakuje polecenia, a Homebrew je ma, terminal pokazuje wiersz do wpisania. Homebrew należy do pierwszego konta na komputerze, które dodaje narzędzia także dla pozostałych.
+Gdy brakuje polecenia, a Homebrew je ma, terminal pokazuje wiersz do wpisania. Homebrew należy do pierwszego konta na komputerze, które dodaje narzędzia także dla pozostałych, chyba że jest to konto dziecka.
 
 ## Pakiety z innych dystrybucji: Distrobox {#distrobox | Distrobox}
 Pakiet, który istnieje tylko dla innej dystrybucji, działa w kontenerze, który współdzieli twój katalog domowy. **DistroShelf** tworzy je w oknie, albo w terminalu:

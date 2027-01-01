@@ -269,6 +269,7 @@ copy sterenn-parental-helper \
     -e "s|^LINK_DIR=/var/lib/sterenn/family-link$|LINK_DIR=${T}/link|" \
     -e "s|^LOCK=/run/sterenn-parental-rules.lock$|LOCK=${T}/rules.lock|" -e "s|flock -w 10|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|^KEYS=/usr/libexec/sterenn-family-keys$|KEYS=${STUBS}/sterenn-family-keys|" \
+    -e "s|^HOMEBREW=.*|HOMEBREW=${T}/linuxbrew|" -e "s|^SUDOERS=.*|SUDOERS=${T}/sudoers|" \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|" \
     -e "s|/usr/libexec/sterenn-login-pictures|${T}/sterenn-login-pictures|" \
     -e "s|\^/usr/share/pixmaps/faces/|^${T}/faces/|"

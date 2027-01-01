@@ -79,7 +79,7 @@ brew search ripgrep
 brew install ripgrep
 ```
 
-Quand une commande manque et que Homebrew la propose, le terminal affiche la ligne à taper. Homebrew appartient au premier compte de l'ordinateur, qui ajoute aussi les outils pour les autres.
+Quand une commande manque et que Homebrew la propose, le terminal affiche la ligne à taper. Homebrew appartient au premier compte de l'ordinateur, qui ajoute aussi les outils pour les autres, sauf si c'est celui d'un enfant.
 
 ## Paquets d'autres distributions : Distrobox {#distrobox | Distrobox}
 Un paquet qui n'existe que pour une autre distribution tourne dans un conteneur qui partage votre dossier personnel. **DistroShelf** les crée avec une fenêtre, ou dans un terminal :

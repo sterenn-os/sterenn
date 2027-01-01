@@ -285,7 +285,7 @@ impl<T: Tour> App<T> {
             |i, tool| !installed.contains(&i) && apps::available(tool),
             move |i, on| Message::Pick(n, i, on),
         );
-        let brew = Path::new(devtools::BREW).exists();
+        let brew = devtools::brew_is_there();
         let mut notes: Vec<&str> = Vec::new();
         if !installed.is_empty() {
             notes.push(tr("Ticked and gray: already installed."));

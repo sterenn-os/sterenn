@@ -78,7 +78,7 @@ brew search ripgrep
 brew install ripgrep
 ```
 
-Fehlt ein Befehl, den Homebrew anbietet, zeigt das Terminal die passende Zeile an. Homebrew gehört dem ersten Konto des Computers, das die Werkzeuge auch für die anderen hinzufügt.
+Fehlt ein Befehl, den Homebrew anbietet, zeigt das Terminal die passende Zeile an. Homebrew gehört dem ersten Konto des Computers, das die Werkzeuge auch für die anderen hinzufügt, außer wenn es das Konto eines Kindes ist.
 
 ## Pakete anderer Distributionen: Distrobox {#distrobox | Distrobox}
 Ein Paket, das es nur für eine andere Distribution gibt, läuft in einem Container, der Ihren persönlichen Ordner teilt. **DistroShelf** legt sie mit einem Fenster an, oder im Terminal:
