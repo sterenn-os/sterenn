@@ -54,9 +54,9 @@ part_run() {
     sleep 40
     moment settled
     machine_apps
+    vm 'journalctl -b -k -o cat --no-pager | grep -iE "i/o error|btrfs (error|warning)" | head -n 3' || true
     machine_off
-    python3 -I "${CUTS}/writes.py" list "${WORK}/writes.log" | head -n 1
-    cat "${WORK}/moments"
+    writes_whole
     at() { python3 -I "${CUTS}/writes.py" until "${WORK}/writes.log" "$(awk -v name="$1" '$1 == name { print $2 }' "${WORK}/moments")"; }
     first="$(at start)" last="$(at settled)"
     spread() {

@@ -5,6 +5,7 @@
   writes.py list <log>                       one line an epoch (what is between
                                              two flushes): its end, writes, bytes
   writes.py marks <log> <byte>               the writes at this byte of the disk or after
+  writes.py whole <log>                      whether nothing is missing in it
   writes.py until <log> <bytes>              the entries in the log when it had this size
   writes.py put <log> <disk> <from> <to> [<seed>]
       The writes from..to (numbers of entries) put on the disk, a file or a
@@ -97,6 +98,11 @@ def main():
     elif what == "marks":
         # (the writes past a place on the disk, where nothing else writes)
         print(*[n + 1 for n, (start, length, *_) in enumerate(log.entries) if length and start >= int(sys.argv[3])])
+    elif what == "whole":
+        start, length, flags, at = log.entries[-1]
+        size, seen = os.path.getsize(sys.argv[2]), at + (0 if flags & DISCARD else length)
+        print(f"{len(log.entries)} writes, {seen} bytes of {size}")
+        sys.exit(size - seen > 1 << 20)
     elif what == "until":
         # (how many entries were written whole when the log had this size)
         size = int(sys.argv[3])

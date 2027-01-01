@@ -12,14 +12,14 @@ facts() {
     status="$(vm_status)"
     jq -r '.status | "version: \(.booted.image.version), waiting: \(.staged.image.version // "none"), other: \(.rollback.image.version // "none"), goes back next: \(.rollbackQueued)"' \
         <<< "${status}" || echo "bootc says nothing"
-    state="$(vm 'timeout 200 systemctl is-system-running --wait')"
-    echo "state: ${state}, failed: $(vm_failed_units | awk '{print $1}' | xargs)"
+    state="$(vm 'timeout 200 systemctl is-system-running --wait')" || true
+    echo "state: ${state}, failed: $(vm_failed_units | awk '{print $1}' | xargs || true)"
     vm 'for entry in $(ls -rv /boot/loader/entries/ostree-*.conf); do sed -n "s/^title /menu: /p" "${entry}"; done
         echo "boot: $(ls /boot/ostree | wc -l) kernels, $(df --output=pcent /boot | tail -n 1 | tr -d " ") used, EFI $(find /boot/efi -type f | wc -l) files, leftovers: $(ls -A /boot/loader/entries /boot/efi/EFI 2>/dev/null | grep -E "new|tmp|staged|^\." | xargs)"
         echo "bootupd: $(bootupctl status 2>&1 | grep -iE "update|error|installed" | xargs)"
         echo "files: $(cat /home/*/long-before 2>&1)"
         journalctl -b -k -o cat --no-pager | grep -iE "btrfs (error|warning)|btrfs.*corrupt|EXT4-fs (error|warning|\(vda2\): recovery)|FAT-fs|not properly unmounted" | head -n 5
-        journalctl -b -o cat --no-pager -u sterenn-boot-names.service -u bootloader-update.service -u sterenn-start-watch.service -u sterenn-migrate-defaults.service -p notice | tail -n 6'
+        journalctl -b -o cat --no-pager -u sterenn-boot-names.service -u bootloader-update.service -u sterenn-start-watch.service -u sterenn-migrate-defaults.service -p notice | tail -n 6' || true
 }
 
 # The same, then the update made again and started

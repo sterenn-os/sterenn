@@ -33,9 +33,7 @@ part_run() {
     moment back-noted
     restarts back
     machine_off
-    python3 -I "${CUTS}/writes.py" list "${WORK}/writes.log" | head -n 1
-    cat "${WORK}/moments"
-    df -h "${WORK}"
+    writes_whole
 
     log "What GRUB finds after a cut at each moment"
     first="$(entry_at update-asked)" last="$(entry_at back-settled)"

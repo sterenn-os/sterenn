@@ -26,7 +26,7 @@ part_run() {
     facts
     vm 'journalctl -b -1 -o cat --no-pager -u ostree-finalize-staged.service -u sterenn-boot-names.service | tail -n 12
         ls -la /boot/ostree /boot/loader/entries; systemctl status --no-pager ostree-boot-complete.service | head -n 12
-        mount -o remount,rw /boot; rm -f /boot/full; sync'
+        mount -o remount,rw /boot; rm -f /boot/full; sync' || true
     # The version as it was, and the update made again
     [[ "$(vm_status | jq -r '.status.booted.image.version')" == "${before}" ]] \
         || problem "another version started once /boot was full"
@@ -37,8 +37,7 @@ part_run() {
     writes_noted
     restarts update
     machine_off
-    python3 -I "${CUTS}/writes.py" list "${WORK}/writes.log" | head -n 1
-    cat "${WORK}/moments"
+    writes_whole
     first="$(entry_at update-asked)" stopped="$(entry_at update-stopped)"
     python3 -I "${CUTS}/sweep.py" "${WORK}/writes.log" "${WORK}/base.raw" "${WORK}" "${first}" "${stopped}" 4 \
         | tee "${OUT}/sweep" | grep -v '^start'

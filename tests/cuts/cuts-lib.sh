@@ -65,8 +65,9 @@ vm_install() {
     sudo chown "${USER_ID}" "${WORK}/disk.raw"
 }
 
-# The system's disk has names, for the writes to be noted while it runs
-NAMED='-blockdev driver=file,filename="${disk}",node-name=sysfile -blockdev driver=raw,file=sysfile,node-name=sys -device virtio-blk-pci,drive=sys,id=sysdisk'
+# The system's disk has names, for the writes to be noted while it runs. (one
+# write at a time: several put together can be too many pieces for the log)
+NAMED='-blockdev driver=file,filename="${disk}",node-name=sysfile -blockdev driver=raw,file=sysfile,node-name=sys -device virtio-blk-pci,drive=sys,id=sysdisk,request-merging=off'
 eval "$(declare -f vm_start | sed "s|-drive file=\"\${disk}\",format=\"\${format}\",if=virtio|${NAMED}|")"
 declare -f vm_start | grep -q id=sysdisk || fail "vm_start has changed"
 
@@ -106,6 +107,13 @@ machine_off() {
     qmp '{"execute":"quit"}' || true
     for (( i = 0; i < 100; i++ )); do kill -0 "${pid}" 2>/dev/null || return 0; sleep 0.2; done
     kill -KILL "${pid}"
+}
+
+# Whether the log holds every write
+writes_whole() {
+    python3 -I "${CUTS}/writes.py" whole "${WORK}/writes.log" || fail "The log of the writes is not whole"
+    cat "${WORK}/moments"
+    df -h "${WORK}" / | sed 's/^/room: /'
 }
 
 # One machine on the disk as the cut left it. Usage: after_cut <name> <entry> <seed or none> <commands>
