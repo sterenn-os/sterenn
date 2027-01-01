@@ -94,6 +94,16 @@ where
         self.settles();
     }
 
+    /// The person goes to another window, or comes back to this one
+    pub fn is_in_front(&mut self, here: bool) {
+        self.happens(Event::Window(if here {
+            window::Event::Focused
+        } else {
+            window::Event::Unfocused
+        }));
+        self.settles();
+    }
+
     /// The cross of the window, or the dock's "Quit"
     pub fn closes(&mut self) {
         self.happens(Event::Window(window::Event::Closed));

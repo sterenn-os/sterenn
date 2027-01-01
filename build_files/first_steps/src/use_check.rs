@@ -725,6 +725,13 @@ where
         self.messages
     }
 
+    /// How many things the app listens to: the keys, the time that goes by,
+    /// each picture that is drawn
+    pub fn listens(&self) -> usize {
+        let app = self.window.app.subscription();
+        subscription::into_recipes(app).len()
+    }
+
     /// Everything the mouse can press, by name: the entries of the menu, the
     /// tabs, the buttons, the fields and the switches. "? 3" is the third one
     /// that has neither a text nor a name

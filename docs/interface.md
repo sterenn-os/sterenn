@@ -520,6 +520,28 @@ it, not higher: `fits_check.rs` refuses a page that no longer fits.
   it opens. A soft edge is a gradient, or a small picture blurred
   beforehand (`branding/tour/build.py`).
 
+## Motion
+
+Something that moves is rare and short, and tells something that happens
+now: a star that a child wins, the first steps that open by themselves for
+the first time. Nothing moves to decorate.
+
+- It stops by itself within three seconds, on the page as it always looks,
+  and plays once. Nothing is drawn again after it. (A spinner is apart: it
+  turns while its work lasts.)
+- It holds nothing back. The buttons answer from its first picture, and
+  when it takes the place of a page's content, a click or a key shows the
+  content at once. A click, Enter or Escape that comes just too late does
+  nothing to that content (`double_click.rs`).
+- It starts when people can see it: with the window's first picture, or, for
+  what they did in another window, once they are back.
+- Its clock, its curves and the one place that says whether anything moves
+  are in `motion.rs` (COSMIC has no setting for less motion yet). Each
+  picture is drawn from the seconds since the start, never from the picture
+  before: a slow screen shows fewer of them in the same time.
+- The windows' tests see how it ends. The one that plays it gives the time
+  itself, and checks that no picture is asked for once it is over.
+
 ## What the lint checks
 
 `tests/check-interface.py` refuses:

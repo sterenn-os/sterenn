@@ -4,8 +4,10 @@
 // showed an older drawing.
 
 use super::data::{Constellation, Step};
-use super::{Message, Missions, Page};
+use super::{Lit, Message, Missions, Page};
+use crate::figures::{along, line, places};
 use crate::i18n::{fill, tr, tr_n};
+use crate::motion::{glides, part, slows, springs, swells};
 use crate::style;
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
@@ -21,28 +23,60 @@ const STAR: &str = "#fffcf2";
 /// A star not lit yet: the night's color, ringed
 const UNLIT: &str = "#0c163a";
 
-/// The figure, its stars lit or not (in the missions' order). The last
-/// star, the edition's, with its rays once lit
-pub fn figure(constellation: &Constellation, lit: &[bool], width: f32, height: f32) -> svg::Handle {
-    let stars = constellation.stars;
-    let (mut left, mut right, mut bottom, mut top) = (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
-    for (x, y, _) in stars {
-        left = left.min(*x);
-        right = right.max(*x);
-        bottom = bottom.min(*y);
-        top = top.max(*y);
+/// When the wave of light of a complete figure starts, how long each star
+/// takes in it, and how long after the one before it (seconds)
+const WAVE: f32 = 1.25;
+const EACH: f32 = 0.42;
+const NEXT: f32 = 0.12;
+
+/// How long the last star of `lit` to light up takes: longer when it
+/// completes the figure
+pub fn lasts(lit: &[bool]) -> f32 {
+    if lit.iter().all(|lit| *lit) {
+        WAVE + NEXT * lit.len().saturating_sub(1) as f32 + EACH
+    } else {
+        1.36
     }
+}
+
+fn light(svg: &mut String, (x, y): (f32, f32), r: f32, opacity: f32) {
+    svg.push_str(&format!(
+        r#"<circle cx="{x:.1}" cy="{y:.1}" r="{r:.2}" fill="{STAR}" fill-opacity="{opacity:.2}"/>"#
+    ));
+}
+
+/// The figure, its stars lit or not (in the missions' order). The last
+/// star, the edition's, with its rays once lit. `lighting`: a star of `lit`
+/// that lights up, and the seconds since it started
+fn figure(
+    constellation: &Constellation,
+    lit: &[bool],
+    lighting: Option<(usize, f32)>,
+    width: f32,
+    height: f32,
+) -> String {
+    let stars = constellation.stars;
     let margin = 28.0;
-    let scale = ((width - 2.0 * margin) / (right - left).max(1e-6))
-        .min((height - 2.0 * margin) / (top - bottom).max(1e-6));
-    let place = |at: usize| {
-        let (x, y, _) = stars[at];
-        (
-            width / 2.0 + (x - (left + right) / 2.0) * scale,
-            height / 2.0 - (y - (top + bottom) / 2.0) * scale,
-        )
-    };
+    let room = (width - 2.0 * margin, height - 2.0 * margin);
+    let places = places(stars, (width, height), room);
     let alight = |at: usize| lit.get(at).copied().unwrap_or(false);
+    // (without one, every star lit up long ago)
+    let (new, at) = lighting.unwrap_or((stars.len(), f32::INFINITY));
+    // More light for a moment: in the stars that the new one's light
+    // reaches, then in each star of a complete figure
+    let complete = (0..stars.len()).all(alight);
+    let answer = |star: usize| {
+        let joined = |(a, b): &(usize, usize)| (*a, *b) == (new, star) || (*a, *b) == (star, new);
+        let mut more: f32 = 0.0;
+        if alight(star) && constellation.lines.iter().any(joined) {
+            more = 0.3 * swells(part(at, 1.0, 1.36));
+        }
+        if complete {
+            let start = WAVE + NEXT * star as f32;
+            more = more.max(0.5 * swells(part(at, start, start + EACH)));
+        }
+        more
+    };
     let mut svg = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><defs><linearGradient id="night" x1="0" y1="0" x2="0" y2="1">"#
     );
@@ -52,46 +86,113 @@ pub fn figure(constellation: &Constellation, lit: &[bool], width: f32, height: f
     svg.push_str(&format!(
         r#"</linearGradient></defs><rect width="{width}" height="{height}" rx="8" fill="url(#night)"/>"#
     ));
-    for (a, b) in constellation.lines {
-        let ((x1, y1), (x2, y2)) = (place(*a), place(*b));
-        let (stroke, opacity) = if alight(*a) && alight(*b) {
-            (1.4, 0.9)
+    for &(a, b) in constellation.lines {
+        let both = alight(a) && alight(b);
+        // (the new star's light runs along its lines)
+        let runs = if a == new || b == new {
+            glides(part(at, 0.55, 1.05))
         } else {
-            (1.0, 0.24)
+            1.0
         };
-        svg.push_str(&format!(
-            r#"<line x1="{x1:.1}" y1="{y1:.1}" x2="{x2:.1}" y2="{y2:.1}" stroke="{LINE}" stroke-opacity="{opacity}" stroke-width="{stroke}" stroke-linecap="round"/>"#
-        ));
+        if !both || runs < 1.0 {
+            line(&mut svg, places[a], places[b], LINE, 1.0, 0.24);
+        }
+        if both && runs > 0.0 {
+            let (from, to) = if b == new && runs < 1.0 {
+                (places[b], places[a])
+            } else {
+                (places[a], places[b])
+            };
+            let tip = along(from, to, runs);
+            let more = answer(a).max(answer(b));
+            line(
+                &mut svg,
+                from,
+                tip,
+                LINE,
+                1.4 + 2.2 * more,
+                0.9 + 0.2 * more,
+            );
+            if runs < 1.0 {
+                light(&mut svg, tip, 5.0, 0.22);
+                light(&mut svg, tip, 1.9, 1.0);
+            }
+        }
     }
     let last = stars.len().saturating_sub(1);
-    for (at, (_, _, magnitude)) in stars.iter().enumerate() {
-        let (x, y) = place(at);
-        if !alight(at) {
+    for (star, (_, _, magnitude)) in stars.iter().enumerate() {
+        let (x, y) = places[star];
+        let since = match alight(star) {
+            true if star == new => at,
+            true => f32::INFINITY,
+            false => 0.0,
+        };
+        // Its ring fills with a small light, then opens and goes
+        let fills = part(since, 0.0, 0.3);
+        let opens = slows(part(since, 0.3, 0.6));
+        if opens < 1.0 {
             svg.push_str(&format!(
-                r#"<circle cx="{x:.1}" cy="{y:.1}" r="4.5" fill="{UNLIT}" stroke="{LINE}" stroke-opacity="0.5" stroke-width="1.2"/>"#
+                r#"<circle cx="{x:.1}" cy="{y:.1}" r="{:.2}" fill="{UNLIT}" fill-opacity="{:.2}" stroke="{LINE}" stroke-opacity="{:.2}" stroke-width="1.2"/>"#,
+                4.5 + 0.8 * slows(fills) + 5.0 * opens,
+                1.0 - opens,
+                (0.5 + 0.5 * fills) * (1.0 - opens)
             ));
+        }
+        if since == 0.0 {
             continue;
         }
         let r = (4.6 - 0.45 * magnitude).max(2.6);
-        if at == last {
-            let reach = 16.0;
+        let lights = part(since, 0.3, 0.75);
+        // A circle of light leaves it
+        let spreads = part(since, 0.3, 1.0);
+        let mut bloom = answer(star);
+        let size = 0.5 * slows(fills) + 0.5 * springs(lights, 3.2) + bloom;
+        if spreads > 0.0 && spreads < 1.0 {
+            bloom = bloom.max(1.0 - spreads);
             svg.push_str(&format!(
-                r##"<path d="M{:.1} {y:.1}H{:.1}M{x:.1} {:.1}V{:.1}" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1"/>"##,
+                r#"<circle cx="{x:.1}" cy="{y:.1}" r="{:.2}" fill="none" stroke="{STAR}" stroke-opacity="{:.2}" stroke-width="{:.2}"/>"#,
+                r + 26.0 * slows(spreads),
+                0.75 * (1.0 - spreads).powi(2),
+                0.4 + 1.4 * (1.0 - spreads)
+            ));
+        }
+        let (reach, shine) = if star == last {
+            let grows = slows(part(since, 0.3, 0.8));
+            (16.0 * grows * (1.0 + 0.35 * bloom), 0.55 + 0.3 * bloom)
+        } else {
+            (13.0 * swells(0.9 * spreads), 0.6 * (1.0 - spreads))
+        };
+        if reach > 0.0 && shine > 0.0 {
+            svg.push_str(&format!(
+                r##"<path d="M{:.1} {y:.1}H{:.1}M{x:.1} {:.1}V{:.1}" stroke="#ffffff" stroke-opacity="{shine:.2}" stroke-width="1"/>"##,
                 x - reach,
                 x + reach,
                 y - reach,
                 y + reach
             ));
         }
-        for (grow, opacity) in [(2.4, 0.10), (1.6, 0.14), (1.0, 1.0)] {
-            svg.push_str(&format!(
-                r#"<circle cx="{x:.1}" cy="{y:.1}" r="{:.2}" fill="{STAR}" fill-opacity="{opacity}"/>"#,
-                r * grow
-            ));
+        for (grow, opacity) in [(2.4, 0.10), (1.6, 0.14)] {
+            let opacity = ((opacity + 0.22 * bloom) * slows(lights)).min(0.5);
+            let r = r * grow * size * (1.0 + 0.9 * bloom);
+            light(&mut svg, (x, y), r, opacity);
         }
+        light(&mut svg, (x, y), r * size, 1.0);
     }
     svg.push_str("</svg>");
-    svg::Handle::from_memory(svg.into_bytes())
+    svg
+}
+
+/// The child's figure, `height` px high
+fn picture<'a>(
+    app: &Missions,
+    lighting: Option<(usize, f32)>,
+    height: f32,
+) -> svg::Svg<'a, cosmic::Theme> {
+    let width = 216.0;
+    let figure = figure(app.constellation, &app.lit_stars(), lighting, width, height);
+    svg(svg::Handle::from_memory(figure.into_bytes()))
+        .width(width)
+        .height(height)
 }
 
 fn two_lines<'a>(title: impl Into<String>, caption: String) -> Element<'a, Message> {
@@ -126,7 +227,7 @@ pub fn home(app: &Missions) -> Element<'_, Message> {
     let figure = widget::column::with_capacity(4)
         .spacing(space_xxs)
         .align_x(Alignment::Center)
-        .push(svg(app.figure.0.clone()).width(216).height(300))
+        .push(picture(app, None, 300.0))
         .push(widget::space::vertical().height(space_xxs))
         .push(style::row_title(tr(constellation.figure.name)))
         .push(style::dim_caption(count(app)))
@@ -349,7 +450,7 @@ pub fn mission(app: &Missions, at: usize) -> Element<'_, Message> {
 }
 
 /// A star lights up: which one, what is left, the figure, and the way on
-pub fn lit_dialog(app: &Missions, at: usize) -> Element<'_, Message> {
+pub fn lit_dialog<'a>(app: &'a Missions, lit: &Lit) -> Element<'a, Message> {
     let constellation = app.constellation;
     let total = constellation.missions.len();
     let left = total - app.done_count();
@@ -366,12 +467,11 @@ pub fn lit_dialog(app: &Missions, at: usize) -> Element<'_, Message> {
         "{} {rest}",
         fill(
             tr("Mission completed. {} now shines on your sky map."),
-            tr(constellation.lit[at])
+            tr(constellation.lit[lit.star])
         )
     );
-    let picture = svg(app.figure.1.clone())
-        .width(216)
-        .height(260)
+    let lighting = lit.moment.map(|moment| (lit.star, moment.at()));
+    let picture = picture(app, lighting, 260.0)
         .apply(widget::container)
         .center_x(Length::Fill);
     let dialog = widget::dialog()
@@ -395,6 +495,69 @@ pub fn lit_dialog(app: &Missions, at: usize) -> Element<'_, Message> {
 mod tests {
     use super::*;
     use crate::missions::data::POLARIS;
+
+    /// Each star, the others not lit, half of them or all lit: first as if it
+    /// were not, then like them
+    #[test]
+    fn a_star_lights_up() {
+        let count = POLARIS.stars.len();
+        for star in 0..count {
+            for others in [0, count / 2, count] {
+                let mut lit: Vec<bool> = (0..count).map(|at| at < others).collect();
+                lit[star] = false;
+                let before = figure(&POLARIS, &lit, None, 216.0, 260.0);
+                lit[star] = true;
+                let after = figure(&POLARIS, &lit, None, 216.0, 260.0);
+                let at = |seconds| figure(&POLARIS, &lit, Some((star, seconds)), 216.0, 260.0);
+                assert_eq!(at(0.0), before);
+                assert_eq!(at(lasts(&lit)), after);
+                for instant in 1..100 {
+                    let seconds = lasts(&lit) * instant as f32 / 100.0;
+                    let between = at(seconds);
+                    crate::figures::sound(&between);
+                    assert_ne!(between, before, "{star}: {seconds}");
+                    // (then the others answer, if there are)
+                    assert!(seconds > 1.0 || between != after, "{star}: {seconds}");
+                }
+            }
+        }
+    }
+
+    /// Once a star shines, those joined to it answer, and no other. In a
+    /// complete figure, each one shines more in its turn
+    #[test]
+    fn the_others_answer() {
+        let count = POLARIS.stars.len();
+        let stars = places(POLARIS.stars, (216.0, 260.0), (160.0, 204.0));
+        let answers = |lit: &[bool], new: usize, star: usize, seconds: f32| {
+            let (x, y) = stars[star];
+            let here = format!(r#"circle cx="{x:.1}" cy="{y:.1}""#);
+            let around = |lighting| {
+                let figure = figure(&POLARIS, lit, lighting, 216.0, 260.0);
+                let parts = figure.split('<').filter(|part| part.starts_with(&here));
+                parts.map(str::to_owned).collect::<Vec<_>>()
+            };
+            around(Some((new, seconds))) != around(None)
+        };
+        let mut lit = vec![true; count];
+        for new in 0..count {
+            for star in (0..count).filter(|star| *star != new) {
+                let lines = POLARIS.lines.iter();
+                let joined = lines
+                    .copied()
+                    .any(|(a, b)| [(a, b), (b, a)].contains(&(new, star)));
+                assert_eq!(answers(&lit, new, star, 1.18), joined, "{new}, {star}");
+                let turn = WAVE + NEXT * star as f32;
+                assert!(!answers(&lit, new, star, 1.0), "{new}, {star}");
+                assert!(answers(&lit, new, star, turn + EACH / 2.0), "{new}, {star}");
+                assert!(!answers(&lit, new, star, turn + EACH), "{new}, {star}");
+            }
+        }
+        lit[0] = false;
+        assert!(lasts(&lit) < WAVE + EACH);
+        let turn = WAVE + NEXT * (count - 1) as f32;
+        assert!(!answers(&lit, 1, count - 1, turn + EACH / 2.0));
+    }
 
     #[test]
     fn steps_name_their_file() {

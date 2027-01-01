@@ -3,12 +3,13 @@
 // keyboard chosen in a list, then the language behind it, the next row of a
 // list once the first one is gone), or closed the menu it had opened. Each
 // window's page, dialog and menu look here before a press (space_key.rs). A
-// program is started once too (process.rs).
+// program is started once too (process.rs). A click meant for what the page
+// has just replaced by itself is left out the same way.
 
 use cosmic::iced::core::widget::operation::{Focusable, Scrollable, TextInput};
 use cosmic::iced::core::widget::{Id, Operation};
 use cosmic::iced::core::{Event, Point, Rectangle, Vector, keyboard, mouse, touch};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::time::Instant;
 use sterenn_core::process::{self, DOUBLE_CLICK as TIME, click_time};
 
@@ -26,10 +27,11 @@ struct Press {
     down: bool,
     /// The pointer or the page went away since, or a key was pressed
     moved: bool,
-    /// The second press of a double click, that nothing takes
+    /// Nothing takes it: the second press of a double click, or one that was
+    /// for what the page has just replaced
     left_out: bool,
-    /// The press before it that was taken, if it was that close: when, and
-    /// what it fell on
+    /// The press that a double click started with, if it was that close:
+    /// when, and what it fell on (nothing, if it was left out)
     first: Option<(Instant, On)>,
 }
 
@@ -48,6 +50,8 @@ struct Control {
     words: String,
     /// A field: a double click there picks a word
     field: bool,
+    /// In what scrolls: the page's content, not the buttons around it
+    scrolls: bool,
     /// How many like it there are: one less, and the next row of the list
     /// took its place
     alike: usize,
@@ -70,19 +74,33 @@ fn same_size(one: Rectangle, two: Rectangle) -> bool {
 
 thread_local! {
     static PRESS: RefCell<Option<Press>> = const { RefCell::new(None) };
+    /// When the page's content last came in place of something else
+    static CAME: Cell<Option<Instant>> = const { Cell::new(None) };
+}
+
+/// The page's content comes now, in place of something that any press ends:
+/// a click on it this soon is left out
+pub fn content_came() {
+    CAME.set(Some(click_time()));
+}
+
+/// Whether a click or a key, now, was for what the content has just replaced
+pub fn was_for_before() -> bool {
+    CAME.get().is_some_and(is_soon)
 }
 
 /// For the tests: the last click was long ago
 pub fn is_over() {
     process::is_long_ago();
     PRESS.set(None);
+    CAME.set(None);
 }
 
 /// Whether a part of the window leaves `event` out: the second press of a
 /// double click, once the first one put something else under the pointer or
-/// opened a menu. `look` goes through that part, which lies `over` the page
-/// or not. Each part is asked in turn for one press, what is over the page
-/// first
+/// opened a menu, and a press on content that has just come. `look` goes
+/// through that part, which lies `over` the page or not. Each part is asked
+/// in turn for one press, what is over the page first
 pub fn leaves_out(
     event: &Event,
     cursor: mouse::Cursor,
@@ -167,9 +185,11 @@ fn presses(place: Point, on: On) -> bool {
                 left_out: false,
                 first: before
                     .filter(|press| !press.moved && press.place.distance(place) < DISTANCE)
-                    // (of three, the last two do nothing)
+                    // (of three, the last two do nothing. After one that was
+                    // for what the page replaced, the second does nothing
+                    // either)
                     .and_then(|press| match press.left_out {
-                        true => press.first,
+                        true => press.first.or(Some((press.at, On::default()))),
                         false => Some((press.at, press.on)),
                     })
                     .filter(|(at, _)| is_soon(*at)),
@@ -182,6 +202,8 @@ fn presses(place: Point, on: On) -> bool {
             });
             press.left_out |= other || (on.menu && !first.menu);
         }
+        let content = on.control.as_ref().is_some_and(|control| control.scrolls);
+        press.left_out |= content && was_for_before();
         press.on.menu |= on.menu;
         press.on.control = on.control.or(press.on.control);
         let left_out = press.left_out;
@@ -245,6 +267,7 @@ impl Operation for Under {
             at: bounds,
             words: String::new(),
             field: false,
+            scrolls: false,
             alike: 0,
         });
     }
@@ -273,6 +296,7 @@ impl Operation for Under {
         }
         for control in &mut self.controls[controls..] {
             control.at = control.at - moved;
+            control.scrolls = true;
         }
         for (at, _) in &mut self.texts[texts..] {
             *at = *at - moved;
@@ -289,6 +313,7 @@ mod tests {
             at: Rectangle::new((10.0, y).into(), (100.0, 32.0).into()),
             words: words.to_owned(),
             field,
+            scrolls: false,
             alike: 1,
         })
     }
@@ -332,6 +357,30 @@ mod tests {
         is_over();
         assert!(!click(20.0, &None));
         assert!(click(20.0, &german));
+    }
+
+    #[test]
+    fn a_click_for_what_the_page_replaced() {
+        is_over();
+        let start = Instant::now();
+        let after = |part: f32| process::set_click_time(Some(start + TIME.mul_f32(part)));
+        let mut card = control("Windows", 4.0, false);
+        card.as_mut().expect("a control").scrolls = true;
+        after(0.0);
+        assert!(!was_for_before());
+        content_came();
+        assert!(was_for_before());
+        assert!(click(20.0, &card));
+        // The buttons around the page were there before
+        assert!(!click(60.0, &control("Next", 4.0, false)));
+        // A double click that starts just in time, then another click
+        after(0.8);
+        assert!(click(20.0, &card));
+        after(1.2);
+        assert!(!was_for_before());
+        assert!(click(20.0, &card));
+        after(2.0);
+        assert!(!click(20.0, &card));
     }
 
     #[test]

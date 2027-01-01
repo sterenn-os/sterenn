@@ -18,6 +18,8 @@ Needs numpy, pillow and scipy, and node with playwright.
 Usage: release.py OUT_DIR   (sterenn-<Fedora release>-<name>.jpg for each
                              release up to Containerfile's BASE_TAG)
        release.py --defines NAME   (the shader's defines, to try changes)
+       release.py --figures   (every release's constellation, which the first
+                             steps tour draws: res/release-figures.json)
 """
 import json
 import math
@@ -96,6 +98,33 @@ def figure(name):
     """The stars (x, y, magnitude) in frame units, and the lines."""
     p, _, scale, hx, hy = layout(name)
     return [(hx + x * scale, hy + y * scale, m) for x, y, m in p], STARS[name][1]
+
+
+def travel(lines):
+    """The lines in the order the light goes along them, from the first star."""
+    seen, left, order = {0}, list(lines), []
+    while left:
+        for pair in left:
+            a, b = pair if pair[0] in seen else pair[::-1]
+            if a in seen:
+                order.append((a, b))
+                left.remove(pair)
+                seen.add(b)
+                break
+        else:
+            sys.exit("a part of the constellation is not joined to its first star")
+    return order
+
+
+def figures():
+    """Every release's figure, as the first steps tour reads it: a line each,
+    its stars and its lines as travel() orders them."""
+    found = []
+    for name in STARS:
+        stars, lines = figure(name)
+        stars = [(round(x, 4), round(y, 4), magnitude) for x, y, magnitude in stars]
+        found.append(f'  "{name}": {json.dumps([stars, travel(lines)])}')
+    return "{\n" + ",\n".join(found) + "\n}"
 
 
 def chart(name):
@@ -179,6 +208,9 @@ def render(fedora, name, out):
 def main():
     if sys.argv[1] == "--defines":
         print(defines(sys.argv[2]))
+        return
+    if sys.argv[1] == "--figures":
+        print(figures())
         return
     for fedora, name in releases():
         if name not in STARS:

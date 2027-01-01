@@ -46,5 +46,7 @@ done
 # The default: the wallpaper of each release, its star and constellation on a
 # sky chart (release.py), up to the image's Fedora release
 py release.py "${out}"
+# The same constellations, which the first steps tour draws when it opens
+py release.py --figures >../../build_files/first_steps/res/release-figures.json
 
 rm -f sky.png foreground.svg foreground.png concept.svg concept.png

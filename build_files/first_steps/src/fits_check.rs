@@ -441,11 +441,7 @@ fn laid_out<'a, M: 'a>(
     let language = std::env::var(CHILD).unwrap_or_default();
     let light = language == LIGHT;
     if let Some(file) = picture(what) {
-        let theme = if light {
-            cosmic::Theme::light()
-        } else {
-            cosmic::Theme::dark()
-        };
+        let theme = theme();
         let color = theme.cosmic().on_bg_color().into();
         let style = Style {
             icon_color: color,
@@ -466,6 +462,15 @@ fn laid_out<'a, M: 'a>(
         find.wrong.extend(found);
     }
     find
+}
+
+/// The theme of the pictures in this process's language
+pub fn theme() -> cosmic::Theme {
+    if std::env::var(CHILD).is_ok_and(|language| language == LIGHT) {
+        cosmic::Theme::light()
+    } else {
+        cosmic::Theme::dark()
+    }
 }
 
 /// Where the picture of the screen `what` goes, if someone wants it:

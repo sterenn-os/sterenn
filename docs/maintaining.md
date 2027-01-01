@@ -509,7 +509,8 @@ the new one with each release.
 Each release also brings its own star, before its pull request merges:
 
 - The name is already in `build_files/release-names` (the lint refuses a
-  Fedora release without one).
+  Fedora release without one), and the constellation that the first steps
+  open with in `build_files/first_steps/res/release-figures.json`.
 - Its wallpaper: draw it with `branding/wallpaper/release.py` (see
   "Release wallpapers" in `branding/README.md`).
 - Its constellation for Explorer's missions: a `Constellation` with the

@@ -133,7 +133,11 @@ release (even Fedora number) takes a star of the spring and summer sky, an
 October one a star of the autumn and winter sky, the best known names first. A
 constellation comes back no sooner than 3 years later, with another of its
 stars in the middle, so that the wallpapers keep changing. A new release name
-needs its constellation in `wallpaper/stars.py` (lint checks it). A new Fedora
+needs its constellation in `wallpaper/stars.py` (lint checks it). The first
+steps tour draws the same figures (`tour_opening.rs`), from
+`build_files/first_steps/res/release-figures.json`, which
+`uv run wallpaper/release.py --figures` prints: write it again after any change
+to `wallpaper/stars.py` or to the way a figure lies. A new Fedora
 release in the Containerfile needs its wallpaper rendered and set as the
 default (`wallpaper/build.sh`, then the three `com.system76.CosmicBackground*`
 defaults, `Containerfile.helpers` and the `Justfile`, which lint checks too).
