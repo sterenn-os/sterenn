@@ -407,6 +407,15 @@ if ldd /usr/libexec/sterenn-boot-names | grep 'not found'; then
     echo "sterenn-boot-names: missing libraries"; exit 1
 fi
 systemd-analyze verify sterenn-boot-names.service
+# systemd's service for the accounts of containers does not hold the start
+# (10-sterenn-on-demand.conf): its socket keeps all its links, but the one of
+# the account lookups
+socket=/usr/lib/systemd/system/systemd-nsresourced.socket
+links() { sed -n 's/^Symlinks=//p' "$1" | tr ' ' '\n' | grep .; }
+grep -qx /run/systemd/userdb/io.systemd.NamespaceResource < <(links "${socket}")
+diff <(links "${socket}" | grep -v '^/run/systemd/userdb/') <(links "${socket}.d/10-sterenn-on-demand.conf")
+# The buttons of Bluetooth headsets do not hold a power off (10-sterenn-stop.conf)
+grep -qx 'ExecStart=/usr/bin/mpris-proxy' /usr/lib/systemd/user/mpris-proxy.service
 systemctl is-enabled sterenn-boot-names.service
 grep -q '^ExecStop=.*finalize-staged' /usr/lib/systemd/system/ostree-finalize-staged.service
 grep -qx 'Before=basic.target final.target' /usr/lib/systemd/system/ostree-finalize-staged.service
@@ -967,6 +976,13 @@ done
 if grep -E '^[^#]*MODE *:?= *"[0-7]*[1-7]"' "${our_rules[@]}" | grep -v idProduct; then
     echo "A udev rule opens more than one device to every account"; exit 1
 fi
+# Input Remapper is asked about a device only while its service runs, and
+# still at each login (50-services.sh)
+[[ "$(grep -c '^[^#]*RUN+=' "${rules}/99-input-remapper.rules")" == 1 ]]
+grep -q '^ACTION=="add", .*, TEST=="/sys/fs/cgroup/system.slice/input-remapper.service", RUN+="/bin/input-remapper-control ' \
+    "${rules}/99-input-remapper.rules"
+udevadm verify --no-style "${rules}/99-input-remapper.rules"
+grep -q '^Exec=.*input-remapper-control --command autoload' /etc/xdg/autostart/input-remapper-autoload.desktop
 # Arduino, ESP32 and similar boards (70-sterenn-boards.rules): the kernel's
 # drivers of their serial ports
 for driver in cdc_acm ch341 cp210x ftdi_sio pl2303; do
@@ -1785,6 +1801,8 @@ if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
     module_key="$(modinfo -k "${KVER}" -F sig_key nvidia | tr -d ': \n' | tr 'a-f' 'A-F')"
     [[ -n "${module_key}" && "${module_key}" == "${akmods_key}" ]] \
         || { echo "nvidia.ko is signed by ${module_key:-nothing}, not the akmods key ${akmods_key}"; exit 1; }
+    # Its service keeps its time to start, and has less to stop (10-sterenn-stop.conf)
+    grep -qx 'TimeoutSec=300' /usr/lib/systemd/system/nvidia-persistenced.service
     # nvidia modules in the initramfs (black screen on boot otherwise), and
     # nouveau kept away
     grep -q 'nvidia-drm' /tmp/initramfs.txt

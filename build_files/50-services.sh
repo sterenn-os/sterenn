@@ -132,6 +132,14 @@ ln -sf sterenn-tools /usr/libexec/sterenn-notify
 # and its files kept writable by the family (/usr/libexec/sterenn-family-folder)
 systemctl --global enable sterenn-family-folder-session.service
 
+# Input Remapper's udev rule starts a program for each keyboard, mouse or
+# button that appears, to ask its service for the keys to change. During the
+# start the service is not there yet: a dozen programs then failed, when
+# everything else starts. The login asks for all the devices by itself
+# (/etc/xdg/autostart/input-remapper-autoload.desktop).
+sed -i 's|, RUN+=|, TEST=="/sys/fs/cgroup/system.slice/input-remapper.service", RUN+=|' \
+    /usr/lib/udev/rules.d/99-input-remapper.rules
+
 # The passwords of an account that comes from a system where oo7 keeps them
 # (/usr/libexec/sterenn-keyring-import)
 systemctl --global enable sterenn-keyring-import.service

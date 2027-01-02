@@ -1160,6 +1160,12 @@ $(entry 20 "${stopping}" USER_UNIT stuck.service "Stopping"
 [[ "${status}" == 3 && "${output}" == "3 services stopped, 1 killed
 KILLED stuck.service 45.0 s
 slow.service 4.0 s" ]] && ok || fail "time to stop, one killed: ${status}, ${output}"
+times "$(entry 5 none UNIT failed.service "failed.service: State 'final-sigterm' timed out. Aborting."
+    entry 20 "${stopping}" USER_UNIT stuck.service "Stopping"
+    entry 65 none USER_UNIT stuck.service "stuck.service: State 'stop-sigterm' timed out. Aborting."
+    entry 65 "${stopped}" USER_UNIT stuck.service "Stopped")"
+[[ "${status}" == 3 && "${output}" == "1 services stopped, 1 killed
+KILLED stuck.service 45.0 s" ]] && ok || fail "time to stop, one aborted: ${status}, ${output}"
 
 # --- 06-kernel.sh (image build): Fedora's newest kernel ----------------------
 K="${T}/kernel"

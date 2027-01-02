@@ -167,6 +167,33 @@ memory_check() {
         || problem "something was stopped for lack of memory"
 }
 
+# The program for the buttons of Bluetooth headsets stops at once: a log out
+# and a power off wait for it
+headset_check() {
+    local state
+    in_image /usr/lib/systemd/user/mpris-proxy.service.d/10-sterenn-stop.conf || return 0
+    log "The buttons of Bluetooth headsets"
+    as_demo systemctl --user is-active -q mpris-proxy.service || problem "mpris-proxy does not run in the session"
+    as_demo timeout 10 systemctl --user stop mpris-proxy.service || problem "mpris-proxy takes long to stop"
+    state="$(as_demo systemctl --user show -p Result -p KillSignal mpris-proxy.service | sort | xargs)"
+    [[ "${state}" == "KillSignal=1 Result=success" ]] || problem "mpris-proxy does not stop as asked (${state})"
+    as_demo systemctl --user start mpris-proxy.service
+}
+
+# A keyboard plugged in, with a key that the account changed in Input Remapper
+remap_check() {
+    log "A keyboard with a changed key"
+    vm "python3 -I - settings ${DEMO_USER}" < "${SYSTEM}/remap.py"
+    # (from the session itself, as at the login: the service asks whose it is)
+    as_demo systemd-run --user --quiet --wait --pipe input-remapper-control --command autoload \
+        || problem "Input Remapper does not take the settings of the account"
+    vm 'python3 -I - press' < "${SYSTEM}/remap.py" || {
+        problem "the changed key of a keyboard just plugged in is not applied"
+        vm 'journalctl -b --no-pager -u input-remapper.service | tail -n 30' || true
+    }
+    vm "rm -r /var/home/${DEMO_USER}/.config/input-remapper-2; systemctl restart input-remapper.service"
+}
+
 restart() {
     vm 'systemctl poweroff' || true
     for _ in $(seq 60); do vm_running || break; sleep 2; done
@@ -222,7 +249,9 @@ part_run() {
     close_app /usr/libexec/sterenn-tour
     screens_check
     sound_check
+    headset_check
     printer_check
+    remap_check
     sleep_check
     memory_check
     slow_disk_check

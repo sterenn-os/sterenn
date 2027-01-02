@@ -547,6 +547,24 @@ vm_check_tuning() {
         ! in_image "/usr/lib/systemd/system/${unit}" \
             || vm "journalctl -u ${unit} -g '^Finished '" >/dev/null || problems+=("${unit} never finished")
     done
+    # What no longer holds the start, in the images that have it: a program of
+    # Input Remapper for each device, and systemd's service for the accounts
+    # of containers, which answers once asked
+    if in_image /usr/lib/systemd/system/systemd-nsresourced.socket.d/10-sterenn-on-demand.conf; then
+        ! vm "journalctl -b --no-pager -u systemd-udevd.service -g 'input-remapper-control.* failed'" \
+            || problems+=("Input Remapper was asked about devices before its service was there")
+        vm '[ "$(systemctl show -P InactiveExitTimestampMonotonic systemd-nsresourced.service)" = 0 ]' \
+            || problems+=("systemd-nsresourced started although nothing asked for it")
+        vm 'timeout 60 varlinkctl info /run/systemd/io.systemd.NamespaceResource >/dev/null' \
+            || problems+=("systemd-nsresourced does not answer")
+    fi
+    # NVIDIA's service fails here, without a card: it has 5 minutes to start,
+    # and a power off waits for it 10 seconds at most
+    if vm 'test -e /usr/bin/nvidia-persistenced -a -e /usr/lib/systemd/system/nvidia-persistenced.service.d/10-sterenn-stop.conf'; then
+        [[ "$(vm 'systemctl show -p TimeoutStartUSec -p TimeoutStopUSec nvidia-persistenced.service' | sort | xargs)" \
+            == "TimeoutStartUSec=5min TimeoutStopUSec=10s" ]] \
+            || problems+=("the time limits of nvidia-persistenced are not ours")
+    fi
     # TRIM now rather than waiting a week: it must succeed and go through the
     # mount table, not the "/" line that the installer writes to fstab
     if vm 'systemctl start fstrim.service'; then

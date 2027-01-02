@@ -12,6 +12,8 @@ import sys
 SLOW = 2.0
 STOPPING = "de5b426a63be47a7b6ac3eaac82e2f6f"
 STOPPED = "9d1aaa27d60140bd96365438aad20286"
+# Fedora's systemd aborts first, for a trace of what blocked
+KILLS = ("timed out. Killing", "timed out. Aborting")
 
 since = {}
 took = {}
@@ -32,7 +34,8 @@ for line in sys.stdin:
         since[key] = now
     elif entry.get("MESSAGE_ID") == STOPPED and key in since:
         took[key] = max(took.get(key, 0), now - since.pop(key))
-    elif "timed out. Killing" in message:
+    # (only a stop: nobody waits for a service that fails at the start)
+    elif key in since and any(text in message for text in KILLS):
         killed.add(key)
 # Never said to have stopped: killed once the journal had closed, or after it
 for key in killed:
