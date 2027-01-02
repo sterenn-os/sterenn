@@ -58,8 +58,19 @@ jobs:
           echo "${RUNNER_TEMP}/node/node_modules/.bin" >> "${GITHUB_PATH}"
           "${RUNNER_TEMP}/node/node_modules/.bin/devcontainer" up --docker-path "${ENGINE}" --workspace-folder .
 
+      # The container as it was made says nothing of its age. One more line in
+      # its files makes it an older one, and the lint says so.
       - name: Lint
-        run: devcontainer exec --docker-path "${ENGINE}" --workspace-folder . just lint
+        shell: bash
+        run: |
+          inside() { devcontainer exec --docker-path "${ENGINE}" --workspace-folder . "$@"; }
+          told="$(inside .devcontainer/check-age.sh)"
+          [[ -z "${told}" ]] || { echo "${told}"; exit 1; }
+          echo '# One more line' >> .devcontainer/Containerfile
+          inside just lint | tee "${RUNNER_TEMP}/lint.log"
+          git checkout -- .devcontainer/Containerfile
+          grep -qF 'Rebuild Container' "${RUNNER_TEMP}/lint.log" \
+            || { echo "The lint did not say that the container is older"; exit 1; }
 
       - name: Build the website
         run: devcontainer exec --docker-path "${ENGINE}" --workspace-folder . bash website/build.sh _site

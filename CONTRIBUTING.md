@@ -144,10 +144,12 @@ devcontainer up --workspace-folder .                 # with Podman, add --docker
 devcontainer exec --workspace-folder . just lint     # here too
 ```
 
-What the container builds and downloads stays in a volume when the container
-is built again. Its debug builds keep line numbers only, to take less disk.
-For a debugger, run `sudo dnf install lldb` there and set
-`CARGO_PROFILE_DEV_DEBUG` to `full`.
+An editor does not build the container again by itself when its files
+change. `just lint` says at its end when that is due: choose "Rebuild
+Container" in VS Code. What the container builds and downloads stays in a
+volume when the container is built again. Its debug builds keep line numbers
+only, to take less disk. For a debugger, run `sudo dnf install lldb` there
+and set `CARGO_PROFILE_DEV_DEBUG` to `full`.
 
 On a Linux desktop, VS Code shares the screen with the container, so the
 apps open their windows as usual. They show what the container has, not your

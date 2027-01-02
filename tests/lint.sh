@@ -5,6 +5,8 @@
 # separately).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Said last, also when a check fails: a container without its tool is a reason
+trap .devcontainer/check-age.sh EXIT
 
 mapfile -t scripts < <(
     git ls-files '*.sh'

@@ -1453,5 +1453,19 @@ run "${sources[@]}"
     || fail "check-app-sources.sh, an app gone: ${output}"
 rm "${STUBS}/flatpak" "${STUBS}/brew" "${STUBS}/sleep"
 
+# --- .devcontainer/check-age.sh: a development container older than its files ---
+run .devcontainer/check-age.sh "${T}/no-container"
+[[ "${status}" == 0 && -z "${output}" ]] && ok || fail "check-age.sh, not in the container: ${output}"
+cp -r .devcontainer "${T}/container"
+run .devcontainer/check-age.sh "${T}/container"
+[[ "${status}" == 0 && -z "${output}" ]] && ok || fail "check-age.sh, the same files: ${output}"
+for file in Containerfile devcontainer.json; do
+    cp "${T}/container/${file}" "${T}/kept"
+    sed -i 1d "${T}/container/${file}"
+    run .devcontainer/check-age.sh "${T}/container"
+    [[ "${status}" == 0 && "${output}" == *"Rebuild Container"* ]] && ok || fail "check-age.sh, an older ${file}: ${output}"
+    mv "${T}/kept" "${T}/container/${file}"
+done
+
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

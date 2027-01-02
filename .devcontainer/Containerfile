@@ -116,4 +116,8 @@ ENV CARGO_HOME=/home/vscode/.cache/cargo \
     LLVM_PROFDATA=/usr/bin/llvm-profdata \
     NPM_CONFIG_CACHE=/home/vscode/.cache/npm \
     PATH=/home/vscode/.cache/cargo/bin:${PATH}
+# The files the container is made from, which the lint compares with the
+# repository's (check-age.sh)
+COPY . /usr/local/share/sterenn-devcontainer
+RUN chmod -R a+rX /usr/local/share/sterenn-devcontainer
 USER vscode
