@@ -387,7 +387,8 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
         };
         let pid = child.id();
         // First line: the notification's id, then the action clicked
-        let mut lines = std::io::BufReader::new(child.stdout.take().expect("piped")).lines();
+        let said = child.stdout.take().map(std::io::BufReader::new);
+        let mut lines = said.into_iter().flat_map(BufRead::lines);
         let id = lines
             .next()
             .and_then(Result::ok)

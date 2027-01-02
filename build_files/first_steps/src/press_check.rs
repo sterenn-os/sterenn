@@ -1,4 +1,4 @@
-#![allow(dead_code)] // each window's tests use the part they need
+#![allow(dead_code, reason = "each window's tests use the part they need")]
 //! For the tests of each window: presses every control of every screen a
 //! person can reach (use_check.rs), and lists what goes wrong on the way: a
 //! window that ends by itself, a control that does nothing or has no name.

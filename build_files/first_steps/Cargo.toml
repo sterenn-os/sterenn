@@ -118,6 +118,23 @@ unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
 undocumented_unsafe_blocks = "deny"
 dbg_macro = "deny"
 todo = "deny"
+# A value that is not there is an error told, never a program that dies: the
+# rules of a child would stop with their service (clippy.toml: not in tests)
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+# An exception to a lint has its reason beside it
+allow_attributes_without_reason = "deny"
+# Work for nothing: a copy, a large value moved, a String to join, an async
+# function that never waits
+implicit_clone = "deny"
+inefficient_to_string = "deny"
+large_types_passed_by_value = "deny"
+naive_bytecount = "deny"
+rc_buffer = "deny"
+unnecessary_box_returns = "deny"
+unnecessary_join = "deny"
+unused_async = "deny"
 
 [lints]
 workspace = true

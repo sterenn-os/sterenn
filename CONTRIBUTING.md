@@ -94,14 +94,16 @@ in a few lines what the file is for. A comment says why the code is the way
 it is, not what it does, and describes it as it is now (history is in git).
 A script's options go in its `--help`, the overall picture in
 `docs/architecture.md`. The lint refuses a comment of more than 12 lines,
-and one whose words tell history (`tests/check-comments.py`).
+one whose words tell history, and one that names a program's file or a
+`function()` that is nowhere (`tests/check-comments.py`).
 
 ## Code style
 
 - Rust, the language of the apps and their services: the
   [Rust Style Guide](https://doc.rust-lang.org/style-guide/), as `cargo fmt`
   writes it, with no warning from Clippy. An `unsafe` block says why it is
-  sound.
+  sound. An app or a service does not stop on a value that is not there:
+  `unwrap`, `expect` and `panic!` are for the tests.
 - Bash: no warning from [ShellCheck](https://www.shellcheck.net/).
 - Python: [PEP 8](https://peps.python.org/pep-0008/), as far as
   [Ruff](https://docs.astral.sh/ruff/) checks it (`ruff.toml`), and the
@@ -109,6 +111,30 @@ and one whose words tell history (`tests/check-comments.py`).
 
 The lint and the image build check this. An exception is written where it
 applies, or in the tool's file, with its reason.
+
+Code that two places need is written once, where both can reach it. Look for
+it before you write it: `kernel.rs`, `accounts.rs`, `state_files.rs` and
+`i18n.rs` hold what comes up most. The lint refuses eight lines in a row that
+are elsewhere too, and what a shared function already does
+(`tests/check-shared-code.py`, which names the function to use). The copies
+left are counted in `tests/shared-code.toml`. These numbers only go down: a
+change to one of these copies makes it use the shared function.
+
+What runs all day does as little as it can when nothing happens. Unit tests
+count the programs that the parental controls start at each turn, and compare
+the measure of a home folder with a plain walk through it. A new loop of that
+kind gets such a test: a count, which is the same on every machine, or else a
+ratio with a wide limit.
+
+A review also looks for what no tool sees:
+
+- The change works as the code around it does, with the same names, errors and
+  wording.
+- It cannot be simpler, and leaves nothing behind that is no longer used.
+- Its cost is known with ten accounts, thousands of files or a slow disk.
+- What another person, account or computer wrote is checked before it is used,
+  and a program that runs as root follows no symbolic link of theirs.
+- The comments and the documents around it are still true.
 
 ## Sign your work
 

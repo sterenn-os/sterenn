@@ -243,6 +243,7 @@ pub use stand_in::{
 };
 
 #[cfg(any(test, feature = "stand-in"))]
+#[allow(clippy::unwrap_used, reason = "only in tests")]
 mod stand_in {
     use std::cell::RefCell;
     use std::path::{Path, PathBuf};

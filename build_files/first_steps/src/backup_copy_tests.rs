@@ -41,6 +41,43 @@ fn downloads_keep_all_but_disks_images_and_installers() {
     std::fs::remove_dir_all(&home).unwrap();
 }
 
+/// The home folders are read through before each copy: finding what is left
+/// out takes a few times a bare walk, not a hundred, or a large home would
+/// keep the processor busy for minutes
+#[test]
+fn a_large_home_is_measured_in_a_few_walks() {
+    fn walk(folder: &Path) -> u64 {
+        let entries = std::fs::read_dir(folder).unwrap().flatten();
+        entries
+            .map(|entry| match entry.metadata().unwrap() {
+                about if about.is_dir() => walk(&entry.path()),
+                about => about.len(),
+            })
+            .sum()
+    }
+    let files: Vec<_> = (0..4000)
+        .map(|n| format!("Documents/{}/{}/file {n}.txt", n % 10, n % 100))
+        .collect();
+    let files: Vec<_> = files.iter().map(String::as_str).collect();
+    let home = home_with("large", &files);
+    let time = |rounds: u32, read: &dyn Fn(&Path) -> u64| {
+        let start = std::time::Instant::now();
+        for _ in 0..rounds {
+            assert_eq!(read(&home), 4000);
+        }
+        start.elapsed().as_secs_f64() / f64::from(rounds)
+    };
+    // (side by side, and the middle of several rounds: the other tests take
+    // the processor now and then)
+    let mut times: Vec<_> = (0..11)
+        .map(|_| time(1, &measure) / time(15, &walk))
+        .collect();
+    times.sort_by(f64::total_cmp);
+    std::fs::remove_dir_all(&home).unwrap();
+    // (17 as the tests are built, without optimisation)
+    assert!(times[5] < 45.0, "times a bare walk: {times:.0?}");
+}
+
 /// restic gets the Downloads folder as it is called
 #[test]
 fn the_downloads_folder_is_no_pattern() {

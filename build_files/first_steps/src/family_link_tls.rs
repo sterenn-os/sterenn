@@ -293,6 +293,7 @@ pub fn refused_by_peer(error: &std::io::Error) -> bool {
 
 /// The name a client gives the server: none of its business, the keys say
 /// who is who
+#[allow(clippy::expect_used, reason = "a valid name, whatever happens")]
 pub fn server_name() -> ServerName<'static> {
     ServerName::try_from("sterenn-family-link").expect("a name")
 }

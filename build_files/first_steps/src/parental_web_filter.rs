@@ -353,7 +353,9 @@ fn apply_nft(rules: &str) -> bool {
         .stdin(Stdio::piped())
         .spawn()
         .and_then(|mut child| {
-            child.stdin.take().unwrap().write_all(rules.as_bytes())?;
+            if let Some(mut input) = child.stdin.take() {
+                input.write_all(rules.as_bytes())?;
+            }
             child.wait()
         })
         .is_ok_and(|status| status.success())

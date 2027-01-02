@@ -95,6 +95,8 @@ on:
       - 'tests/site-*'
       - 'tests/check-translations.py'
       - 'tests/check-comments.py'
+      - 'tests/check-shared-code.py'
+      - 'tests/shared-code.toml'
       - 'tests/check-npm-audit.py'
       - 'tests/check-guide-labels.py'
       - 'tests/guide-labels-elsewhere.txt'

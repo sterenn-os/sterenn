@@ -23,7 +23,7 @@ macro_rules! same_layout {
 }
 
 #[test]
-#[allow(clippy::unnecessary_cast)]
+#[allow(clippy::unnecessary_cast, reason = "libc has them in several types")]
 fn values_are_the_systems() {
     same_values!(
         SIGKILL,

@@ -628,7 +628,10 @@ fn weight(work: &Path) -> u64 {
 
 /// The tool at work: its progress on the line, the watch (pause, stop,
 /// stuck, too large, disk full). The video's title when it tells it
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "one caller, which has each of them"
+)]
 fn receive(
     shared: &Shared,
     id: u64,

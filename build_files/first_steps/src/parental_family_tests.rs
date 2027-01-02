@@ -94,6 +94,33 @@ pub(crate) fn set_rules(host: &Host, user: &str, rules: &Rules) {
     );
 }
 
+/// Léa alone has rules, and the system is as the service leaves it: she is in
+/// the children's group, and the files of the accounts (their answers are kept
+/// while these do not change) and Firefox's settings are in place
+pub(crate) fn settled(host: &Host) {
+    let me = me();
+    host.write("/etc/passwd", "");
+    host.write("/etc/group", "");
+    std::fs::remove_file(host.path("/var/lib/sterenn/parental-rules/tom.json")).unwrap();
+    host.program("id", &format!("echo {me}"));
+    host.program(
+        "getent",
+        &format!(
+            r#"case "$1 $2" in
+  "group root") echo "root:x:0:";;
+  "group wheel") echo "wheel:x:10:marie";;
+  "group sterenn-children") echo "sterenn-children:x:980:lea";;
+  "passwd lea") echo "lea:x:{me}:{me}::/home/lea:/bin/bash";;
+  *) exit 2;;
+esac"#
+        ),
+    );
+    host.write(
+        "/usr/share/sterenn/firefox/policies/policies.json",
+        r#"{"policies": {}}"#,
+    );
+}
+
 /// The time a child used today
 pub(crate) fn set_used(host: &Host, user: &str, seconds: u64) {
     let mut usage = Usage::default();

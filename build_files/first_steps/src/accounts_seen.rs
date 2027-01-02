@@ -391,6 +391,7 @@ impl Accounts {
 /// Starts another version of the test's computer: its /etc is another
 /// folder, kept under `name` while it does not run
 #[cfg(any(test, feature = "stand-in"))]
+#[allow(clippy::unwrap_used, reason = "only in tests")]
 pub fn start_version(host: &host::Host, running: &str, name: &str) {
     let etc = host.path("/etc");
     if etc.exists() {
