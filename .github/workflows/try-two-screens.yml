@@ -1,4 +1,4 @@
-# Trial, on this branch only, removed once read: the live session with two
+# Trial, on this branch only, removed once read (2): the live session with two
 # screens, the installer opened and the screens swapped.
 name: Try two screens in the live session
 
@@ -47,7 +47,7 @@ jobs:
       - name: Install ISO tools and QEMU's 3D
         run: |
           .github/scripts/apt-install.sh --no-install-recommends xorriso mtools dosfstools fdisk ntfs-3g sbsigntool \
-              qemu-system-modules-opengl libgl1-mesa-dri libegl-mesa0
+              qemu-system-modules-opengl qemu-system-gui xvfb imagemagick libgl1-mesa-dri libegl-mesa0
 
       - name: Start the live session
         env:
@@ -73,6 +73,17 @@ jobs:
           """.replace("\n          ", "\n"), 1)
           open("tests/try-two-screens.sh", "w").write(text)
           PY
-          [[ "${CARD}" == virtio-vga ]] || export VM_DISPLAY="egl-headless"
+          if [[ "${CARD}" != virtio-vga ]]; then
+              Xvfb :99 -screen 0 1920x1200x24 >/dev/null 2>&1 &
+              export DISPLAY=:99 VM_DISPLAY="gtk,gl=on,show-menubar=off"
+              python3 - <<'PY'
+          p = "tests/vm-lib.sh"
+          t = open(p).read()
+          assert t.count(' -daemonize \\\n        "${extra[@]}"\n') == 1
+          t = t.replace(' -daemonize \\\n        "${extra[@]}"\n',
+                        ' \\\n        "${extra[@]}" >"${OUT}/qemu.log" 2>&1 &\n    sleep 5; cat "${OUT}/qemu.log"\n')
+          open(p, "w").write(t)
+          PY
+          fi
           export VM_GPU="${CARD},id=video0,max_outputs=2" EXPECTED_VERSION=45.20261230
           bash tests/try-two-screens.sh "$(ls output/*.iso)" ghcr.io/sterenn-os/sterenn:testing "${RUNNER_TEMP}/out"

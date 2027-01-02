@@ -3,11 +3,21 @@ user_env="XDG_RUNTIME_DIR=/run/user/$(vm 'id -u liveuser')"
 wl="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel | head -n 1)/environ | sed -n 's/^WAYLAND_DISPLAY=//p'")"
 as_user() { vm "runuser -u liveuser -- env ${user_env} WAYLAND_DISPLAY=${wl} $*"; }
 heads() { # both screens as pictures
+    if [[ -n "${DISPLAY:-}" ]]; then
+        import -display "${DISPLAY}" -window root -resize 960x -quality 45 "${OUT}/$1.jpg" || true
+        return 0
+    fi
     for h in 0 1; do
         monitor "screendump ${OUT}/$1-$h.ppm video0 $h"; sleep 2
         python3 -c "from PIL import Image; import sys; Image.open(sys.argv[1]).convert('RGB').resize((960,540)).save(sys.argv[2], quality=45)" \
             "${OUT}/$1-$h.ppm" "${OUT}/$1-$h.jpg" || true
     done
+}
+comp() { vm 'pgrep -u liveuser -x cosmic-comp | head -n 1' || true; }
+crash() {
+    echo "::error::CRASH of cosmic-comp: $*"
+    sleep 8
+    vm 'coredumpctl info -1 --no-pager cosmic-comp | grep -vE "Module |^ *$" | cut -c1-230 | head -n 90' || true
 }
 alive() { as_user "timeout 15 cosmic-randr list" >/dev/null 2>&1; }
 stuck() {
@@ -24,25 +34,40 @@ echo "== what the console shows before the desktop"
 vm 'fold -w "$(stty size -F /dev/tty1 | cut -d" " -f2)" /dev/vcs1 | grep -v "^ *$"' || true
 vm 'journalctl -b --no-pager -o short-monotonic -g i18n | head -n 20' || true
 
+echo "== crash of the language screen's compositor"
+vm 'coredumpctl list --no-pager; coredumpctl info -1 --no-pager cosmic-comp | grep -vE "Module |^ *$" | cut -c1-230 | head -n 70' || true
+
 echo "== the key that keeps the log"
 vm 'lsblk -o NAME,FSTYPE,LABEL,MOUNTPOINTS'
 vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || echo "key not opened by itself"
-as_user "systemd-run --user --quiet --pipe --wait udisksctl mount -b /dev/disk/by-label/JOURNAL" || true
+vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait udisksctl mount -b /dev/disk/by-label/JOURNAL" || true
 key="$(vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || true)"; echo "key: ${key}"
-as_user "systemd-run --user --quiet --pipe --wait sudo -n bash ${key}/journal.sh" || echo "::error::journal.sh failed"
+vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait sudo -n bash ${key}/journal.sh" || echo "::error::journal.sh failed"
 
+crashes=0
 swaps() { # <times> <label>
     local i x
     for i in $(seq "$1"); do
+        was="$(comp)"
         for x in -1920 1920; do
             as_user "timeout 20 cosmic-randr mode --pos-x ${x} --pos-y 0 --refresh ${RATE} ${SECOND} ${SIZE}" \
                 || { alive || { stuck "$2"; return 1; }; echo "randr refused (${i}, ${x})"; }
             monitor "mouse_move $(( (RANDOM % 400) - 200 )) $(( (RANDOM % 300) - 150 ))"
         done
+        sleep 0.5
+        if [[ "$(comp)" != "${was}" ]]; then
+            crashes=$((crashes + 1))
+            crash "$2, swap ${i}"
+            (( crashes < 2 )) || return 1
+            sleep 20
+            wl="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel | head -n 1)/environ | sed -n 's/^WAYLAND_DISPLAY=//p'")"
+        fi
         alive || { stuck "$2"; return 1; }
     done
     echo "== $2: $1 swaps and back, the desktop answers"
 }
+as_user "cosmic-randr mode --scale 1 --refresh 60.000 Virtual-2 1920 1080" || true
+sleep 3
 list="$(as_user "cosmic-randr list" | sed 's/\x1b\[[0-9;]*m//g' || true)"
 SECOND="$(grep -oE '^[A-Za-z]+-[0-9A-Za-z-]+ ' <<< "${list}" | sed -n 2p | tr -d ' ' || true)"
 line="$(awk -v s="${SECOND}" '$1 == s { on = 1 } on && /\(current\)/ { print; exit }' <<< "${list}")"
@@ -51,8 +76,8 @@ RATE="$(grep -oE '[0-9]+\.[0-9]+' <<< "${line}" | head -n 1 || true)"
 echo "second screen: '${SECOND}' '${SIZE}' '${RATE}'"
 [[ -n "${SECOND}" && -n "${SIZE}" && -n "${RATE}" ]] || fail "No second screen"
 
-open_settings() { as_user "systemd-run --user --collect --quiet -E WAYLAND_DISPLAY=${wl} cosmic-settings displays"; sleep 15; }
-open_installer() { as_user "systemd-run --user --collect --quiet -E WAYLAND_DISPLAY=${wl} gtk-launch liveinst"; }
+open_settings() { vm "systemd-run --user --machine=liveuser@.host --collect --quiet -E WAYLAND_DISPLAY=${wl} cosmic-settings displays"; sleep 15; }
+open_installer() { vm "systemd-run --user --machine=liveuser@.host --collect --quiet -E WAYLAND_DISPLAY=${wl} gtk-launch liveinst"; }
 
 ok=0
 case "${SCENARIO}" in
