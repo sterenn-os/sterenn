@@ -268,50 +268,23 @@ msgstr "Sterenn OS downloaden"
 msgid "Live ISO: try it before installing."
 msgstr "Live-ISO: probeer het voor je het installeert."
 
-msgid "Graphics card"
-msgstr "Videokaart"
-
-msgid "AMD or Intel"
-msgstr "AMD of Intel"
-
-msgid "Most computers"
-msgstr "De meeste computers"
-
-msgid "about <span data-iso-size=\"main\">4.2</span> GB"
-msgstr "ongeveer <span data-iso-size=\"main\">4,2</span> GB"
-
-msgid "NVIDIA"
-msgstr "NVIDIA"
-
-msgid "GTX 16xx, RTX 20xx and newer"
-msgstr "GTX 16xx, RTX 20xx en nieuwer"
-
-msgid "about <span data-iso-size=\"nvidia\">5.1</span> GB"
-msgstr "ongeveer <span data-iso-size=\"nvidia\">5,1</span> GB"
-
 msgid "Download the live ISO"
 msgstr "De live-ISO downloaden"
 
-msgid "Older NVIDIA card? Take the AMD or Intel version, which uses the open source driver."
-msgstr "Een oudere NVIDIA-kaart? Neem de versie voor AMD of Intel, die het opensourcestuurprogramma gebruikt."
+msgid "about <span data-iso-size>4.6</span> GB"
+msgstr "ongeveer <span data-iso-size>4,6</span> GB"
 
 msgid "x86-64"
 msgstr "x86-64"
 
-msgid "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a> · <a href=\"docs/privacy/#verify\">how to check it</a>"
-msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">handtekening</a> · <a href=\"docs/privacy/#verify\">zo controleer je het</a>"
+msgid "· <a href=\"@ISO_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\">signature</a> · <a href=\"docs/privacy/#verify\">how to check it</a>"
+msgstr "· <a href=\"@ISO_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\">handtekening</a> · <a href=\"docs/privacy/#verify\">zo controleer je het</a>"
 
 msgid "On a phone? Download the ISO on the computer you want to install it on."
 msgstr "Op een telefoon? Download de ISO op de computer waarop je hem wilt installeren."
 
 msgid "Send this page"
 msgstr "Deze pagina versturen"
-
-msgid "NVIDIA version: <a href=\"@ISO_NVIDIA_URL@\">sterenn-nvidia-live-amd64.iso</a>"
-msgstr "NVIDIA-versie: <a href=\"@ISO_NVIDIA_URL@\">sterenn-nvidia-live-amd64.iso</a>"
-
-msgid "· <a href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a>"
-msgstr "· <a href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">handtekening</a>"
 
 msgid "Make the USB stick"
 msgstr "Maak de USB-stick"
@@ -333,9 +306,6 @@ msgstr "Het bureaublad start vanaf de stick. Werkt alles, start dan het installa
 
 msgid "<strong>Already on Bluefin, Aurora, Bazzite or Fedora Atomic?</strong> Switch in place."
 msgstr "<strong>Gebruik je al Bluefin, Aurora, Bazzite of Fedora Atomic?</strong> Stap ter plekke over."
-
-msgid "# only if Secure Boot is on"
-msgstr "# alleen als Secure Boot aan staat"
 
 msgid "Copy"
 msgstr "Kopiëren"
@@ -388,8 +358,8 @@ msgstr "Windows-programma’s (.exe) installeer je hier niet, maar bijna elk pro
 msgid "Do my games work?"
 msgstr "Werken mijn games?"
 
-msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version, and try GeForce NOW for free before you rely on it: NVIDIA does not support its own cards on this kind of desktop."
-msgstr "Steam en Heroic installeer je vanuit de rondleiding, en de meeste Windows-games draaien via Proton van Steam. Sommige onlinegames met anticheat werken niet: controleer de jouwe op <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, ook aangeboden in de rondleiding, laat er een aantal in de cloud draaien, Fortnite inbegrepen. Met een NVIDIA-kaart neem je de NVIDIA-versie, en probeer je GeForce NOW eerst gratis uit voordat je erop rekent: NVIDIA ondersteunt de eigen kaarten niet op dit soort bureaublad."
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, try GeForce NOW for free before you rely on it: NVIDIA does not support its own cards on this kind of desktop."
+msgstr "Steam en Heroic installeer je vanuit de rondleiding, en de meeste Windows-games draaien via Proton van Steam. Sommige onlinegames met anticheat werken niet: controleer de jouwe op <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, ook aangeboden in de rondleiding, laat er een aantal in de cloud draaien, Fortnite inbegrepen. Met een NVIDIA-kaart probeer je GeForce NOW eerst gratis uit voordat je erop rekent: NVIDIA ondersteunt de eigen kaarten niet op dit soort bureaublad."
 
 msgid "What if an update breaks something?"
 msgstr "En als een update iets kapotmaakt?"
@@ -412,8 +382,8 @@ msgstr "De <a href=\"docs/troubleshooting/\">pagina Problemen oplossen</a> behan
 msgid "Install · Sterenn OS"
 msgstr "Installeren · Sterenn OS"
 
-msgid "Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it, NVIDIA."
-msgstr "Sterenn OS stap voor stap installeren: USB-stick, opstartmenu, naast Windows of in plaats ervan, NVIDIA."
+msgid "Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it."
+msgstr "Sterenn OS stap voor stap installeren: USB-stick, opstartmenu, naast Windows of in plaats ervan."
 
 msgid "Install Sterenn OS, step by step"
 msgstr "Sterenn OS installeren, stap voor stap"
@@ -451,14 +421,8 @@ msgstr "Maak een back-up van je bestanden"
 msgid "Copy your documents and photos to an external drive or online. Do it even if you keep Windows: a disk mistake happens quickly."
 msgstr "Kopieer je documenten en foto’s naar een externe schijf of online. Doe het ook als je Windows houdt: een vergissing met een schijf is snel gemaakt."
 
-msgid "Download the right version"
-msgstr "Download de juiste versie"
-
-msgid "An NVIDIA graphics card (GeForce GTX 16xx, RTX)? Take the NVIDIA version, otherwise the standard one. To find out, in Windows: <em>Device Manager → Display adapters</em>."
-msgstr "Een NVIDIA-videokaart (GeForce GTX 16xx, RTX)? Neem de NVIDIA-versie, anders de gewone. Om het na te gaan, in Windows: <em>Apparaatbeheer → Beeldschermadapters</em>."
-
-msgid "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a> · <a href=\"../docs/privacy/#verify\">how to check it</a>"
-msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">handtekening</a> · <a href=\"../docs/privacy/#verify\">zo controleer je het</a>"
+msgid "· <a href=\"@ISO_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\">signature</a> · <a href=\"../docs/privacy/#verify\">how to check it</a>"
+msgstr "· <a href=\"@ISO_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\">handtekening</a> · <a href=\"../docs/privacy/#verify\">zo controleer je het</a>"
 
 msgctxt "install"
 msgid "Make the USB stick"
@@ -543,44 +507,14 @@ msgstr "Het installatieprogramma vraagt ook je naam en een wachtwoord: daarmee w
 msgid "Sterenn OS then starts by default. To start Windows, use the key of step 4 and pick <em>Windows Boot Manager</em>."
 msgstr "Sterenn OS start daarna standaard. Om Windows te starten, gebruik je de toets van stap 4 en kies je <em>Windows Boot Manager</em>."
 
-msgid "NVIDIA version: a blue screen at the first restart"
-msgstr "NVIDIA-versie: een blauw scherm bij de eerste herstart"
-
-msgid "This is normal and happens only once, when Secure Boot is on: it lets the NVIDIA driver load. Use the arrow keys and <kbd>Enter</kbd>. The password is <code>sterennos</code> (the keyboard may be in QWERTY)."
-msgstr "Dit is normaal en gebeurt maar één keer, als Secure Boot aan staat: zo kan het NVIDIA-stuurprogramma laden. Gebruik de pijltoetsen en <kbd>Enter</kbd>. Het wachtwoord is <code>sterennos</code> (het toetsenbord staat misschien in QWERTY)."
-
-msgid "Enroll key from disk"
-msgstr "Enroll key from disk"
-
-msgid "1. <em>Enroll MOK</em>"
-msgstr "1. <em>Enroll MOK</em>"
-
-msgid "Continue"
-msgstr "Continue"
-
-msgid "2. <em>Continue</em>"
-msgstr "2. <em>Continue</em>"
-
-msgid "Yes"
-msgstr "Yes"
-
-msgid "3. <em>Yes</em>"
-msgstr "3. <em>Yes</em>"
-
-msgid "Reboot"
-msgstr "Reboot"
-
-msgid "4. <code>sterennos</code>, then <em>Reboot</em>"
-msgstr "4. <code>sterennos</code>, dan <em>Reboot</em>"
-
-msgid "Missed it? The desktop still starts, without the NVIDIA driver. Open <strong>Control Center → NVIDIA driver</strong>, click <em>Allow</em>, then restart."
-msgstr "Gemist? Het bureaublad start toch, zonder het NVIDIA-stuurprogramma. Open <strong>Bedieningspaneel → NVIDIA-stuurprogramma</strong>, klik op <em>Toestaan</em> en herstart."
-
 msgid "Welcome"
 msgstr "Welkom"
 
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Meld je na de herstart aan met het account dat je net hebt gemaakt. De rondleiding opent dan en helpt je alles in te stellen."
+
+msgid "With an NVIDIA card, the tour also offers NVIDIA’s own driver. <a href=\"../docs/devices/#nvidia\">Which cards, and how</a>."
+msgstr "Met een kaart van NVIDIA biedt de rondleiding ook het eigen stuurprogramma van NVIDIA aan. <a href=\"../docs/devices/#nvidia\">Welke kaarten en hoe</a>."
 
 msgid "The first start also downloads the apps, about 2.3 GB: a connection without a data limit is best."
 msgstr "De eerste start downloadt ook de apps, ongeveer 2,3 GB: een verbinding zonder datalimiet is het beste."
@@ -813,8 +747,8 @@ msgstr "Ze worden op de achtergrond gedownload en bij de volgende herstart toege
 msgid "Ready to use"
 msgstr "Klaar voor gebruik"
 
-msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and an NVIDIA edition with its driver."
-msgstr "Firefox, Thunderbird en apps voor elke dag, codecs, printen en scannen, en een NVIDIA-editie met het stuurprogramma."
+msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and NVIDIA’s own driver on offer."
+msgstr "Firefox, Thunderbird en apps voor elke dag, codecs, printen en scannen, en het eigen stuurprogramma van NVIDIA als je wilt."
 
 msgid "The apps that come with it"
 msgstr "De meegeleverde apps"

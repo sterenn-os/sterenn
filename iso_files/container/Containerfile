@@ -1,0 +1,24 @@
+# The live session of the ISO: the sterenn image, with the installer and what
+# the ISO needs to start. build.sh builds it, image-builder makes it an ISO.
+# At a promotion, configure_live_iso.sh is the image's own, days older.
+# hadolint ignore=DL3006 # given by build.sh, with its digest checked
+ARG IMAGE
+FROM ${IMAGE}
+
+# The live system's packages, then what image-builder runs from this image
+RUN --mount=type=tmpfs,target=/tmp \
+    dnf install -y dracut-live livesys-scripts fuse-overlayfs \
+        grub2-efi-x64-cdboot isomd5sum xorriso \
+    && dnf clean all
+
+# Flatpak's sandbox writes in /proc/sys
+ARG FOLLOW_TAG
+ARG EMBEDDED_TAG
+RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=.,target=/app \
+    mount -o remount,rw /proc/sys \
+    && FOLLOW_TAG="${FOLLOW_TAG}" EMBEDDED_TAG="${EMBEDDED_TAG}" /app/configure_live_iso.sh \
+    && dnf clean all
+
+COPY container/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
+RUN --mount=type=tmpfs,target=/tmp --mount=type=bind,source=container,target=/app \
+    /app/boot-files.sh

@@ -1,29 +1,33 @@
 ---
 # Live ISO: boots into a COSMIC live session, from which the Anaconda installer
-# installs the image embedded in the ISO (no download needed).
-# Built with ublue-os/titanoboa, at a fixed commit (docs/maintaining.md).
-# Each ISO is then installed in a virtual machine (tests/vm-iso-install-test.sh)
-# and only published for download if the installed system starts cleanly.
+# installs the sterenn image that the ISO holds (no download needed). Built
+# with osbuild's image-builder (iso_files/container/build.sh).
+# It is then installed in virtual machines (tests/vm-iso-install-test.sh),
+# and only published for download if the installed systems start cleanly.
 name: Build live ISO
 
 on:
-  # Run by hand on main: the ISOs of the current stable image, published once
-  # tested. On another branch: those of the testing image, tested only.
+  # Run by hand on main: the ISO of the current stable image, published once
+  # tested. On another branch: that of the testing image, tested only.
   workflow_dispatch:
-  # promote-stable.yml, before stable moves: the ISOs of the image about to be
-  # promoted, tested only. That workflow publishes them once stable has moved,
+  # promote-stable.yml, before stable moves: the ISO of the image about to be
+  # promoted, tested only. That workflow publishes it once stable has moved,
   # so the ISO always installs the current stable image, with its live
   # session as that image's commit has it.
   workflow_call:
     inputs:
       image_tag:
-        description: "Tag of the images put in the ISOs (installed systems still follow stable)"
+        description: "Tag of the image put in the ISO (installed systems still follow stable)"
         type: string
         required: true
       attest:
-        description: "Attest the ISOs, for those that will be published"
+        description: "Attest the ISO, when it will be published"
         type: boolean
         required: true
+    outputs:
+      image:
+        description: "The image in the ISO, by digest"
+        value: ${{ jobs.build.outputs.image }}
   pull_request:
     branches:
       - main
@@ -39,13 +43,13 @@ env:
   # Installed systems follow this tag: stable from main, testing from a pull
   # request or another branch, which publish nothing
   FOLLOW_TAG: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing' }}
-  # The images put in the ISOs: the followed tag's, or promote-stable.yml's
+  # The image put in the ISO: the followed tag's, or promote-stable.yml's
   IMAGE_TAG: ${{ inputs.image_tag || (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing') }}
-  # The tool that builds the live ISO, at a pinned commit (it has no
-  # releases). Its Renovate update is paused until Bluefin's ISOs move to its
-  # rewrite (see .github/renovate.json5).
-  TITANOBOA_REPO: "https://github.com/ublue-os/titanoboa"
-  TITANOBOA_REF: "840217d97bd0bc9a52466508c54d8dda5c5ba2fd"
+  # output of build.yml, keep in sync
+  IMAGE_NAME: "${{ github.event.repository.name }}"
+  ISO_NAME: "${{ github.event.repository.name }}-live-amd64"
+  # The tool that builds the live ISO
+  IMAGE_BUILDER: ghcr.io/osbuild/image-builder-cli:v93.0.0@sha256:f2e7b53ece78943f58afa15d6bae020f96643d7a51dce8e1bed2c463dbf094b8
 
 # Pull requests: a new push cancels the running build. Main: runs queue up,
 # so a second run (a promotion while one runs, a manual run) never cuts an
@@ -58,182 +62,108 @@ concurrency:
 permissions: {}
 
 jobs:
-  # Pull requests that do not touch NVIDIA only build and test the sterenn
-  # ISO. Renovate pull requests too: here they only move titanoboa or the
-  # actions, which build both ISOs the same way.
-  images:
-    name: Pick the images
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      suffixes: ${{ steps.images.outputs.suffixes }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/actions
-
-      - name: Pick the images
-        id: images
-        uses: ./.github/actions/pr-images
-        with:
-          renovate: standard
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   build:
-    name: Build live ISO${{ matrix.image_suffix && format(' ({0})', matrix.image_suffix) || '' }}
-    needs: images
+    name: Build live ISO
     runs-on: ubuntu-26.04
     timeout-minutes: 150
     permissions:
       contents: read
       packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        # One ISO per image: sterenn, and sterenn-nvidia for NVIDIA cards
-        image_suffix: ${{ fromJSON(needs.images.outputs.suffixes) }}
-    env:
-      # output of build.yml, keep in sync
-      IMAGE_NAME: ${{ github.event.repository.name }}${{ matrix.image_suffix && format('-{0}', matrix.image_suffix) || '' }}
+    outputs:
+      image: ${{ steps.image.outputs.image }}
 
     steps:
-      # A new image has no ISO until build.yml has published it once
-      # (promote-stable.yml asks for an image that must exist)
-      - name: Check the image is published
-        id: image
-        env:
-          REQUIRED: ${{ inputs.image_tag }}
-        run: |
-          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
-          if skopeo inspect --retry-times 3 --raw "docker://${image_ref}" >/dev/null; then
-            echo "published=true" >> "${GITHUB_OUTPUT}"
-          elif [[ -n "${REQUIRED}" ]]; then
-            echo "::error::${image_ref} not found"
-            exit 1
-          else
-            echo "::warning::${image_ref} is not published yet, no ISO for it"
-            echo "published=false" >> "${GITHUB_OUTPUT}"
-          fi
-
       - name: Install cosign
-        if: steps.image.outputs.published == 'true'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: 'v3.1.6'
 
       - name: Maximize build space
-        if: steps.image.outputs.published == 'true'
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
         with:
           extra-squeeze: "true"
 
       - name: Checkout
-        if: steps.image.outputs.published == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      # The live session's own files as the image's commit has them, so the
-      # live session matches the system it installs (main's may already
-      # differ from stable's). The build and test tools stay main's.
-      # Pull requests and branches test their own.
-      - name: Live session files of the image
-        if: steps.image.outputs.published == 'true' && env.FOLLOW_TAG == 'stable'
+      # The image put in the ISO is signed with our key (cosign.pub): its digest
+      # checked here, and pulled by digest. A version's tag can be moved: the
+      # image must say that it is that version.
+      - name: Get the image
+        id: image
+        env:
+          WANTED: ${{ inputs.image_tag }}
         run: |
           set -euo pipefail
-          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
-          revision="$(skopeo inspect --retry-times 3 "docker://${image_ref}" \
-            | jq -r '.Labels["org.opencontainers.image.revision"] // empty')"
+          name="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}"
+          digest="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${name}:${IMAGE_TAG}")"
+          image="${name}@${digest}"
+          .github/scripts/retry.sh cosign verify --key cosign.pub "${image}" >/dev/null
+          .github/scripts/retry.sh sudo podman pull --quiet "${image}"
+          version="$(sudo podman image inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "${image}")"
+          if [[ -n "${WANTED}" && "${version}" != "${WANTED}" ]]; then
+            echo "::error::${name}:${WANTED} is version ${version:-unknown}: no ISO of it"
+            exit 1
+          fi
+          sudo podman tag "${image}" "${name}:${IMAGE_TAG}"
+          {
+            echo "image=${image}"
+            echo "version=${version}"
+          } | tee -a "${GITHUB_OUTPUT}"
+
+      # The live session's own files as the image's commit has them, so the
+      # live session matches the system it installs (main's may already
+      # differ from stable's). What builds the ISO (container/) and tests it
+      # stays main's, as does image-builder. Pull requests and branches test
+      # their own.
+      - name: Live session files of the image
+        if: env.FOLLOW_TAG == 'stable'
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: |
+          set -euo pipefail
+          revision="$(.github/scripts/read-image.sh "${IMAGE}" org.opencontainers.image.revision)"
           if [[ ! "${revision}" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::${image_ref} has no revision label: its live session files are unknown"
+            echo "::error::${IMAGE} has no revision label: its live session files are unknown"
             exit 1
           fi
           .github/scripts/retry.sh git fetch --quiet --depth 1 origin "${revision}"
+          if ! git cat-file -e FETCH_HEAD:iso_files/container/build.sh 2>/dev/null; then
+            echo "::notice::${IMAGE} is older than this way to build the ISO: main's live session files"
+            exit 0
+          fi
           rm -rf iso_files
           git checkout --quiet FETCH_HEAD -- iso_files
-          echo "Live session files of ${image_ref} (${revision:0:7})"
+          rm -rf iso_files/container
+          git checkout --quiet HEAD -- iso_files/container
+          echo "Live session files of ${IMAGE} (${revision:0:7})"
 
-      - name: Setup Just
-        if: steps.image.outputs.published == 'true'
-        uses: ./.github/actions/install-just
+      # Ubuntu's AppArmor profile for bubblewrap also applies inside
+      # containers, and refuses the mounts of image-builder's stages
+      - name: Let image-builder mount in its sandbox
+        run: sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict
 
       - name: Build ISO
-        if: steps.image.outputs.published == 'true'
-        id: build
         env:
-          HOOK_POST_ROOTFS: ${{ github.workspace }}/iso_files/configure_live_iso.sh
+          IMAGE: ${{ steps.image.outputs.image }}
+          VERSION: ${{ steps.image.outputs.version }}
         run: |
           set -euo pipefail
-          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
-          # The image put in the ISO is signed with our key (cosign.pub): its
-          # digest checked before the build, and still the tag's after it
-          digest_of() { skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${image_ref}"; }
-          digest="$(digest_of)"
-          .github/scripts/retry.sh cosign verify --key cosign.pub "${image_ref%:*}@${digest}" >/dev/null
-          titanoboa_dir="${RUNNER_TEMP}/titanoboa"
-          .github/scripts/retry.sh git clone --quiet "${TITANOBOA_REPO}" "${titanoboa_dir}"
-          git -C "${titanoboa_dir}" checkout --quiet "${TITANOBOA_REF}"
-          # just >= 1.57 requires the list language feature used by which()
-          sed -i '1a set lists' "${titanoboa_dir}/Justfile"
-          # Compress the live root filesystem with xz and 1 MiB blocks instead
-          # of mksquashfs' default (gzip, 128 KiB blocks), as Fedora's live
-          # ISOs long did: about 20% smaller for a few more minutes of build.
-          # zstd -19 saves less. Xz's x86 filter doubles the time for ~2% more.
-          squash_cmd='mksquashfs $0 $1/squashfs.img -all-root -noappend'
-          sed -i "s|${squash_cmd}|${squash_cmd} -comp xz -b 1M|" "${titanoboa_dir}/Justfile"
-          grep -qF -- "${squash_cmd} -comp xz -b 1M" "${titanoboa_dir}/Justfile"
-          # The post-rootfs hook only sees the titanoboa checkout (mounted at
-          # /app), so ship the welcome tour and live session files inside it.
-          # The live session files of an older image may have no live folder.
-          cp -r iso_files/welcome "${titanoboa_dir}/sterenn-welcome"
-          if [[ -d iso_files/live ]]; then
-            cp -r iso_files/live "${titanoboa_dir}/sterenn-live"
-          fi
-          echo "${FOLLOW_TAG}" > "${titanoboa_dir}/sterenn-image-tag"
-          echo "${IMAGE_TAG}" > "${titanoboa_dir}/sterenn-embedded-tag"
-
-          # Arguments: image, livesys, flatpaks file, compression, extra kargs,
-          # image embedded for the installer, polkit rules.
-          # No flatpaks in the ISO: the installed system gets them on first boot.
-          sudo \
-            env PATH="${PATH}" \
-            CI="${CI}" \
-            HOOK_post_rootfs="${HOOK_POST_ROOTFS}" \
-            TITANOBOA_BUILDER_DISTRO=fedora \
-            "$(command -v just)" -f "${titanoboa_dir}/Justfile" build \
-            "${image_ref}" 1 NONE squashfs NONE "${image_ref}" 1
-          sudo chown "$(id -u):$(id -g)" "${titanoboa_dir}/output.iso"
-          if [[ "$(digest_of)" != "${digest}" ]]; then
-            echo "::error::${image_ref} moved during the build: the ISO may hold an image whose signature was not checked"
-            exit 1
-          fi
-
-          # e.g. artifact sterenn-live-amd64-iso holding sterenn-live-amd64.iso
-          name="${IMAGE_NAME,,}-live-amd64"
-          mkdir -p output
-          mv "${titanoboa_dir}/output.iso" "output/${name}.iso"
+          .github/scripts/retry.sh sudo podman pull --quiet "${IMAGE_BUILDER}"
+          sudo env FOLLOW_TAG="${FOLLOW_TAG}" IMAGE_BUILDER="${IMAGE_BUILDER}" \
+            iso_files/container/build.sh "${IMAGE%@*}:${IMAGE_TAG}" "output/${ISO_NAME}.iso"
+          sudo chown -R "$(id -u):$(id -g)" output
           # For the install test: the version that must start
-          skopeo inspect --retry-times 3 --format '{{index .Labels "org.opencontainers.image.version"}}' \
-            "docker://${image_ref%:*}@${digest}" > "output/${name}.version"
-          {
-            echo "name=${name}"
-            echo "image=${image_ref%:*}@${digest}"
-          } >> "${GITHUB_OUTPUT}"
-          echo "\`${name}.iso\` holds \`${image_ref%:*}@${digest}\`" >> "${GITHUB_STEP_SUMMARY}"
+          echo "${VERSION}" > "output/${ISO_NAME}.version"
+          echo "\`${ISO_NAME}.iso\` holds \`${IMAGE}\`" >> "${GITHUB_STEP_SUMMARY}"
 
       # The ISO's checksum, for the attest job (runs from the default branch)
       - name: Checksum for the provenance
         if: >-
-          steps.image.outputs.published == 'true' && github.event_name != 'pull_request' &&
+          github.event_name != 'pull_request' &&
           github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        env:
-          ISO_NAME: ${{ steps.build.outputs.name }}
         run: |
           set -euo pipefail
           mkdir -p iso-checksum
@@ -242,59 +172,53 @@ jobs:
 
       - name: Upload the checksum
         if: >-
-          steps.image.outputs.published == 'true' && github.event_name != 'pull_request' &&
+          github.event_name != 'pull_request' &&
           github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: iso-checksum-${{ steps.build.outputs.name }}
+          name: iso-checksum-${{ env.ISO_NAME }}
           path: iso-checksum/
           if-no-files-found: error
           retention-days: 7
           overwrite: true
 
-      # What the ISO holds (SPDX): the image's packages and what its live
-      # session adds. For the attest-sbom job, which signs it. Not for ISOs
-      # that are only tested: a recall does not wait for it.
+      # What the ISO holds (SPDX): the packages of its image and what its live
+      # session adds. For the attest-sbom job, which signs it. Not for an
+      # ISO that is only tested: a recall does not wait for it.
       - name: Write the SBOM
-        if: steps.image.outputs.published == 'true' && (!inputs.image_tag || inputs.attest)
+        if: "!inputs.image_tag || inputs.attest"
         env:
-          IMAGE: ${{ steps.build.outputs.image }}
-          ISO_NAME: ${{ steps.build.outputs.name }}
+          IMAGE: ${{ steps.image.outputs.image }}
         run: |
           set -euo pipefail
           mkdir -p iso-sbom
           python3 -I .github/scripts/iso-sbom.py "output/${ISO_NAME}.iso" "${IMAGE}" "iso-sbom/${ISO_NAME}.iso.spdx.json"
 
       - name: Upload the SBOM
-        if: steps.image.outputs.published == 'true' && (!inputs.image_tag || inputs.attest)
+        if: "!inputs.image_tag || inputs.attest"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: iso-sbom-${{ steps.build.outputs.name }}
+          name: iso-sbom-${{ env.ISO_NAME }}
           path: iso-sbom/
           if-no-files-found: error
           retention-days: 7
           overwrite: true
 
       # Also uploaded on pull requests, so that the ISO can be tested before
-      # merging. Kept a week: published ISOs are on R2 (about 4 GB each)
+      # merging. Kept a week: the published ISO is on R2
       - name: Upload ISO to Job Artifacts
-        if: steps.image.outputs.published == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ steps.build.outputs.name }}-iso
+          name: ${{ env.ISO_NAME }}-iso
           path: output/
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
           overwrite: true
 
-      # The ISO's size, in the run's summary, and for the uploads: each one
-      # checks the R2 bucket's total with every ISO of the run at its new
-      # size (.github/scripts/upload-iso.sh)
+      # The ISO's size, in the run's summary, and for the check of the room
+      # left on R2 (.github/scripts/upload-iso.sh)
       - name: Check ISO size
-        if: steps.image.outputs.published == 'true'
-        env:
-          ISO_NAME: ${{ steps.build.outputs.name }}
         run: |
           set -euo pipefail
           size=$(stat -c %s "output/${ISO_NAME}.iso")
@@ -305,24 +229,23 @@ jobs:
           echo "${size}" > "iso-size/${ISO_NAME}.size"
 
       - name: Upload the ISO's size
-        if: steps.image.outputs.published == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: iso-size-${{ steps.build.outputs.name }}
+          name: iso-size-${{ env.ISO_NAME }}
           path: iso-size/
           if-no-files-found: error
           retention-days: 7
           overwrite: true
 
-  # Provenance of the ISOs built from the default branch (by hand, or for
-  # promote-stable.yml, which publishes them): the workflow, commit and run
-  # that built them, signed with a short-lived Sigstore certificate and kept
+  # Provenance of the ISO built from the default branch (by hand, or for
+  # promote-stable.yml, which publishes it): the workflow, commit and run
+  # that built it, signed with a short-lived Sigstore certificate and kept
   # by GitHub. In a job of its own, so that no build step ever holds the
-  # token that signs it. Check an ISO with
+  # token that signs it. Check the ISO with
   #   gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
   #     --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
   attest:
-    name: Attest the ISOs
+    name: Attest the ISO
     needs: build
     if: >-
       github.event_name != 'pull_request' && (!inputs.image_tag || inputs.attest) &&
@@ -333,51 +256,30 @@ jobs:
       attestations: write
       id-token: write
     steps:
-      # None when no image is published yet (see the build job)
-      - name: Download the checksums
+      - name: Download the checksum
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: iso-checksum-*
-          path: iso-checksum
-          merge-multiple: true
-
-      - name: List the ISOs
-        id: list
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          files=(iso-checksum/*.sha256)
-          (( ${#files[@]} > 0 )) || { echo "No ISO to attest"; exit 0; }
-          cat "${files[@]}" | tee checksums.txt
-          echo "found=true" >> "${GITHUB_OUTPUT}"
+          name: iso-checksum-${{ env.ISO_NAME }}
 
       - name: Attest the build provenance
-        if: steps.list.outputs.found == 'true'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-checksums: checksums.txt
+          subject-checksums: ${{ env.ISO_NAME }}.sha256
 
-  # The SBOM of each of those ISOs, attested the same way. release-files.sh
-  # takes the one it attaches to the release from this signed copy.
+  # The SBOM of that ISO, attested the same way. release-files.sh takes the
+  # one it attaches to the release from this signed copy.
   attest-sbom:
-    name: Attest the SBOM${{ matrix.image_suffix && format(' ({0})', matrix.image_suffix) || '' }}
-    needs: [images, build]
+    name: Attest the SBOM
+    needs: build
     if: >-
       github.event_name != 'pull_request' && (!inputs.image_tag || inputs.attest) &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-26.04
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        image_suffix: ${{ fromJSON(needs.images.outputs.suffixes) }}
     permissions:
       attestations: write
       id-token: write
-    env:
-      ISO_NAME: ${{ github.event.repository.name }}${{ matrix.image_suffix && format('-{0}', matrix.image_suffix) || '' }}-live-amd64
     steps:
-      # None when the image is not published yet (see the build job)
       - name: Download the checksum and the SBOM
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -385,17 +287,7 @@ jobs:
           path: iso
           merge-multiple: true
 
-      - name: Look for the ISO
-        id: iso
-        run: |
-          if [[ -f "iso/${ISO_NAME}.sha256" ]]; then
-            echo "found=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "No ISO to attest"
-          fi
-
       - name: Attest the SBOM
-        if: steps.iso.outputs.found == 'true'
         id: attest
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
@@ -403,7 +295,6 @@ jobs:
           sbom-path: iso/${{ env.ISO_NAME }}.iso.spdx.json
 
       - name: Name the attested SBOM
-        if: steps.iso.outputs.found == 'true'
         env:
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
@@ -411,7 +302,6 @@ jobs:
           cp "${BUNDLE}" "attested/${ISO_NAME}.iso.spdx.intoto.jsonl"
 
       - name: Upload the attested SBOM
-        if: steps.iso.outputs.found == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: iso-attested-sbom-${{ env.ISO_NAME }}
@@ -422,10 +312,12 @@ jobs:
 
   # Installs the ISO in a virtual machine, as a person would from a USB stick,
   # boots the installed system and checks it (tests/vm-iso-install-test.sh).
-  # The public download is only replaced by an ISO that passed.
+  # Twice: on an encrypted disk, its passphrase typed at start, and beside a
+  # Windows disk, from a USB stick. The public download is only replaced by an
+  # ISO that passed both.
   install_test:
-    name: Install test${{ matrix.image_suffix && format(' ({0})', matrix.image_suffix) || '' }}
-    needs: [images, build]
+    name: Install test (${{ matrix.disk }})
+    needs: build
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     permissions:
@@ -433,11 +325,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image_suffix: ${{ fromJSON(needs.images.outputs.suffixes) }}
-    env:
-      # output of build.yml, keep in sync
-      IMAGE_NAME: ${{ github.event.repository.name }}${{ matrix.image_suffix && format('-{0}', matrix.image_suffix) || '' }}
-      ISO_NAME: ${{ github.event.repository.name }}${{ matrix.image_suffix && format('-{0}', matrix.image_suffix) || '' }}-live-amd64
+        disk: [encrypted, windows]
 
     steps:
       - name: Maximize build space
@@ -448,60 +336,31 @@ jobs:
         with:
           persist-credentials: false
 
-      # With a pattern, no artifact is no error: the build job makes no ISO
-      # for an image that was never published
       - name: Download the ISO
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: ${{ env.ISO_NAME }}-iso
+          name: ${{ env.ISO_NAME }}-iso
           path: output
-          merge-multiple: true
-
-      # An ISO that was built is always tested, and a promotion fails
-      # without one
-      - name: Check there is an ISO to test
-        id: iso
-        env:
-          REQUIRED: ${{ inputs.image_tag }}
-        run: |
-          if [[ -s "output/${ISO_NAME}.iso" ]]; then
-            echo "found=true" >> "${GITHUB_OUTPUT}"
-          elif [[ -n "${REQUIRED}" ]]; then
-            echo "::error::No ${ISO_NAME}.iso to test: stable cannot move without it"
-            exit 1
-          else
-            echo "::warning::No ${ISO_NAME}.iso was built, nothing to test"
-          fi
 
       - name: Prepare the install test
-        if: steps.iso.outputs.found == 'true'
         uses: ./.github/actions/vm-test-setup
 
       # To give the test's copy of the ISO a serial console and SSH, and to
-      # make the NVIDIA ISO's Windows disk
+      # make the Windows disk of the second install
       - name: Install ISO tools
-        if: steps.iso.outputs.found == 'true'
         run: .github/scripts/apt-install.sh --no-install-recommends xorriso mtools fdisk ntfs-3g sbsigntool
 
       - name: Install test
         id: install-test
-        if: steps.iso.outputs.found == 'true'
         timeout-minutes: 120
         env:
-          # The version promote-stable.yml put in the ISO (its tag). Else the
-          # one that the build read in the image
-          EXPECTED_VERSION: ${{ inputs.image_tag }}
-          # The virtual machine has no NVIDIA GPU for these to work with
-          EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
-          # One of the two installs on an encrypted disk, the passphrase typed
-          # at start: the one every pull request of the ISO runs. The other
-          # has Windows on a second disk, and starts from a USB stick.
-          ENCRYPT: ${{ matrix.image_suffix != 'nvidia' && '1' || '' }}
-          WINDOWS: ${{ matrix.image_suffix == 'nvidia' && '1' || '' }}
+          ENCRYPT: ${{ matrix.disk == 'encrypted' && '1' || '' }}
+          WINDOWS: ${{ matrix.disk == 'windows' && '1' || '' }}
         run: |
           # The image installed systems follow
           follow="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${FOLLOW_TAG}"
-          export EXPECTED_VERSION="${EXPECTED_VERSION:-$(< "output/${ISO_NAME}.version")}"
+          EXPECTED_VERSION="$(< "output/${ISO_NAME}.version")"
+          export EXPECTED_VERSION
           tests/vm-iso-install-test.sh "output/${ISO_NAME}.iso" "${follow}" "${RUNNER_TEMP}/iso-install-test"
 
       - name: Publish the install test results
@@ -509,103 +368,56 @@ jobs:
         uses: ./.github/actions/vm-test-results
         with:
           dir: ${{ runner.temp }}/iso-install-test
-          name: iso-install-test-${{ env.IMAGE_NAME }}
-          title: ${{ env.IMAGE_NAME }} live ISO install
+          name: iso-install-test-${{ matrix.disk }}
+          title: Live ISO install (${{ matrix.disk }})
 
-      # For the publish job (runs by hand on the default branch)
-      - name: Note the passed install test
-        if: >-
-          steps.install-test.outcome == 'success' && github.event_name != 'pull_request' && !inputs.image_tag &&
-          github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        run: |
-          mkdir -p "${RUNNER_TEMP}/tested"
-          echo "${ISO_NAME}" > "${RUNNER_TEMP}/tested/${ISO_NAME}"
-
-      - name: Upload the passed install test
-        if: >-
-          steps.install-test.outcome == 'success' && github.event_name != 'pull_request' && !inputs.image_tag &&
-          github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: iso-tested-${{ env.ISO_NAME }}
-          path: ${{ runner.temp }}/tested/${{ env.ISO_NAME }}
-          retention-days: 7
-          if-no-files-found: error
-
-  # Public download for the website (.github/scripts/upload-iso.sh): each
-  # ISO that passed its install test, once all are attested. Runs by hand on
-  # the default branch only: pull requests do not publish, and
-  # promote-stable.yml publishes its ISOs itself once stable has moved. In a
+  # Public download for the website (.github/scripts/upload-iso.sh): the ISO,
+  # once attested and installed. Runs by hand on the default
+  # branch only: pull requests do not publish, and promote-stable.yml
+  # publishes its ISO itself once stable has moved. In a
   # job of its own: the signing key and the R2 keys (the "release"
   # environment, default branch only) are out of reach of the build and test
   # steps.
   publish:
-    name: Publish the live ISO${{ matrix.image_suffix && format(' ({0})', matrix.image_suffix) || '' }}
-    needs: [images, attest, attest-sbom, install_test]
+    name: Publish the live ISO
+    needs: [build, attest, attest-sbom, install_test]
     if: >-
-      !cancelled() && github.event_name != 'pull_request' && !inputs.image_tag &&
-      needs.attest.result == 'success' && needs.attest-sbom.result == 'success' &&
+      github.event_name != 'pull_request' && !inputs.image_tag &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     environment: release
-    strategy:
-      fail-fast: false
-      matrix:
-        image_suffix: ${{ fromJSON(needs.images.outputs.suffixes) }}
+    # Never two uploads at once: an ISO could get the other's checksum
+    concurrency:
+      group: publish-live-iso
+      cancel-in-progress: false
     permissions:
       contents: read
       issues: write  # R2 size alerts
-    env:
-      ISO_NAME: ${{ github.event.repository.name }}${{ matrix.image_suffix && format('-{0}', matrix.image_suffix) || '' }}-live-amd64
     steps:
-      # Nothing when the install test of this ISO did not pass
-      - name: Look for the passed install test
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: iso-tested-${{ env.ISO_NAME }}
-          path: ${{ runner.temp }}/tested
-          merge-multiple: true
-
-      - name: Check the install test passed
-        id: tested
-        run: |
-          if [[ -f "${RUNNER_TEMP}/tested/${ISO_NAME}" ]]; then
-            echo "passed=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "No passed install test for ${ISO_NAME}: not published"
-          fi
-
       - name: Checkout
-        if: steps.tested.outputs.passed == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Install Cosign
-        if: steps.tested.outputs.passed == 'true'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           # be careful when upgrading major versions
           cosign-release: 'v3.1.6'
 
       - name: Download the ISO
-        if: steps.tested.outputs.passed == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ env.ISO_NAME }}-iso
           path: output
 
-      - name: Download the sizes of the run's ISOs
-        if: steps.tested.outputs.passed == 'true'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: iso-size-*
-          path: iso-sizes
-          merge-multiple: true
+      - name: Check that stable is still the version of the ISO
+        env:
+          IMAGE: ${{ needs.build.outputs.image }}
+        run: .github/scripts/still-stable.sh "${IMAGE}"
 
       - name: Upload ISO to Cloudflare R2
-        if: steps.tested.outputs.passed == 'true'
         env:
           # The checksum file is signed with the image key (cosign.pub)
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
@@ -618,10 +430,9 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/upload-iso.sh output "${ISO_NAME}" iso-sizes
+        run: .github/scripts/upload-iso.sh output "${ISO_NAME}"
 
       - name: Keep the signed checksum for the release
-        if: steps.tested.outputs.passed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: iso-signed-checksum-${{ env.ISO_NAME }}
@@ -629,8 +440,8 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The release of the current stable gets the checksums and the SBOMs of its
-  # new ISOs. In a job of its own, as it writes to the release: the signing
+  # The release of the current stable gets the checksum and the SBOM of its
+  # new ISO. In a job of its own, as it writes to the release: the signing
   # key stays out of its reach.
   release-files:
     name: Attach the ISO files to the release
@@ -652,7 +463,7 @@ jobs:
         with:
           cosign-release: 'v3.1.6'
 
-      - name: Download the signed checksums
+      - name: Download the signed checksum
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: iso-signed-checksum-*
@@ -678,7 +489,7 @@ jobs:
   # own run)
   report:
     name: Report the result
-    needs: [images, build, attest, attest-sbom, install_test, publish, release-files]
+    needs: [build, attest, attest-sbom, install_test, publish, release-files]
     if: always() && github.event_name != 'pull_request' && !inputs.image_tag
     runs-on: ubuntu-26.04
     timeout-minutes: 10

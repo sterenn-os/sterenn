@@ -64,13 +64,14 @@ Spacje i znaki diakrytyczne zmieniają się w to, co przyjmuje sieć: *Laptop Ł
 **Co jest w środku**, na stronie **Twój komputer**, pokazuje, z czego składa się komputer. Na laptopie ROG lub TUF firmy ASUS proponuje też **ROG Control Center**, który ustawia wentylatory, podświetlenie klawiatury i wydajność: kliknij **Zainstaluj** obok modelu i wpisz hasło administratora, potem kliknij **Otwórz**.
 
 ## Karty graficzne NVIDIA {#nvidia | NVIDIA}
-Z kartą NVIDIA (GTX 16xx, RTX 20xx i nowsze) gry i aplikacje graficzne działają lepiej z własnym sterownikiem NVIDIA, który jest w edycji NVIDIA systemu Sterenn OS. Dla starszej karty właściwy jest otwarty sterownik: nie trzeba nic robić.
+Z kartą NVIDIA (GTX 16xx, RTX 20xx i nowsze) gry i aplikacje graficzne działają lepiej z własnym sterownikiem NVIDIA: przewodnik i Centrum sterowania proponują go po instalacji. Dla starszej karty właściwy jest otwarty sterownik: nie trzeba nic robić.
 
+Aby go dodać:
 1. Otwórz **Centrum sterowania**, potem **Sterownik NVIDIA** w sekcji **Twój komputer**, i kliknij **Użyj**. Edycja NVIDIA pobiera się w tle. Twoje pliki i aplikacje zostają takie, jakie są.
 2. Uruchom komputer ponownie, gdy będzie gotowa.
-3. Jeśli komputer używa Secure Boot, strona prosi potem, by raz zezwolić na sterownik: kliknij **Zezwól**, potem uruchom komputer ponownie. Na niebieskim ekranie wybierz **Enroll MOK**, potem **Continue** i **Yes**, wpisz `sterennos` i wybierz **Reboot**.
+3. Jeśli komputer używa Secure Boot, niebieski ekran prosi potem o zezwolenie na sterownik: wybierz **Enroll MOK**, potem **Continue** i **Yes**, wpisz `sterennos` i wybierz **Reboot**.
 
-Klawiatura niebieskiego ekranu może być w układzie QWERTY. To pytanie pada tylko raz: potem sterownik przychodzi z każdą nową wersją.
+To pytanie pada tylko raz: potem sterownik przychodzi z każdą nową wersją.
 
 ::: expert
 ```

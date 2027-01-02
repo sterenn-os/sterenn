@@ -330,8 +330,8 @@ msgstr "Przejrzyj"
 msgid "Installation guide"
 msgstr "Instrukcja instalacji"
 
-msgid "Keep Windows next to it, choose where to install, the NVIDIA key."
-msgstr "Zachowanie Windows obok, wybór miejsca instalacji, klucz NVIDIA."
+msgid "Keep Windows next to it, choose where to install."
+msgstr "Zachowanie Windows obok, wybór miejsca instalacji."
 
 msgid "Control Center"
 msgstr "Centrum sterowania"

@@ -6,13 +6,13 @@ them between two releases.
 - the pages of the sitemap and of a wrong address, the search, the worker,
 - security.txt, which must not expire within a month,
 - the browser extensions, with the checksum the browser compares,
-- the live ISOs, with their checksum (all of it with --isos: read once,
-  never kept) and its signature's file,
+- the live ISO, with its checksum (all of it with --iso: read once, never
+  kept) and its signature's file,
 - the links to other sites, from these pages and from the documents of the
   repository: only a page or a host that is gone counts. A site may refuse
   a program that reads it.
 
-Usage: tests/check-live-site.py [--isos], from the root of the repository
+Usage: tests/check-live-site.py [--iso], from the root of the repository
 (.github/workflows/check-site.yml, every week)
 """
 import datetime
@@ -32,7 +32,7 @@ from pathlib import Path
 
 SITE = "https://sterenn-os.org"
 DOWNLOADS = "https://download.sterenn-os.org"
-ISOS = ("sterenn-live-amd64.iso", "sterenn-nvidia-live-amd64.iso")
+ISO = "sterenn-live-amd64.iso"
 CERTIFICATE_DAYS = 21
 SECURITY_DAYS = 30
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; link check)"}
@@ -170,8 +170,7 @@ def main():
             problem(f"{host}: {error}")
     security()
     extensions()
-    for name in ISOS:
-        iso(name, "--isos" in sys.argv[1:])
+    iso(ISO, "--iso" in sys.argv[1:])
     others({**documents(), **pages()})
     print(f"online: {len(problems)} problem(s)")
     return 1 if problems else 0

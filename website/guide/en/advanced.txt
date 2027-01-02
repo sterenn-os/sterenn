@@ -121,7 +121,7 @@ ujust toggle-tpm2
 ```
 
 ## Secure Boot and NVIDIA {#secure-boot | Secure Boot}
-On the NVIDIA image with Secure Boot on, the driver only loads once its key is enrolled. **NVIDIA driver**, in Control Center, guides you. In a terminal, run the command below and restart: a blue screen asks to **Enroll MOK**, with the password `sterennos` (typed on a QWERTY layout).
+On the NVIDIA image with Secure Boot on, the driver only loads once its key is enrolled. **NVIDIA driver**, in Control Center, guides you. In a terminal, run the command below and restart: a blue screen asks to **Enroll MOK**, with the password `sterennos`.
 
 ```
 ujust enroll-secure-boot-key

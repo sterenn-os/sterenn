@@ -121,7 +121,7 @@ ujust toggle-tpm2
 ```
 
 ## Secure Boot e NVIDIA {#secure-boot | Secure Boot}
-Na imagem NVIDIA com o Secure Boot ativado, o driver só carrega depois que a chave dele é registrada. O **Driver NVIDIA**, na Central de controle, guia você. No terminal, rode o comando abaixo e reinicie: uma tela azul pede **Enroll MOK**, com a senha `sterennos` (digitada num layout QWERTY americano).
+Na imagem NVIDIA com o Secure Boot ativado, o driver só carrega depois que a chave dele é registrada. O **Driver NVIDIA**, na Central de controle, guia você. No terminal, rode o comando abaixo e reinicie: uma tela azul pede **Enroll MOK**, com a senha `sterennos`.
 
 ```
 ujust enroll-secure-boot-key

@@ -19,9 +19,9 @@ earliest times.
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below). Then compares the last build of each image and package repository we build from, and the kernel of `stable` and `testing` with Fedora's, against the days they may take, and keeps the "Upstreams that stopped moving" issue open while one is late ("An upstream that stopped") |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request and those our programs offer still exist on Flathub and Homebrew, that those for children are rated for them, that the first-boot ones reach no more of the computer than `tests/app-permissions.txt` says, and that the AI models to pick are on Docker Hub, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
-| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
+| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISO pass, then publishes that ISO |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries every change that we make to COSMIC's programs on the main branch of their code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies. Tests the keys and passwords of the patched login and lock screens on Fedora's code (`tests/greeter`, also on pull requests that change them) |
-| Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites. Then at `stable` from outside, its signatures, provenance and versions, and at what others say of the project (OpenSSF, the domain's registration and mail records, internet.nl) against the last values (`tests/published-state.json`) |
+| Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISO against its signed checksum, links to other sites. Then at `stable` from outside, its signatures, provenance and versions, and at what others say of the project (OpenSSF, the domain's registration and mail records, internet.nl) against the last values (`tests/published-state.json`) |
 | Thursdays, 03:23 | `test-system.yml` | Installs the published `testing` in virtual machines, one for each part of `tests/system`, for what the boot test has no time for: what each account may do and the web filter, a power cut, a full disk and a clock that jumps, what the computer contacts beside what the Privacy page tells, the apps opened by turns, two linked computers, other hardware, the end of a child's day, another version and back, the installer of the published ISO, the start of each window and the panel on each wallpaper. In the first week of the month, the settings that Fedora's security guide checks (OpenSCAP) as well. While its issue is open, the apps and the settings of the week when it opened run again, until they pass |
 | Fridays, 03:53 | `check-details.yml` | The spelling of the apps, the site and the guide in every language (on pull requests that change them too), secrets in the repository's history, and the protections of our programs in `testing` |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
@@ -86,18 +86,19 @@ Before `stable` moves, for each image:
   (`tests/vm-family.sh`), and three children's parental rules (web filter,
   apps validated by a parent, screen time, bedtime) must still apply after the
   update and after going back.
-- Its live ISO is built from the new image, installed in a virtual machine
-  with the installer and started.
+
+The live ISO is built from the new `sterenn` image, installed in virtual
+machines with the installer and started.
 
 A family's journeys (`journeys.yml`) also run on `sterenn`, in English and in
 French: a first login, a child's account and its day, a backup and so on, by
 reading the screen, clicking and typing.
 
-The two ISOs must also fit in the free storage of the downloads (10 GB).
+The ISO must also fit in the free storage of the downloads (10 GB).
 
 If any of these fails, `stable` stays where it is and an issue opens. The
-run summary lists what was checked. Once `stable` has moved, the ISOs that
-passed go online, then the release notes and the website follow.
+run summary lists what was checked. Once `stable` has moved, the ISO that
+passed goes online, then the release notes and the website follow.
 
 - **Before a promotion**, merge or hold the pull requests in progress: the
   website and README screenshots are taken from the new `stable`, so they
@@ -110,7 +111,7 @@ passed go online, then the release notes and the website follow.
   should not have them is fixed first. Note the commit reviewed: the next
   review starts there. For the weekly promotion, do it between the
   Saturday build and Tuesday, and freeze `stable` (below) if it must wait.
-- **The website follows `stable`**, as the live ISOs do: `pages.yml` builds
+- **The website follows `stable`**, as the live ISO does: `pages.yml` builds
   it from the commit `stable` was built from and deploys it only after a
   promotion. A website change merged to `main` therefore goes online with
   the `stable` that contains it. Running `pages.yml` by hand deploys
@@ -188,11 +189,12 @@ When a `stable` turns out bad, point it back to a good version:
 3. The same run marks the bad version's release as recalled and opens an
    issue. **The weekly promotion waits while that issue is open**: it would
    bring the same fault back.
-4. The website offers the bad ISOs until `build-live-iso.yml`, which the run
-   starts, has replaced them (about an hour and a half). When the fault is
-   in the installer itself, delete both `.iso` files first, on Cloudflare's
+4. The website offers the bad ISO until `build-live-iso.yml`, which the run
+   starts, has replaced it (about an hour and a half). When the fault is
+   in the installer itself, delete the `.iso` file first, on Cloudflare's
    dashboard (R2, the bucket that `R2_BUCKET` names): the download fails
-   instead.
+   instead. A version from before the single ISO needs one more step ("Live
+   ISO").
 5. Merge the fix. Then either promote it by hand once it is in `testing`
    (`source_tag` left empty) and close the issue, or close the issue once
    a build with the fix is 3 days old.
@@ -284,28 +286,31 @@ build or the tests is not listed. The Full Changelog link covers it.
   highlights otherwise. The first release also needs `previous`, the image
   it followed (`45.20261202.1` for `stable-20261203`).
 
-## Live ISOs
+## Live ISO
 
-`build-live-iso.yml` builds one ISO per image (with the live session files,
-`iso_files/`, of the commit the image was built from) and installs each in
-a virtual machine. `promote-stable.yml` runs it on the image about to become
-`stable` and uploads the ISOs to Cloudflare R2 once `stable` has moved.
+The ISO starts a live session of `sterenn`, and its installer installs that
+image. On a computer with a card that NVIDIA's driver supports, the tour and
+Control Center then offer to move to `sterenn-nvidia`.
 
-- **By hand on `main`**, it rebuilds the ISOs of the current `stable` and
-  puts them online if the installed systems start.
+`build-live-iso.yml` builds it with osbuild's image-builder, from
+`iso_files/container/` and with the live session files (`iso_files/`) of the
+commit the image was built from, then installs it in two virtual machines.
+`promote-stable.yml` runs it on the image about to become `stable` and
+uploads the ISO to Cloudflare R2 once `stable` has moved.
+
+- **By hand on `main`**, it rebuilds the ISO of the current `stable` and
+  puts it online if the installed systems start.
 - **By hand on another branch**, made from `main`, it puts the `testing`
-  image in the ISOs, with the branch's `iso_files/`, installs them the same
-  way and publishes nothing. They stay for a week in the run's artifacts, to
-  try them on a computer: `gh workflow run build-live-iso.yml --ref <branch>`.
-- Both ISOs together must stay under **10 GB**, R2's free tier. Over
-  9.5 GB in the bucket, the upload warns and opens an issue. Over 10 GB, the
-  new ISOs are not published. Each upload counts both ISOs of the run at
-  their new size, as the uploads run side by side. Find what grew before
-  publishing anything else.
+  image in the ISO, with the branch's `iso_files/`, installs it the same
+  way and publishes nothing. It stays for a week in the run's artifacts, to
+  try it on a computer: `gh workflow run build-live-iso.yml --ref <branch>`.
+- The bucket must stay under **10 GB**, R2's free tier. Over 9.5 GB, the
+  upload warns and opens an issue. Over 10 GB, the new ISO is not
+  published. Find what grew before publishing anything else.
 - The release of each `stable` holds the signed checksum, the build
-  provenance and the SBOM of its ISOs (`.github/scripts/release-files.sh`).
-  They stay there once newer ISOs have replaced those online.
-- An ISO's SBOM (`.github/scripts/iso-sbom.py`) is the signed one of the image
+  provenance and the SBOM of its ISO (`.github/scripts/release-files.sh`).
+  They stay there once a newer ISO has replaced the one online.
+- The ISO's SBOM (`.github/scripts/iso-sbom.py`) is the signed one of the image
   it installs, with what is read from the finished ISO: the packages its live
   session adds, its Flatpak apps and its boot loader. The build fails when one
   of them is not found there. To check that an ISO is the one an SBOM
@@ -320,16 +325,23 @@ a virtual machine. `promote-stable.yml` runs it on the image about to become
 - The bucket is the repository variable `R2_BUCKET`, and its public URL,
   which the website's download buttons use, is `ISO_BASE_URL`: the bucket's
   custom domain, `https://download.sterenn-os.org`. Its r2.dev address is
-  rate limited and stays off. To move the ISOs to another bucket: give the
+  rate limited and stays off. To move the ISO to another bucket: give the
   R2 keys access to it, connect the custom domain to it, change
   `R2_BUCKET`, run this workflow by hand, then run the website workflow.
   Once the website links to the new bucket, delete the old one within a few
   days: the 10 GB free tier counts every bucket of the account.
-- The ISO tool (titanoboa) is pinned to an older commit on purpose, and its
-  Renovate rule is paused: its newer versions no longer have the recipe that
-  `build-live-iso.yml` runs ([decisions.md](decisions.md#how-it-is-built)). The
-  "Upstreams that stopped moving" issue says when to move
-  ("An upstream that stopped").
+- New versions of image-builder are major ones: Renovate proposes them, a
+  person merges them.
+- **To go back** to an ISO of each image, made with the tool used before:
+  revert the pull request "ISO: Build one ISO with image-builder", which holds
+  the publishing and the website too.
+- **A version from before the single ISO** has a website with a second
+  download, for NVIDIA, whose file is deleted when an ISO is published. While
+  one is `stable`, once its ISO is online, run `pages.yml` with a branch as
+  `ref`: `stable`'s commit, and `iso_nvidia_name="${iso_name}"` in its
+  `website/build.sh`. Both buttons then give the single ISO. Do it again after
+  each run of `promote-stable.yml` until the next version: it deploys the
+  website of `stable` as it was.
 
 ## COSMIC updates
 
@@ -486,7 +498,7 @@ bootable image, once Universal Blue builds NVIDIA's modules for it. Its pull
 request for a new Fedora release is **merged by hand**: the
 pull request build only boot-tests the image, not the ISO install, which
 needs a published image. Once the merged commit is in `testing`, run
-`build-live-iso.yml` by hand on a branch ("Live ISOs", above) and check the
+`build-live-iso.yml` by hand on a branch ("Live ISO", above) and check the
 install test: the next promotion stops there if the installer is broken.
 A Fedora release that ships an older COSMIC than the pinned one is never
 proposed.
@@ -647,7 +659,7 @@ step. The usual causes:
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
 
-Every download in CI, and the upload of the ISOs, is tried again before
+Every download in CI, and the upload of the ISO, is tried again before
 failing a run: `.github/scripts/retry.sh` around a command,
 `.github/scripts/apt-install.sh` for Ubuntu packages, `--retry-times 3` for
 skopeo, `--retry` for curl. A new workflow step does the same, and installs
@@ -741,11 +753,6 @@ older than it should be, with its limit
   modules) **or a package repository** (negativo17's for Mesa, the codecs and
   NVIDIA's driver, Tailscale's): the same. Builds go on with its last
   packages, so nothing else tells.
-- **titanoboa**, which makes the ISO: `build-live-iso.yml` holds it at the
-  commit that projectbluefin/iso, where the setup of our ISO comes from, also
-  builds with, as its newer versions no longer have the recipe that both run.
-  Once that project moves on, move ours the same way, and turn its Renovate
-  rule on again (`.github/renovate.json5`).
 - **The kernel**: each build takes Fedora's newest (`06-kernel.sh`). When
   `testing` lacks it, look at the daily build. `sterenn-nvidia` alone waits
   for the modules of NVIDIA's driver: its build log has a warning with the
@@ -944,7 +951,7 @@ When a piece is lost:
   (`build_files/10-system-files.sh`), signed with the key's offline copy.
 - The signing key: with its spare copy, as a leaked key. Without it, as a
   lost one (both in "Change the signing key").
-- The Cloudflare account: the ISOs can go to another bucket (R2 keys,
+- The Cloudflare account: the ISO can go to another bucket (R2 keys,
   `R2_BUCKET` and `ISO_BASE_URL`, then `build-live-iso.yml` by hand). The
   domain goes with the account it is registered in.
 - The Mozilla account: the add-ons already installed keep working. New
@@ -997,7 +1004,7 @@ gone, what starts with "Still ours" for one that is not.
    offers it once the browser has run 20 seconds without it.
 3. Lost: until the new domain is ready, take the old one out of the
    repository's Pages settings. The website then answers at
-   `https://sterenn-os.github.io/sterenn/`. For the ISOs, turn on the bucket's
+   `https://sterenn-os.github.io/sterenn/`. For the ISO, turn on the bucket's
    r2.dev address, put it in `ISO_BASE_URL` and run the website workflow.
 4. Set up the new domain: import the exported DNS zone with the new name, then
    change what is set outside the repository:
@@ -1082,7 +1089,7 @@ top.
   holds: the forms of `build.yml` and `build-live-iso.yml` are empty. The
   workflows that call others give them the rest (`build.yml` to
   `build-image.yml`, and `promote-stable.yml` the `image_tag` and `attest` of
-  `build-live-iso.yml`), and the ISOs built for a tag given by hand are
+  `build-live-iso.yml`), and the ISO built for a tag given by hand is
   tested, not published. Keep it that way when changing these workflows.
 - The helper stages come from the Actions cache, which any workflow run on
   `main` can write to. `build-helpers.yml` attests each stage it builds and
@@ -1172,7 +1179,7 @@ top.
 | What | Kept in | Read by | Changed |
 | --- | --- | --- | --- |
 | Signing key (`SIGNING_SECRET`) | Environment `release`, and a spare copy offline | The jobs that sign an image or the checksum of an ISO | When it leaked, is lost, or a person who had it leaves. Not for its age: each computer has to learn the new one |
-| R2 keys (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`), with the account's id (`R2_ACCOUNT_ID`) | Environment `release` | The jobs that publish the ISOs, and the one that looks for room for them | Once a year |
+| R2 keys (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`), with the account's id (`R2_ACCOUNT_ID`) | Environment `release` | The jobs that publish the ISO, and the one that looks for room for it | Once a year |
 | Mozilla keys (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`) | Environment `mozilla` | "Sign with Mozilla", once a maintainer approves | Once a year |
 | A job's own token (`GITHUB_TOKEN`) | Nowhere: GitHub makes one for each job | That job, with the rights it declares | It ends with the job |
 
@@ -1219,7 +1226,7 @@ From then on, that computer refuses what only the old key signed.
    key that has no password), and keep the private key offline, next to the
    spare copy of the current one.
 2. Sign the published images again with the new key, and their SBOMs, which
-   the ISOs are made with: `stable`, the builds that wait for their promotion
+   the ISO is made with: `stable`, the builds that wait for their promotion
    and the older versions people can go back to. In the repository's folder,
    with `NEW` set to the path of the new private key, after
    `cosign login ghcr.io` with a token that can write packages, and with
@@ -1257,7 +1264,7 @@ From then on, that computer refuses what only the old key signed.
    it, put the old private key in `SIGNING_SECRET_PREVIOUS` and the new one in
    `SIGNING_SECRET` (environment `release`). A build of `main` caught in
    between stops at its signature, before any tag moves.
-4. Run `build-live-iso.yml` by hand, so that the ISOs online have their
+4. Run `build-live-iso.yml` by hand, so that the ISO online has its
    checksum signed with the new key. The guide's commands ("Check a
    download") then work with the new key.
 5. A year later, take the second signature out and delete
@@ -1281,7 +1288,7 @@ sudo curl -fo /etc/pki/containers/sterenn.pub https://raw.githubusercontent.com/
 ```
 
 Promote with "skip tests" ticked then, as the update test starts from a
-`stable` that refuses the new key. The ISOs are built again after it.
+`stable` that refuses the new key. The ISO is built again after it.
 
 Rehearsed on 2026-12-26 in a virtual machine, with throwaway keys and a
 registry of its own (48 minutes). A computer that only had the old key took

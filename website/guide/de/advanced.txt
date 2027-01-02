@@ -121,7 +121,7 @@ ujust toggle-tpm2
 ```
 
 ## Secure Boot und NVIDIA {#secure-boot | Secure Boot}
-Auf dem NVIDIA-Image mit eingeschaltetem Secure Boot lädt der Treiber erst, wenn sein Schlüssel registriert ist. **NVIDIA-Treiber**, im Kontrollzentrum, führt Sie. Im Terminal führen Sie den Befehl unten aus und starten neu: Ein blauer Bildschirm fragt nach **Enroll MOK**, mit dem Passwort `sterennos` (auf einer QWERTY-Belegung getippt).
+Auf dem NVIDIA-Image mit eingeschaltetem Secure Boot lädt der Treiber erst, wenn sein Schlüssel registriert ist. **NVIDIA-Treiber**, im Kontrollzentrum, führt Sie. Im Terminal führen Sie den Befehl unten aus und starten neu: Ein blauer Bildschirm fragt nach **Enroll MOK**, mit dem Passwort `sterennos`.
 
 ```
 ujust enroll-secure-boot-key

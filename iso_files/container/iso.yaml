@@ -1,0 +1,12 @@
+# The boot menu of the ISO, for image-builder
+label: "Sterenn_OS"
+grub2:
+  default: 0
+  timeout: 10
+  entries:
+    - name: "Sterenn OS Live ISO"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Sterenn_OS enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "Sterenn OS Live ISO (Basic Graphics Mode)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Sterenn_OS enforcing=0 rd.live.image nomodeset"
+      initrd: "/images/pxeboot/initrd.img"

@@ -286,7 +286,7 @@ impl<T: Tour> App<T> {
             row_disc("help-browser-symbolic"),
             two_lines(
                 text::heading(tr("Installation guide")).into(),
-                tr("Keep Windows next to it, choose where to install, the NVIDIA key."),
+                tr("Keep Windows next to it, choose where to install."),
             ),
             action_button(
                 "Open",
@@ -353,7 +353,7 @@ mod tests {
                 ),
                 ("Automatic updates, parental controls, backups.", None, 0.0),
                 (
-                    "Keep Windows next to it, choose where to install, the NVIDIA key.",
+                    "Keep Windows next to it, choose where to install.",
                     Some("Open"),
                     LINK_MARK,
                 ),

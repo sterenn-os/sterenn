@@ -329,8 +329,8 @@ msgstr "Bekijken"
 msgid "Installation guide"
 msgstr "Installatiehandleiding"
 
-msgid "Keep Windows next to it, choose where to install, the NVIDIA key."
-msgstr "Windows ernaast houden, waar installeren, de NVIDIA-sleutel."
+msgid "Keep Windows next to it, choose where to install."
+msgstr "Windows ernaast houden, kiezen waar je installeert."
 
 msgid "Control Center"
 msgstr "Bedieningspaneel"

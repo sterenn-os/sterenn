@@ -1,7 +1,7 @@
 // Live ISO only (configure_live_iso.sh): the live user, at the computer,
-// sets the language and the keyboard, restarts the trial session in a new
-// language and installs apps without a password prompt. The live user has
-// no password.
+// starts the installer, sets the language and the keyboard, restarts the
+// trial session in a new language and installs apps without a password
+// prompt. The live user has no password.
 polkit.addRule(function (action, subject) {
     if (subject.user !== "liveuser" || !subject.local || !subject.active) {
         return polkit.Result.NOT_HANDLED;
@@ -12,7 +12,8 @@ polkit.addRule(function (action, subject) {
         return polkit.Result.YES;
     }
     if (action.id === "org.freedesktop.policykit.exec" &&
-        action.lookup("program") === "/usr/libexec/sterenn-live-restart") {
+        ["/usr/bin/liveinst", "/usr/sbin/liveinst", "/usr/libexec/sterenn-live-restart"]
+            .indexOf(action.lookup("program")) !== -1) {
         return polkit.Result.YES;
     }
     return polkit.Result.NOT_HANDLED;

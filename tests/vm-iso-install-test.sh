@@ -1,13 +1,11 @@
 #!/usr/bin/bash
 # ISO install test: installs Sterenn OS from the live ISO with its Anaconda
 # installer (a kickstart that keeps the ISO's own settings) on an empty
-# virtual disk, then boots it with Secure Boot and checks what a person would
-# see: clean boot, updates followed, btrfs, time zone, keyboard, clock, login.
-# Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
-#   <image ref>: the image installed systems should follow (e.g. ...:stable)
-#   EXPECTED_VERSION: the version of the image in the ISO
-#   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the layout
-#     chosen in the installer. With 4 GB of memory and 2 processors
+# virtual disk, then boots it with Secure Boot and checks what a person sees.
+# Usage: tests/vm-iso-install-test.sh <iso> <image to follow> <output dir>
+#   EXPECTED_VERSION: the version in the ISO
+#   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the
+#     installer's layout. With 4 GB of memory and 2 processors
 #   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone, the
 #     clock in local time, the ISO on a USB stick and "Basic Graphics Mode"
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
@@ -45,27 +43,34 @@ pubkey="$(cat "${WORK}/id_ed25519.pub")"
 # credential (QEMU SMBIOS), the live system has no password to log in with.
 log "Preparing a copy of ${ISO##*/} with a serial console and SSH"
 mkdir -p "${WORK}/iso"
-xorriso -osirrox on -indev "${ISO}" -extract /boot/grub/grub.cfg "${WORK}/iso/grub.cfg" 2>/dev/null
-live_args="$(awk '$1 == "linux" { $1 = ""; $2 = ""; print; exit }' "${WORK}/iso/grub.cfg" | xargs)"
+# Its menu, in each place where the ISO has it
+menus=()
+for menu in /boot/grub2/grub.cfg /EFI/BOOT/grub.cfg /EFI/fedora/grub.cfg; do
+    copy="${WORK}/iso/${menu//\//-}"
+    xorriso -osirrox on -indev "${ISO}" -extract "${menu}" "${copy}" 2>/dev/null || true
+    [[ -f "${copy}" ]] || continue
+    chmod u+w "${copy}"
+    sed -i -E -e 's/^set timeout=.*/set timeout=1/' \
+        -e '/^[[:space:]]*linux /{s/ (quiet|rhgb)( |$)/\2/g; s/ (quiet|rhgb)( |$)/\2/g; s/ *$/ console=tty0 console=ttyS0,115200 systemd.wants=sshd.service/}' \
+        "${copy}"
+    grep -q 'systemd.wants=sshd.service' "${copy}" || fail "Could not edit the ISO's ${menu}"
+    menus+=(-map "${copy}" "${menu}")
+done
+menu="${WORK}/iso/-EFI-BOOT-grub.cfg"
+[[ -f "${menu}" ]] || fail "No boot menu in the ISO"
+live_args="$(awk '$1 == "linux" { $1 = ""; $2 = ""; print; exit }' "${menu}" | xargs)"
 [[ "${live_args}" == *root=live:* ]] || fail "No live boot entry in the ISO's grub.cfg"
 echo "Live boot arguments: ${live_args}"
-sed -E -e 's/^set timeout=.*/set timeout=1/' \
-    -e '/^[[:space:]]*linux /{s/ (quiet|rhgb)( |$)/\2/g; s/ (quiet|rhgb)( |$)/\2/g; s/ *$/ console=tty0 console=ttyS0,115200 systemd.wants=sshd.service/}' \
-    "${WORK}/iso/grub.cfg" > "${WORK}/iso/grub-test.cfg"
-grep -q 'systemd.wants=sshd.service' "${WORK}/iso/grub-test.cfg" || fail "Could not edit the ISO's grub.cfg"
 LIVE_ISO="${WORK}/live.iso"
-xorriso -indev "${ISO}" -outdev "${LIVE_ISO}" -boot_image any replay \
-    -map "${WORK}/iso/grub-test.cfg" /boot/grub/grub.cfg \
-    -map "${WORK}/iso/grub-test.cfg" /EFI/BOOT/grub.cfg \
-    -map "${WORK}/iso/grub-test.cfg" /EFI/BOOT/BOOT.conf 2>&1 | grep -vE 'UPDATE :' || true
+xorriso -indev "${ISO}" -outdev "${LIVE_ISO}" -boot_image any replay "${menus[@]}" 2>&1 | grep -vE 'UPDATE :' || true
 # The EFI partition, addressed by its byte offset for mtools
 esp_start="$(sfdisk --json "${LIVE_ISO}" 2>/dev/null | jq -r \
     '.partitiontable.partitions[] | select(.type == "C12A7328-F81F-11D2-BA4B-00A0C93EC93B") | .start' | head -n 1)"
 [[ -n "${esp_start}" ]] || fail "No EFI partition in ${ISO##*/}"
 esp="${LIVE_ISO}@@$(( esp_start * 512 ))"
-for f in grub.cfg BOOT.conf; do
-    if mdir -i "${esp}" "::/EFI/BOOT/${f}" >/dev/null 2>&1; then
-        mcopy -o -i "${esp}" "${WORK}/iso/grub-test.cfg" "::/EFI/BOOT/${f}"
+for folder in BOOT fedora; do
+    if mdir -i "${esp}" "::/EFI/${folder}/grub.cfg" >/dev/null 2>&1; then
+        mcopy -o -i "${esp}" "${menu}" "::/EFI/${folder}/grub.cfg"
     fi
 done
 mcopy -n -i "${esp}" ::/EFI/BOOT/grub.cfg - | grep -q 'systemd.wants=sshd.service' \
@@ -240,12 +245,6 @@ bootloader --append="console=tty0 console=ttyS0,115200${WINDOWS:+ nomodeset}"
 # graphical installer a person uses boots it to the login screen
 xconfig --startxonboot
 poweroff
-
-# NVIDIA image: the test cannot answer the blue screen that asks to enroll
-# the driver's Secure Boot key at the first boot, so withdraw the request.
-%post --nochroot
-mokutil --revoke-import 2>/dev/null || :
-%end
 EOF
 # The installer shortcut runs liveinst, which restarts as root and starts
 # Anaconda's graphical interface in the live user's session, with

@@ -36,7 +36,7 @@ FLOWS = ROOT / ".github/workflows"
 STD, NV = "ghcr.io/sterenn-os/sterenn", "ghcr.io/sterenn-os/sterenn-nvidia"
 RECALL = "stable was recalled: the weekly promotion waits"
 
-# gh, skopeo, cosign, podman and sleep: one program, under each name
+# gh, skopeo, cosign, sleep and sudo: one program, under each name
 STAND_IN = r'''#!/usr/bin/env python3
 import fcntl, json, os, subprocess, sys
 path = os.environ["STATE"]
@@ -75,6 +75,11 @@ def digest_of(ref):
     image, tag = ref.rsplit(":", 1)
     return state["tags"].get(image, {}).get(tag)
 
+# Root's podman, on an image pulled by digest
+if name == "sudo" and args[:3] == ["podman", "image", "inspect"]:
+    end(state["images"][digest_of(args[-1])]["org.opencontainers.image.version"])
+if name == "sudo" and args[:2] in (["podman", "pull"], ["podman", "tag"]):
+    end()
 if name == "sleep" or args[:2] == ["auth", "setup-git"]:
     end()
 if name == "cosign":
@@ -211,7 +216,7 @@ class World:
         self.file = self.dir / "state.json"
         bin_dir = self.dir / "bin"
         bin_dir.mkdir()
-        for name in ("gh", "skopeo", "cosign", "sleep"):
+        for name in ("gh", "skopeo", "cosign", "sleep", "sudo"):
             (bin_dir / name).write_text(STAND_IN)
             (bin_dir / name).chmod(0o755)
         self.state = {"calls": [], "signed": [], "issues": [], "runs": [], "next_runs": [], "pulls": [], "unknown_people": [],
@@ -599,21 +604,35 @@ def images_apart(world):
     world.write()
     promote_images(world, out, "Failed 3 times", attempt=2)
     world.state["down"], world.state["runs"] = [], []
-    for versions, wanted in (((newer, newer), False), ((weekly, weekly), True)):
-        now(*versions)
-        for image in json.loads(out["images"]):
-            status, text, _ = world.step("promote-stable.yml", "publish-iso", "Check that stable is still the version of the ISO", {
-                "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": f"{image['name']}-live-amd64",
-                "IMAGE": image["image"], "DIGEST": image["digest"]})
-            check(f"the ISO of {image['name']} goes online only while stable is its version", (status == 0) == wanted, text)
+    still = ("promote-stable.yml", "publish-iso", "Check that stable is still the version of the ISO")
+    iso = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "ISO_NAME": "sterenn-live-amd64"}
+    by_hand = ("build-live-iso.yml", "publish", still[2])
+    env = {"IMAGE_REGISTRY": "", "IMAGE_NAME": "", "IMAGE_TAG": "", "FOLLOW_TAG": "", "ISO_NAME": ""}
+    now(weekly, weekly)
+    for step, given in ((still, iso), (by_hand, env)):
+        for image, wanted in ((f"{STD}@{world.digest(STD, weekly)}", True), (f"{STD}@{world.digest(STD, newer)}", False), ("", False)):
+            status, text, _ = world.step(*step, given | {"IMAGE": image})
+            check("the ISO goes online only while stable is the image in it", (status == 0) == wanted, (step[1], image, text))
 
     # What these steps get from the first job, without a condition
     jobs = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]
-    for job, name, given in (("promote", "Promote", ("image", "digest", "left")),
-                             ("publish-iso", "Check that stable is still the version of the ISO", ("image", "digest"))):
-        step = next(step for step in jobs[job]["steps"] if step.get("name") == name)
-        wanted = {name.upper(): f"${{{{ matrix.{name} }}}}" for name in given}
+    live_iso = yaml.safe_load((FLOWS / "build-live-iso.yml").read_text())
+    publish = live_iso["jobs"]["publish"]
+    check("never two uploads of the ISO at once", publish["concurrency"] == jobs["publish-iso"]["concurrency"]
+          == {"group": "publish-live-iso", "cancel-in-progress": False}, publish["concurrency"])
+    for job, name, wanted in (
+            ("promote", "Promote", {name.upper(): f"${{{{ matrix.{name} }}}}" for name in ("image", "digest", "left")}),
+            ("publish-iso", still[2], {"IMAGE": "${{ needs.iso.outputs.image }}"}),
+            ("publish", still[2], {"IMAGE": "${{ needs.build.outputs.image }}"})):
+        step = next(step for step in (jobs | {"publish": publish})[job]["steps"] if step.get("name") == name)
         check(f"{job} works on what the first job picked", "if" not in step and wanted.items() <= step["env"].items(), step["env"])
+    build = live_iso["jobs"]["build"]
+    check("the ISO's image is the one its build pulled", live_iso[True]["workflow_call"]["outputs"]["image"]["value"]
+          == "${{ jobs.build.outputs.image }}" and build["outputs"]["image"] == "${{ steps.image.outputs.image }}")
+    check("... for the version asked for", next(step for step in build["steps"] if step.get("id") == "image")["env"]
+          == {"WANTED": "${{ inputs.image_tag }}"})
+    check("no ISO goes online by hand before it is attested and installed",
+          {"build", "attest", "attest-sbom", "install_test"} <= set(publish["needs"]) and "always()" not in publish["if"], publish["needs"])
     check("promote may read the runs", "actions" in jobs["promote"]["permissions"])
     for recall, moved, wanted in (("true", "success", True), ("true", "failure", True), ("true", "cancelled", True),
                                   ("true", "skipped", False), ("false", "success", False)):
@@ -677,20 +696,19 @@ def release_files(world):
     env = {"GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn", "DEFAULT_BRANCH": "main"}
     status, text, _ = world.run(script, env)
     check("no ISO online, nothing to attach", status == 0 and not world.called("upload"), text)
-    for name in ("sterenn-live-amd64", "sterenn-nvidia-live-amd64"):
-        (files / f"{name}.iso.sha256").write_text(f"{'a' * 64}  {name}.iso\n")
-        (files / f"{name}.iso.sha256.sigstore.json").write_text("{}")
+    name = "sterenn-live-amd64"
+    (files / f"{name}.iso.sha256").write_text(f"{'a' * 64}  {name}.iso\n")
+    (files / f"{name}.iso.sha256.sigstore.json").write_text("{}")
     status, text, _ = world.run(script, env)
     check("an ISO without its SBOM: nothing is attached", status != 0 and not world.called("upload"), text)
     # Under the name that the workflow gives it
-    for name in ("sterenn-live-amd64", "sterenn-nvidia-live-amd64"):
-        statement = json.dumps({"predicateType": SPDX, "predicate": {"name": f"{name}.iso", "é": 1}}).encode()
-        (world.dir / "attestation.json").write_text(
-            json.dumps({"dsseEnvelope": {"payload": base64.b64encode(statement).decode()}}) + "\n")
-        given = {"BUNDLE": str(world.dir / "attestation.json"), "ISO_NAME": name,
-                 "IMAGE_REGISTRY": "", "IMAGE_TAG": "", "FOLLOW_TAG": ""}
-        status, text, _ = world.step("build-live-iso.yml", "attest-sbom", "Name the attested SBOM", given, world.dir)
-        check(f"the attested SBOM of {name} is kept", status == 0, text)
+    statement = json.dumps({"predicateType": SPDX, "predicate": {"name": f"{name}.iso", "é": 1}}).encode()
+    (world.dir / "attestation.json").write_text(
+        json.dumps({"dsseEnvelope": {"payload": base64.b64encode(statement).decode()}}) + "\n")
+    given = {"BUNDLE": str(world.dir / "attestation.json"), "ISO_NAME": name,
+             "IMAGE_REGISTRY": "", "IMAGE_NAME": "", "IMAGE_TAG": "", "FOLLOW_TAG": ""}
+    status, text, _ = world.step("build-live-iso.yml", "attest-sbom", "Name the attested SBOM", given, world.dir)
+    check("the attested SBOM is kept", status == 0, text)
     for file in (world.dir / "attested").iterdir():
         file.rename(files / file.name)
     world.state["down"] = [SPDX]
@@ -701,11 +719,10 @@ def release_files(world):
     world.write()
     status, text, _ = world.run(script, env)
     sent = [Path(f).name for f in (world.called("upload") or [[]])[0] if ".iso" in f]
-    check("each ISO's checksum, signature, provenance and SBOM are attached",
-          status == 0 and len(set(sent)) == 10 and "sterenn-nvidia-live-amd64.iso.intoto.jsonl" in sent
-          and "sterenn-nvidia-live-amd64.iso.spdx.json" in sent, text)
-    sbom = json.loads((files / "sterenn-nvidia-live-amd64.iso.spdx.json").read_text())
-    check("the SBOM is what the attestation holds", sbom == {"name": "sterenn-nvidia-live-amd64.iso", "é": 1}, sbom)
+    check("the ISO's checksum, signature, provenance and SBOM are attached", status == 0 and set(sent) == {
+        f"{name}.iso.{end}" for end in ("sha256", "sha256.sigstore.json", "intoto.jsonl", "spdx.json", "spdx.intoto.jsonl")}, text)
+    sbom = json.loads((files / f"{name}.iso.spdx.json").read_text())
+    check("the SBOM is what the attestation holds", sbom == {"name": f"{name}.iso", "é": 1}, sbom)
     checked = [call for call in world.called("verify-blob-attestation") if SPDX in call]
     check("the SBOM must be that of the ISO, attested by the workflow that builds it", checked and all(
         "a" * 64 in call and any(each.endswith("/build-live-iso.yml@refs/heads/main") for each in call) for call in checked), checked)
@@ -713,12 +730,72 @@ def release_files(world):
     check("the provenance is that of the ISO", provenance == {"of": "sha256:" + "a" * 64}, provenance)
 
 
+def iso_images(world):
+    """The image that the ISO is made of, and the live session's files."""
+    get = ("build-live-iso.yml", "build", "Get the image")
+    env = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "IMAGE_NAME": "sterenn", "IMAGE_TAG": "stable", "FOLLOW_TAG": "stable",
+           "ISO_NAME": "sterenn-live-amd64"}
+    here = world.dir / "iso"
+    here.mkdir()
+    for name in (".github", "cosign.pub"):
+        (here / name).symlink_to(ROOT / name)
+    picked = world.tag(STD, "stable")
+    image = f"{STD}@{picked}"
+
+    world.write()
+    status, text, out = world.step(*get, env | {"WANTED": ""}, here)
+    check("the ISO holds the stable image, by digest", status == 0 and out == {"image": image, "version": "45.20261220"}, text)
+    pulled = [call[-1] for call in world.called("podman", "pull")]
+    check("... and pulled so", pulled == [image], pulled)
+    world.state["signed"].remove(picked)
+    world.write()
+    status, text, out = world.step(*get, env | {"WANTED": ""}, here)
+    check("an image without our signature makes no ISO", status != 0 and not out, text)
+    world.state["signed"].append(picked)
+    moved = world.digest(STD, "45.20261222")
+    for tag, version, wanted in (("45.20261220",) * 2 + (True,), ("45.20261222", "45.20261220", False)):
+        world.state["tags"][STD][tag] = world.digest(STD, version)
+        world.write()
+        status, text, out = world.step(*get, env | {"IMAGE_TAG": tag, "WANTED": tag}, here)
+        check("a version's tag that holds another version makes no ISO", (status == 0, bool(out)) == (wanted, wanted), (tag, text))
+    world.state["tags"][STD]["45.20261222"] = moved
+
+    # Two commits: the image's, then main's
+    git = world.git
+    clone = world.dir / "clone"
+    git("init", "-q", "-b", "main", "clone")
+    git("remote", "add", "origin", str(clone), cwd=clone)
+    (clone / ".github").symlink_to(ROOT / ".github")
+    live, build = clone / "iso_files/live.sh", clone / "iso_files/container/build.sh"
+    added = clone / "iso_files/added-since.sh"
+    build.parent.mkdir(parents=True)
+    commits = []
+    for version in ("before", "image", "main"):
+        live.write_text(version)
+        if version != "before":
+            build.write_text(version)
+        if version == "main":
+            added.write_text(version)
+        git("add", "iso_files", cwd=clone)
+        git("commit", "-q", "-m", version, cwd=clone)
+        commits.append(git("rev-parse", "HEAD", cwd=clone).strip())
+    files = ("build-live-iso.yml", "build", "Live session files of the image")
+    # Stable moves once the image is picked: that one still counts
+    world.state["tags"][STD]["stable"] = world.digest(STD, "45.20261222")
+    for commit, wanted in ((commits[1], ("image", "main", False)), (commits[0], ("main", "main", True))):
+        git("reset", "-q", "--hard", commits[2], cwd=clone)
+        world.state["images"][picked]["org.opencontainers.image.revision"] = commit
+        world.write()
+        status, text, _ = world.step(*files, env | {"IMAGE": image}, clone)
+        found = (live.read_text(), build.read_text(), added.exists())
+        check("the live session is the image's, what builds the ISO is main's", status == 0 and found == wanted, (found, text))
+
+
 def stable_outside(world):
     """The weekly look at the published stable, and each thing it must see"""
     isos = world.dir / "isos"
     isos.mkdir()
-    for name in ("sterenn", "sterenn-nvidia"):
-        (isos / f"{name}-live-amd64.iso.sha256").write_text(f"{'a' * 64}  {name}-live-amd64.iso\n")
+    (isos / "sterenn-live-amd64.iso.sha256").write_text(f"{'a' * 64}  sterenn-live-amd64.iso\n")
     readme = world.dir / "README.md"
     readme.write_text("In the current `stable` image (Sterenn OS Polaris, F45.20261220):\n")
     env = {"GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn", "DEFAULT_BRANCH": "main",
@@ -733,8 +810,8 @@ def stable_outside(world):
     checked = world.called("attestation", "verify")
     check("each image's provenance names the workflow, the branch and the commit",
           len(checked) == 2 and main_builds(checked), checked)
-    check("each ISO's provenance is that of its checksum", len(
-        [call for call in world.called("verify-blob-attestation") if "a" * 64 in call]) == 2, world.state["calls"])
+    check("the ISO's provenance is that of its checksum", len(
+        [call for call in world.called("verify-blob-attestation") if "a" * 64 in call]) == 1, world.state["calls"])
     good = copy.deepcopy(world.state)
 
     def missed(what, wanted, **changes):
@@ -1641,7 +1718,7 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, update_test_tags, promote, summary, recall, images_apart,
-                            notes_of, no_provenance, release_files, stable_outside, site_shots, readme, older_journeys,
+                            notes_of, no_provenance, release_files, iso_images, stable_outside, site_shots, readme, older_journeys,
                             all_checks, all_checks_of_a_pull_request, all_checks_and_codeql, codeql,
                             changed_screens, changes_image, mutants_total, lines_covered, mutants_recipe,
                             failure_issue, typed)))

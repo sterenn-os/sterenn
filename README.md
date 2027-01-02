@@ -54,25 +54,14 @@ came from at the next restart. To keep that system in the boot menu, run
 
 `stable` moves every Tuesday to a `testing` build at least 3 days old, once it
 has passed its tests in virtual machines: the update from the current `stable`,
-the installation from the live ISOs and a family's everyday use. The maintainer
+the installation from the live ISO and a family's everyday use. The maintainer
 can promote a newer build sooner, after the same tests.
 `testing` gets every daily build, and `dev` every merged change: switch with
 `ujust switch-channel testing` (or `dev`) to get changes sooner.
 
-**NVIDIA graphics cards** (GTX 16xx, RTX 20xx and newer): use the
-`sterenn-nvidia` image, which ships NVIDIA's driver. For a new install,
-choose NVIDIA on the website. From an installed system:
-
-```bash
-ujust enroll-secure-boot-key   # only if Secure Boot is on
-sudo bootc switch ghcr.io/sterenn-os/sterenn-nvidia:stable
-sudo systemctl reboot
-```
-
-Secure Boot: the standard image works with it as is (Fedora's signed kernel).
-Only the NVIDIA image needs its driver's key enrolled once: on the first reboot,
-a blue screen (MOK manager) shows up. Choose *Enroll MOK*, then *Continue*, and
-type the password `sterennos` (QWERTY keyboard layout).
+**NVIDIA graphics cards** (GTX 16xx, RTX 20xx and newer): First steps and
+Control Center offer NVIDIA's own driver after the installation
+([how](https://sterenn-os.org/docs/devices/#nvidia)).
 
 Updates and going back, developer tools and the image signature are in the
 guide: [Updates](https://sterenn-os.org/docs/updates/),

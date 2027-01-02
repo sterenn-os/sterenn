@@ -87,7 +87,7 @@ Ciò che protegge di più è lo stesso che ovunque: lascia installare gli aggior
 - **Su un Mac**: `shasum -a 256 sterenn-live-amd64.iso`
 - **Su Linux**: `sha256sum -c sterenn-live-amd64.iso.sha256`, che confronta da solo
 
-Viene davvero dal progetto? Il checksum di ogni ISO live è firmato con la chiave del progetto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Scarica l'ISO, il suo file `.sha256` e la sua firma `.sha256.sigstore.json` nella stessa cartella. I comandi qui sotto, digitati in quella cartella, scaricano la chiave e li verificano con [cosign](https://github.com/sigstore/cosign). Per l'ISO NVIDIA, usa i nomi `sterenn-nvidia-live-amd64`.
+Viene davvero dal progetto? Il checksum di ogni ISO live è firmato con la chiave del progetto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Scarica l'ISO, il suo file `.sha256` e la sua firma `.sha256.sigstore.json` nella stessa cartella. I comandi qui sotto, digitati in quella cartella, scaricano la chiave e li verificano con [cosign](https://github.com/sigstore/cosign).
 
 ::: expert
 ```

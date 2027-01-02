@@ -64,13 +64,14 @@ Spazi e accenti diventano ciò che una rete accetta: *Portatile di Léa* diventa
 **Cosa c'è dentro**, in **Il tuo computer**, mostra di cosa è fatto il computer. Su un portatile ROG o TUF di ASUS, quella pagina propone anche **ROG Control Center**, che regola le ventole, l'illuminazione della tastiera e le prestazioni: fai clic su **Installa** accanto al modello, scrivi la password di un amministratore, poi fai clic su **Apri**.
 
 ## Schede grafiche NVIDIA {#nvidia | NVIDIA}
-Con una scheda NVIDIA (GTX 16xx, RTX 20xx e successive), i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, incluso nell'edizione NVIDIA di Sterenn OS. Per una scheda più vecchia il driver libero è quello giusto: non c'è niente da fare.
+Con una scheda NVIDIA (GTX 16xx, RTX 20xx e successive), i giochi e le app di grafica funzionano meglio con il driver di NVIDIA: il tour e il Centro di controllo lo propongono dopo l'installazione. Per una scheda più vecchia il driver libero è quello giusto: non c'è niente da fare.
 
+Per aggiungerlo:
 1. Apri il **Centro di controllo**, poi **Driver NVIDIA** in **Il tuo computer**, e fai clic su **Usalo**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.
 2. Riavvia quando è pronta.
-3. Se il computer usa Secure Boot, la pagina chiede poi di consentire il driver una volta: fai clic su **Consenti**, poi riavvia. Nella schermata blu, scegli **Enroll MOK**, poi **Continue** e **Yes**, scrivi `sterennos` e scegli **Reboot**.
+3. Se il computer usa Secure Boot, una schermata blu chiede poi di consentire il driver: scegli **Enroll MOK**, poi **Continue** e **Yes**, scrivi `sterennos` e scegli **Reboot**.
 
-La tastiera della schermata blu può essere in QWERTY. Viene chiesto una sola volta: il driver arriva poi con ogni nuova versione.
+Viene chiesto una sola volta: il driver arriva poi con ogni nuova versione.
 
 ::: expert
 ```

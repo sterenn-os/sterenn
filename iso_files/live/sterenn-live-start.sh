@@ -7,6 +7,10 @@
 # (sterenn-live-restart), the choice is kept and the screen is skipped.
 set -uo pipefail
 
+# What the compositor writes goes to the journal: the console shows between
+# the language screen and the desktop
+exec &> >(systemd-cat --identifier=sterenn-live-start)
+
 chosen="${XDG_CONFIG_HOME:-${HOME}/.config}/sterenn/live-language"
 if [[ ! -s "${chosen}" && -x /usr/libexec/sterenn-tour ]]; then
     # The compositor stops after its program only when something else wakes

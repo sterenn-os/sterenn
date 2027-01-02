@@ -64,13 +64,14 @@ Leerzeichen und Akzente werden zu dem, was ein Netzwerk annimmt: Aus *Léas Lapt
 **Was drinsteckt**, auf **Ihr Computer**, zeigt, woraus der Computer besteht. Auf einem ROG- oder TUF-Laptop von ASUS bietet diese Seite außerdem **ROG Control Center** an, das Lüfter, Tastaturbeleuchtung und Leistung steuert: Klicken Sie neben dem Modell auf **Installieren**, geben Sie das Passwort eines Administrators ein und klicken Sie dann auf **Öffnen**.
 
 ## NVIDIA-Grafikkarten {#nvidia | NVIDIA}
-Mit einer NVIDIA-Karte (GTX 16xx, RTX 20xx und neuer) laufen Spiele und Grafik-Apps mit dem eigenen Treiber von NVIDIA besser, der mit der NVIDIA-Ausgabe von Sterenn OS kommt. Für eine ältere Karte ist der freie Treiber der richtige: Es gibt nichts zu tun.
+Mit einer NVIDIA-Karte (GTX 16xx, RTX 20xx und neuer) laufen Spiele und Grafik-Apps mit dem eigenen Treiber von NVIDIA besser: Die Tour und das Kontrollzentrum bieten ihn nach der Installation an. Für eine ältere Karte ist der freie Treiber der richtige: Es gibt nichts zu tun.
 
+So fügen Sie ihn hinzu:
 1. Öffnen Sie das **Kontrollzentrum**, dann **NVIDIA-Treiber** unter **Ihr Computer**, und klicken Sie auf **Verwenden**. Die NVIDIA-Ausgabe wird im Hintergrund heruntergeladen. Ihre Dateien und Apps bleiben, wie sie sind.
 2. Starten Sie neu, wenn sie bereit ist.
-3. Nutzt der Computer Secure Boot, bittet die Seite danach, den Treiber einmal zu erlauben: Klicken Sie auf **Erlauben** und starten Sie neu. Wählen Sie auf dem blauen Bildschirm **Enroll MOK**, dann **Continue** und **Yes**, tippen Sie `sterennos` ein und wählen Sie **Reboot**.
+3. Nutzt der Computer Secure Boot, bittet danach ein blauer Bildschirm, den Treiber zu erlauben: Wählen Sie **Enroll MOK**, dann **Continue** und **Yes**, tippen Sie `sterennos` ein und wählen Sie **Reboot**.
 
-Die Tastatur des blauen Bildschirms kann auf QWERTY stehen. Das wird nur einmal gefragt: Der Treiber kommt danach mit jeder neuen Version.
+Das wird nur einmal gefragt: Der Treiber kommt danach mit jeder neuen Version.
 
 ::: expert
 ```

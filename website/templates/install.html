@@ -1,5 +1,5 @@
 <title>Install · Sterenn OS</title>
-<meta name="description" content="Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it, NVIDIA.">
+<meta name="description" content="Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it.">
 
   <main id="main" class="docs install" data-pagefind-body>
     <section class="page-head">
@@ -19,21 +19,14 @@
           <div class="step-body">
             <p>Copy your documents and photos to an external drive or online. Do it even if you keep Windows: a disk mistake happens quickly.</p>
           </div></li>
-        <li id="download"><h2>Download the right version</h2>
+        <li id="download"><h2>Download Sterenn OS</h2>
           <div class="step-body">
-            <p>An NVIDIA graphics card (GeForce GTX 16xx, RTX)? Take the NVIDIA version, otherwise the standard one. To find out, in Windows: <em>Device Manager → Display adapters</em>.</p>
             <div class="download">
-            <fieldset class="editions">
-              <legend class="visually-hidden">Graphics card</legend>
-              <label class="edition"><input type="radio" name="gpu" value="main" checked><span><strong>AMD or Intel</strong><small>Most computers</small></span><span class="size">about <span data-iso-size="main">4.2</span> GB</span></label>
-              <label class="edition"><input type="radio" name="gpu" value="nvidia"><span><strong>NVIDIA</strong><small>GTX 16xx, RTX 20xx and newer</small></span><span class="size">about <span data-iso-size="nvidia">5.1</span> GB</span></label>
-            </fieldset>
             <!-- Filled in by build.sh -->
-            <a class="button primary" href="@ISO_URL@" data-nvidia-href="@ISO_NVIDIA_URL@">Download the live ISO</a>
-            <p class="note-nvidia">Older NVIDIA card? Take the AMD or Intel version, which uses the open source driver.</p>
-            <p class="fine">x86-64<!-- checksum --> · <a href="@ISO_URL@.sha256" data-nvidia-href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_URL@.sha256.sigstore.json" data-nvidia-href="@ISO_NVIDIA_URL@.sha256.sigstore.json">signature</a> · <a href="../docs/privacy/#verify">how to check it</a><!-- /checksum --></p>
+            <a class="button primary" href="@ISO_URL@">Download the live ISO</a>
+            <p class="size">about <span data-iso-size>4.6</span> GB</p>
+            <p class="fine">x86-64<!-- checksum --> · <a href="@ISO_URL@.sha256">SHA-256</a> · <a href="@ISO_URL@.sha256.sigstore.json">signature</a> · <a href="../docs/privacy/#verify">how to check it</a><!-- /checksum --></p>
             <p class="phone-note">On a phone? Download the ISO on the computer you want to install it on. <button type="button" class="button" data-share>Send this page</button></p>
-            <noscript><p class="fine">NVIDIA version: <a href="@ISO_NVIDIA_URL@">sterenn-nvidia-live-amd64.iso</a><!-- checksum --> · <a href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_NVIDIA_URL@.sha256.sigstore.json">signature</a><!-- /checksum --></p></noscript>
             </div>
           </div></li>
         <li id="usb"><h2 data-msgctxt="install">Make the USB stick</h2>
@@ -60,20 +53,10 @@
             <p>The installer also asks for your name and a password: they make your account. Remember the password: you will need it to log in.</p>
             <p>Sterenn OS then starts by default. To start Windows, use the key of step 4 and pick <em>Windows Boot Manager</em>.</p>
           </div></li>
-        <li id="nvidia"><h2>NVIDIA version: a blue screen at the first restart</h2>
-          <div class="step-body">
-            <p>This is normal and happens only once, when Secure Boot is on: it lets the NVIDIA driver load. Use the arrow keys and <kbd>Enter</kbd>. The password is <code>sterennos</code> (the keyboard may be in QWERTY).</p>
-            <div class="mok">
-            <figure><svg viewBox="0 0 320 200" role="img" lang="en" aria-label="Enroll key from disk"><rect width="320" height="200" fill="#0000a8"/><rect x="40" y="30" width="240" height="140" fill="#a8a8a8"/><text x="160" y="50" text-anchor="middle">Perform MOK management</text><text x="160" y="85" text-anchor="middle">Continue boot</text><rect x="60" y="94" width="200" height="18" fill="#000"/><text x="160" y="107" text-anchor="middle" fill="#fff">Enroll MOK</text><text x="160" y="129" text-anchor="middle">Enroll key from disk</text></svg><figcaption lang="en">1. <em>Enroll MOK</em></figcaption></figure>
-            <figure><svg viewBox="0 0 320 200" role="img" lang="en" aria-label="Continue"><rect width="320" height="200" fill="#0000a8"/><rect x="40" y="30" width="240" height="140" fill="#a8a8a8"/><text x="160" y="50" text-anchor="middle">Enroll MOK</text><text x="160" y="85" text-anchor="middle">View key 0</text><rect x="60" y="94" width="200" height="18" fill="#000"/><text x="160" y="107" text-anchor="middle" fill="#fff">Continue</text></svg><figcaption lang="en">2. <em>Continue</em></figcaption></figure>
-            <figure><svg viewBox="0 0 320 200" role="img" lang="en" aria-label="Yes"><rect width="320" height="200" fill="#0000a8"/><rect x="40" y="30" width="240" height="140" fill="#a8a8a8"/><text x="160" y="50" text-anchor="middle">Enroll the key(s)?</text><text x="160" y="85" text-anchor="middle">No</text><rect x="60" y="94" width="200" height="18" fill="#000"/><text x="160" y="107" text-anchor="middle" fill="#fff">Yes</text></svg><figcaption lang="en">3. <em>Yes</em></figcaption></figure>
-            <figure><svg viewBox="0 0 320 200" role="img" lang="en" aria-label="Reboot"><rect width="320" height="200" fill="#0000a8"/><rect x="40" y="30" width="240" height="140" fill="#a8a8a8"/><text x="160" y="50" text-anchor="middle">Password:</text><text x="160" y="85" text-anchor="middle">**********</text><text x="160" y="107" text-anchor="middle"></text><rect x="60" y="116" width="200" height="18" fill="#000"/><text x="160" y="129" text-anchor="middle" fill="#fff">Reboot</text></svg><figcaption>4. <code>sterennos</code>, then <em>Reboot</em></figcaption></figure>
-            </div>
-            <p>Missed it? The desktop still starts, without the NVIDIA driver. Open <strong>Control Center → NVIDIA driver</strong>, click <em>Allow</em>, then restart.</p>
-          </div></li>
         <li id="welcome"><h2>Welcome</h2>
           <div class="step-body">
             <p>After the restart, log in with the account you just made. The tour then opens and helps you set everything up.</p>
+            <p>With an NVIDIA card, the tour also offers NVIDIA’s own driver. <a href="../docs/devices/#nvidia">Which cards, and how</a>.</p>
             <p>The first start also downloads the apps, about 2.3 GB: a connection without a data limit is best.</p>
           </div></li>
       </ol>

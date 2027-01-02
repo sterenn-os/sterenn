@@ -145,7 +145,7 @@ ujust toggle-updates
 ## O driver NVIDIA não carrega {#nvidia | NVIDIA}
 Num computador com Secure Boot, o driver NVIDIA só carrega depois de permitido. Abra a **Central de controle** e depois **Driver NVIDIA** em **Seu computador**: a página mostra o que fazer, passo a passo. Veja [Placas de vídeo NVIDIA](../devices/#nvidia).
 
-Instalou a edição padrão num computador com placa NVIDIA (GTX 16xx, RTX 20xx e mais recentes)? A mesma página oferece a edição NVIDIA: clique em **Usar**.
+Adicionou uma placa NVIDIA (GTX 16xx, RTX 20xx e mais recentes) depois da instalação? A mesma página oferece a edição NVIDIA: clique em **Usar**.
 
 ## Receber ajuda de alguém próximo {#remote-help | Ajuda de alguém próximo}
 Uma pessoa de confiança pode ver a sua tela à distância e orientar você, durante uma ligação, com o RustDesk, um aplicativo livre e gratuito. Nada fica rodando fora da ajuda: a página inicia o RustDesk e o fecha.

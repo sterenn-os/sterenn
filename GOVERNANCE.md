@@ -23,7 +23,7 @@ domain and the ISO storage.
 Apps with write access to the repository:
 
 - GitHub Actions. Each job gets only the rights it declares, and the jobs
-  that sign and publish the images and the ISOs run in the `release`
+  that sign and publish the images and the ISO run in the `release`
   environment, which only `main` can use.
 - Renovate, for dependency updates. It opens pull requests and merges the
   small ones once every check passes

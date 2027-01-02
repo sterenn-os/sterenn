@@ -9,8 +9,8 @@ installs, and what the finished ISO holds beside that image:
 
 Usage: iso-sbom.py <file.iso> <image>@<digest> <output.spdx.json>
        iso-sbom.py --self-test
-Needs sudo, to mount the ISO read-only, and cosign. TITANOBOA_REPO and
-TITANOBOA_REF name the tool that built the ISO.
+Needs sudo, to mount the ISO read-only, and cosign. IMAGE_BUILDER
+names the tool that built the ISO (<image>:<version>@<digest>).
 """
 import base64
 import gzip
@@ -117,10 +117,13 @@ def boot_program(number, name, version):
 
 
 def tool(number):
-    owner, name = os.environ["TITANOBOA_REPO"].removesuffix(".git").split("/")[-2:]
-    commit = os.environ["TITANOBOA_REF"]
-    return sbom_additions.package(number, name, commit, f"git+https://github.com/{owner}/{name}@{commit}",
-                                  f"pkg:github/{owner.lower()}/{name.lower()}@{commit}")
+    name, version, digest = re.fullmatch(r"([^:@]+):([^@]+)@(sha256:[0-9a-f]+)", os.environ["IMAGE_BUILDER"]).groups()
+    short = name.rsplit("/", 1)[1]
+    return sbom_additions.package(number, short, version, f"docker://{name}@{digest}", image_address(name, digest))
+
+
+def image_address(name, digest):
+    return f"pkg:oci/{name.rsplit('/', 1)[1]}@{quote(digest)}?repository_url={quote(name)}"
 
 
 def relation(one, kind, other):
@@ -148,11 +151,9 @@ def document(sbom, iso, checksum, image, rows, apps, loaders):
 
     # The image itself, which the SBOM describes, with its address
     [root] = [each["relatedSpdxElement"] for each in sbom["relationships"] if each["relationshipType"] == "DESCRIBES"]
-    name, digest = image.split("@")
-    address = f"pkg:oci/{name.rsplit('/', 1)[1]}@{quote(digest)}?repository_url={quote(name)}"
     [described] = [each for each in sbom["packages"] if each["SPDXID"] == root]
     described["externalRefs"] = [{"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl",
-                                  "referenceLocator": address}]
+                                  "referenceLocator": image_address(*image.split("@"))}]
     whole = {
         "SPDXID": "SPDXRef-ISO",
         "name": iso,
@@ -242,7 +243,7 @@ def main():
 
 
 def self_test():
-    os.environ |= {"TITANOBOA_REPO": "https://github.com/ublue-os/titanoboa", "TITANOBOA_REF": "840217d"}
+    os.environ["IMAGE_BUILDER"] = "ghcr.io/osbuild/image-builder-cli:v93.0.0@sha256:ab"
 
     def row(name, version, release, epoch="(none)"):
         return dict(zip(RPM_FIELDS, (name, epoch, version, release, "x86_64", f"{name}-{version}-{release}.src.rpm", "MIT"),
@@ -293,7 +294,7 @@ def self_test():
                         rows, some_apps, some_loaders)
     whole, added = made(same + new)
     names = [package["name"] for package in added]
-    assert names == [INSTALLER, "tigervnc", "org.mozilla.firefox", "org.freedesktop.Platform", "grub2", "shim", "titanoboa"], names
+    assert names == [INSTALLER, "tigervnc", "org.mozilla.firefox", "org.freedesktop.Platform", "grub2", "shim", "image-builder-cli"], names
     assert [purls(package)[0] for package in added[1:3]] == [
         address("tigervnc", "1.15-2.fc45", "epoch=2&upstream=tigervnc-1.15-2.fc45"),
         "pkg:generic/org.mozilla.firefox@146.0.1?download_url=https%3A%2F%2Fdl.flathub.org%2Frepo%2F"], added[1:3]

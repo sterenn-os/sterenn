@@ -2,12 +2,12 @@
 # Tests of scripts, with stubs in place of the commands they call. By lint.sh.
 # - sterenn-docs opens, and sterenn-welcome names, a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
-# - sterenn-live-start always reaches the desktop, and sterenn-reset-password
-#   sets a forgotten password only (live session).
+# - Live session: sterenn-live-start always reaches the desktop, and
+#   sterenn-reset-password sets a forgotten password only.
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
 # - ujust's update recipes go through sterenn-bootc and its helper.
-# - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
+# - upload-iso.sh (CI) counts what the bucket holds and tries an upload again.
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
 # - vm-lib.sh tells a new SELinux refusal, the CI's checks forget nothing.
@@ -293,14 +293,16 @@ stub cosmic-comp '"$@" & wait; exec /usr/bin/sleep 5'
 stub start-cosmic 'echo "desktop in ${LANG}" >> "${LOG}"'
 stub systemctl
 stub dbus-update-activation-environment
-live_start() { # name, the screen's program, the desktop's language, what is said
+stub systemd-cat 'exec cat > "${T}/live-journal"'
+live_start() { # name, the screen's program, the desktop's language, what the journal says
     rm -rf "${T}/live-home"
     stub sterenn-tour "$2"
     run HOME="${T}/live-home" timeout 3 bash "${T}/live-start"
+    # Nothing on the console, which shows before the desktop
     # (this machine may not have the language)
-    output="$(grep -v "setlocale" <<< "${output}" || true)"
-    { [[ "${status}" == 0 && "${output}" == "$4" ]] && logged "sterenn-tour --live-start" \
-        && logged "desktop in $3"; } && ok || fail "live-start, $1: ${status} ${output} ($(cat "${LOG}"))"
+    said="$(grep -v "setlocale" "${T}/live-journal" || true)"
+    { [[ "${status}" == 0 && -z "${output}" && "${said}" == "$4" ]] && logged "sterenn-tour --live-start" \
+        && logged "desktop in $3"; } && ok || fail "live-start, $1: ${status} ${output} ${said} ($(cat "${LOG}"))"
 }
 keeps='mkdir -p "${HOME}/.config/sterenn"; echo fr_CH.UTF-8 > "${HOME}/.config/sterenn/live-language"'
 live_start "a language chosen" "${keeps}" fr_CH.UTF-8 ""
@@ -915,79 +917,68 @@ run PKEXEC=126 AFTER=900000000 "${LIBEXEC}/sterenn-clean"
     && ! logged "docker image prune -f" && logged "brew cleanup --prune=all"; } \
     && ok || fail "clean, password not given: ${status}, ${output}, $(tr '\n' ';' < "${LOG}")"
 
-# --- upload-iso.sh: the R2 total with both ISOs of the run at their new size --
-# The bucket as it was before the promotion of 2026-12-06, the two new ISOs
-# (sparse files of their real sizes). Each upload runs before the other's
+# --- upload-iso.sh: the R2 total, the room made, the files sent ---
+# The bucket with the two ISOs of before, and sparse files of the new ISO's
+# size
 UPLOAD="${PWD}/.github/scripts/upload-iso.sh"
-printf '%s' '{"Contents":[{"Key":"sterenn-live-amd64.iso","Size":3688382622},
-    {"Key":"sterenn-live-amd64.iso.sha256","Size":89},
-    {"Key":"sterenn-live-amd64.iso.sha256.sigstore.json","Size":3200},
-    {"Key":"sterenn-nvidia-live-amd64.iso","Size":4561719580},
-    {"Key":"other.txt","Size":1000}]}' > "${T}/bucket.json"
+bucket() { # size of the other files
+    printf '%s' '{"Contents":[{"Key":"sterenn-live-amd64.iso","Size":4150792350},
+        {"Key":"sterenn-live-amd64.iso.sha256","Size":89},
+        {"Key":"sterenn-live-amd64.iso.sha256.sigstore.json","Size":3200},
+        {"Key":"sterenn-nvidia-live-amd64.iso","Size":5024114972},
+        {"Key":"sterenn-nvidia-live-amd64.iso.sha256","Size":96},
+        {"Key":"sterenn-nvidia-live-amd64.iso.sha256.sigstore.json","Size":3200},
+        {"Key":"other.txt","Size":'"$1"'}]}' > "${T}/bucket.json"
+}
 stub aws '[[ "$1 $2" != "s3api list-objects-v2" ]] || cat "${T}/bucket.json"'
 stub gh
 stub cosign
 stub sha256sum 'echo "0  $1"'
-mkdir -p "${T}/isos" "${T}/sizes"
-truncate -s 4150792350 "${T}/isos/sterenn-live-amd64.iso"
-truncate -s 5024114972 "${T}/isos/sterenn-nvidia-live-amd64.iso"
-echo 4150792350 > "${T}/sizes/sterenn-live-amd64.size"
-echo 5024114972 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
-upload() { # ISO name, more arguments
+mkdir -p "${T}/isos"
+truncate -s 5780000000 "${T}/isos/sterenn-live-amd64.iso"
+echo 5780000000 > "${T}/sterenn-live-amd64.size"
+r2() { # arguments of upload-iso.sh
     run AWS_ACCESS_KEY_ID=k AWS_SECRET_ACCESS_KEY=s R2_ACCOUNT_ID=a R2_BUCKET=b \
-        COSIGN_PRIVATE_KEY=key GITHUB_WORKSPACE="${PWD}" GITHUB_SERVER_URL=s \
-        GITHUB_REPOSITORY=r GITHUB_RUN_ID=1 "${UPLOAD}" "${T}/isos" "$@"
+        COSIGN_PRIVATE_KEY=key GITHUB_WORKSPACE="${ROOT_DIR}" GITHUB_SERVER_URL=s \
+        GITHUB_REPOSITORY=r GITHUB_RUN_ID=1 "${UPLOAD}" "$@"
 }
-for iso in sterenn-live-amd64 sterenn-nvidia-live-amd64; do
-    upload "${iso}" "${T}/sizes"
-    { [[ "${status}" == 0 && "${output}" == *"R2 bucket after upload: 9.17 GB"* ]] \
-        && logged "aws s3 cp --endpoint-url https://a.r2.cloudflarestorage.com --no-progress ${iso}.iso s3://b/${iso}.iso" \
-        && ! grep -q '^gh ' "${LOG}"; } \
-        && ok || fail "upload ${iso}: not 9.17 GB, or not uploaded (${output})"
-done
-# As the workflows call it: both folders relative to the working directory
+ROOT_DIR="${PWD}"
+upload() { r2 "${T}/isos" sterenn-live-amd64; }
+room() { r2 --check "${T}/sterenn-live-amd64.size"; }
+# What was sent to the bucket and deleted from it, in order
+moved() { sed -nE 's/^aws s3 (cp|rm) .*s3:\/\/b\/sterenn-(nvidia-)?live-amd64/\1 \2/p' "${LOG}" | tr '\n' ' '; }
+retired="rm nvidia-.iso rm nvidia-.iso.sha256 rm nvidia-.iso.sha256.sigstore.json "
+new="cp .iso cp .iso.sha256.sigstore.json cp .iso.sha256 "
+# The retired ISO leaves before the new one is sent
+bucket 1000
+upload
+{ [[ "${status}" == 0 && "${output}" == *"R2 bucket after upload: 5.78 GB"* && "$(moved)" == "${retired}${new}" ]] \
+    && ! grep -q '^gh ' "${LOG}"; } && ok || fail "upload: ${output}, $(moved)"
+# As the workflows call it: the folder relative to the working directory
 cd "${T}"
-run AWS_ACCESS_KEY_ID=k AWS_SECRET_ACCESS_KEY=s R2_ACCOUNT_ID=a R2_BUCKET=b \
-    COSIGN_PRIVATE_KEY=key GITHUB_WORKSPACE="${OLDPWD}" GITHUB_SERVER_URL=s \
-    GITHUB_REPOSITORY=r GITHUB_RUN_ID=1 "${UPLOAD}" isos sterenn-live-amd64 sizes
-cd "${OLDPWD}"
-[[ "${status}" == 0 && "${output}" == *"9.17 GB (with sterenn-live-amd64.iso, sterenn-nvidia-live-amd64.iso"* ]] \
-    && ok || fail "upload with relative folders: ${output}"
-# A sizes folder without this ISO's size: refused
-upload sterenn-live-amd64 "${T}/no-sizes"
-[[ "${status}" == 1 && "${output}" == *"holds no size for sterenn-live-amd64"* ]] \
-    && ok || fail "upload with a missing sizes folder: ${output}"
-# Without sizes: the other ISO at its size in the bucket
-upload sterenn-live-amd64
-[[ "${status}" == 0 && "${output}" == *"R2 bucket after upload: 8.71 GB"* ]] \
-    && ok || fail "upload without sizes: ${output}"
+r2 isos sterenn-live-amd64
+cd "${ROOT_DIR}"
+[[ "${status}" == 0 && "$(moved)" == "${retired}${new}" ]] && ok || fail "upload with a relative folder: ${output}"
 # Over 9.5 GB: uploaded, with a warning issue
-echo 4500000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
-upload sterenn-live-amd64 "${T}/sizes"
-{ [[ "${status}" == 0 && "${output}" == *"8.65 GB"* ]]; } && ok || fail "upload at 8.65 GB: ${output}"
-echo 5400000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
-upload sterenn-live-amd64 "${T}/sizes"
-{ [[ "${status}" == 0 && "${output}" == *"9.55 GB"* ]] && grep -q '^gh issue create .*R2 bucket over 9.5 GB' "${LOG}" \
-    && grep -q '^aws s3 cp ' "${LOG}"; } && ok || fail "upload at 9.55 GB: ${output}"
-# Over 10 GB together: refused, nothing uploaded
-echo 5900000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
-upload sterenn-live-amd64 "${T}/sizes"
-{ [[ "${status}" == 1 && "${output}" == *"10.05 GB"* ]] && grep -q '^gh issue create .*over 10 GB' "${LOG}" \
-    && ! grep -q '^aws s3 cp ' "${LOG}"; } && ok || fail "upload at 10.05 GB: ${output}"
-# The same total before stable moves, from the sizes alone
-room() {
-    run AWS_ACCESS_KEY_ID=k AWS_SECRET_ACCESS_KEY=s R2_ACCOUNT_ID=a R2_BUCKET=b GITHUB_WORKSPACE="${PWD}" \
-        GITHUB_SERVER_URL=s GITHUB_REPOSITORY=r GITHUB_RUN_ID=1 "${UPLOAD}" --check "$1"
-}
-room "${T}/sizes"
-{ [[ "${status}" == 1 && "${output}" == *"10.05 GB"*"stable stays"* ]] && grep -q '^gh issue create .*over 10 GB' "${LOG}"; } \
-    && ok || fail "room for 10.05 GB: ${output}"
-echo 5400000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
-room "${T}/sizes"
-{ [[ "${status}" == 0 && "${output}" == *"9.55 GB"* ]] && ! grep -qE '^(gh issue|aws s3 cp) ' "${LOG}"; } \
+bucket 3770000000
+upload
+{ [[ "${status}" == 0 && "${output}" == *"9.55 GB"* && "$(moved)" == "${retired}${new}" ]] \
+    && grep -q '^gh issue create .*R2 bucket over 9.5 GB' "${LOG}"; } && ok || fail "upload at 9.55 GB: ${output}"
+# The same total before stable moves, from the size alone: nothing changes
+room
+{ [[ "${status}" == 0 && "${output}" == *"9.55 GB"* && -z "$(moved)" ]] && ! grep -q '^gh issue ' "${LOG}"; } \
     && ok || fail "room for 9.55 GB: ${output}"
-room "${T}/no-sizes"
-[[ "${status}" == 1 && "${output}" == *"holds no size"* ]] && ok || fail "room without sizes: ${output}"
+# Over 10 GB: refused, nothing uploaded nor deleted
+bucket 4270000000
+upload
+{ [[ "${status}" == 1 && "${output}" == *"10.05 GB"* && -z "$(moved)" ]] \
+    && grep -q '^gh issue create .*over 10 GB' "${LOG}"; } && ok || fail "upload at 10.05 GB: ${output}"
+room
+{ [[ "${status}" == 1 && "${output}" == *"10.05 GB"*"stable stays"* && -z "$(moved)" ]] \
+    && grep -q '^gh issue create .*over 10 GB' "${LOG}"; } && ok || fail "room for 10.05 GB: ${output}"
+echo "" > "${T}/sterenn-live-amd64.size"
+room
+[[ "${status}" == 1 && "${output}" == *"holds no size"* ]] && ok || fail "room without a size: ${output}"
 # A file that R2 refuses once is sent again, and the list of what it holds
 # asked again. An ISO refused each time: its checksum does not replace the one
 # that matches the ISO online
@@ -997,18 +988,24 @@ refuse() { # end of the command, times
 if [[ "$*" == *"'"$1"'" ]] && (( left > 0 )); then echo $((left - 1)) > "${T}/refusals"; exit 1; fi
 [[ "$1 $2" != "s3api list-objects-v2" ]] || cat "${T}/bucket.json"'
 }
-sent() { sed -n 's/^aws s3 cp .* s3:\/\/b\/sterenn-live-amd64//p' "${LOG}" | tr '\n' ' '; }
 sent_with() { # end of the command, times, exit status, files sent
     refuse "$1" "$2"
-    upload sterenn-live-amd64
-    [[ "${status}" == "$3" && "$(sent)" == "${4:+$4 }" ]] \
-        && ok || fail "upload with $1 refused $2 times: ${status}, $(sent)"
+    upload
+    [[ "${status}" == "$3" && "$(moved)" == "${4:+$4 }" ]] \
+        && ok || fail "upload with $1 refused $2 times: ${status}, $(moved)"
 }
-sent_with .iso 1 0 ".iso .iso .iso.sha256.sigstore.json .iso.sha256"
-sent_with .iso.sha256.sigstore.json 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256.sigstore.json .iso.sha256"
-sent_with .iso.sha256 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256 .iso.sha256"
-sent_with .iso 3 1 ".iso .iso .iso"
-sent_with "--output json" 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256"
+# A retired file that cannot be deleted: the ISO online stays
+bucket 1000
+sent_with nvidia-live-amd64.iso 3 1 "rm nvidia-.iso rm nvidia-.iso rm nvidia-.iso"
+[[ "${output}" == *"could not be deleted from R2: nothing was uploaded"* ]] && ok || fail "retired ISO refused: ${output}"
+# Without them: nothing to delete
+jq '.Contents |= map(select(.Key | contains("nvidia") | not))' "${T}/bucket.json" > "${T}/later.json"
+mv "${T}/later.json" "${T}/bucket.json"
+sent_with .iso 1 0 "cp .iso cp .iso cp .iso.sha256.sigstore.json cp .iso.sha256"
+sent_with .iso.sha256.sigstore.json 1 0 "cp .iso cp .iso.sha256.sigstore.json cp .iso.sha256.sigstore.json cp .iso.sha256"
+sent_with .iso.sha256 1 0 "cp .iso cp .iso.sha256.sigstore.json cp .iso.sha256 cp .iso.sha256"
+sent_with .iso 3 1 "cp .iso cp .iso cp .iso"
+sent_with "--output json" 1 0 "cp .iso cp .iso.sha256.sigstore.json cp .iso.sha256"
 sent_with "--output json" 3 1 ""
 
 # --- english_only.py: the texts of a COSMIC program left in English ---

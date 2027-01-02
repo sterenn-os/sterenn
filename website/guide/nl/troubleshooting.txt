@@ -145,7 +145,7 @@ ujust toggle-updates
 ## Het NVIDIA-stuurprogramma laadt niet {#nvidia | NVIDIA}
 Op een computer met Secure Boot laadt het NVIDIA-stuurprogramma pas als het is toegestaan. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Je computer**: de pagina laat stap voor stap zien wat je moet doen. Zie [Videokaarten van NVIDIA](../devices/#nvidia).
 
-De gewone editie geïnstalleerd op een computer met een kaart van NVIDIA (GTX 16xx, RTX 20xx en nieuwer)? Dezelfde pagina biedt de NVIDIA-editie aan: klik op **Gebruiken**.
+Na de installatie een kaart van NVIDIA (GTX 16xx, RTX 20xx en nieuwer) ingebouwd? Dezelfde pagina biedt de NVIDIA-editie aan: klik op **Gebruiken**.
 
 ## Hulp krijgen van iemand die je kent {#remote-help | Hulp van iemand die je kent}
 Iemand die je vertrouwt, kan op afstand je scherm zien en je begeleiden, tijdens een telefoongesprek, met RustDesk, een gratis en opensource-app. Buiten de hulp draait er niets: de pagina start RustDesk, en stopt het.
