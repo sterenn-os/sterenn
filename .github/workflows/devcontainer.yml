@@ -4,9 +4,10 @@ name: Development container
 # contributors can: the lint, the website's build, the apps' tests, a fuzz
 # target and the coverage measure. On pull requests that change the
 # container, and once a week: Fedora's packages and what the repository asks
-# of the container move without its files changing. The lint keeps its
-# packages, its Fedora release and its tools' versions those of the rest of
-# the repository.
+# of the container move without its files changing. The weekly run also does
+# it on an Arm processor, which recent Macs have. The lint keeps the
+# container's packages, its Fedora release and its tools' versions those of
+# the rest of the repository.
 on:
   pull_request:
     branches:
@@ -31,8 +32,8 @@ env:
 
 jobs:
   container:
-    name: With ${{ matrix.engine }}
-    runs-on: ubuntu-26.04
+    name: With ${{ matrix.engine }}${{ endsWith(matrix.runner, '-arm') && ', on Arm' || '' }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -40,6 +41,9 @@ jobs:
       fail-fast: false
       matrix:
         engine: [docker, podman]
+        runner: [ubuntu-26.04]
+        # Not on pull requests, whose checks it would lengthen
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[]' || '[{"engine":"docker","runner":"ubuntu-26.04-arm"}]') }}
     env:
       ENGINE: ${{ matrix.engine }}
     steps:
@@ -75,9 +79,9 @@ jobs:
       - name: Build the website
         run: devcontainer exec --docker-path "${ENGINE}" --workspace-folder . bash website/build.sh _site
 
-      # The long builds run once. With Docker, the whole of the apps. With
-      # Podman, the programs without a window, then a fuzz target and the
-      # coverage of their code.
+      # The long builds run once per processor. With Docker, the whole of the
+      # apps. With Podman, the programs without a window, then a fuzz target
+      # and the coverage of their code.
       - name: Test the apps
         env:
           PACKAGES: ${{ matrix.engine == 'docker' && '--workspace' || '--package=sterenn-core' }}
