@@ -402,7 +402,7 @@ msgid "NVIDIA’s own driver is available"
 msgstr "O driver da NVIDIA está disponível"
 
 msgid "Faster for games and 3D. About 2 GB to download."
-msgstr "Mais rápido em jogos e 3D. Cerca de 2 GB para baixar."
+msgstr "Jogos e 3D mais rápidos. Cerca de 2 GB a baixar."
 
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "O driver da NVIDIA inicia na próxima reinicialização"

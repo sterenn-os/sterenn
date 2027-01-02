@@ -597,7 +597,7 @@ msgid "Almost full: {} free."
 msgstr "Bijna vol: {} vrij."
 
 msgid "One device has an update."
-msgstr "Eén apparaat heeft een update."
+msgstr "Een apparaat heeft een update."
 
 msgid "{} device has an update."
 msgid_plural "{} devices have an update."
@@ -1054,6 +1054,9 @@ msgstr "Nog niet ingesteld."
 msgid "The backup’s settings could not be read."
 msgstr "Back-upinstellingen onleesbaar."
 
+msgid "Set it up again: the copies on the drive are kept."
+msgstr "Stel de back-up opnieuw in: de kopieën op de schijf blijven bewaard."
+
 msgid "Set it up again with the same drive and password: the copies already on it are kept."
 msgstr "Stel de back-up opnieuw in met dezelfde schijf en hetzelfde wachtwoord: de kopieën erop blijven bewaard."
 
@@ -1501,13 +1504,29 @@ msgstr "Versie van {}"
 msgid "Later"
 msgstr "Later"
 
-msgid "and {} other"
-msgid_plural "and {} others"
-msgstr[0] "en nog {}"
-msgstr[1] "en nog {}"
-
 msgid "Also: {}"
 msgstr "Ook: {}"
+
+msgid "See the backup"
+msgstr "Back-up bekijken"
+
+msgid "See updates"
+msgstr "Updates bekijken"
+
+msgid "See the driver"
+msgstr "NVIDIA bekijken"
+
+msgid "See the disks"
+msgstr "Schijven bekijken"
+
+msgid "See the tablet"
+msgstr "Tablet bekijken"
+
+msgid "Asks for {}’s password."
+msgstr "Vraagt om het wachtwoord van {}."
+
+msgid "Asks for the password of a parent or an administrator."
+msgstr "Vraagt om het wachtwoord van een ouder of een beheerder."
 
 msgid "Your files are not protected yet"
 msgstr "Je bestanden zijn nog niet beschermd"
@@ -1533,12 +1552,12 @@ msgid "Open Update to see why."
 msgstr "Open Bijwerken om te zien waarom."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Een app die bij Sterenn OS hoort is verwijderd"
+msgstr "Een app die bij Sterenn OS hoort ontbreekt"
 
 msgid "{} app that comes with Sterenn OS was removed"
 msgid_plural "{} apps that come with Sterenn OS were removed"
-msgstr[0] "{} app die bij Sterenn OS hoort is verwijderd"
-msgstr[1] "{} apps die bij Sterenn OS horen zijn verwijderd"
+msgstr[0] "{} app die bij Sterenn OS hoort ontbreekt"
+msgstr[1] "{} apps die bij Sterenn OS horen ontbreken"
 
 msgid "Repair puts them back in one click."
 msgstr "Herstellen zet ze met één klik terug."
@@ -1547,10 +1566,10 @@ msgid "Repair puts it back in one click."
 msgstr "Herstellen zet hem met één klik terug."
 
 msgid "NVIDIA’s driver waits for your OK"
-msgstr "Het stuurprogramma van NVIDIA wacht op je akkoord"
+msgstr "NVIDIA-stuurprogramma wacht op je akkoord"
 
-msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Sta het één keer toe en volg het blauwe scherm bij de herstart."
+msgid "Allow it once, then restart the computer."
+msgstr "Sta het één keer toe en herstart de computer."
 
 msgid "A disk did not open at startup"
 msgstr "Een schijf is niet geopend bij het opstarten"
@@ -1784,10 +1803,10 @@ msgid "Secure Boot does not let it load yet."
 msgstr "Secure Boot laat het nog niet laden."
 
 msgid "NVIDIA’s own driver is available"
-msgstr "Het stuurprogramma van NVIDIA is beschikbaar"
+msgstr "NVIDIA-stuurprogramma beschikbaar"
 
 msgid "Faster for games and 3D. About 2 GB to download."
-msgstr "Sneller in games en 3D. Ongeveer 2 GB downloaden."
+msgstr "Snellere games en 3D. Zo’n 2 GB downloaden."
 
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "Het NVIDIA-stuurprogramma start bij de volgende herstart"
@@ -2860,6 +2879,9 @@ msgid_plural "{} files could not be copied"
 msgstr[0] "{} bestand kon niet worden gekopieerd"
 msgstr[1] "{} bestanden konden niet worden gekopieerd"
 
+msgid "This computer’s disk may be failing."
+msgstr "De schijf van deze computer is misschien defect."
+
 msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
 msgstr "De schijf van deze computer is misschien defect. Eerdere kopieën hebben misschien nog wat ontbreekt."
 
@@ -3018,6 +3040,9 @@ msgstr "De map Familie, geen back-up meer"
 
 msgid "The copies on “{}” are damaged"
 msgstr "De kopieën op ‘{}’ zijn beschadigd"
+
+msgid "Start a new backup: the damaged copies are kept."
+msgstr "Begin een nieuwe back-up: de beschadigde kopieën blijven bewaard."
 
 msgid "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside."
 msgstr "Begin een nieuwe back-up: er wordt opnieuw een eerste kopie gemaakt, en de beschadigde kopieën blijven opzij op de schijf staan."

@@ -1063,6 +1063,9 @@ msgstr "Jeszcze nieskonfigurowane."
 msgid "The backup’s settings could not be read."
 msgstr "Nie udało się odczytać ustawień kopii."
 
+msgid "Set it up again: the copies on the drive are kept."
+msgstr "Skonfiguruj ją ponownie: kopie na dysku zostaną zachowane."
+
 msgid "Set it up again with the same drive and password: the copies already on it are kept."
 msgstr "Skonfiguruj ją ponownie z tym samym dyskiem i hasłem: kopie, które już są na nim, zostaną zachowane."
 
@@ -1511,14 +1514,29 @@ msgstr "Wersja z {}"
 msgid "Later"
 msgstr "Później"
 
-msgid "and {} other"
-msgid_plural "and {} others"
-msgstr[0] "i jeszcze {}"
-msgstr[1] "i jeszcze {}"
-msgstr[2] "i jeszcze {}"
-
 msgid "Also: {}"
 msgstr "Także: {}"
+
+msgid "See the backup"
+msgstr "Zobacz kopię"
+
+msgid "See updates"
+msgstr "Zobacz aktualizacje"
+
+msgid "See the driver"
+msgstr "Zobacz sterownik"
+
+msgid "See the disks"
+msgstr "Zobacz dyski"
+
+msgid "See the tablet"
+msgstr "Zobacz tablet"
+
+msgid "Asks for {}’s password."
+msgstr "Wymaga hasła użytkownika {}."
+
+msgid "Asks for the password of a parent or an administrator."
+msgstr "Wymaga hasła rodzica lub administratora."
 
 msgid "Your files are not protected yet"
 msgstr "Twoje pliki nie są jeszcze chronione"
@@ -1545,13 +1563,13 @@ msgid "Open Update to see why."
 msgstr "Otwórz Aktualizuj, aby zobaczyć dlaczego."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Usunięto aplikację dołączoną do Sterenn OS"
+msgstr "Brakuje aplikacji Sterenn OS"
 
 msgid "{} app that comes with Sterenn OS was removed"
 msgid_plural "{} apps that come with Sterenn OS were removed"
-msgstr[0] "Usunięto {} aplikację dołączoną do Sterenn OS"
-msgstr[1] "Usunięto {} aplikacje dołączone do Sterenn OS"
-msgstr[2] "Usunięto {} aplikacji dołączonych do Sterenn OS"
+msgstr[0] "Brakuje {} aplikacji Sterenn OS"
+msgstr[1] "Brakuje {} aplikacji Sterenn OS"
+msgstr[2] "Brakuje {} aplikacji Sterenn OS"
 
 msgid "Repair puts them back in one click."
 msgstr "Naprawa przywraca je jednym kliknięciem."
@@ -1562,8 +1580,8 @@ msgstr "Naprawa przywraca ją jednym kliknięciem."
 msgid "NVIDIA’s driver waits for your OK"
 msgstr "Sterownik NVIDIA czeka na twoją zgodę"
 
-msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Zezwól raz i po restarcie wykonaj kroki z niebieskiego ekranu."
+msgid "Allow it once, then restart the computer."
+msgstr "Zezwól raz, a potem uruchom ponownie komputer."
 
 msgid "A disk did not open at startup"
 msgstr "Dysk nie otworzył się przy uruchamianiu"
@@ -1800,7 +1818,7 @@ msgid "NVIDIA’s own driver is available"
 msgstr "Sterownik NVIDIA jest dostępny"
 
 msgid "Faster for games and 3D. About 2 GB to download."
-msgstr "Szybszy w grach i 3D. Około 2 GB do pobrania."
+msgstr "Szybsze gry i 3D. Około 2 GB do pobrania."
 
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "Sterownik NVIDIA ruszy po ponownym uruchomieniu"
@@ -2878,6 +2896,9 @@ msgstr[0] "Nie udało się skopiować {} pliku"
 msgstr[1] "Nie udało się skopiować {} plików"
 msgstr[2] "Nie udało się skopiować {} plików"
 
+msgid "This computer’s disk may be failing."
+msgstr "Dysk tego komputera może być uszkodzony."
+
 msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
 msgstr "Dysk tego komputera może być uszkodzony. Wcześniejsze kopie mogą nadal zawierać to, czego brakuje."
 
@@ -3036,6 +3057,9 @@ msgstr "Folder Rodzina, już bez kopii zapasowej"
 
 msgid "The copies on “{}” are damaged"
 msgstr "Kopie na „{}” są uszkodzone"
+
+msgid "Start a new backup: the damaged copies are kept."
+msgstr "Zacznij nową kopię: uszkodzone kopie zostaną zachowane."
 
 msgid "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside."
 msgstr "Zacznij nową kopię: pierwsza zrobi się od nowa, a uszkodzone zostaną na dysku, odłożone na bok."

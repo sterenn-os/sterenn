@@ -1059,6 +1059,9 @@ msgstr "Ainda não configurado."
 msgid "The backup’s settings could not be read."
 msgstr "Configurações do backup ilegíveis."
 
+msgid "Set it up again: the copies on the drive are kept."
+msgstr "Configure de novo: as cópias no disco são mantidas."
+
 msgid "Set it up again with the same drive and password: the copies already on it are kept."
 msgstr "Configure de novo com o mesmo disco e a mesma senha: as cópias que já estão nele são mantidas."
 
@@ -1510,13 +1513,29 @@ msgstr "Versão de {}"
 msgid "Later"
 msgstr "Mais tarde"
 
-msgid "and {} other"
-msgid_plural "and {} others"
-msgstr[0] "e mais {}"
-msgstr[1] "e mais {}"
-
 msgid "Also: {}"
 msgstr "Também: {}"
+
+msgid "See the backup"
+msgstr "Ver o backup"
+
+msgid "See updates"
+msgstr "Ver atualizações"
+
+msgid "See the driver"
+msgstr "Ver o driver"
+
+msgid "See the disks"
+msgstr "Ver os discos"
+
+msgid "See the tablet"
+msgstr "Ver a mesa"
+
+msgid "Asks for {}’s password."
+msgstr "Pede a senha de {}."
+
+msgid "Asks for the password of a parent or an administrator."
+msgstr "Pede a senha de um responsável ou de um administrador."
 
 msgid "Your files are not protected yet"
 msgstr "Seus arquivos ainda não estão protegidos"
@@ -1543,12 +1562,12 @@ msgid "Open Update to see why."
 msgstr "Abra Atualizar para saber por quê."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Um aplicativo do Sterenn OS foi removido"
+msgstr "Falta um aplicativo do Sterenn OS"
 
 msgid "{} app that comes with Sterenn OS was removed"
 msgid_plural "{} apps that come with Sterenn OS were removed"
-msgstr[0] "{} aplicativo do Sterenn OS foi removido"
-msgstr[1] "{} aplicativos do Sterenn OS foram removidos"
+msgstr[0] "Falta {} aplicativo do Sterenn OS"
+msgstr[1] "Faltam {} aplicativos do Sterenn OS"
 
 msgid "Repair puts them back in one click."
 msgstr "Reparar os traz de volta com um clique."
@@ -1559,8 +1578,8 @@ msgstr "Reparar o traz de volta com um clique."
 msgid "NVIDIA’s driver waits for your OK"
 msgstr "O driver da NVIDIA aguarda sua permissão"
 
-msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Permita uma vez e siga a tela azul na próxima reinicialização."
+msgid "Allow it once, then restart the computer."
+msgstr "Permita uma vez e reinicie o computador."
 
 msgid "A disk did not open at startup"
 msgstr "Um disco não abriu na inicialização"
@@ -1799,7 +1818,7 @@ msgid "NVIDIA’s own driver is available"
 msgstr "O driver da NVIDIA está disponível"
 
 msgid "Faster for games and 3D. About 2 GB to download."
-msgstr "Mais rápido em jogos e 3D. Cerca de 2 GB para baixar."
+msgstr "Jogos e 3D mais rápidos. Cerca de 2 GB a baixar."
 
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "O driver da NVIDIA inicia na próxima reinicialização"
@@ -2255,7 +2274,7 @@ msgid "Not recognized: a driver may help."
 msgstr "Não reconhecida: um driver pode ajudar."
 
 msgid "A drawing tablet is not recognized"
-msgstr "Uma mesa digitalizadora não foi reconhecida"
+msgstr "Mesa digitalizadora não reconhecida"
 
 msgid "OpenTabletDriver may know it."
 msgstr "O OpenTabletDriver talvez a conheça."
@@ -2880,6 +2899,9 @@ msgid_plural "{} files could not be copied"
 msgstr[0] "Não foi possível copiar {} arquivo"
 msgstr[1] "Não foi possível copiar {} arquivos"
 
+msgid "This computer’s disk may be failing."
+msgstr "O disco deste computador pode estar com defeito."
+
 msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
 msgstr "O disco deste computador pode estar com defeito. Cópias anteriores talvez ainda tenham o que falta."
 
@@ -3038,6 +3060,9 @@ msgstr "A pasta Família, que não está mais no backup"
 
 msgid "The copies on “{}” are damaged"
 msgstr "As cópias em “{}” estão danificadas"
+
+msgid "Start a new backup: the damaged copies are kept."
+msgstr "Comece um novo backup: as cópias danificadas são mantidas."
 
 msgid "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside."
 msgstr "Comece um novo backup: uma primeira cópia é feita de novo, e as cópias danificadas ficam no disco, separadas."

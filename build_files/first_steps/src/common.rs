@@ -148,7 +148,8 @@ pub fn padlock_drawn() -> bool {
 
 /// A control that asks for an administrator's password: a padlock in
 /// front of it on an account that is not one (the tool's header says whose
-/// password, tools_view.rs). The control alone for an administrator
+/// password, tools_view.rs, or its warning's card, overview_status.rs). The
+/// control alone for an administrator
 pub fn admin_only<'a, M: 'static>(control: Element<'a, M>) -> Element<'a, M> {
     if crate::system::is_admin() {
         return control;

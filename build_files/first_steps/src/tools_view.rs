@@ -310,11 +310,10 @@ impl App {
         if system::is_admin() {
             return None;
         }
-        let text = match system::admin_names() {
-            [name] => fill(tr("A padlock marks what asks for {}’s password."), name),
-            _ => tr("A padlock marks what asks for the password of a parent or an administrator.")
-                .to_owned(),
-        };
+        let text = system::whose_password(
+            tr("A padlock marks what asks for {}’s password."),
+            tr("A padlock marks what asks for the password of a parent or an administrator."),
+        );
         Some(
             widget::row::with_capacity(2)
                 .spacing(theme::spacing().space_xxs)

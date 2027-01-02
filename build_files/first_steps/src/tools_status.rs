@@ -1,6 +1,6 @@
 // Control Center: what each row of the themes' pages says, and what needs
-// attention, in plain words, for the card at
-// the top of The essentials (overview_status.rs, tools_menu.rs): one alert
+// attention, in plain words, for the card at the top of The essentials and
+// of the tiles (overview_status.rs, tools_menu.rs, tools_tiles.rs): one alert
 // for each row that warns, the most urgent first, each with the button
 // that deals with it. The pages that know say it: overview.rs for the
 // backups and the disk space, Update for the system and the devices,
@@ -25,7 +25,7 @@ pub const TEXTS: &[&str] = &[
     "A drawing tablet is not recognized",
     "OpenTabletDriver may know it.",
     "NVIDIA’s driver waits for your OK",
-    "Allow it once, then follow the blue screen at the next restart.",
+    "Allow it once, then restart the computer.",
     "A disk did not open at startup",
     "Other disks tells which one, and why.",
 ];
@@ -210,7 +210,7 @@ fn offer(tool: Tool, title: &str) -> Alert {
             _ => tr(tool.title()),
         }
         .to_owned(),
-        button: "Open",
+        button: overview::see(tool),
         action: overview::Message::Go(tool),
         offer: true,
     }
@@ -234,7 +234,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
         tool,
         title,
         caption: tr(caption).to_owned(),
-        button: "Open",
+        button: overview::see(tool),
         action: overview::Message::Go(tool),
         offer: false,
     };
@@ -265,7 +265,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                             tool,
                             title: title.to_owned(),
                             caption,
-                            button: "Open",
+                            button: overview::see(tool),
                             action: overview::Message::Go(tool),
                             offer: false,
                         },
@@ -309,7 +309,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
             2,
             open(
                 tr("NVIDIA’s driver waits for your OK").to_owned(),
-                "Allow it once, then follow the blue screen at the next restart.",
+                "Allow it once, then restart the computer.",
             ),
         )),
         Tool::Disks => Some((
@@ -350,7 +350,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                         "Repair puts them back in one click."
                     })
                     .to_owned(),
-                    button: "Repair",
+                    button: overview::see(tool),
                     action: overview::Message::Go(tool),
                     offer: false,
                 },
@@ -588,12 +588,8 @@ mod tests {
             ),
             alert_for(Tool::Update, "Its tile", known()),
         ];
-        for (_, alert) in alerts {
-            assert!(
-                overview::ALERT_BUTTONS.contains(&alert.button),
-                "{}",
-                alert.button
-            );
+        for button in alerts.map(|(_, alert)| alert.button) {
+            assert!(overview::button_named(button).is_some(), "{button}");
         }
     }
 }

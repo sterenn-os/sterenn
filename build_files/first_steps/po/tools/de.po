@@ -1059,6 +1059,9 @@ msgstr "Noch nicht eingerichtet."
 msgid "The backup’s settings could not be read."
 msgstr "Sicherungseinstellungen nicht lesbar."
 
+msgid "Set it up again: the copies on the drive are kept."
+msgstr "Richten Sie sie neu ein: Die Kopien auf dem Laufwerk bleiben erhalten."
+
 msgid "Set it up again with the same drive and password: the copies already on it are kept."
 msgstr "Richten Sie sie mit demselben Laufwerk und Passwort neu ein: Die Kopien darauf bleiben erhalten."
 
@@ -1510,13 +1513,29 @@ msgstr "Version vom {}"
 msgid "Later"
 msgstr "Später"
 
-msgid "and {} other"
-msgid_plural "and {} others"
-msgstr[0] "und {} weiterer Punkt"
-msgstr[1] "und {} weitere Punkte"
-
 msgid "Also: {}"
 msgstr "Außerdem: {}"
+
+msgid "See the backup"
+msgstr "Sicherung ansehen"
+
+msgid "See updates"
+msgstr "Updates ansehen"
+
+msgid "See the driver"
+msgstr "Treiber ansehen"
+
+msgid "See the disks"
+msgstr "Laufwerke ansehen"
+
+msgid "See the tablet"
+msgstr "Tablett ansehen"
+
+msgid "Asks for {}’s password."
+msgstr "Fragt nach dem Passwort von {}."
+
+msgid "Asks for the password of a parent or an administrator."
+msgstr "Fragt nach dem Passwort eines Elternteils oder Administrators."
 
 msgid "Your files are not protected yet"
 msgstr "Ihre Dateien sind noch nicht geschützt"
@@ -1543,12 +1562,12 @@ msgid "Open Update to see why."
 msgstr "Öffnen Sie Aktualisieren, um den Grund zu sehen."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Eine App von Sterenn OS wurde entfernt"
+msgstr "Eine App von Sterenn OS fehlt"
 
 msgid "{} app that comes with Sterenn OS was removed"
 msgid_plural "{} apps that come with Sterenn OS were removed"
-msgstr[0] "{} App von Sterenn OS wurde entfernt"
-msgstr[1] "{} Apps von Sterenn OS wurden entfernt"
+msgstr[0] "{} App von Sterenn OS fehlt"
+msgstr[1] "{} Apps von Sterenn OS fehlen"
 
 msgid "Repair puts them back in one click."
 msgstr "Reparieren holt sie mit einem Klick zurück."
@@ -1559,11 +1578,11 @@ msgstr "Reparieren holt sie mit einem Klick zurück."
 msgid "NVIDIA’s driver waits for your OK"
 msgstr "Der NVIDIA-Treiber wartet auf Ihr OK"
 
-msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Erlauben, dann beim Neustart am blauen Bildschirm bestätigen."
+msgid "Allow it once, then restart the computer."
+msgstr "Einmal erlauben, dann den Computer neu starten."
 
 msgid "A disk did not open at startup"
-msgstr "Ein Laufwerk wurde beim Start nicht geöffnet"
+msgstr "Laufwerk beim Start nicht geöffnet"
 
 msgid "Other disks tells which one, and why."
 msgstr "Weitere Laufwerke zeigt, welches und warum."
@@ -1799,7 +1818,7 @@ msgid "NVIDIA’s own driver is available"
 msgstr "Der Treiber von NVIDIA ist verfügbar"
 
 msgid "Faster for games and 3D. About 2 GB to download."
-msgstr "Schneller bei Spielen und 3D. Etwa 2 GB zum Laden."
+msgstr "Schnellere Spiele und 3D. Etwa 2 GB zu laden."
 
 msgid "NVIDIA’s driver starts at the next restart"
 msgstr "Der NVIDIA-Treiber startet beim nächsten Neustart"
@@ -2880,11 +2899,14 @@ msgid_plural "{} files could not be copied"
 msgstr[0] "{} Datei konnte nicht kopiert werden"
 msgstr[1] "{} Dateien konnten nicht kopiert werden"
 
+msgid "This computer’s disk may be failing."
+msgstr "Die Festplatte dieses Computers ist vielleicht defekt."
+
 msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
 msgstr "Die Festplatte dieses Computers ist vielleicht defekt. In früheren Kopien ist möglicherweise noch, was fehlt."
 
 msgid "{} left on “{}”: free up room on it, or choose a bigger drive."
-msgstr "Nur noch {} frei auf „{}“: Schaffen Sie dort Platz oder wählen Sie ein größeres Laufwerk."
+msgstr "Nur noch {} frei auf „{}“: Platz schaffen oder ein größeres Laufwerk wählen."
 
 msgid "The backup drive is full."
 msgstr "Das Sicherungslaufwerk ist voll."
@@ -3038,6 +3060,9 @@ msgstr "Der Ordner „Familie“, nicht mehr gesichert"
 
 msgid "The copies on “{}” are damaged"
 msgstr "Die Kopien auf „{}“ sind beschädigt"
+
+msgid "Start a new backup: the damaged copies are kept."
+msgstr "Beginnen Sie eine neue Sicherung: Die beschädigten Kopien bleiben erhalten."
 
 msgid "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside."
 msgstr "Beginnen Sie eine neue Sicherung: Eine erste Kopie wird neu gemacht, und die beschädigten Kopien bleiben beiseitegelegt auf dem Laufwerk."

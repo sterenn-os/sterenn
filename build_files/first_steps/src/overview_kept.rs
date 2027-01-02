@@ -63,9 +63,7 @@ impl KeptAlert {
     /// None: a tool or a button of another version
     fn alert(self) -> Option<(u8, Alert)> {
         let tool = tool_named(&self.tool)?;
-        let button = status::BUTTONS
-            .iter()
-            .find(|button| **button == self.button)?;
+        let button = status::button_named(&self.button)?;
         let action = if self.backups {
             Message::Backups
         } else {
@@ -254,7 +252,10 @@ mod tests {
             offer: false,
         };
         let alerts = [
-            (5, alert(Tool::Backup, "Set up", Message::Backups)),
+            (
+                5,
+                alert(Tool::Backup, "Set up the backup", Message::Backups),
+            ),
             (6, alert(Tool::Update, "Open", Message::Go(Tool::Update))),
             (
                 8,

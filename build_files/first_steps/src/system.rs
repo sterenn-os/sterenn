@@ -455,6 +455,15 @@ pub fn admin_names() -> &'static [String] {
     NAMES.get_or_init(admins)
 }
 
+/// What says whose password is asked for: `named` with the administrator's
+/// name in place of "{}" when there is only one, else `anyones`
+pub fn whose_password(named: &str, anyones: &str) -> String {
+    match admin_names() {
+        [name] => crate::i18n::fill(named, name),
+        _ => anyones.to_owned(),
+    }
+}
+
 /// Asked each time (admin_names keeps the first answer)
 fn admins() -> Vec<String> {
     // wheel:x:10:marie,paul

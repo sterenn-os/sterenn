@@ -348,7 +348,14 @@ impl App {
             .iter()
             .filter(|(_, summary)| matches!(summary, Summary::Warns(_)))
             .count();
-        verdict((!pending && read).then_some(here + elsewhere))
+        if pending || !read {
+            return dim_caption(tr("Checking…")).into();
+        }
+        match here + elsewhere {
+            0 => dim_caption(tr("All is well: nothing to do for now.")).into(),
+            1 => warning(crate::style::caption(tr("One thing needs your attention.")).into()),
+            count => warning(crate::style::caption(things(count)).into()),
+        }
     }
 
     /// The card above the rows: apps being installed, wherever the person
@@ -364,20 +371,32 @@ impl App {
             let card = overview::working_card(Tool::Apps, caption).map(Message::Overview);
             return Some((card, false));
         }
-        if let Some(first) = elsewhere?.first() {
-            let suggested = first.suggested(warns);
-            let card = self.overview.alert_view(elsewhere?, suggested)?;
-            return Some((card.map(Message::Overview), suggested));
-        }
-        let (held, said) = self
-            .overview
-            .held()
-            .filter(|(tool, _)| !Section::Essentials.tools().contains(tool))?;
-        let alert = self.alerts(&[(held, self.tile(held))]).into_iter().next()?;
-        Some((
-            overview::held_card(&alert, said).map(Message::Overview),
-            false,
-        ))
+        let suggested = elsewhere?
+            .first()
+            .is_some_and(|first| first.suggested(warns));
+        let card = self.alert_card(elsewhere?, suggested, |tool| {
+            !Section::Essentials.tools().contains(&tool)
+        })?;
+        Some((card, suggested))
+    }
+
+    /// The card of the most urgent of the `alerts` of some tools, else of
+    /// the one just put aside `among` them
+    pub(super) fn alert_card(
+        &self,
+        alerts: &[Alert],
+        suggested: bool,
+        among: impl Fn(Tool) -> bool,
+    ) -> Option<Element<'_, Message>> {
+        let narrow = self.tiles.narrow();
+        let card = if alerts.is_empty() {
+            let (held, said) = self.overview.held().filter(|(tool, _)| among(*tool))?;
+            let alert = self.alerts(&[(held, self.tile(held))]).into_iter().next()?;
+            overview::held_card(&alert, said, narrow)
+        } else {
+            self.overview.alert_view(alerts, suggested, narrow)?
+        };
+        Some(card.map(Message::Overview))
     }
 
     /// A tool's row: its round symbol, its title over what it says (in the
@@ -503,18 +522,8 @@ impl App {
 }
 
 /// How many alerts ask for something (an offer does not)
-pub(super) fn warnings(alerts: &[Alert]) -> usize {
+fn warnings(alerts: &[Alert]) -> usize {
     alerts.iter().filter(|alert| !alert.offer).count()
-}
-
-/// All is well, or how many things need attention (None: not known yet)
-pub(super) fn verdict<'a>(count: Option<usize>) -> Element<'a, Message> {
-    match count {
-        None => dim_caption(tr("Checking…")).into(),
-        Some(0) => dim_caption(tr("All is well: nothing to do for now.")).into(),
-        Some(1) => warning(crate::style::caption(tr("One thing needs your attention.")).into()),
-        Some(count) => warning(crate::style::caption(things(count)).into()),
-    }
 }
 
 /// "3 things need your attention."

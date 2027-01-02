@@ -97,7 +97,7 @@ for path in sorted(SRC.glob("*.rs")):
         fail(path, source, match.start(), "a row starts with a symbol (style::icon_disc), not a launcher's icon")
     for match in re.finditer(r"\btext::title[14]\(", source):
         fail(path, source, match.start(), "titles: title2 (a tour's page), title3 (a page header)")
-    if name != "style.rs" and name not in CENTERED and name not in FIGURES:
+    if name != "style_header.rs" and name not in CENTERED and name not in FIGURES:
         for match in re.finditer(r"\btext::title3\(", source):
             fail(path, source, match.start(), "a page's title goes through style::page_header")
     # One size of small text in every window (style::caption, 13 px). The
