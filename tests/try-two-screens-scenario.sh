@@ -37,6 +37,7 @@ vm 'journalctl -b --no-pager -o short-monotonic -g i18n | head -n 20' || true
 echo "== crash of the language screen's compositor"
 vm 'coredumpctl list --no-pager; coredumpctl info -1 --no-pager cosmic-comp | grep -vE "Module |^ *$" | cut -c1-230 | head -n 70' || true
 
+if [[ "${SCENARIO}" == installer ]]; then
 echo "== the key that keeps the log"
 vm 'lsblk -o NAME,FSTYPE,LABEL,MOUNTPOINTS'
 vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || echo "key not opened by itself"
@@ -59,14 +60,15 @@ heads password; monitor "sendkey ret"; sleep 10; heads journal
 vm "systemctl is-active sterenn-journal.service" || echo "::error::journal.sh failed"
 # closing the terminal stops nothing
 vm "pkill -x cosmic-term"; sleep 3; vm "systemctl is-active sterenn-journal.service" || echo "::error::journal.sh stopped with the terminal"
+fi
 
 crashes=0
 swaps() { # <times> <label>
     local i x
     for i in $(seq "$1"); do
         was="$(comp)"
-        for x in -1920 1920; do
-            as_user "timeout 20 cosmic-randr mode --pos-x ${x} --pos-y 0 --refresh ${RATE} ${SECOND} ${SIZE}" \
+        for x in "${CHANGES[@]}"; do
+            as_user "timeout 20 cosmic-randr mode ${x}" \
                 || { [[ "$(comp)" != "${was}" ]] || alive || { stuck "$2"; return 1; }; echo "randr refused (${i}, ${x})"; }
             monitor "mouse_move $(( (RANDOM % 400) - 200 )) $(( (RANDOM % 300) - 150 ))"
         done
@@ -90,7 +92,13 @@ line="$(awk -v s="${SECOND}" '$1 == s { on = 1 } on && /\(current\)/ { print; ex
 SIZE="$(grep -oE '[0-9]+x[0-9]+' <<< "${line}" | head -n 1 | tr x ' ' || true)"
 RATE="$(grep -oE '[0-9]+\.[0-9]+' <<< "${line}" | head -n 1 || true)"
 echo "second screen: '${SECOND}' '${SIZE}' '${RATE}'"
-[[ -n "${SECOND}" && -n "${SIZE}" && -n "${RATE}" ]] || fail "No second screen"
+if [[ "${SCENARIO}" == resize ]]; then
+    CHANGES=("--refresh 59.870 Virtual-1 1280 768" "--refresh 59.885 Virtual-1 1920 1200"
+        "--refresh 60.004 Virtual-1 1024 768" "--refresh 60.000 Virtual-1 1920 1080")
+else
+    [[ -n "${SECOND}" && -n "${SIZE}" && -n "${RATE}" ]] || fail "No second screen"
+    CHANGES=("--pos-x -1920 --pos-y 0 --refresh ${RATE} ${SECOND} ${SIZE}" "--pos-x 1920 --pos-y 0 --refresh ${RATE} ${SECOND} ${SIZE}")
+fi
 
 open_settings() { vm "systemd-run --user --machine=liveuser@.host --collect --quiet -E WAYLAND_DISPLAY=${wl} cosmic-settings displays"; sleep 15; }
 open_installer() { # from the launcher, as a person without a mouse would
@@ -109,9 +117,9 @@ open_installer() { # from the launcher, as a person without a mouse would
 
 ok=0
 case "${SCENARIO}" in
-    swap)
+    swap|resize)
         open_settings; heads settings
-        swaps 60 swap || ok=1
+        swaps 60 "${SCENARIO}" || ok=1
         ;;
     installer)
         open_installer
@@ -128,12 +136,15 @@ case "${SCENARIO}" in
         ;;
 esac
 sleep 7
+echo "== every crash"
+vm 'rpm -q mesa-dri-drivers cosmic-comp kernel; coredumpctl list --no-pager' || true
+vm 'for p in $(coredumpctl list --no-legend --no-pager COREDUMP_COMM=cosmic-comp | grep -oE "[0-9]+ +1000 " | cut -d" " -f1); do coredumpctl info --no-pager $p | grep -E "Timestamp|#[0-4] " | head -n 6; done' || true
 echo "== kernel and compositor messages"
 vm 'journalctl -b --no-pager -o short-monotonic -p warning | grep -iE "cosmic-comp|drm|kernel" | tail -n 60' || true
 echo "== what the key holds"
 vm "ls -lR ${key}; cat ${key}/essai-1/debut.txt; head -n 40 ${key}/essai-1/ecrans.txt; tail -n 12 ${key}/essai-1/etat.txt" || true
 # The probe: a stopped compositor must leave its trace on the key
-if (( ok == 0 )); then
+if (( ok == 0 )) && [[ "${SCENARIO}" == installer ]]; then
     vm 'kill -STOP $(pgrep -u liveuser -x cosmic-comp)'; sleep 25
     vm "head -n 25 ${key}/essai-1/blocage.txt; tail -n 5 ${key}/essai-1/journal.txt" || true
     monitor "quit" || true; sleep 2
