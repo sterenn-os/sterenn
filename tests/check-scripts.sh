@@ -293,14 +293,16 @@ stub cosmic-comp '"$@" & wait; exec /usr/bin/sleep 5'
 stub start-cosmic 'echo "desktop in ${LANG}" >> "${LOG}"'
 stub systemctl
 stub dbus-update-activation-environment
-live_start() { # name, the screen's program, the desktop's language, what is said
+stub systemd-cat 'exec cat > "${T}/live-journal"'
+live_start() { # name, the screen's program, the desktop's language, what the journal says
     rm -rf "${T}/live-home"
     stub sterenn-tour "$2"
     run HOME="${T}/live-home" timeout 3 bash "${T}/live-start"
+    # Nothing on the console, which shows before the desktop
     # (this machine may not have the language)
-    output="$(grep -v "setlocale" <<< "${output}" || true)"
-    { [[ "${status}" == 0 && "${output}" == "$4" ]] && logged "sterenn-tour --live-start" \
-        && logged "desktop in $3"; } && ok || fail "live-start, $1: ${status} ${output} ($(cat "${LOG}"))"
+    said="$(grep -v "setlocale" "${T}/live-journal" || true)"
+    { [[ "${status}" == 0 && -z "${output}" && "${said}" == "$4" ]] && logged "sterenn-tour --live-start" \
+        && logged "desktop in $3"; } && ok || fail "live-start, $1: ${status} ${output} ${said} ($(cat "${LOG}"))"
 }
 keeps='mkdir -p "${HOME}/.config/sterenn"; echo fr_CH.UTF-8 > "${HOME}/.config/sterenn/live-language"'
 live_start "a language chosen" "${keeps}" fr_CH.UTF-8 ""
