@@ -7,6 +7,9 @@
 // new namespace, no tracing of another process, none of the kernel's
 // riskier calls. Under systemd it runs as a unit of its own in the
 // account's session, with a ceiling on memory, processes and time.
+// Without a filter for the processor, there is no video tool.
+
+#![cfg_attr(not(target_arch = "x86_64"), allow(dead_code))]
 
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -531,6 +534,7 @@ mod tests {
 
     /// A look at a page starts two runs side by side: both get the whole
     /// filter, the first time too
+    #[cfg(target_arch = "x86_64")]
     #[test]
     fn runs_side_by_side_get_the_same_filter() {
         let folder = std::env::temp_dir().join(format!("sterenn-filter-{}", std::process::id()));

@@ -793,6 +793,10 @@ mod tests {
 
     /// Offered to the adult Homebrew belongs to, never to a child
     #[test]
+    #[cfg_attr(
+        not(target_arch = "x86_64"),
+        ignore = "the assistant is for x86_64 only"
+    )]
     fn never_offered_to_a_child() {
         let host = sterenn_core::host::Host::new("ai-offered");
         host.set_env("USER", "lea");

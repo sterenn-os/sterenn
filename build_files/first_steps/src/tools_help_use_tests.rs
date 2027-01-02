@@ -213,6 +213,10 @@ fn a_strong_computer(host: &Host) {
 /// The AI assistant, from the choice of a model to its removal. Its setup
 /// goes on beside the window, which reads how far it is
 #[test]
+#[cfg_attr(
+    not(target_arch = "x86_64"),
+    ignore = "the assistant is for x86_64 only"
+)]
 fn an_assistant_is_set_up_and_removed() {
     let test = "help_use_tests::an_assistant_is_set_up_and_removed";
     on_a_new_account(test, |host| {

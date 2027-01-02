@@ -975,6 +975,7 @@ mod tests {
     }
 }
 
-#[cfg(test)]
+// (the sandbox's filter is for this processor only)
+#[cfg(all(test, target_arch = "x86_64"))]
 #[path = "downloads_video_tests.rs"]
 mod use_tests;
