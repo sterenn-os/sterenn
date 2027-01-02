@@ -1,4 +1,4 @@
-# Trial, on this branch only, removed once read (3): the live session with two
+# Trial, on this branch only, removed once read (4): the live session with two
 # screens, the installer opened and the screens swapped.
 name: Try two screens in the live session
 
@@ -24,11 +24,7 @@ jobs:
       matrix:
         scenario: [swap, both]
         card: [virtio-vga-gl]
-        display: [sdl, egl]
-        include:
-          - scenario: installer
-            card: virtio-vga
-            display: none
+        display: [sdl, egl, gtk]
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -52,7 +48,7 @@ jobs:
       - name: Install ISO tools and QEMU's 3D
         run: |
           .github/scripts/apt-install.sh --no-install-recommends xorriso mtools dosfstools fdisk ntfs-3g sbsigntool \
-              qemu-system-modules-opengl qemu-system-gui libsdl2-2.0-0 xvfb imagemagick libgl1-mesa-dri libegl-mesa0
+              qemu-system-modules-opengl qemu-system-gui libsdl2-2.0-0 xvfb imagemagick libgl1-mesa-dri libegl-mesa0 libegl1 libgles2 libgl1 libglx-mesa0
 
       - name: Start the live session
         env:
@@ -81,8 +77,8 @@ jobs:
           PY
           if [[ "${CARD}" != virtio-vga ]]; then
               Xvfb :99 -screen 0 1920x1200x24 >/dev/null 2>&1 &
-              if [[ "${HOST_DISPLAY}" == sdl ]]; then
-                  export DISPLAY=:99 VM_DISPLAY="sdl,gl=on"
+              if [[ "${HOST_DISPLAY}" != egl ]]; then
+                  export DISPLAY=:99 VM_DISPLAY="${HOST_DISPLAY},gl=on"
               else
                   sudo modprobe vgem || { sudo apt-get install -y "linux-modules-extra-$(uname -r)" && sudo modprobe vgem; }
                   ls -l /dev/dri; sudo chmod a+rw /dev/dri/*
