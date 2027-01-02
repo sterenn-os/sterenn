@@ -50,7 +50,7 @@ journalctl -b -f -n all --no-pager -o short-monotonic > "${out}/journal.txt" 2>&
 
 # La mémoire libre, et la clé de l'ISO répond-elle ? À part : une lecture sur une
 # clé perdue ne rend pas la main
-live="$(findmnt -no SOURCE /run/initramfs/live)"
+live="$(findmnt -no SOURCE /run/initramfs/live)" || live=/dev/disk/by-label/Sterenn_OS
 while sleep 5; do
     read -r up _ < /proc/uptime
     read -r free < <(grep MemAvailable /proc/meminfo)

@@ -42,7 +42,23 @@ vm 'lsblk -o NAME,FSTYPE,LABEL,MOUNTPOINTS'
 vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || echo "key not opened by itself"
 vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait udisksctl mount -b /dev/disk/by-label/JOURNAL" || true
 key="$(vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || true)"; echo "key: ${key}"
-vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait bash -c \"(sleep 5; echo) | script -qec 'sudo bash /run/media/liveuser/*/journal.sh' /dev/null\"" || echo "::error::journal.sh failed"
+open_terminal() { vm "systemd-run --user --machine=liveuser@.host --collect --quiet -E WAYLAND_DISPLAY=${wl} cosmic-term"; sleep 12; }
+type_fr() { # as a person types, on a French keyboard
+    local i c k
+    for (( i = 0; i < ${#1}; i++ )); do
+        c="${1:i:1}"
+        case "$c" in
+            a) k=q ;; m) k=semicolon ;; ' ') k=spc ;; /) k=shift-dot ;; '*') k=backslash ;; .) k=shift-comma ;; *) k="$c" ;;
+        esac
+        monitor "sendkey $k"; sleep 0.25
+    done
+}
+open_terminal
+type_fr "sudo bash /run/media/liveuser/*/journal.sh"; monitor "sendkey ret"; sleep 5
+heads password; monitor "sendkey ret"; sleep 10; heads journal
+vm "systemctl is-active sterenn-journal.service" || echo "::error::journal.sh failed"
+# closing the terminal stops nothing
+vm "pkill -x cosmic-term"; sleep 3; vm "systemctl is-active sterenn-journal.service" || echo "::error::journal.sh stopped with the terminal"
 
 crashes=0
 swaps() { # <times> <label>
