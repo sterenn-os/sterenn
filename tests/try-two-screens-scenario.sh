@@ -1,0 +1,93 @@
+# Two screens, sourced at the end of the cut install test
+user_env="XDG_RUNTIME_DIR=/run/user/$(vm 'id -u liveuser')"
+wl="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel | head -n 1)/environ | sed -n 's/^WAYLAND_DISPLAY=//p'")"
+as_user() { vm "runuser -u liveuser -- env ${user_env} WAYLAND_DISPLAY=${wl} $*"; }
+heads() { # both screens as pictures
+    for h in 0 1; do
+        monitor "screendump ${OUT}/$1-$h.ppm video0 $h"; sleep 2
+        python3 -c "from PIL import Image; import sys; Image.open(sys.argv[1]).convert('RGB').resize((960,540)).save(sys.argv[2], quality=45)" \
+            "${OUT}/$1-$h.ppm" "${OUT}/$1-$h.jpg" || true
+    done
+}
+alive() { as_user "timeout 15 cosmic-randr list" >/dev/null 2>&1; }
+stuck() {
+    echo "::error::STUCK: $*"
+    vm 'p=$(pgrep -u liveuser -x cosmic-comp | head -n 1); for t in /proc/$p/task/*; do echo "-- ${t##*/} $(cat $t/comm) $(grep State $t/status) $(cat $t/wchan)"; cat $t/syscall $t/stack; done' || echo "no SSH either"
+    vm 'journalctl -b --no-pager -o short-monotonic | tail -n 150' || true
+    heads "stuck-$1"
+}
+echo "== screens"
+as_user "cosmic-randr list" || true
+vm 'for c in /sys/class/drm/card*-*; do echo "$c $(cat $c/status) $(head -n1 $c/modes)"; done; uname -r; cat /proc/cmdline; systemd-analyze; systemd-analyze blame | head -n 15; du -h /usr/lib/modules/*/initramfs.img' || true
+heads start
+echo "== what the console shows before the desktop"
+vm 'fold -w "$(stty size -F /dev/tty1 | cut -d" " -f2)" /dev/vcs1 | grep -v "^ *$"' || true
+vm 'journalctl -b --no-pager -o short-monotonic -g i18n | head -n 20' || true
+
+echo "== the key that keeps the log"
+vm 'lsblk -o NAME,FSTYPE,LABEL,MOUNTPOINTS'
+vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || echo "key not opened by itself"
+as_user "systemd-run --user --quiet --pipe --wait udisksctl mount -b /dev/disk/by-label/JOURNAL" || true
+key="$(vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || true)"; echo "key: ${key}"
+as_user "systemd-run --user --quiet --pipe --wait sudo -n bash ${key}/journal.sh" || echo "::error::journal.sh failed"
+
+swaps() { # <times> <label>
+    local i x
+    for i in $(seq "$1"); do
+        for x in -1920 1920; do
+            as_user "timeout 20 cosmic-randr mode --pos-x ${x} --pos-y 0 --refresh ${RATE} ${SECOND} ${SIZE}" \
+                || { alive || { stuck "$2"; return 1; }; echo "randr refused (${i}, ${x})"; }
+            monitor "mouse_move $(( (RANDOM % 400) - 200 )) $(( (RANDOM % 300) - 150 ))"
+        done
+        alive || { stuck "$2"; return 1; }
+    done
+    echo "== $2: $1 swaps and back, the desktop answers"
+}
+list="$(as_user "cosmic-randr list" | sed 's/\x1b\[[0-9;]*m//g' || true)"
+SECOND="$(grep -oE '^[A-Za-z]+-[0-9A-Za-z-]+ ' <<< "${list}" | sed -n 2p | tr -d ' ' || true)"
+line="$(awk -v s="${SECOND}" '$1 == s { on = 1 } on && /\(current\)/ { print; exit }' <<< "${list}")"
+SIZE="$(grep -oE '[0-9]+x[0-9]+' <<< "${line}" | head -n 1 | tr x ' ' || true)"
+RATE="$(grep -oE '[0-9]+\.[0-9]+' <<< "${line}" | head -n 1 || true)"
+echo "second screen: '${SECOND}' '${SIZE}' '${RATE}'"
+[[ -n "${SECOND}" && -n "${SIZE}" && -n "${RATE}" ]] || fail "No second screen"
+
+open_settings() { as_user "systemd-run --user --collect --quiet -E WAYLAND_DISPLAY=${wl} cosmic-settings displays"; sleep 15; }
+open_installer() { as_user "systemd-run --user --collect --quiet -E WAYLAND_DISPLAY=${wl} gtk-launch liveinst"; }
+
+ok=0
+case "${SCENARIO}" in
+    swap)
+        open_settings; heads settings
+        swaps 60 swap || ok=1
+        ;;
+    installer)
+        open_installer
+        for i in $(seq 24); do sleep 10; alive || { stuck installer; ok=1; break; }; done
+        heads installer
+        vm 'pgrep -af "anaconda|liveinst" | cut -c1-150; tail -n 15 /tmp/anaconda.log' || true
+        ;;
+    both)
+        open_settings
+        open_installer
+        swaps 60 both || ok=1
+        heads both
+        vm 'pgrep -af "anaconda|liveinst" | cut -c1-150' || true
+        ;;
+esac
+sleep 7
+echo "== kernel and compositor messages"
+vm 'journalctl -b --no-pager -o short-monotonic -p warning | grep -iE "cosmic-comp|drm|kernel" | tail -n 60' || true
+echo "== what the key holds"
+vm "ls -lR ${key}; cat ${key}/essai-1/debut.txt; head -n 40 ${key}/essai-1/ecrans.txt; head -n 40 ${key}/essai-1/blocage.txt" || true
+# The probe: a stopped compositor must leave its trace on the key
+if (( ok == 0 )); then
+    vm 'kill -STOP $(pgrep -u liveuser -x cosmic-comp)'; sleep 25
+    vm "head -n 25 ${key}/essai-1/blocage.txt; tail -n 5 ${key}/essai-1/journal.txt" || true
+    monitor "quit" || true; sleep 2
+    echo "== after a power cut, on the key:"
+    mdir -i "${WORK}/key.img" -/ :: || true
+    mcopy -n -i "${WORK}/key.img" ::/essai-1/blocage.txt - | head -n 5 || true
+    mcopy -n -i "${WORK}/key.img" ::/essai-1/journal.txt - | tail -n 3 || true
+fi
+for f in "${OUT}"/*.jpg; do echo "== PICTURE ${f##*/}"; base64 -w 0 "$f"; echo; done
+exit "${ok}"
