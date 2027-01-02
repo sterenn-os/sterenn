@@ -1,4 +1,4 @@
-# Trial, on this branch only, removed once read (7): the live session with two
+# Trial, on this branch only, removed once read (8): the live session with two
 # screens, the installer opened and the screens swapped.
 name: Try two screens in the live session
 
@@ -23,8 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         iso: [trial, stable]
-        scenario: [swap, resize]
-        run: [1, 2, 3, 4]
+        scenario: [resize]
+        run: [1, 2, 3]
         card: [virtio-vga]
         display: [none]
     steps:
@@ -107,4 +107,4 @@ jobs:
           fi
           export VM_GPU="${CARD},id=video0,max_outputs=${OUTPUTS}" EXPECTED_VERSION=45.20261230
           bash tests/try-two-screens.sh "$(ls output/*.iso)" ghcr.io/sterenn-os/sterenn:testing "${RUNNER_TEMP}/out"
-# 7
+# 8

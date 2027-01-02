@@ -7,7 +7,8 @@ heads() { # both screens as pictures
         import -display "${DISPLAY}" -window root -resize 960x -quality 45 "${OUT}/$1.jpg" || true
         return 0
     fi
-    for h in 0 1; do
+    # QEMU stops when asked for a screen it does not have
+    for h in $(seq 0 $((OUTPUTS - 1))); do
         monitor "screendump ${OUT}/$1-$h.ppm video0 $h"; sleep 2
         python3 -c "from PIL import Image; import sys; Image.open(sys.argv[1]).convert('RGB').resize((960,540)).save(sys.argv[2], quality=45)" \
             "${OUT}/$1-$h.ppm" "${OUT}/$1-$h.jpg" || true
@@ -141,6 +142,7 @@ vm 'rpm -q mesa-dri-drivers cosmic-comp kernel; coredumpctl list --no-pager' || 
 vm 'for p in $(coredumpctl list --no-legend --no-pager COREDUMP_COMM=cosmic-comp | grep -oE "[0-9]+ +1000 " | cut -d" " -f1); do coredumpctl info --no-pager $p | grep -E "Timestamp|#[0-4] " | head -n 6; done' || true
 echo "== kernel and compositor messages"
 vm 'journalctl -b --no-pager -o short-monotonic -p warning | grep -iE "cosmic-comp|drm|kernel" | tail -n 60' || true
+key="${key:-/nothing}"
 echo "== what the key holds"
 vm "ls -lR ${key}; cat ${key}/essai-1/debut.txt; head -n 40 ${key}/essai-1/ecrans.txt; tail -n 12 ${key}/essai-1/etat.txt" || true
 # The probe: a stopped compositor must leave its trace on the key
