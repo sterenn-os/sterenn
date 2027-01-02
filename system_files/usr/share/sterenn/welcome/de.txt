@@ -4,6 +4,7 @@ Alle Befehle
 Diese Meldung ausblenden
 Tipp:
 Update bereit: Zum Installieren neu starten.
+Strg + Klick
 
 **Ein Update hat etwas kaputt gemacht?** Das **Kontrollzentrum** öffnen, dann **Aktualisieren** und **Zu dieser zurück** klicken: Die verlassene Version wird nicht wieder installiert.
 Updates werden im Hintergrund installiert. Mit `ujust update` sofort aktualisieren.

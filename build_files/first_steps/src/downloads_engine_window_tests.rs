@@ -86,6 +86,17 @@ fn keeps_the_window_s_settings() {
             [on; 4]
         );
     }
+    // The browsers' files from one of the sizes offered, never another
+    for (asked, kept) in [
+        (500_000_000_u64, 500_000_000),
+        (1, 500_000_000),
+        (LARGE, 500_000_000),
+        (1_000_000_000, 1_000_000_000),
+        (100_000_000, 100_000_000),
+    ] {
+        ask(&shared, &json!({"do": "set", "minimum": asked}));
+        assert_eq!(shared.lock().settings.minimum, kept);
+    }
     // A folder that cannot take files: said, and the one before stays
     let target = shared.lock().target();
     assert_eq!(

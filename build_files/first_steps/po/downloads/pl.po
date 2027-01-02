@@ -540,8 +540,11 @@ msgstr "Otwórz ją raz"
 msgid "Download large files here"
 msgstr "Pobieraj tu duże pliki"
 
-msgid "Over 100 MB. They resume after a cut."
-msgstr "Powyżej 100 MB. Wznawiają się po przerwie."
+msgid "They resume after a cut."
+msgstr "Wznawiają się po przerwie."
+
+msgid "Minimum size"
+msgstr "Minimalny rozmiar"
 
 msgid "Not connected"
 msgstr "Nie połączono"
@@ -558,8 +561,8 @@ msgstr "Aby działało w oknach prywatnych, zezwól na rozszerzenie na stronie R
 msgid "Private browsing too"
 msgstr "Także przeglądanie prywatne"
 
-msgid "Nothing of it stays in the list."
-msgstr "Nic z tego nie zostaje na liście."
+msgid "These downloads leave the list once finished."
+msgstr "Te pobierania znikają z listy po zakończeniu."
 
 msgid "{}, private window"
 msgstr "{}, okno prywatne"

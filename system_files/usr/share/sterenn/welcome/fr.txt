@@ -4,6 +4,7 @@ Toutes les commandes
 Masquer ce message
 Astuce :
 Mise à jour prête : redémarrez pour l’installer.
+Ctrl + clic
 
 **Une mise à jour a cassé quelque chose ?** Ouvrez le **Centre de contrôle**, puis **Mettre à jour**, et cliquez sur **Revenir à celle-ci** : la version quittée n’est pas réinstallée.
 Les mises à jour s’installent en arrière-plan. Lancez `ujust update` pour mettre à jour tout de suite.

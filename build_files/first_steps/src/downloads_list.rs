@@ -9,8 +9,10 @@ use std::path::{Path, PathBuf};
 
 /// The launcher's id, also the app's id for the parental controls
 pub const APP_ID: &str = "io.github.sterenn_os.Downloads";
-/// From this size on a file is "large": two of them at a time
+/// From this size on a file is "large": it comes in parts, and MOST_LARGE such
+/// files at a time
 pub const LARGE: u64 = 100_000_000;
+pub const MOST_LARGE: usize = 2;
 /// The links of one request to the engine, at most (the window sends more in
 /// several)
 pub const MOST_LINKS: usize = 50;
@@ -498,6 +500,17 @@ pub const PRIVATE_PART: &str = ".sterenn-private-";
 /// alone
 pub const QUALITIES: &[&str] = &["best", "1080", "720", "480", "sound"];
 
+/// "Minimum size": from which size on a browser's large file comes here. The
+/// extension offers none under LARGE
+pub const MINIMUMS: [u64; 3] = [LARGE, 500_000_000, 1_000_000_000];
+
+/// The minimum size that a request or the kept list gives, None for one that
+/// the window does not offer
+pub fn minimum_of(value: &Value) -> Option<u64> {
+    let minimum = value.get("minimum")?.as_u64()?;
+    MINIMUMS.contains(&minimum).then_some(minimum)
+}
+
 /// The engine's settings, kept with the list
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settings {
@@ -507,6 +520,8 @@ pub struct Settings {
     pub awake: bool,
     /// "Download large files here" from the browsers
     pub take: bool,
+    /// "Minimum size" of those files, one of MINIMUMS
+    pub minimum: u64,
     /// The person said yes to saving the videos of web pages (asked once)
     pub videos: bool,
     /// The person said yes to torrents (asked once), and "Also send
@@ -534,6 +549,7 @@ impl Default for Settings {
             room: false,
             awake: true,
             take: true,
+            minimum: LARGE,
             videos: false,
             torrents: false,
             send: false,
@@ -554,6 +570,7 @@ impl Settings {
             "room": self.room,
             "awake": self.awake,
             "take": self.take,
+            "minimum": self.minimum,
             "videos": self.videos,
             "torrents": self.torrents,
             "send": self.send,
@@ -580,6 +597,7 @@ impl Settings {
             room: flag("room", default.room),
             awake: flag("awake", default.awake),
             take: flag("take", default.take),
+            minimum: minimum_of(value).unwrap_or(default.minimum),
             videos: flag("videos", default.videos),
             torrents: flag("torrents", default.torrents),
             send: flag("send", default.send),

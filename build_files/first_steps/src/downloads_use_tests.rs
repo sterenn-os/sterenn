@@ -148,6 +148,49 @@ fn a_link_is_downloaded() {
     });
 }
 
+/// The browsers' files come from the size picked, while they come here
+#[test]
+fn the_browsers_minimum_size_is_picked() {
+    let test = "use_tests::the_browsers_minimum_size_is_picked";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let says = json!({
+            "settings": { "take": true, "minimum": 100_000_000 },
+            "browsers": [{ "id": "org.mozilla.firefox", "shown": true, "connected": true }],
+        });
+        let asked = engine_that_says(says, |request, says| {
+            for (key, value) in request.as_object().expect("a request") {
+                says["settings"][key] = value.clone();
+            }
+            json!({ "ok": true })
+        });
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        // (the menu is drawn by COSMIC, not here)
+        lea.window.app.select(Page::Browsers);
+        for (size, minimum) in [
+            ("500\u{a0}MB", 500_000_000),
+            ("1\u{a0}GB", 1_000_000_000),
+            ("100\u{a0}MB", 100_000_000),
+        ] {
+            lea.clicks(size);
+            let set = json!({ "do": "set", "minimum": minimum });
+            lea.until(|_| asked.lock().unwrap().last() == Some(&set));
+            lea.until(|lea| {
+                let snapshot = lea.window.app.snapshot.as_ref();
+                snapshot.is_some_and(|snapshot| snapshot.settings.minimum == minimum)
+            });
+        }
+        let greyed = |lea: &mut Person<App>| {
+            let mut all = lea.all_controls().into_iter();
+            all.any(|control| control.words == "1\u{a0}GB" && control.disabled)
+        };
+        assert!(!greyed(&mut lea));
+        assert!(lea.presses_named("Download large files here"));
+        lea.until(greyed);
+    });
+}
+
 /// A file leaves the list from its menu, then the message gives it back
 #[test]
 fn a_file_removed_comes_back() {

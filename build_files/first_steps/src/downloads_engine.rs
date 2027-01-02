@@ -43,7 +43,7 @@ use sterenn_core::downloads_list as list;
 use sterenn_core::host;
 use sterenn_core::i18n;
 
-/// A request's line, at most
+/// A request's line, or a browser's message, at most (bytes)
 const MOST_LINE: u64 = 256 * 1024;
 /// The length of a link, at most
 const MOST_LINK: usize = 8 * 1024;
@@ -479,6 +479,9 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
             }
             if let Some(take) = flag("take") {
                 engine.settings.take = take;
+            }
+            if let Some(minimum) = list::minimum_of(request) {
+                engine.settings.minimum = minimum;
             }
             if let Some(private) = flag("private") {
                 engine.settings.private = private;

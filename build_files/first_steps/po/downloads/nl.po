@@ -537,8 +537,11 @@ msgstr "Eén keer openen"
 msgid "Download large files here"
 msgstr "Grote bestanden hier downloaden"
 
-msgid "Over 100 MB. They resume after a cut."
-msgstr "Boven 100 MB. Ze gaan verder na een onderbreking."
+msgid "They resume after a cut."
+msgstr "Ze gaan verder na een onderbreking."
+
+msgid "Minimum size"
+msgstr "Minimale grootte"
 
 msgid "Not connected"
 msgstr "Niet verbonden"
@@ -555,8 +558,8 @@ msgstr "Voor privévensters: sta de extensie toe op de pagina Extensies van {}."
 msgid "Private browsing too"
 msgstr "Ook privénavigatie"
 
-msgid "Nothing of it stays in the list."
-msgstr "Er blijft niets van in de lijst."
+msgid "These downloads leave the list once finished."
+msgstr "Deze downloads verdwijnen uit de lijst zodra ze klaar zijn."
 
 msgid "{}, private window"
 msgstr "{}, privévenster"

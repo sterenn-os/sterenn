@@ -199,6 +199,7 @@ pub enum Message {
     Room(bool),
     Awake(bool),
     Take(bool),
+    Minimum(usize),
     TellStart(bool),
     TellArrival(bool),
     Folder(downloads_folder::FolderMessage),
@@ -870,6 +871,9 @@ impl App {
             Message::Room(on) => return App::ask(json!({ "do": "set", "room": on })),
             Message::Awake(on) => return App::ask(json!({ "do": "set", "awake": on })),
             Message::Take(on) => return App::ask(json!({ "do": "set", "take": on })),
+            Message::Minimum(at) => {
+                return App::ask(json!({ "do": "set", "minimum": list::MINIMUMS[at] }));
+            }
             Message::Folder(message) => return downloads_folder::update(self, message),
             Message::TellStart(on) => return App::ask(json!({ "do": "set", "tell_start": on })),
             Message::TellArrival(on) => {

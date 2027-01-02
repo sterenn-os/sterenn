@@ -323,13 +323,14 @@ pub fn browsers_page(app: &App) -> Element<'_, Message> {
                 .add(switch(
                     "Download large files here",
                     settings.take,
-                    Some("Over 100 MB. They resume after a cut."),
+                    Some("They resume after a cut."),
                     Message::Take,
                 ))
+                .add(minimum(&settings))
                 .add(switch(
                     "Private browsing too",
                     settings.private,
-                    Some("Nothing of it stays in the list."),
+                    Some("These downloads leave the list once finished."),
                     Message::Private,
                 ))
                 .add_maybe((!closed.is_empty()).then(|| {
@@ -351,6 +352,28 @@ pub fn browsers_page(app: &App) -> Element<'_, Message> {
         None,
         content.into(),
     )
+}
+
+/// From which size on a browser's file comes here
+fn minimum<'a>(settings: &list::Settings) -> Element<'a, Message> {
+    // Whole sizes: "1 GB", not "1.0 GB"
+    let label = |size: u64| units::size(size).replace(".0", "").replace(",0", "");
+    settings::item_row(vec![
+        widget::container(style::row_title(tr("Minimum size")))
+            .width(Length::Fill)
+            .into(),
+        style::choices_owned(
+            list::MINIMUMS.map(label).to_vec(),
+            list::MINIMUMS
+                .iter()
+                .position(|size| *size == settings.minimum)
+                .unwrap_or(0),
+            settings.take,
+            Message::Minimum,
+        ),
+    ])
+    .spacing(theme::spacing().space_s)
+    .into()
 }
 
 /// The browsers as tiles, three a line, with the mark of Web apps' sites

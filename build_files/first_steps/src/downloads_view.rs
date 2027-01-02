@@ -96,10 +96,11 @@ pub const TEXTS: &[&str] = &[
     // {} is one or more browsers' names, "Zen, Floorp"
     "For private windows, allow the extension in the Extensions page of {}.",
     "Private browsing too",
-    "Nothing of it stays in the list.",
+    "These downloads leave the list once finished.",
     "{}, private window",
     "Download large files here",
-    "Over 100 MB. They resume after a cut.",
+    "They resume after a cut.",
+    "Minimum size",
     "The list",
     "Finished downloads",
     "Removed from the list after 3 months. The files stay.",

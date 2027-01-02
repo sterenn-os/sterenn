@@ -661,6 +661,18 @@ fn a_browser_hands_over_a_large_file() {
             (Some(false), Some(why))
         );
     }
+    // The person's minimum size: a file under it stays in the browser, one
+    // of that size is asked to the site (which has another)
+    shared.lock().settings.minimum = 500_000_000;
+    for (n, size, why) in [
+        (20, LARGE, "small"),
+        (21, 499_999_999, "small"),
+        (22, 500_000_000, "site"),
+    ] {
+        browser.say(offer(n, "/good.bin", "film.iso", size, &folder));
+        assert_eq!(browser.hear("taken")["why"], why);
+    }
+    shared.lock().settings.minimum = 100_000_000;
     assert!(shared.lock().items.is_empty());
     // The same file, in parts, told before its size was known: the engine
     // has it, held until the browser let go of its own

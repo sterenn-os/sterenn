@@ -233,7 +233,7 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
     item.resumable = ranged;
     item.validator = validator.clone();
     item.mime = answer.mime.clone();
-    if item.is_large() && large_running >= 2 {
+    if item.is_large() && large_running >= list::MOST_LARGE {
         // Its size is known now: it waits for one of the two large files
         item.state = State::Waiting;
         return Ok(None);

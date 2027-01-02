@@ -15,14 +15,15 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
-use sterenn_core::downloads_list::{self as list, Item, Problem, Settings, State, step};
+use sterenn_core::downloads_list::{
+    self as list, Item, MOST_LARGE, Problem, Settings, State, step,
+};
 use sterenn_core::parental_rules::clock_set;
 
 /// Connections for all the files at once
 pub const CONNECTIONS: usize = 12;
 /// Parts of one file at once, at most
 pub const PARTS: usize = 8;
-const MOST_LARGE: usize = 2;
 const MOST_RUNNING: usize = 6;
 /// Lines in the list at most: the oldest finished ones go first
 const MOST_LINES: usize = 2_000;

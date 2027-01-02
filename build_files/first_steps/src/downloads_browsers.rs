@@ -16,6 +16,7 @@ use crate::downloads_files as files;
 use crate::downloads_notify;
 use crate::downloads_state::{DELETE, Engine, Event};
 use crate::downloads_worker::Shared;
+use crate::{MOST_LINE, MOST_LINK};
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -28,8 +29,6 @@ use std::time::{Duration, Instant};
 use sterenn_core::downloads_browser_list as browsers;
 use sterenn_core::downloads_list::{self as list, Item, NO_KEY, State};
 
-/// A browser's message, at most
-const MOST_LINE: u64 = 256 * 1024;
 /// Downloads told in one message, at most
 const MOST_MIRRORED: usize = 200;
 /// Files handed over in a minute, at most
@@ -287,7 +286,7 @@ fn take(
     if !allowed || (private && !shared.lock().settings.private) {
         return Err("off");
     }
-    if !list::is_web_link(link) || link.len() > 8 * 1024 {
+    if !list::is_web_link(link) || link.len() > MOST_LINK {
         return Err("link");
     }
     if message.get("menu").and_then(Value::as_bool) == Some(true) {
@@ -311,24 +310,21 @@ fn take(
         }
         return Ok(id);
     }
+    let (folders, settings) = {
+        let engine = shared.lock();
+        ([engine.folder.clone(), engine.target()], engine.settings)
+    };
+    if !settings.take {
+        return Err("off");
+    }
     let size = message
         .get("size")
         .and_then(Value::as_u64)
-        .filter(|size| *size >= list::LARGE)
+        .filter(|size| *size >= settings.minimum)
         .ok_or("small")?;
     let name = files::clean_name(text("name"));
     if list::is_program(&name) {
         return Err("program");
-    }
-    let (folders, on) = {
-        let engine = shared.lock();
-        (
-            [engine.folder.clone(), engine.target()],
-            engine.settings.take,
-        )
-    };
-    if !on {
-        return Err("off");
     }
     // The file stays where the browser would have put it: the Downloads
     // folder, or the one chosen in Settings
@@ -491,7 +487,7 @@ impl Engine {
         let number = |key: &str| value.get(key).and_then(Value::as_u64);
         let key = number("id")?;
         let link = text("link").trim();
-        let link = if list::is_web_link(link) && link.len() <= 8 * 1024 {
+        let link = if list::is_web_link(link) && link.len() <= MOST_LINK {
             link
         } else {
             ""

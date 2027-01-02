@@ -537,7 +537,10 @@ msgstr ""
 msgid "Download large files here"
 msgstr ""
 
-msgid "Over 100 MB. They resume after a cut."
+msgid "They resume after a cut."
+msgstr ""
+
+msgid "Minimum size"
 msgstr ""
 
 msgid "Not connected"
@@ -555,7 +558,7 @@ msgstr ""
 msgid "Private browsing too"
 msgstr ""
 
-msgid "Nothing of it stays in the list."
+msgid "These downloads leave the list once finished."
 msgstr ""
 
 msgid "{}, private window"

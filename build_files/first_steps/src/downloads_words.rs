@@ -6,7 +6,7 @@ use crate::App;
 use crate::downloads_client::{self as client, Line, When};
 use crate::downloads_menu::reaches;
 use sterenn_apps::downloads_browser_list as browser_list;
-use sterenn_apps::downloads_list::{self as list, Item, Problem, State, step};
+use sterenn_apps::downloads_list::{self as list, Item, MOST_LARGE, Problem, State, step};
 use sterenn_apps::downloads_torrent_list::step as torrent_step;
 use sterenn_apps::i18n::{fill, tr, tr_n};
 use sterenn_apps::units;
@@ -207,7 +207,7 @@ pub(crate) fn stands(app: &App, line: &Line) -> (String, bool) {
                 .iter()
                 .filter(|other| other.item.state == State::Running && other.item.is_large())
                 .count();
-            let words = if item.is_large() && large_running >= 2 {
+            let words = if item.is_large() && large_running >= MOST_LARGE {
                 tr("Waiting for its turn: two large files download at a time.")
             } else {
                 tr("Waiting for its turn.")
