@@ -188,8 +188,8 @@ starship --version | grep -Fx "starship ${STARSHIP_VERSION#v}"
 # the archive checked when the version changed, so a new version (Renovate)
 # needs its new SHA-256 here too.
 SEVEN_ZIP_REPO="https://github.com/ip7z/7zip"
-SEVEN_ZIP_VERSION="26.06"
-SEVEN_ZIP_SHA256="2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e"
+SEVEN_ZIP_VERSION="26.07"
+SEVEN_ZIP_SHA256="727abe35ce156da6eb45c369467e2d10ca22939b647fe5c011745d9556a55615"
 SEVEN_ZIP_ASSET="7z${SEVEN_ZIP_VERSION//./}-linux-x64.tar.xz"
 curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "/tmp/${SEVEN_ZIP_ASSET}" \
     "${SEVEN_ZIP_REPO}/releases/download/${SEVEN_ZIP_VERSION}/${SEVEN_ZIP_ASSET}"
