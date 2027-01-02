@@ -42,7 +42,7 @@ vm 'lsblk -o NAME,FSTYPE,LABEL,MOUNTPOINTS'
 vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || echo "key not opened by itself"
 vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait udisksctl mount -b /dev/disk/by-label/JOURNAL" || true
 key="$(vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || true)"; echo "key: ${key}"
-vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait bash -c 'echo | sudo -S bash ${key}/journal.sh'" || echo "::error::journal.sh failed"
+vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait bash -c \"(sleep 5; echo) | script -qec 'sudo bash /run/media/liveuser/*/journal.sh' /dev/null\"" || echo "::error::journal.sh failed"
 
 crashes=0
 swaps() { # <times> <label>
@@ -115,7 +115,7 @@ sleep 7
 echo "== kernel and compositor messages"
 vm 'journalctl -b --no-pager -o short-monotonic -p warning | grep -iE "cosmic-comp|drm|kernel" | tail -n 60' || true
 echo "== what the key holds"
-vm "ls -lR ${key}; cat ${key}/essai-1/debut.txt; head -n 40 ${key}/essai-1/ecrans.txt; head -n 40 ${key}/essai-1/blocage.txt" || true
+vm "ls -lR ${key}; cat ${key}/essai-1/debut.txt; head -n 40 ${key}/essai-1/ecrans.txt; tail -n 12 ${key}/essai-1/etat.txt" || true
 # The probe: a stopped compositor must leave its trace on the key
 if (( ok == 0 )); then
     vm 'kill -STOP $(pgrep -u liveuser -x cosmic-comp)'; sleep 25

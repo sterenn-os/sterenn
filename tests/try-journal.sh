@@ -48,6 +48,20 @@ out="$2"
 } > "${out}/debut.txt" 2>&1
 journalctl -b -f -n all --no-pager -o short-monotonic > "${out}/journal.txt" 2>&1 &
 
+# La mémoire libre, et la clé de l'ISO répond-elle ? À part : une lecture sur une
+# clé perdue ne rend pas la main
+live="$(findmnt -no SOURCE /run/initramfs/live)"
+while sleep 5; do
+    read -r up _ < /proc/uptime
+    read -r free < <(grep MemAvailable /proc/meminfo)
+    echo "${up} ${free}"
+    if timeout 4 dd if="${live}" of=/dev/null bs=4k count=1 skip=$((RANDOM * 20)) iflag=direct status=none; then
+        echo "${up} clé de l'ISO lue"
+    else
+        echo "${up} CLÉ DE L'ISO ILLISIBLE"
+    fi
+done > "${out}/etat.txt" 2>&1 &
+
 # Le bureau répond-il ? La même commande que la page Écrans des Paramètres
 desktop() {
     local pid

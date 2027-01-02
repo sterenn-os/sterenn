@@ -1,4 +1,4 @@
-# Trial, on this branch only, removed once read (4): the live session with two
+# Trial, on this branch only, removed once read (5): the live session with two
 # screens, the installer opened and the screens swapped.
 name: Try two screens in the live session
 
@@ -22,9 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [swap, both]
+        scenario: [installer]
         card: [virtio-vga-gl]
-        display: [sdl, egl, gtk]
+        display: [gtk]
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -95,3 +95,4 @@ jobs:
           fi
           export VM_GPU="${CARD},id=video0,max_outputs=2" EXPECTED_VERSION=45.20261230
           bash tests/try-two-screens.sh "$(ls output/*.iso)" ghcr.io/sterenn-os/sterenn:testing "${RUNNER_TEMP}/out"
+# 5
