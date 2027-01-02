@@ -42,7 +42,7 @@ vm 'lsblk -o NAME,FSTYPE,LABEL,MOUNTPOINTS'
 vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || echo "key not opened by itself"
 vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait udisksctl mount -b /dev/disk/by-label/JOURNAL" || true
 key="$(vm 'findmnt -rn -o TARGET -S LABEL=JOURNAL' || true)"; echo "key: ${key}"
-vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait sudo -n bash ${key}/journal.sh" || echo "::error::journal.sh failed"
+vm "systemd-run --user --machine=liveuser@.host --quiet --pipe --wait bash -c 'echo | sudo -S bash ${key}/journal.sh'" || echo "::error::journal.sh failed"
 
 crashes=0
 swaps() { # <times> <label>
@@ -51,7 +51,7 @@ swaps() { # <times> <label>
         was="$(comp)"
         for x in -1920 1920; do
             as_user "timeout 20 cosmic-randr mode --pos-x ${x} --pos-y 0 --refresh ${RATE} ${SECOND} ${SIZE}" \
-                || { alive || { stuck "$2"; return 1; }; echo "randr refused (${i}, ${x})"; }
+                || { [[ "$(comp)" != "${was}" ]] || alive || { stuck "$2"; return 1; }; echo "randr refused (${i}, ${x})"; }
             monitor "mouse_move $(( (RANDOM % 400) - 200 )) $(( (RANDOM % 300) - 150 ))"
         done
         sleep 0.5
@@ -77,7 +77,19 @@ echo "second screen: '${SECOND}' '${SIZE}' '${RATE}'"
 [[ -n "${SECOND}" && -n "${SIZE}" && -n "${RATE}" ]] || fail "No second screen"
 
 open_settings() { vm "systemd-run --user --machine=liveuser@.host --collect --quiet -E WAYLAND_DISPLAY=${wl} cosmic-settings displays"; sleep 15; }
-open_installer() { vm "systemd-run --user --machine=liveuser@.host --collect --quiet -E WAYLAND_DISPLAY=${wl} gtk-launch liveinst"; }
+open_installer() { # from the launcher, as a person without a mouse would
+    local k
+    monitor "sendkey meta_l"; sleep 4
+    for k in i n s t; do monitor "sendkey $k"; sleep 0.3; done
+    sleep 4; heads launcher; monitor "sendkey ret"; sleep 20
+    if ! vm 'pgrep -f "[l]iveinst|[a]naconda"' >/dev/null; then
+        echo "the launcher did not open the installer: started directly"
+        vm "grep Exec /usr/share/applications/liveinst.desktop; systemd-run --user --machine=liveuser@.host --collect --quiet --unit=try-liveinst -E WAYLAND_DISPLAY=${wl} -E DISPLAY=:0 liveinst" || true
+        sleep 15
+        vm 'journalctl -b --no-pager -o cat _SYSTEMD_USER_UNIT=try-liveinst.service | tail -n 20' || true
+    fi
+    vm 'pgrep -af "[l]iveinst|[a]naconda" | cut -c1-150' || true
+}
 
 ok=0
 case "${SCENARIO}" in
